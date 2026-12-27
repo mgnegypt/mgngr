@@ -1,0 +1,10 @@
+[package]
+name = "mgngr"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Public API: Bot and Userbot clients (planned). Unofficial library, not affiliated with Telegram."
+[lints]
+workspace = true

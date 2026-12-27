@@ -1,0 +1,10 @@
+[package]
+name = "mgngr-tl-parser"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "TL schema parser. Used by xtask only (Phase 1, planned)."
+[lints]
+workspace = true

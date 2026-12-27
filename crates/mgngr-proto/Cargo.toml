@@ -1,0 +1,10 @@
+[package]
+name = "mgngr-proto"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Sans-IO MTProto logic: no I/O, no tokio (Phase 2, planned)."
+[lints]
+workspace = true

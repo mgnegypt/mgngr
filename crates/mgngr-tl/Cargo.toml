@@ -1,0 +1,10 @@
+[package]
+name = "mgngr-tl"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Generated TL types with serialize/deserialize (Phase 1, planned)."
+[lints]
+workspace = true

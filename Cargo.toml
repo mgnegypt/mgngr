@@ -1,0 +1,15 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "xtask"]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.101.0"
+license = "Apache-2.0"
+repository = "https://github.com/mgnegypt/mgngr"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[profile.release]
+lto = "thin"
