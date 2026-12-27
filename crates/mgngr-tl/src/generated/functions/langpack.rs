@@ -2,12 +2,20 @@
 use crate::{Deserialize as _, Serialize as _};
 
 /// `langpack.getLangPack` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetLangPack {
     /// Field `lang_pack`.
     pub lang_pack: crate::ByteString,
     /// Field `lang_code`.
     pub lang_code: crate::ByteString,
+}
+impl std::fmt::Debug for GetLangPack {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetLangPack")
+            .field("lang_pack", &self.lang_pack)
+            .field("lang_code", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetLangPack {
     /// Combinator number.
@@ -43,7 +51,7 @@ impl crate::Function for GetLangPack {
     const ID: u32 = 0xf2f2330a;
 }
 /// `langpack.getStrings` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetStrings {
     /// Field `lang_pack`.
     pub lang_pack: crate::ByteString,
@@ -51,6 +59,15 @@ pub struct GetStrings {
     pub lang_code: crate::ByteString,
     /// Field `keys`.
     pub keys: Vec<crate::ByteString>,
+}
+impl std::fmt::Debug for GetStrings {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetStrings")
+            .field("lang_pack", &self.lang_pack)
+            .field("lang_code", &format_args!("<redacted>"))
+            .field("keys", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetStrings {
     /// Combinator number.
@@ -88,7 +105,7 @@ impl crate::Function for GetStrings {
     const ID: u32 = 0xefea3803;
 }
 /// `langpack.getDifference` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetDifference {
     /// Field `lang_pack`.
     pub lang_pack: crate::ByteString,
@@ -96,6 +113,15 @@ pub struct GetDifference {
     pub lang_code: crate::ByteString,
     /// Field `from_version`.
     pub from_version: i32,
+}
+impl std::fmt::Debug for GetDifference {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetDifference")
+            .field("lang_pack", &self.lang_pack)
+            .field("lang_code", &format_args!("<redacted>"))
+            .field("from_version", &self.from_version)
+            .finish()
+    }
 }
 impl GetDifference {
     /// Combinator number.
@@ -133,10 +159,17 @@ impl crate::Function for GetDifference {
     const ID: u32 = 0xcd984aa5;
 }
 /// `langpack.getLanguages` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetLanguages {
     /// Field `lang_pack`.
     pub lang_pack: crate::ByteString,
+}
+impl std::fmt::Debug for GetLanguages {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetLanguages")
+            .field("lang_pack", &self.lang_pack)
+            .finish()
+    }
 }
 impl GetLanguages {
     /// Combinator number.
@@ -170,12 +203,20 @@ impl crate::Function for GetLanguages {
     const ID: u32 = 0x42c6978f;
 }
 /// `langpack.getLanguage` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetLanguage {
     /// Field `lang_pack`.
     pub lang_pack: crate::ByteString,
     /// Field `lang_code`.
     pub lang_code: crate::ByteString,
+}
+impl std::fmt::Debug for GetLanguage {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetLanguage")
+            .field("lang_pack", &self.lang_pack)
+            .field("lang_code", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetLanguage {
     /// Combinator number.

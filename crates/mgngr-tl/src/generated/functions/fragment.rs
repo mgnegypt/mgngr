@@ -2,10 +2,17 @@
 use crate::{Deserialize as _, Serialize as _};
 
 /// `fragment.getCollectibleInfo` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetCollectibleInfo {
     /// Field `collectible`.
     pub collectible: crate::generated::types::InputCollectible,
+}
+impl std::fmt::Debug for GetCollectibleInfo {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetCollectibleInfo")
+            .field("collectible", &self.collectible)
+            .finish()
+    }
 }
 impl GetCollectibleInfo {
     /// Combinator number.

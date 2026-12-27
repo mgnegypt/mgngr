@@ -2,10 +2,17 @@
 use crate::{Deserialize as _, Serialize as _};
 
 /// `contacts.getContactIDs` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetContactIDs {
     /// Field `hash`.
     pub hash: i64,
+}
+impl std::fmt::Debug for GetContactIDs {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetContactIDs")
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetContactIDs {
     /// Combinator number.
@@ -39,8 +46,14 @@ impl crate::Function for GetContactIDs {
     const ID: u32 = 0x7adc669d;
 }
 /// `contacts.getStatuses` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetStatuses {
+}
+impl std::fmt::Debug for GetStatuses {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetStatuses")
+            .finish()
+    }
 }
 impl GetStatuses {
     /// Combinator number.
@@ -72,10 +85,17 @@ impl crate::Function for GetStatuses {
     const ID: u32 = 0xc4a353ee;
 }
 /// `contacts.getContacts` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetContacts {
     /// Field `hash`.
     pub hash: i64,
+}
+impl std::fmt::Debug for GetContacts {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetContacts")
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetContacts {
     /// Combinator number.
@@ -109,10 +129,17 @@ impl crate::Function for GetContacts {
     const ID: u32 = 0x5dd69e12;
 }
 /// `contacts.importContacts` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ImportContacts {
     /// Field `contacts`.
     pub contacts: Vec<crate::generated::types::InputContact>,
+}
+impl std::fmt::Debug for ImportContacts {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ImportContacts")
+            .field("contacts", &self.contacts)
+            .finish()
+    }
 }
 impl ImportContacts {
     /// Combinator number.
@@ -146,10 +173,17 @@ impl crate::Function for ImportContacts {
     const ID: u32 = 0x2c800be5;
 }
 /// `contacts.deleteContacts` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct DeleteContacts {
     /// Field `id`.
     pub id: Vec<crate::generated::types::InputUser>,
+}
+impl std::fmt::Debug for DeleteContacts {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DeleteContacts")
+            .field("id", &self.id)
+            .finish()
+    }
 }
 impl DeleteContacts {
     /// Combinator number.
@@ -183,10 +217,17 @@ impl crate::Function for DeleteContacts {
     const ID: u32 = 0x096a0e00;
 }
 /// `contacts.deleteByPhones` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct DeleteByPhones {
     /// Field `phones`.
     pub phones: Vec<crate::ByteString>,
+}
+impl std::fmt::Debug for DeleteByPhones {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DeleteByPhones")
+            .field("phones", &self.phones)
+            .finish()
+    }
 }
 impl DeleteByPhones {
     /// Combinator number.
@@ -220,14 +261,20 @@ impl crate::Function for DeleteByPhones {
     const ID: u32 = 0x1013fd9e;
 }
 /// `contacts.block` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct Block {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `my_stories_from`.
     pub my_stories_from: bool,
     /// Field `id`.
     pub id: crate::generated::types::InputPeer,
+}
+impl std::fmt::Debug for Block {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Block")
+            .field("my_stories_from", &self.my_stories_from)
+            .field("id", &self.id)
+            .finish()
+    }
 }
 impl Block {
     /// Combinator number.
@@ -239,7 +286,7 @@ impl crate::Serialize for Block {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.my_stories_from { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.my_stories_from { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.id.serialize(out);
     }
@@ -255,10 +302,10 @@ impl crate::Deserialize for Block {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let my_stories_from = flags & (1u32 << 0) != 0;
         let id = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, my_stories_from, id })
+        Ok(Self { my_stories_from, id })
     }
 }
 impl crate::Function for Block {
@@ -266,14 +313,20 @@ impl crate::Function for Block {
     const ID: u32 = 0x2e2e8734;
 }
 /// `contacts.unblock` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct Unblock {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `my_stories_from`.
     pub my_stories_from: bool,
     /// Field `id`.
     pub id: crate::generated::types::InputPeer,
+}
+impl std::fmt::Debug for Unblock {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Unblock")
+            .field("my_stories_from", &self.my_stories_from)
+            .field("id", &self.id)
+            .finish()
+    }
 }
 impl Unblock {
     /// Combinator number.
@@ -285,7 +338,7 @@ impl crate::Serialize for Unblock {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.my_stories_from { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.my_stories_from { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.id.serialize(out);
     }
@@ -301,10 +354,10 @@ impl crate::Deserialize for Unblock {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let my_stories_from = flags & (1u32 << 0) != 0;
         let id = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, my_stories_from, id })
+        Ok(Self { my_stories_from, id })
     }
 }
 impl crate::Function for Unblock {
@@ -312,16 +365,23 @@ impl crate::Function for Unblock {
     const ID: u32 = 0xb550d328;
 }
 /// `contacts.getBlocked` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetBlocked {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `my_stories_from`.
     pub my_stories_from: bool,
     /// Field `offset`.
     pub offset: i32,
     /// Field `limit`.
     pub limit: i32,
+}
+impl std::fmt::Debug for GetBlocked {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetBlocked")
+            .field("my_stories_from", &self.my_stories_from)
+            .field("offset", &self.offset)
+            .field("limit", &self.limit)
+            .finish()
+    }
 }
 impl GetBlocked {
     /// Combinator number.
@@ -333,7 +393,7 @@ impl crate::Serialize for GetBlocked {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.my_stories_from { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.my_stories_from { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.offset.serialize(out);
         self.limit.serialize(out);
@@ -350,11 +410,11 @@ impl crate::Deserialize for GetBlocked {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let my_stories_from = flags & (1u32 << 0) != 0;
         let offset = <i32>::deserialize_depth(input, depth)?;
         let limit = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, my_stories_from, offset, limit })
+        Ok(Self { my_stories_from, offset, limit })
     }
 }
 impl crate::Function for GetBlocked {
@@ -362,12 +422,20 @@ impl crate::Function for GetBlocked {
     const ID: u32 = 0x9a868f80;
 }
 /// `contacts.search` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct Search {
     /// Field `q`.
     pub q: crate::ByteString,
     /// Field `limit`.
     pub limit: i32,
+}
+impl std::fmt::Debug for Search {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Search")
+            .field("q", &self.q)
+            .field("limit", &self.limit)
+            .finish()
+    }
 }
 impl Search {
     /// Combinator number.
@@ -403,14 +471,20 @@ impl crate::Function for Search {
     const ID: u32 = 0x11f812d8;
 }
 /// `contacts.resolveUsername` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ResolveUsername {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `username`.
     pub username: crate::ByteString,
     /// Field `referer`.
     pub referer: Option<crate::ByteString>,
+}
+impl std::fmt::Debug for ResolveUsername {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ResolveUsername")
+            .field("username", &self.username)
+            .field("referer", &self.referer)
+            .finish()
+    }
 }
 impl ResolveUsername {
     /// Combinator number.
@@ -422,7 +496,7 @@ impl crate::Serialize for ResolveUsername {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.referer.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.referer.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.username.serialize(out);
         if let Some(v) = &self.referer {
@@ -441,10 +515,10 @@ impl crate::Deserialize for ResolveUsername {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let username = <crate::ByteString>::deserialize_depth(input, depth)?;
         let referer = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, username, referer })
+        Ok(Self { username, referer })
     }
 }
 impl crate::Function for ResolveUsername {
@@ -452,10 +526,8 @@ impl crate::Function for ResolveUsername {
     const ID: u32 = 0x725afbbc;
 }
 /// `contacts.getTopPeers` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetTopPeers {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `correspondents`.
     pub correspondents: bool,
     /// Field `bots_pm`.
@@ -483,6 +555,25 @@ pub struct GetTopPeers {
     /// Field `hash`.
     pub hash: i64,
 }
+impl std::fmt::Debug for GetTopPeers {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetTopPeers")
+            .field("correspondents", &self.correspondents)
+            .field("bots_pm", &self.bots_pm)
+            .field("bots_inline", &self.bots_inline)
+            .field("phone_calls", &self.phone_calls)
+            .field("forward_users", &self.forward_users)
+            .field("forward_chats", &self.forward_chats)
+            .field("groups", &self.groups)
+            .field("channels", &self.channels)
+            .field("bots_app", &self.bots_app)
+            .field("bots_guestchat", &self.bots_guestchat)
+            .field("offset", &self.offset)
+            .field("limit", &self.limit)
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
+}
 impl GetTopPeers {
     /// Combinator number.
     pub const ID: u32 = 0x973478b6;
@@ -493,7 +584,7 @@ impl crate::Serialize for GetTopPeers {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x0003843f) | if self.correspondents { 1u32 << 0 } else { 0 } | if self.bots_pm { 1u32 << 1 } else { 0 } | if self.bots_inline { 1u32 << 2 } else { 0 } | if self.phone_calls { 1u32 << 3 } else { 0 } | if self.forward_users { 1u32 << 4 } else { 0 } | if self.forward_chats { 1u32 << 5 } else { 0 } | if self.groups { 1u32 << 10 } else { 0 } | if self.channels { 1u32 << 15 } else { 0 } | if self.bots_app { 1u32 << 16 } else { 0 } | if self.bots_guestchat { 1u32 << 17 } else { 0 };
+        let flags_out: u32 = if self.correspondents { 1u32 << 0 } else { 0 } | if self.bots_pm { 1u32 << 1 } else { 0 } | if self.bots_inline { 1u32 << 2 } else { 0 } | if self.phone_calls { 1u32 << 3 } else { 0 } | if self.forward_users { 1u32 << 4 } else { 0 } | if self.forward_chats { 1u32 << 5 } else { 0 } | if self.groups { 1u32 << 10 } else { 0 } | if self.channels { 1u32 << 15 } else { 0 } | if self.bots_app { 1u32 << 16 } else { 0 } | if self.bots_guestchat { 1u32 << 17 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.offset.serialize(out);
         self.limit.serialize(out);
@@ -511,7 +602,7 @@ impl crate::Deserialize for GetTopPeers {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x0003843f != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0003843f)); }
         let correspondents = flags & (1u32 << 0) != 0;
         let bots_pm = flags & (1u32 << 1) != 0;
         let bots_inline = flags & (1u32 << 2) != 0;
@@ -525,7 +616,7 @@ impl crate::Deserialize for GetTopPeers {
         let offset = <i32>::deserialize_depth(input, depth)?;
         let limit = <i32>::deserialize_depth(input, depth)?;
         let hash = <i64>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, correspondents, bots_pm, bots_inline, phone_calls, forward_users, forward_chats, groups, channels, bots_app, bots_guestchat, offset, limit, hash })
+        Ok(Self { correspondents, bots_pm, bots_inline, phone_calls, forward_users, forward_chats, groups, channels, bots_app, bots_guestchat, offset, limit, hash })
     }
 }
 impl crate::Function for GetTopPeers {
@@ -533,12 +624,20 @@ impl crate::Function for GetTopPeers {
     const ID: u32 = 0x973478b6;
 }
 /// `contacts.resetTopPeerRating` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ResetTopPeerRating {
     /// Field `category`.
     pub category: crate::generated::types::TopPeerCategory,
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
+}
+impl std::fmt::Debug for ResetTopPeerRating {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ResetTopPeerRating")
+            .field("category", &self.category)
+            .field("peer", &self.peer)
+            .finish()
+    }
 }
 impl ResetTopPeerRating {
     /// Combinator number.
@@ -574,8 +673,14 @@ impl crate::Function for ResetTopPeerRating {
     const ID: u32 = 0x1ae373ac;
 }
 /// `contacts.resetSaved` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ResetSaved {
+}
+impl std::fmt::Debug for ResetSaved {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ResetSaved")
+            .finish()
+    }
 }
 impl ResetSaved {
     /// Combinator number.
@@ -607,8 +712,14 @@ impl crate::Function for ResetSaved {
     const ID: u32 = 0x879537f1;
 }
 /// `contacts.getSaved` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetSaved {
+}
+impl std::fmt::Debug for GetSaved {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetSaved")
+            .finish()
+    }
 }
 impl GetSaved {
     /// Combinator number.
@@ -640,10 +751,17 @@ impl crate::Function for GetSaved {
     const ID: u32 = 0x82f1e39f;
 }
 /// `contacts.toggleTopPeers` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ToggleTopPeers {
     /// Field `enabled`.
     pub enabled: crate::generated::types::Bool,
+}
+impl std::fmt::Debug for ToggleTopPeers {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ToggleTopPeers")
+            .field("enabled", &self.enabled)
+            .finish()
+    }
 }
 impl ToggleTopPeers {
     /// Combinator number.
@@ -677,10 +795,8 @@ impl crate::Function for ToggleTopPeers {
     const ID: u32 = 0x8514bdda;
 }
 /// `contacts.addContact` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct AddContact {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `add_phone_privacy_exception`.
     pub add_phone_privacy_exception: bool,
     /// Field `id`.
@@ -694,6 +810,18 @@ pub struct AddContact {
     /// Field `note`.
     pub note: Option<crate::generated::types::TextWithEntities>,
 }
+impl std::fmt::Debug for AddContact {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AddContact")
+            .field("add_phone_privacy_exception", &self.add_phone_privacy_exception)
+            .field("id", &self.id)
+            .field("first_name", &self.first_name)
+            .field("last_name", &self.last_name)
+            .field("phone", &self.phone)
+            .field("note", &self.note)
+            .finish()
+    }
+}
 impl AddContact {
     /// Combinator number.
     pub const ID: u32 = 0xd9ba2e54;
@@ -704,7 +832,7 @@ impl crate::Serialize for AddContact {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.add_phone_privacy_exception { 1u32 << 0 } else { 0 } | if self.note.is_some() { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.add_phone_privacy_exception { 1u32 << 0 } else { 0 } | if self.note.is_some() { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.id.serialize(out);
         self.first_name.serialize(out);
@@ -726,14 +854,14 @@ impl crate::Deserialize for AddContact {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let add_phone_privacy_exception = flags & (1u32 << 0) != 0;
         let id = <crate::generated::types::InputUser>::deserialize_depth(input, depth)?;
         let first_name = <crate::ByteString>::deserialize_depth(input, depth)?;
         let last_name = <crate::ByteString>::deserialize_depth(input, depth)?;
         let phone = <crate::ByteString>::deserialize_depth(input, depth)?;
         let note = if flags & (1u32 << 1) != 0 { Some(<crate::generated::types::TextWithEntities>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, add_phone_privacy_exception, id, first_name, last_name, phone, note })
+        Ok(Self { add_phone_privacy_exception, id, first_name, last_name, phone, note })
     }
 }
 impl crate::Function for AddContact {
@@ -741,10 +869,17 @@ impl crate::Function for AddContact {
     const ID: u32 = 0xd9ba2e54;
 }
 /// `contacts.acceptContact` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct AcceptContact {
     /// Field `id`.
     pub id: crate::generated::types::InputUser,
+}
+impl std::fmt::Debug for AcceptContact {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AcceptContact")
+            .field("id", &self.id)
+            .finish()
+    }
 }
 impl AcceptContact {
     /// Combinator number.
@@ -778,16 +913,23 @@ impl crate::Function for AcceptContact {
     const ID: u32 = 0xf831a20f;
 }
 /// `contacts.getLocated` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetLocated {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `background`.
     pub background: bool,
     /// Field `geo_point`.
     pub geo_point: crate::generated::types::InputGeoPoint,
     /// Field `self_expires`.
     pub self_expires: Option<i32>,
+}
+impl std::fmt::Debug for GetLocated {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetLocated")
+            .field("background", &self.background)
+            .field("geo_point", &self.geo_point)
+            .field("self_expires", &self.self_expires)
+            .finish()
+    }
 }
 impl GetLocated {
     /// Combinator number.
@@ -799,7 +941,7 @@ impl crate::Serialize for GetLocated {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.background { 1u32 << 1 } else { 0 } | if self.self_expires.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.background { 1u32 << 1 } else { 0 } | if self.self_expires.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.geo_point.serialize(out);
         if let Some(v) = &self.self_expires {
@@ -818,11 +960,11 @@ impl crate::Deserialize for GetLocated {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let background = flags & (1u32 << 1) != 0;
         let geo_point = <crate::generated::types::InputGeoPoint>::deserialize_depth(input, depth)?;
         let self_expires = if flags & (1u32 << 0) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, background, geo_point, self_expires })
+        Ok(Self { background, geo_point, self_expires })
     }
 }
 impl crate::Function for GetLocated {
@@ -830,10 +972,8 @@ impl crate::Function for GetLocated {
     const ID: u32 = 0xd348bc44;
 }
 /// `contacts.blockFromReplies` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct BlockFromReplies {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `delete_message`.
     pub delete_message: bool,
     /// Field `delete_history`.
@@ -842,6 +982,16 @@ pub struct BlockFromReplies {
     pub report_spam: bool,
     /// Field `msg_id`.
     pub msg_id: i32,
+}
+impl std::fmt::Debug for BlockFromReplies {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("BlockFromReplies")
+            .field("delete_message", &self.delete_message)
+            .field("delete_history", &self.delete_history)
+            .field("report_spam", &self.report_spam)
+            .field("msg_id", &self.msg_id)
+            .finish()
+    }
 }
 impl BlockFromReplies {
     /// Combinator number.
@@ -853,7 +1003,7 @@ impl crate::Serialize for BlockFromReplies {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000007) | if self.delete_message { 1u32 << 0 } else { 0 } | if self.delete_history { 1u32 << 1 } else { 0 } | if self.report_spam { 1u32 << 2 } else { 0 };
+        let flags_out: u32 = if self.delete_message { 1u32 << 0 } else { 0 } | if self.delete_history { 1u32 << 1 } else { 0 } | if self.report_spam { 1u32 << 2 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.msg_id.serialize(out);
     }
@@ -869,12 +1019,12 @@ impl crate::Deserialize for BlockFromReplies {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000007 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000007)); }
         let delete_message = flags & (1u32 << 0) != 0;
         let delete_history = flags & (1u32 << 1) != 0;
         let report_spam = flags & (1u32 << 2) != 0;
         let msg_id = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, delete_message, delete_history, report_spam, msg_id })
+        Ok(Self { delete_message, delete_history, report_spam, msg_id })
     }
 }
 impl crate::Function for BlockFromReplies {
@@ -882,10 +1032,17 @@ impl crate::Function for BlockFromReplies {
     const ID: u32 = 0x29a8962c;
 }
 /// `contacts.resolvePhone` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ResolvePhone {
     /// Field `phone`.
     pub phone: crate::ByteString,
+}
+impl std::fmt::Debug for ResolvePhone {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ResolvePhone")
+            .field("phone", &self.phone)
+            .finish()
+    }
 }
 impl ResolvePhone {
     /// Combinator number.
@@ -919,8 +1076,14 @@ impl crate::Function for ResolvePhone {
     const ID: u32 = 0x8af94344;
 }
 /// `contacts.exportContactToken` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ExportContactToken {
+}
+impl std::fmt::Debug for ExportContactToken {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ExportContactToken")
+            .finish()
+    }
 }
 impl ExportContactToken {
     /// Combinator number.
@@ -952,10 +1115,17 @@ impl crate::Function for ExportContactToken {
     const ID: u32 = 0xf8654027;
 }
 /// `contacts.importContactToken` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ImportContactToken {
     /// Field `token`.
     pub token: crate::ByteString,
+}
+impl std::fmt::Debug for ImportContactToken {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ImportContactToken")
+            .field("token", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl ImportContactToken {
     /// Combinator number.
@@ -989,10 +1159,17 @@ impl crate::Function for ImportContactToken {
     const ID: u32 = 0x13005788;
 }
 /// `contacts.editCloseFriends` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct EditCloseFriends {
     /// Field `id`.
     pub id: Vec<i64>,
+}
+impl std::fmt::Debug for EditCloseFriends {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EditCloseFriends")
+            .field("id", &self.id)
+            .finish()
+    }
 }
 impl EditCloseFriends {
     /// Combinator number.
@@ -1026,16 +1203,23 @@ impl crate::Function for EditCloseFriends {
     const ID: u32 = 0xba6705f0;
 }
 /// `contacts.setBlocked` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SetBlocked {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `my_stories_from`.
     pub my_stories_from: bool,
     /// Field `id`.
     pub id: Vec<crate::generated::types::InputPeer>,
     /// Field `limit`.
     pub limit: i32,
+}
+impl std::fmt::Debug for SetBlocked {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SetBlocked")
+            .field("my_stories_from", &self.my_stories_from)
+            .field("id", &self.id)
+            .field("limit", &self.limit)
+            .finish()
+    }
 }
 impl SetBlocked {
     /// Combinator number.
@@ -1047,7 +1231,7 @@ impl crate::Serialize for SetBlocked {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.my_stories_from { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.my_stories_from { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.id.serialize(out);
         self.limit.serialize(out);
@@ -1064,11 +1248,11 @@ impl crate::Deserialize for SetBlocked {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let my_stories_from = flags & (1u32 << 0) != 0;
         let id = <Vec<crate::generated::types::InputPeer>>::deserialize_depth(input, depth)?;
         let limit = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, my_stories_from, id, limit })
+        Ok(Self { my_stories_from, id, limit })
     }
 }
 impl crate::Function for SetBlocked {
@@ -1076,8 +1260,14 @@ impl crate::Function for SetBlocked {
     const ID: u32 = 0x94c65c76;
 }
 /// `contacts.getBirthdays` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetBirthdays {
+}
+impl std::fmt::Debug for GetBirthdays {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetBirthdays")
+            .finish()
+    }
 }
 impl GetBirthdays {
     /// Combinator number.
@@ -1109,10 +1299,17 @@ impl crate::Function for GetBirthdays {
     const ID: u32 = 0xdaeda864;
 }
 /// `contacts.getSponsoredPeers` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetSponsoredPeers {
     /// Field `q`.
     pub q: crate::ByteString,
+}
+impl std::fmt::Debug for GetSponsoredPeers {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetSponsoredPeers")
+            .field("q", &self.q)
+            .finish()
+    }
 }
 impl GetSponsoredPeers {
     /// Combinator number.
@@ -1146,12 +1343,20 @@ impl crate::Function for GetSponsoredPeers {
     const ID: u32 = 0xb6c8c393;
 }
 /// `contacts.updateContactNote` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct UpdateContactNote {
     /// Field `id`.
     pub id: crate::generated::types::InputUser,
     /// Field `note`.
     pub note: crate::generated::types::TextWithEntities,
+}
+impl std::fmt::Debug for UpdateContactNote {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("UpdateContactNote")
+            .field("id", &self.id)
+            .field("note", &self.note)
+            .finish()
+    }
 }
 impl UpdateContactNote {
     /// Combinator number.

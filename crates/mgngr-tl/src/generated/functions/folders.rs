@@ -2,10 +2,17 @@
 use crate::{Deserialize as _, Serialize as _};
 
 /// `folders.editPeerFolders` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct EditPeerFolders {
     /// Field `folder_peers`.
     pub folder_peers: Vec<crate::generated::types::InputFolderPeer>,
+}
+impl std::fmt::Debug for EditPeerFolders {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EditPeerFolders")
+            .field("folder_peers", &self.folder_peers)
+            .finish()
+    }
 }
 impl EditPeerFolders {
     /// Combinator number.

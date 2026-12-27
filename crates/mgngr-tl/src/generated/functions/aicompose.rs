@@ -2,10 +2,8 @@
 use crate::{Deserialize as _, Serialize as _};
 
 /// `aicompose.createTone` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct CreateTone {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `display_author`.
     pub display_author: bool,
     /// Field `emoji_id`.
@@ -14,6 +12,16 @@ pub struct CreateTone {
     pub title: crate::ByteString,
     /// Field `prompt`.
     pub prompt: crate::ByteString,
+}
+impl std::fmt::Debug for CreateTone {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CreateTone")
+            .field("display_author", &self.display_author)
+            .field("emoji_id", &self.emoji_id)
+            .field("title", &self.title)
+            .field("prompt", &self.prompt)
+            .finish()
+    }
 }
 impl CreateTone {
     /// Combinator number.
@@ -25,7 +33,7 @@ impl crate::Serialize for CreateTone {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.display_author { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.display_author { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.emoji_id.serialize(out);
         self.title.serialize(out);
@@ -43,12 +51,12 @@ impl crate::Deserialize for CreateTone {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let display_author = flags & (1u32 << 0) != 0;
         let emoji_id = <i64>::deserialize_depth(input, depth)?;
         let title = <crate::ByteString>::deserialize_depth(input, depth)?;
         let prompt = <crate::ByteString>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, display_author, emoji_id, title, prompt })
+        Ok(Self { display_author, emoji_id, title, prompt })
     }
 }
 impl crate::Function for CreateTone {
@@ -56,10 +64,8 @@ impl crate::Function for CreateTone {
     const ID: u32 = 0x4aa83913;
 }
 /// `aicompose.updateTone` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct UpdateTone {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `tone`.
     pub tone: crate::generated::types::InputAiComposeTone,
     /// Field `display_author`.
@@ -71,6 +77,17 @@ pub struct UpdateTone {
     /// Field `prompt`.
     pub prompt: Option<crate::ByteString>,
 }
+impl std::fmt::Debug for UpdateTone {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("UpdateTone")
+            .field("tone", &self.tone)
+            .field("display_author", &self.display_author)
+            .field("emoji_id", &self.emoji_id)
+            .field("title", &self.title)
+            .field("prompt", &self.prompt)
+            .finish()
+    }
+}
 impl UpdateTone {
     /// Combinator number.
     pub const ID: u32 = 0x903bcf59;
@@ -81,7 +98,7 @@ impl crate::Serialize for UpdateTone {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x0000000f) | if self.display_author.is_some() { 1u32 << 0 } else { 0 } | if self.emoji_id.is_some() { 1u32 << 1 } else { 0 } | if self.title.is_some() { 1u32 << 2 } else { 0 } | if self.prompt.is_some() { 1u32 << 3 } else { 0 };
+        let flags_out: u32 = if self.display_author.is_some() { 1u32 << 0 } else { 0 } | if self.emoji_id.is_some() { 1u32 << 1 } else { 0 } | if self.title.is_some() { 1u32 << 2 } else { 0 } | if self.prompt.is_some() { 1u32 << 3 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.tone.serialize(out);
         if let Some(v) = &self.display_author {
@@ -109,13 +126,13 @@ impl crate::Deserialize for UpdateTone {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x0000000f != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000000f)); }
         let tone = <crate::generated::types::InputAiComposeTone>::deserialize_depth(input, depth)?;
         let display_author = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::Bool>::deserialize_depth(input, depth)?) } else { None };
         let emoji_id = if flags & (1u32 << 1) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
         let title = if flags & (1u32 << 2) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let prompt = if flags & (1u32 << 3) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, tone, display_author, emoji_id, title, prompt })
+        Ok(Self { tone, display_author, emoji_id, title, prompt })
     }
 }
 impl crate::Function for UpdateTone {
@@ -123,12 +140,20 @@ impl crate::Function for UpdateTone {
     const ID: u32 = 0x903bcf59;
 }
 /// `aicompose.saveTone` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SaveTone {
     /// Field `tone`.
     pub tone: crate::generated::types::InputAiComposeTone,
     /// Field `unsave`.
     pub unsave: crate::generated::types::Bool,
+}
+impl std::fmt::Debug for SaveTone {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SaveTone")
+            .field("tone", &self.tone)
+            .field("unsave", &self.unsave)
+            .finish()
+    }
 }
 impl SaveTone {
     /// Combinator number.
@@ -164,10 +189,17 @@ impl crate::Function for SaveTone {
     const ID: u32 = 0x1782cbb1;
 }
 /// `aicompose.deleteTone` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct DeleteTone {
     /// Field `tone`.
     pub tone: crate::generated::types::InputAiComposeTone,
+}
+impl std::fmt::Debug for DeleteTone {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DeleteTone")
+            .field("tone", &self.tone)
+            .finish()
+    }
 }
 impl DeleteTone {
     /// Combinator number.
@@ -201,10 +233,17 @@ impl crate::Function for DeleteTone {
     const ID: u32 = 0xdd39316a;
 }
 /// `aicompose.getTone` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetTone {
     /// Field `tone`.
     pub tone: crate::generated::types::InputAiComposeTone,
+}
+impl std::fmt::Debug for GetTone {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetTone")
+            .field("tone", &self.tone)
+            .finish()
+    }
 }
 impl GetTone {
     /// Combinator number.
@@ -238,10 +277,17 @@ impl crate::Function for GetTone {
     const ID: u32 = 0xb2e8ba03;
 }
 /// `aicompose.getTones` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetTones {
     /// Field `hash`.
     pub hash: i64,
+}
+impl std::fmt::Debug for GetTones {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetTones")
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetTones {
     /// Combinator number.
@@ -275,12 +321,20 @@ impl crate::Function for GetTones {
     const ID: u32 = 0xabd59201;
 }
 /// `aicompose.getToneExample` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetToneExample {
     /// Field `tone`.
     pub tone: crate::generated::types::InputAiComposeTone,
     /// Field `num`.
     pub num: i32,
+}
+impl std::fmt::Debug for GetToneExample {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetToneExample")
+            .field("tone", &self.tone)
+            .field("num", &self.num)
+            .finish()
+    }
 }
 impl GetToneExample {
     /// Combinator number.

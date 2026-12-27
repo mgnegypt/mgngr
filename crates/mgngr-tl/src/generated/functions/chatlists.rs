@@ -2,7 +2,7 @@
 use crate::{Deserialize as _, Serialize as _};
 
 /// `chatlists.exportChatlistInvite` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ExportChatlistInvite {
     /// Field `chatlist`.
     pub chatlist: crate::generated::types::InputChatlist,
@@ -10,6 +10,15 @@ pub struct ExportChatlistInvite {
     pub title: crate::ByteString,
     /// Field `peers`.
     pub peers: Vec<crate::generated::types::InputPeer>,
+}
+impl std::fmt::Debug for ExportChatlistInvite {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ExportChatlistInvite")
+            .field("chatlist", &self.chatlist)
+            .field("title", &self.title)
+            .field("peers", &self.peers)
+            .finish()
+    }
 }
 impl ExportChatlistInvite {
     /// Combinator number.
@@ -47,12 +56,20 @@ impl crate::Function for ExportChatlistInvite {
     const ID: u32 = 0x8472478e;
 }
 /// `chatlists.deleteExportedInvite` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct DeleteExportedInvite {
     /// Field `chatlist`.
     pub chatlist: crate::generated::types::InputChatlist,
     /// Field `slug`.
     pub slug: crate::ByteString,
+}
+impl std::fmt::Debug for DeleteExportedInvite {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DeleteExportedInvite")
+            .field("chatlist", &self.chatlist)
+            .field("slug", &self.slug)
+            .finish()
+    }
 }
 impl DeleteExportedInvite {
     /// Combinator number.
@@ -88,10 +105,8 @@ impl crate::Function for DeleteExportedInvite {
     const ID: u32 = 0x719c5c5e;
 }
 /// `chatlists.editExportedInvite` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct EditExportedInvite {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `chatlist`.
     pub chatlist: crate::generated::types::InputChatlist,
     /// Field `slug`.
@@ -100,6 +115,16 @@ pub struct EditExportedInvite {
     pub title: Option<crate::ByteString>,
     /// Field `peers`.
     pub peers: Option<Vec<crate::generated::types::InputPeer>>,
+}
+impl std::fmt::Debug for EditExportedInvite {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EditExportedInvite")
+            .field("chatlist", &self.chatlist)
+            .field("slug", &self.slug)
+            .field("title", &self.title)
+            .field("peers", &self.peers)
+            .finish()
+    }
 }
 impl EditExportedInvite {
     /// Combinator number.
@@ -111,7 +136,7 @@ impl crate::Serialize for EditExportedInvite {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000006) | if self.title.is_some() { 1u32 << 1 } else { 0 } | if self.peers.is_some() { 1u32 << 2 } else { 0 };
+        let flags_out: u32 = if self.title.is_some() { 1u32 << 1 } else { 0 } | if self.peers.is_some() { 1u32 << 2 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.chatlist.serialize(out);
         self.slug.serialize(out);
@@ -134,12 +159,12 @@ impl crate::Deserialize for EditExportedInvite {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000006 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000006)); }
         let chatlist = <crate::generated::types::InputChatlist>::deserialize_depth(input, depth)?;
         let slug = <crate::ByteString>::deserialize_depth(input, depth)?;
         let title = if flags & (1u32 << 1) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let peers = if flags & (1u32 << 2) != 0 { Some(<Vec<crate::generated::types::InputPeer>>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, chatlist, slug, title, peers })
+        Ok(Self { chatlist, slug, title, peers })
     }
 }
 impl crate::Function for EditExportedInvite {
@@ -147,10 +172,17 @@ impl crate::Function for EditExportedInvite {
     const ID: u32 = 0x653db63d;
 }
 /// `chatlists.getExportedInvites` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetExportedInvites {
     /// Field `chatlist`.
     pub chatlist: crate::generated::types::InputChatlist,
+}
+impl std::fmt::Debug for GetExportedInvites {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetExportedInvites")
+            .field("chatlist", &self.chatlist)
+            .finish()
+    }
 }
 impl GetExportedInvites {
     /// Combinator number.
@@ -184,10 +216,17 @@ impl crate::Function for GetExportedInvites {
     const ID: u32 = 0xce03da83;
 }
 /// `chatlists.checkChatlistInvite` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct CheckChatlistInvite {
     /// Field `slug`.
     pub slug: crate::ByteString,
+}
+impl std::fmt::Debug for CheckChatlistInvite {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CheckChatlistInvite")
+            .field("slug", &self.slug)
+            .finish()
+    }
 }
 impl CheckChatlistInvite {
     /// Combinator number.
@@ -221,12 +260,20 @@ impl crate::Function for CheckChatlistInvite {
     const ID: u32 = 0x41c10fff;
 }
 /// `chatlists.joinChatlistInvite` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct JoinChatlistInvite {
     /// Field `slug`.
     pub slug: crate::ByteString,
     /// Field `peers`.
     pub peers: Vec<crate::generated::types::InputPeer>,
+}
+impl std::fmt::Debug for JoinChatlistInvite {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("JoinChatlistInvite")
+            .field("slug", &self.slug)
+            .field("peers", &self.peers)
+            .finish()
+    }
 }
 impl JoinChatlistInvite {
     /// Combinator number.
@@ -262,10 +309,17 @@ impl crate::Function for JoinChatlistInvite {
     const ID: u32 = 0xa6b1e39a;
 }
 /// `chatlists.getChatlistUpdates` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetChatlistUpdates {
     /// Field `chatlist`.
     pub chatlist: crate::generated::types::InputChatlist,
+}
+impl std::fmt::Debug for GetChatlistUpdates {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetChatlistUpdates")
+            .field("chatlist", &self.chatlist)
+            .finish()
+    }
 }
 impl GetChatlistUpdates {
     /// Combinator number.
@@ -299,12 +353,20 @@ impl crate::Function for GetChatlistUpdates {
     const ID: u32 = 0x89419521;
 }
 /// `chatlists.joinChatlistUpdates` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct JoinChatlistUpdates {
     /// Field `chatlist`.
     pub chatlist: crate::generated::types::InputChatlist,
     /// Field `peers`.
     pub peers: Vec<crate::generated::types::InputPeer>,
+}
+impl std::fmt::Debug for JoinChatlistUpdates {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("JoinChatlistUpdates")
+            .field("chatlist", &self.chatlist)
+            .field("peers", &self.peers)
+            .finish()
+    }
 }
 impl JoinChatlistUpdates {
     /// Combinator number.
@@ -340,10 +402,17 @@ impl crate::Function for JoinChatlistUpdates {
     const ID: u32 = 0xe089f8f5;
 }
 /// `chatlists.hideChatlistUpdates` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct HideChatlistUpdates {
     /// Field `chatlist`.
     pub chatlist: crate::generated::types::InputChatlist,
+}
+impl std::fmt::Debug for HideChatlistUpdates {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("HideChatlistUpdates")
+            .field("chatlist", &self.chatlist)
+            .finish()
+    }
 }
 impl HideChatlistUpdates {
     /// Combinator number.
@@ -377,10 +446,17 @@ impl crate::Function for HideChatlistUpdates {
     const ID: u32 = 0x66e486fb;
 }
 /// `chatlists.getLeaveChatlistSuggestions` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetLeaveChatlistSuggestions {
     /// Field `chatlist`.
     pub chatlist: crate::generated::types::InputChatlist,
+}
+impl std::fmt::Debug for GetLeaveChatlistSuggestions {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetLeaveChatlistSuggestions")
+            .field("chatlist", &self.chatlist)
+            .finish()
+    }
 }
 impl GetLeaveChatlistSuggestions {
     /// Combinator number.
@@ -414,12 +490,20 @@ impl crate::Function for GetLeaveChatlistSuggestions {
     const ID: u32 = 0xfdbcd714;
 }
 /// `chatlists.leaveChatlist` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct LeaveChatlist {
     /// Field `chatlist`.
     pub chatlist: crate::generated::types::InputChatlist,
     /// Field `peers`.
     pub peers: Vec<crate::generated::types::InputPeer>,
+}
+impl std::fmt::Debug for LeaveChatlist {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("LeaveChatlist")
+            .field("chatlist", &self.chatlist)
+            .field("peers", &self.peers)
+            .finish()
+    }
 }
 impl LeaveChatlist {
     /// Combinator number.

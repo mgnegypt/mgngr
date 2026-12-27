@@ -2,8 +2,14 @@
 use crate::{Deserialize as _, Serialize as _};
 
 /// `help.getConfig` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetConfig {
+}
+impl std::fmt::Debug for GetConfig {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetConfig")
+            .finish()
+    }
 }
 impl GetConfig {
     /// Combinator number.
@@ -35,8 +41,14 @@ impl crate::Function for GetConfig {
     const ID: u32 = 0xc4f9186b;
 }
 /// `help.getNearestDc` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetNearestDc {
+}
+impl std::fmt::Debug for GetNearestDc {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetNearestDc")
+            .finish()
+    }
 }
 impl GetNearestDc {
     /// Combinator number.
@@ -68,10 +80,17 @@ impl crate::Function for GetNearestDc {
     const ID: u32 = 0x1fb33026;
 }
 /// `help.getAppUpdate` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetAppUpdate {
     /// Field `source`.
     pub source: crate::ByteString,
+}
+impl std::fmt::Debug for GetAppUpdate {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetAppUpdate")
+            .field("source", &self.source)
+            .finish()
+    }
 }
 impl GetAppUpdate {
     /// Combinator number.
@@ -105,8 +124,14 @@ impl crate::Function for GetAppUpdate {
     const ID: u32 = 0x522d5a7d;
 }
 /// `help.getInviteText` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetInviteText {
+}
+impl std::fmt::Debug for GetInviteText {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetInviteText")
+            .finish()
+    }
 }
 impl GetInviteText {
     /// Combinator number.
@@ -138,8 +163,14 @@ impl crate::Function for GetInviteText {
     const ID: u32 = 0x4d392343;
 }
 /// `help.getSupport` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetSupport {
+}
+impl std::fmt::Debug for GetSupport {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetSupport")
+            .finish()
+    }
 }
 impl GetSupport {
     /// Combinator number.
@@ -171,12 +202,20 @@ impl crate::Function for GetSupport {
     const ID: u32 = 0x9cdf08cd;
 }
 /// `help.setBotUpdatesStatus` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SetBotUpdatesStatus {
     /// Field `pending_updates_count`.
     pub pending_updates_count: i32,
     /// Field `message`.
     pub message: crate::ByteString,
+}
+impl std::fmt::Debug for SetBotUpdatesStatus {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SetBotUpdatesStatus")
+            .field("pending_updates_count", &self.pending_updates_count)
+            .field("message", &self.message)
+            .finish()
+    }
 }
 impl SetBotUpdatesStatus {
     /// Combinator number.
@@ -212,8 +251,14 @@ impl crate::Function for SetBotUpdatesStatus {
     const ID: u32 = 0xec22cfcd;
 }
 /// `help.getCdnConfig` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetCdnConfig {
+}
+impl std::fmt::Debug for GetCdnConfig {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetCdnConfig")
+            .finish()
+    }
 }
 impl GetCdnConfig {
     /// Combinator number.
@@ -245,10 +290,17 @@ impl crate::Function for GetCdnConfig {
     const ID: u32 = 0x52029342;
 }
 /// `help.getRecentMeUrls` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetRecentMeUrls {
     /// Field `referer`.
     pub referer: crate::ByteString,
+}
+impl std::fmt::Debug for GetRecentMeUrls {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetRecentMeUrls")
+            .field("referer", &self.referer)
+            .finish()
+    }
 }
 impl GetRecentMeUrls {
     /// Combinator number.
@@ -282,8 +334,14 @@ impl crate::Function for GetRecentMeUrls {
     const ID: u32 = 0x3dc0f114;
 }
 /// `help.getTermsOfServiceUpdate` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetTermsOfServiceUpdate {
+}
+impl std::fmt::Debug for GetTermsOfServiceUpdate {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetTermsOfServiceUpdate")
+            .finish()
+    }
 }
 impl GetTermsOfServiceUpdate {
     /// Combinator number.
@@ -315,10 +373,17 @@ impl crate::Function for GetTermsOfServiceUpdate {
     const ID: u32 = 0x2ca51fd1;
 }
 /// `help.acceptTermsOfService` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct AcceptTermsOfService {
     /// Field `id`.
     pub id: crate::generated::types::DataJSON,
+}
+impl std::fmt::Debug for AcceptTermsOfService {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AcceptTermsOfService")
+            .field("id", &self.id)
+            .finish()
+    }
 }
 impl AcceptTermsOfService {
     /// Combinator number.
@@ -352,10 +417,17 @@ impl crate::Function for AcceptTermsOfService {
     const ID: u32 = 0xee72f79a;
 }
 /// `help.getDeepLinkInfo` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetDeepLinkInfo {
     /// Field `path`.
     pub path: crate::ByteString,
+}
+impl std::fmt::Debug for GetDeepLinkInfo {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetDeepLinkInfo")
+            .field("path", &self.path)
+            .finish()
+    }
 }
 impl GetDeepLinkInfo {
     /// Combinator number.
@@ -389,10 +461,17 @@ impl crate::Function for GetDeepLinkInfo {
     const ID: u32 = 0x3fedc75f;
 }
 /// `help.getAppConfig` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetAppConfig {
     /// Field `hash`.
     pub hash: i32,
+}
+impl std::fmt::Debug for GetAppConfig {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetAppConfig")
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetAppConfig {
     /// Combinator number.
@@ -426,10 +505,17 @@ impl crate::Function for GetAppConfig {
     const ID: u32 = 0x61e3f854;
 }
 /// `help.saveAppLog` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SaveAppLog {
     /// Field `events`.
     pub events: Vec<crate::generated::types::InputAppEvent>,
+}
+impl std::fmt::Debug for SaveAppLog {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SaveAppLog")
+            .field("events", &self.events)
+            .finish()
+    }
 }
 impl SaveAppLog {
     /// Combinator number.
@@ -463,10 +549,17 @@ impl crate::Function for SaveAppLog {
     const ID: u32 = 0x6f02f748;
 }
 /// `help.getPassportConfig` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetPassportConfig {
     /// Field `hash`.
     pub hash: i32,
+}
+impl std::fmt::Debug for GetPassportConfig {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetPassportConfig")
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetPassportConfig {
     /// Combinator number.
@@ -500,8 +593,14 @@ impl crate::Function for GetPassportConfig {
     const ID: u32 = 0xc661ad08;
 }
 /// `help.getSupportName` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetSupportName {
+}
+impl std::fmt::Debug for GetSupportName {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetSupportName")
+            .finish()
+    }
 }
 impl GetSupportName {
     /// Combinator number.
@@ -533,10 +632,17 @@ impl crate::Function for GetSupportName {
     const ID: u32 = 0xd360e72c;
 }
 /// `help.getUserInfo` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetUserInfo {
     /// Field `user_id`.
     pub user_id: crate::generated::types::InputUser,
+}
+impl std::fmt::Debug for GetUserInfo {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetUserInfo")
+            .field("user_id", &self.user_id)
+            .finish()
+    }
 }
 impl GetUserInfo {
     /// Combinator number.
@@ -570,7 +676,7 @@ impl crate::Function for GetUserInfo {
     const ID: u32 = 0x038a08d3;
 }
 /// `help.editUserInfo` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct EditUserInfo {
     /// Field `user_id`.
     pub user_id: crate::generated::types::InputUser,
@@ -578,6 +684,15 @@ pub struct EditUserInfo {
     pub message: crate::ByteString,
     /// Field `entities`.
     pub entities: Vec<crate::generated::types::MessageEntity>,
+}
+impl std::fmt::Debug for EditUserInfo {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EditUserInfo")
+            .field("user_id", &self.user_id)
+            .field("message", &self.message)
+            .field("entities", &self.entities)
+            .finish()
+    }
 }
 impl EditUserInfo {
     /// Combinator number.
@@ -615,8 +730,14 @@ impl crate::Function for EditUserInfo {
     const ID: u32 = 0x66b91b70;
 }
 /// `help.getPromoData` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetPromoData {
+}
+impl std::fmt::Debug for GetPromoData {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetPromoData")
+            .finish()
+    }
 }
 impl GetPromoData {
     /// Combinator number.
@@ -648,10 +769,17 @@ impl crate::Function for GetPromoData {
     const ID: u32 = 0xc0977421;
 }
 /// `help.hidePromoData` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct HidePromoData {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
+}
+impl std::fmt::Debug for HidePromoData {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("HidePromoData")
+            .field("peer", &self.peer)
+            .finish()
+    }
 }
 impl HidePromoData {
     /// Combinator number.
@@ -685,12 +813,20 @@ impl crate::Function for HidePromoData {
     const ID: u32 = 0x1e251c95;
 }
 /// `help.dismissSuggestion` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct DismissSuggestion {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `suggestion`.
     pub suggestion: crate::ByteString,
+}
+impl std::fmt::Debug for DismissSuggestion {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DismissSuggestion")
+            .field("peer", &self.peer)
+            .field("suggestion", &self.suggestion)
+            .finish()
+    }
 }
 impl DismissSuggestion {
     /// Combinator number.
@@ -726,12 +862,20 @@ impl crate::Function for DismissSuggestion {
     const ID: u32 = 0xf50dbaa1;
 }
 /// `help.getCountriesList` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetCountriesList {
     /// Field `lang_code`.
     pub lang_code: crate::ByteString,
     /// Field `hash`.
     pub hash: i32,
+}
+impl std::fmt::Debug for GetCountriesList {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetCountriesList")
+            .field("lang_code", &format_args!("<redacted>"))
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetCountriesList {
     /// Combinator number.
@@ -767,8 +911,14 @@ impl crate::Function for GetCountriesList {
     const ID: u32 = 0x735787a8;
 }
 /// `help.getPremiumPromo` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetPremiumPromo {
+}
+impl std::fmt::Debug for GetPremiumPromo {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetPremiumPromo")
+            .finish()
+    }
 }
 impl GetPremiumPromo {
     /// Combinator number.
@@ -800,10 +950,17 @@ impl crate::Function for GetPremiumPromo {
     const ID: u32 = 0xb81b93d4;
 }
 /// `help.getPeerColors` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetPeerColors {
     /// Field `hash`.
     pub hash: i32,
+}
+impl std::fmt::Debug for GetPeerColors {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetPeerColors")
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetPeerColors {
     /// Combinator number.
@@ -837,10 +994,17 @@ impl crate::Function for GetPeerColors {
     const ID: u32 = 0xda80f42f;
 }
 /// `help.getPeerProfileColors` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetPeerProfileColors {
     /// Field `hash`.
     pub hash: i32,
+}
+impl std::fmt::Debug for GetPeerProfileColors {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetPeerProfileColors")
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetPeerProfileColors {
     /// Combinator number.
@@ -874,10 +1038,17 @@ impl crate::Function for GetPeerProfileColors {
     const ID: u32 = 0xabcfa9fd;
 }
 /// `help.getTimezonesList` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetTimezonesList {
     /// Field `hash`.
     pub hash: i32,
+}
+impl std::fmt::Debug for GetTimezonesList {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetTimezonesList")
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetTimezonesList {
     /// Combinator number.

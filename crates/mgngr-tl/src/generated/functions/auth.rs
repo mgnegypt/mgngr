@@ -2,7 +2,7 @@
 use crate::{Deserialize as _, Serialize as _};
 
 /// `auth.sendCode` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SendCode {
     /// Field `phone_number`.
     pub phone_number: crate::ByteString,
@@ -12,6 +12,16 @@ pub struct SendCode {
     pub api_hash: crate::ByteString,
     /// Field `settings`.
     pub settings: crate::generated::types::CodeSettings,
+}
+impl std::fmt::Debug for SendCode {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SendCode")
+            .field("phone_number", &self.phone_number)
+            .field("api_id", &self.api_id)
+            .field("api_hash", &format_args!("<redacted>"))
+            .field("settings", &self.settings)
+            .finish()
+    }
 }
 impl SendCode {
     /// Combinator number.
@@ -51,10 +61,8 @@ impl crate::Function for SendCode {
     const ID: u32 = 0xa677244f;
 }
 /// `auth.signUp` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SignUp {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `no_joined_notifications`.
     pub no_joined_notifications: bool,
     /// Field `phone_number`.
@@ -66,6 +74,17 @@ pub struct SignUp {
     /// Field `last_name`.
     pub last_name: crate::ByteString,
 }
+impl std::fmt::Debug for SignUp {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SignUp")
+            .field("no_joined_notifications", &self.no_joined_notifications)
+            .field("phone_number", &self.phone_number)
+            .field("phone_code_hash", &format_args!("<redacted>"))
+            .field("first_name", &self.first_name)
+            .field("last_name", &self.last_name)
+            .finish()
+    }
+}
 impl SignUp {
     /// Combinator number.
     pub const ID: u32 = 0xaac7b717;
@@ -76,7 +95,7 @@ impl crate::Serialize for SignUp {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.no_joined_notifications { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.no_joined_notifications { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.phone_number.serialize(out);
         self.phone_code_hash.serialize(out);
@@ -95,13 +114,13 @@ impl crate::Deserialize for SignUp {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let no_joined_notifications = flags & (1u32 << 0) != 0;
         let phone_number = <crate::ByteString>::deserialize_depth(input, depth)?;
         let phone_code_hash = <crate::ByteString>::deserialize_depth(input, depth)?;
         let first_name = <crate::ByteString>::deserialize_depth(input, depth)?;
         let last_name = <crate::ByteString>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, no_joined_notifications, phone_number, phone_code_hash, first_name, last_name })
+        Ok(Self { no_joined_notifications, phone_number, phone_code_hash, first_name, last_name })
     }
 }
 impl crate::Function for SignUp {
@@ -109,10 +128,8 @@ impl crate::Function for SignUp {
     const ID: u32 = 0xaac7b717;
 }
 /// `auth.signIn` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SignIn {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `phone_number`.
     pub phone_number: crate::ByteString,
     /// Field `phone_code_hash`.
@@ -121,6 +138,16 @@ pub struct SignIn {
     pub phone_code: Option<crate::ByteString>,
     /// Field `email_verification`.
     pub email_verification: Option<crate::generated::types::EmailVerification>,
+}
+impl std::fmt::Debug for SignIn {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SignIn")
+            .field("phone_number", &self.phone_number)
+            .field("phone_code_hash", &format_args!("<redacted>"))
+            .field("phone_code", &format_args!("<redacted>"))
+            .field("email_verification", &self.email_verification)
+            .finish()
+    }
 }
 impl SignIn {
     /// Combinator number.
@@ -132,7 +159,7 @@ impl crate::Serialize for SignIn {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.phone_code.is_some() { 1u32 << 0 } else { 0 } | if self.email_verification.is_some() { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.phone_code.is_some() { 1u32 << 0 } else { 0 } | if self.email_verification.is_some() { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.phone_number.serialize(out);
         self.phone_code_hash.serialize(out);
@@ -155,12 +182,12 @@ impl crate::Deserialize for SignIn {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let phone_number = <crate::ByteString>::deserialize_depth(input, depth)?;
         let phone_code_hash = <crate::ByteString>::deserialize_depth(input, depth)?;
         let phone_code = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let email_verification = if flags & (1u32 << 1) != 0 { Some(<crate::generated::types::EmailVerification>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, phone_number, phone_code_hash, phone_code, email_verification })
+        Ok(Self { phone_number, phone_code_hash, phone_code, email_verification })
     }
 }
 impl crate::Function for SignIn {
@@ -168,8 +195,14 @@ impl crate::Function for SignIn {
     const ID: u32 = 0x8d52a951;
 }
 /// `auth.logOut` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct LogOut {
+}
+impl std::fmt::Debug for LogOut {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("LogOut")
+            .finish()
+    }
 }
 impl LogOut {
     /// Combinator number.
@@ -201,8 +234,14 @@ impl crate::Function for LogOut {
     const ID: u32 = 0x3e72ba19;
 }
 /// `auth.resetAuthorizations` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ResetAuthorizations {
+}
+impl std::fmt::Debug for ResetAuthorizations {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ResetAuthorizations")
+            .finish()
+    }
 }
 impl ResetAuthorizations {
     /// Combinator number.
@@ -234,10 +273,17 @@ impl crate::Function for ResetAuthorizations {
     const ID: u32 = 0x9fab0d1a;
 }
 /// `auth.exportAuthorization` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ExportAuthorization {
     /// Field `dc_id`.
     pub dc_id: i32,
+}
+impl std::fmt::Debug for ExportAuthorization {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ExportAuthorization")
+            .field("dc_id", &self.dc_id)
+            .finish()
+    }
 }
 impl ExportAuthorization {
     /// Combinator number.
@@ -271,12 +317,20 @@ impl crate::Function for ExportAuthorization {
     const ID: u32 = 0xe5bfffcd;
 }
 /// `auth.importAuthorization` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ImportAuthorization {
     /// Field `id`.
     pub id: i64,
     /// Field `bytes`.
     pub bytes: crate::Bytes,
+}
+impl std::fmt::Debug for ImportAuthorization {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ImportAuthorization")
+            .field("id", &self.id)
+            .field("bytes", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl ImportAuthorization {
     /// Combinator number.
@@ -312,7 +366,7 @@ impl crate::Function for ImportAuthorization {
     const ID: u32 = 0xa57a7dad;
 }
 /// `auth.bindTempAuthKey` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct BindTempAuthKey {
     /// Field `perm_auth_key_id`.
     pub perm_auth_key_id: i64,
@@ -322,6 +376,16 @@ pub struct BindTempAuthKey {
     pub expires_at: i32,
     /// Field `encrypted_message`.
     pub encrypted_message: crate::Bytes,
+}
+impl std::fmt::Debug for BindTempAuthKey {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("BindTempAuthKey")
+            .field("perm_auth_key_id", &format_args!("<redacted>"))
+            .field("nonce", &self.nonce)
+            .field("expires_at", &self.expires_at)
+            .field("encrypted_message", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl BindTempAuthKey {
     /// Combinator number.
@@ -361,7 +425,7 @@ impl crate::Function for BindTempAuthKey {
     const ID: u32 = 0xcdd42a05;
 }
 /// `auth.importBotAuthorization` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ImportBotAuthorization {
     /// Field `flags`.
     pub flags: i32,
@@ -371,6 +435,16 @@ pub struct ImportBotAuthorization {
     pub api_hash: crate::ByteString,
     /// Field `bot_auth_token`.
     pub bot_auth_token: crate::ByteString,
+}
+impl std::fmt::Debug for ImportBotAuthorization {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ImportBotAuthorization")
+            .field("flags", &self.flags)
+            .field("api_id", &self.api_id)
+            .field("api_hash", &format_args!("<redacted>"))
+            .field("bot_auth_token", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl ImportBotAuthorization {
     /// Combinator number.
@@ -410,10 +484,17 @@ impl crate::Function for ImportBotAuthorization {
     const ID: u32 = 0x67a3ff2c;
 }
 /// `auth.checkPassword` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct CheckPassword {
     /// Field `password`.
     pub password: crate::generated::types::InputCheckPasswordSRP,
+}
+impl std::fmt::Debug for CheckPassword {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CheckPassword")
+            .field("password", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl CheckPassword {
     /// Combinator number.
@@ -447,8 +528,14 @@ impl crate::Function for CheckPassword {
     const ID: u32 = 0xd18b4d16;
 }
 /// `auth.requestPasswordRecovery` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct RequestPasswordRecovery {
+}
+impl std::fmt::Debug for RequestPasswordRecovery {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RequestPasswordRecovery")
+            .finish()
+    }
 }
 impl RequestPasswordRecovery {
     /// Combinator number.
@@ -480,14 +567,20 @@ impl crate::Function for RequestPasswordRecovery {
     const ID: u32 = 0xd897bc66;
 }
 /// `auth.recoverPassword` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct RecoverPassword {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `code`.
     pub code: crate::ByteString,
     /// Field `new_settings`.
     pub new_settings: Option<crate::generated::types::account::PasswordInputSettings>,
+}
+impl std::fmt::Debug for RecoverPassword {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RecoverPassword")
+            .field("code", &format_args!("<redacted>"))
+            .field("new_settings", &self.new_settings)
+            .finish()
+    }
 }
 impl RecoverPassword {
     /// Combinator number.
@@ -499,7 +592,7 @@ impl crate::Serialize for RecoverPassword {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.new_settings.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.new_settings.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.code.serialize(out);
         if let Some(v) = &self.new_settings {
@@ -518,10 +611,10 @@ impl crate::Deserialize for RecoverPassword {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let code = <crate::ByteString>::deserialize_depth(input, depth)?;
         let new_settings = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::account::PasswordInputSettings>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, code, new_settings })
+        Ok(Self { code, new_settings })
     }
 }
 impl crate::Function for RecoverPassword {
@@ -529,16 +622,23 @@ impl crate::Function for RecoverPassword {
     const ID: u32 = 0x37096c70;
 }
 /// `auth.resendCode` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ResendCode {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `phone_number`.
     pub phone_number: crate::ByteString,
     /// Field `phone_code_hash`.
     pub phone_code_hash: crate::ByteString,
     /// Field `reason`.
     pub reason: Option<crate::ByteString>,
+}
+impl std::fmt::Debug for ResendCode {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ResendCode")
+            .field("phone_number", &self.phone_number)
+            .field("phone_code_hash", &format_args!("<redacted>"))
+            .field("reason", &self.reason)
+            .finish()
+    }
 }
 impl ResendCode {
     /// Combinator number.
@@ -550,7 +650,7 @@ impl crate::Serialize for ResendCode {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.reason.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.reason.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.phone_number.serialize(out);
         self.phone_code_hash.serialize(out);
@@ -570,11 +670,11 @@ impl crate::Deserialize for ResendCode {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let phone_number = <crate::ByteString>::deserialize_depth(input, depth)?;
         let phone_code_hash = <crate::ByteString>::deserialize_depth(input, depth)?;
         let reason = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, phone_number, phone_code_hash, reason })
+        Ok(Self { phone_number, phone_code_hash, reason })
     }
 }
 impl crate::Function for ResendCode {
@@ -582,12 +682,20 @@ impl crate::Function for ResendCode {
     const ID: u32 = 0xcae47523;
 }
 /// `auth.cancelCode` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct CancelCode {
     /// Field `phone_number`.
     pub phone_number: crate::ByteString,
     /// Field `phone_code_hash`.
     pub phone_code_hash: crate::ByteString,
+}
+impl std::fmt::Debug for CancelCode {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CancelCode")
+            .field("phone_number", &self.phone_number)
+            .field("phone_code_hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl CancelCode {
     /// Combinator number.
@@ -623,10 +731,17 @@ impl crate::Function for CancelCode {
     const ID: u32 = 0x1f040578;
 }
 /// `auth.dropTempAuthKeys` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct DropTempAuthKeys {
     /// Field `except_auth_keys`.
     pub except_auth_keys: Vec<i64>,
+}
+impl std::fmt::Debug for DropTempAuthKeys {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DropTempAuthKeys")
+            .field("except_auth_keys", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl DropTempAuthKeys {
     /// Combinator number.
@@ -660,7 +775,7 @@ impl crate::Function for DropTempAuthKeys {
     const ID: u32 = 0x8e48a188;
 }
 /// `auth.exportLoginToken` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ExportLoginToken {
     /// Field `api_id`.
     pub api_id: i32,
@@ -668,6 +783,15 @@ pub struct ExportLoginToken {
     pub api_hash: crate::ByteString,
     /// Field `except_ids`.
     pub except_ids: Vec<i64>,
+}
+impl std::fmt::Debug for ExportLoginToken {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ExportLoginToken")
+            .field("api_id", &self.api_id)
+            .field("api_hash", &format_args!("<redacted>"))
+            .field("except_ids", &self.except_ids)
+            .finish()
+    }
 }
 impl ExportLoginToken {
     /// Combinator number.
@@ -705,10 +829,17 @@ impl crate::Function for ExportLoginToken {
     const ID: u32 = 0xb7e085fe;
 }
 /// `auth.importLoginToken` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ImportLoginToken {
     /// Field `token`.
     pub token: crate::Bytes,
+}
+impl std::fmt::Debug for ImportLoginToken {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ImportLoginToken")
+            .field("token", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl ImportLoginToken {
     /// Combinator number.
@@ -742,10 +873,17 @@ impl crate::Function for ImportLoginToken {
     const ID: u32 = 0x95ac5ce4;
 }
 /// `auth.acceptLoginToken` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct AcceptLoginToken {
     /// Field `token`.
     pub token: crate::Bytes,
+}
+impl std::fmt::Debug for AcceptLoginToken {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AcceptLoginToken")
+            .field("token", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl AcceptLoginToken {
     /// Combinator number.
@@ -779,10 +917,17 @@ impl crate::Function for AcceptLoginToken {
     const ID: u32 = 0xe894ad4d;
 }
 /// `auth.checkRecoveryPassword` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct CheckRecoveryPassword {
     /// Field `code`.
     pub code: crate::ByteString,
+}
+impl std::fmt::Debug for CheckRecoveryPassword {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CheckRecoveryPassword")
+            .field("code", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl CheckRecoveryPassword {
     /// Combinator number.
@@ -816,7 +961,7 @@ impl crate::Function for CheckRecoveryPassword {
     const ID: u32 = 0x0d36bf79;
 }
 /// `auth.importWebTokenAuthorization` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ImportWebTokenAuthorization {
     /// Field `api_id`.
     pub api_id: i32,
@@ -824,6 +969,15 @@ pub struct ImportWebTokenAuthorization {
     pub api_hash: crate::ByteString,
     /// Field `web_auth_token`.
     pub web_auth_token: crate::ByteString,
+}
+impl std::fmt::Debug for ImportWebTokenAuthorization {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ImportWebTokenAuthorization")
+            .field("api_id", &self.api_id)
+            .field("api_hash", &format_args!("<redacted>"))
+            .field("web_auth_token", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl ImportWebTokenAuthorization {
     /// Combinator number.
@@ -861,10 +1015,8 @@ impl crate::Function for ImportWebTokenAuthorization {
     const ID: u32 = 0x2db873a9;
 }
 /// `auth.requestFirebaseSms` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct RequestFirebaseSms {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `phone_number`.
     pub phone_number: crate::ByteString,
     /// Field `phone_code_hash`.
@@ -876,6 +1028,17 @@ pub struct RequestFirebaseSms {
     /// Field `ios_push_secret`.
     pub ios_push_secret: Option<crate::ByteString>,
 }
+impl std::fmt::Debug for RequestFirebaseSms {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RequestFirebaseSms")
+            .field("phone_number", &self.phone_number)
+            .field("phone_code_hash", &format_args!("<redacted>"))
+            .field("safety_net_token", &format_args!("<redacted>"))
+            .field("play_integrity_token", &format_args!("<redacted>"))
+            .field("ios_push_secret", &format_args!("<redacted>"))
+            .finish()
+    }
+}
 impl RequestFirebaseSms {
     /// Combinator number.
     pub const ID: u32 = 0x8e39261e;
@@ -886,7 +1049,7 @@ impl crate::Serialize for RequestFirebaseSms {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000007) | if self.safety_net_token.is_some() { 1u32 << 0 } else { 0 } | if self.play_integrity_token.is_some() { 1u32 << 2 } else { 0 } | if self.ios_push_secret.is_some() { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.safety_net_token.is_some() { 1u32 << 0 } else { 0 } | if self.play_integrity_token.is_some() { 1u32 << 2 } else { 0 } | if self.ios_push_secret.is_some() { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.phone_number.serialize(out);
         self.phone_code_hash.serialize(out);
@@ -912,13 +1075,13 @@ impl crate::Deserialize for RequestFirebaseSms {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000007 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000007)); }
         let phone_number = <crate::ByteString>::deserialize_depth(input, depth)?;
         let phone_code_hash = <crate::ByteString>::deserialize_depth(input, depth)?;
         let safety_net_token = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let play_integrity_token = if flags & (1u32 << 2) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let ios_push_secret = if flags & (1u32 << 1) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, phone_number, phone_code_hash, safety_net_token, play_integrity_token, ios_push_secret })
+        Ok(Self { phone_number, phone_code_hash, safety_net_token, play_integrity_token, ios_push_secret })
     }
 }
 impl crate::Function for RequestFirebaseSms {
@@ -926,12 +1089,20 @@ impl crate::Function for RequestFirebaseSms {
     const ID: u32 = 0x8e39261e;
 }
 /// `auth.resetLoginEmail` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ResetLoginEmail {
     /// Field `phone_number`.
     pub phone_number: crate::ByteString,
     /// Field `phone_code_hash`.
     pub phone_code_hash: crate::ByteString,
+}
+impl std::fmt::Debug for ResetLoginEmail {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ResetLoginEmail")
+            .field("phone_number", &self.phone_number)
+            .field("phone_code_hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl ResetLoginEmail {
     /// Combinator number.
@@ -967,7 +1138,7 @@ impl crate::Function for ResetLoginEmail {
     const ID: u32 = 0x7e960193;
 }
 /// `auth.reportMissingCode` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ReportMissingCode {
     /// Field `phone_number`.
     pub phone_number: crate::ByteString,
@@ -975,6 +1146,15 @@ pub struct ReportMissingCode {
     pub phone_code_hash: crate::ByteString,
     /// Field `mnc`.
     pub mnc: crate::ByteString,
+}
+impl std::fmt::Debug for ReportMissingCode {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReportMissingCode")
+            .field("phone_number", &self.phone_number)
+            .field("phone_code_hash", &format_args!("<redacted>"))
+            .field("mnc", &self.mnc)
+            .finish()
+    }
 }
 impl ReportMissingCode {
     /// Combinator number.
@@ -1012,7 +1192,7 @@ impl crate::Function for ReportMissingCode {
     const ID: u32 = 0xcb9deff6;
 }
 /// `auth.checkPaidAuth` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct CheckPaidAuth {
     /// Field `phone_number`.
     pub phone_number: crate::ByteString,
@@ -1020,6 +1200,15 @@ pub struct CheckPaidAuth {
     pub phone_code_hash: crate::ByteString,
     /// Field `form_id`.
     pub form_id: i64,
+}
+impl std::fmt::Debug for CheckPaidAuth {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CheckPaidAuth")
+            .field("phone_number", &self.phone_number)
+            .field("phone_code_hash", &format_args!("<redacted>"))
+            .field("form_id", &self.form_id)
+            .finish()
+    }
 }
 impl CheckPaidAuth {
     /// Combinator number.
@@ -1057,12 +1246,20 @@ impl crate::Function for CheckPaidAuth {
     const ID: u32 = 0x56e59f9c;
 }
 /// `auth.initPasskeyLogin` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct InitPasskeyLogin {
     /// Field `api_id`.
     pub api_id: i32,
     /// Field `api_hash`.
     pub api_hash: crate::ByteString,
+}
+impl std::fmt::Debug for InitPasskeyLogin {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InitPasskeyLogin")
+            .field("api_id", &self.api_id)
+            .field("api_hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl InitPasskeyLogin {
     /// Combinator number.
@@ -1097,17 +1294,37 @@ impl crate::Function for InitPasskeyLogin {
     type Response = crate::generated::types::auth::PasskeyLoginOptions;
     const ID: u32 = 0x518ad0b7;
 }
+/// Fields sharing bit 0 of `flags` in `auth.finishPasskeyLogin`; presence of the group is the bit.
+#[derive(Clone, PartialEq)]
+pub struct FinishPasskeyLoginFlags0 {
+    /// Field `from_dc_id`.
+    pub from_dc_id: i32,
+    /// Field `from_auth_key_id`.
+    pub from_auth_key_id: i64,
+}
+impl std::fmt::Debug for FinishPasskeyLoginFlags0 {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("FinishPasskeyLoginFlags0")
+            .field("from_dc_id", &self.from_dc_id)
+            .field("from_auth_key_id", &format_args!("<redacted>"))
+            .finish()
+    }
+}
 /// `auth.finishPasskeyLogin` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct FinishPasskeyLogin {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `credential`.
     pub credential: crate::generated::types::InputPasskeyCredential,
-    /// Field `from_dc_id`.
-    pub from_dc_id: Option<i32>,
-    /// Field `from_auth_key_id`.
-    pub from_auth_key_id: Option<i64>,
+    /// Shared-bit group for bit 0 of `flags`.
+    pub flags_bit0: Option<FinishPasskeyLoginFlags0>,
+}
+impl std::fmt::Debug for FinishPasskeyLogin {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("FinishPasskeyLogin")
+            .field("credential", &self.credential)
+            .field("flags_bit0", &self.flags_bit0)
+            .finish()
+    }
 }
 impl FinishPasskeyLogin {
     /// Combinator number.
@@ -1119,14 +1336,14 @@ impl crate::Serialize for FinishPasskeyLogin {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.from_dc_id.is_some() { 1u32 << 0 } else { 0 } | if self.from_auth_key_id.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.flags_bit0.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.credential.serialize(out);
-        if let Some(v) = &self.from_dc_id {
-            v.serialize(out);
+        if let Some(g) = &self.flags_bit0 {
+            g.from_dc_id.serialize(out);
         }
-        if let Some(v) = &self.from_auth_key_id {
-            v.serialize(out);
+        if let Some(g) = &self.flags_bit0 {
+            g.from_auth_key_id.serialize(out);
         }
     }
 }
@@ -1141,11 +1358,11 @@ impl crate::Deserialize for FinishPasskeyLogin {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let credential = <crate::generated::types::InputPasskeyCredential>::deserialize_depth(input, depth)?;
         let from_dc_id = if flags & (1u32 << 0) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
         let from_auth_key_id = if flags & (1u32 << 0) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, credential, from_dc_id, from_auth_key_id })
+        Ok(Self { credential, flags_bit0: match (from_dc_id, from_auth_key_id) { (Some(from_dc_id), Some(from_auth_key_id)) => Some(FinishPasskeyLoginFlags0 { from_dc_id, from_auth_key_id }), _ => None } })
     }
 }
 impl crate::Function for FinishPasskeyLogin {

@@ -2,18 +2,26 @@
 use crate::{Deserialize as _, Serialize as _};
 
 /// `invokeAfterMsg` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct InvokeAfterMsg {
+#[derive(Clone, PartialEq)]
+pub struct InvokeAfterMsg<X> {
     /// Field `msg_id`.
     pub msg_id: i64,
     /// Field `query`.
-    pub query: crate::RawObject,
+    pub query: X,
 }
-impl InvokeAfterMsg {
+impl<X: std::fmt::Debug> std::fmt::Debug for InvokeAfterMsg<X> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InvokeAfterMsg")
+            .field("msg_id", &self.msg_id)
+            .field("query", &self.query)
+            .finish()
+    }
+}
+impl<X> InvokeAfterMsg<X> {
     /// Combinator number.
     pub const ID: u32 = 0xcb9f372d;
 }
-impl crate::Serialize for InvokeAfterMsg {
+impl<X: crate::Function> crate::Serialize for InvokeAfterMsg<X> {
     fn serialize(&self, out: &mut crate::BytesMut) {
         out.extend_from_slice(&Self::ID.to_le_bytes());
         self.serialize_bare(out);
@@ -23,7 +31,7 @@ impl crate::Serialize for InvokeAfterMsg {
         self.query.serialize(out);
     }
 }
-impl crate::Deserialize for InvokeAfterMsg {
+impl<X: crate::Function + crate::Deserialize> crate::Deserialize for InvokeAfterMsg<X> {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let id = crate::read_id(input)?;
         if id != Self::ID {
@@ -34,27 +42,35 @@ impl crate::Deserialize for InvokeAfterMsg {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let msg_id = <i64>::deserialize_depth(input, depth)?;
-        let query = <crate::RawObject>::deserialize_depth(input, depth)?;
+        let query = <X>::deserialize_depth(input, depth)?;
         Ok(Self { msg_id, query })
     }
 }
-impl crate::Function for InvokeAfterMsg {
-    type Response = crate::RawObject;
+impl<X: crate::Function> crate::Function for InvokeAfterMsg<X> {
+    type Response = <X as crate::Function>::Response;
     const ID: u32 = 0xcb9f372d;
 }
 /// `invokeAfterMsgs` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct InvokeAfterMsgs {
+#[derive(Clone, PartialEq)]
+pub struct InvokeAfterMsgs<X> {
     /// Field `msg_ids`.
     pub msg_ids: Vec<i64>,
     /// Field `query`.
-    pub query: crate::RawObject,
+    pub query: X,
 }
-impl InvokeAfterMsgs {
+impl<X: std::fmt::Debug> std::fmt::Debug for InvokeAfterMsgs<X> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InvokeAfterMsgs")
+            .field("msg_ids", &self.msg_ids)
+            .field("query", &self.query)
+            .finish()
+    }
+}
+impl<X> InvokeAfterMsgs<X> {
     /// Combinator number.
     pub const ID: u32 = 0x3dc4b4f0;
 }
-impl crate::Serialize for InvokeAfterMsgs {
+impl<X: crate::Function> crate::Serialize for InvokeAfterMsgs<X> {
     fn serialize(&self, out: &mut crate::BytesMut) {
         out.extend_from_slice(&Self::ID.to_le_bytes());
         self.serialize_bare(out);
@@ -64,7 +80,7 @@ impl crate::Serialize for InvokeAfterMsgs {
         self.query.serialize(out);
     }
 }
-impl crate::Deserialize for InvokeAfterMsgs {
+impl<X: crate::Function + crate::Deserialize> crate::Deserialize for InvokeAfterMsgs<X> {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let id = crate::read_id(input)?;
         if id != Self::ID {
@@ -75,19 +91,17 @@ impl crate::Deserialize for InvokeAfterMsgs {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let msg_ids = <Vec<i64>>::deserialize_depth(input, depth)?;
-        let query = <crate::RawObject>::deserialize_depth(input, depth)?;
+        let query = <X>::deserialize_depth(input, depth)?;
         Ok(Self { msg_ids, query })
     }
 }
-impl crate::Function for InvokeAfterMsgs {
-    type Response = crate::RawObject;
+impl<X: crate::Function> crate::Function for InvokeAfterMsgs<X> {
+    type Response = <X as crate::Function>::Response;
     const ID: u32 = 0x3dc4b4f0;
 }
 /// `initConnection` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct InitConnection {
-    /// Field `flags`.
-    pub flags: u32,
+#[derive(Clone, PartialEq)]
+pub struct InitConnection<X> {
     /// Field `api_id`.
     pub api_id: i32,
     /// Field `device_model`.
@@ -107,19 +121,35 @@ pub struct InitConnection {
     /// Field `params`.
     pub params: Option<crate::generated::types::JSONValue>,
     /// Field `query`.
-    pub query: crate::RawObject,
+    pub query: X,
 }
-impl InitConnection {
+impl<X: std::fmt::Debug> std::fmt::Debug for InitConnection<X> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InitConnection")
+            .field("api_id", &self.api_id)
+            .field("device_model", &self.device_model)
+            .field("system_version", &self.system_version)
+            .field("app_version", &self.app_version)
+            .field("system_lang_code", &format_args!("<redacted>"))
+            .field("lang_pack", &self.lang_pack)
+            .field("lang_code", &format_args!("<redacted>"))
+            .field("proxy", &self.proxy)
+            .field("params", &self.params)
+            .field("query", &self.query)
+            .finish()
+    }
+}
+impl<X> InitConnection<X> {
     /// Combinator number.
     pub const ID: u32 = 0xc1cd5ea9;
 }
-impl crate::Serialize for InitConnection {
+impl<X: crate::Function> crate::Serialize for InitConnection<X> {
     fn serialize(&self, out: &mut crate::BytesMut) {
         out.extend_from_slice(&Self::ID.to_le_bytes());
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.proxy.is_some() { 1u32 << 0 } else { 0 } | if self.params.is_some() { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.proxy.is_some() { 1u32 << 0 } else { 0 } | if self.params.is_some() { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.api_id.serialize(out);
         self.device_model.serialize(out);
@@ -137,7 +167,7 @@ impl crate::Serialize for InitConnection {
         self.query.serialize(out);
     }
 }
-impl crate::Deserialize for InitConnection {
+impl<X: crate::Function + crate::Deserialize> crate::Deserialize for InitConnection<X> {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let id = crate::read_id(input)?;
         if id != Self::ID {
@@ -148,7 +178,7 @@ impl crate::Deserialize for InitConnection {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let api_id = <i32>::deserialize_depth(input, depth)?;
         let device_model = <crate::ByteString>::deserialize_depth(input, depth)?;
         let system_version = <crate::ByteString>::deserialize_depth(input, depth)?;
@@ -158,27 +188,35 @@ impl crate::Deserialize for InitConnection {
         let lang_code = <crate::ByteString>::deserialize_depth(input, depth)?;
         let proxy = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::InputClientProxy>::deserialize_depth(input, depth)?) } else { None };
         let params = if flags & (1u32 << 1) != 0 { Some(<crate::generated::types::JSONValue>::deserialize_depth(input, depth)?) } else { None };
-        let query = <crate::RawObject>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, api_id, device_model, system_version, app_version, system_lang_code, lang_pack, lang_code, proxy, params, query })
+        let query = <X>::deserialize_depth(input, depth)?;
+        Ok(Self { api_id, device_model, system_version, app_version, system_lang_code, lang_pack, lang_code, proxy, params, query })
     }
 }
-impl crate::Function for InitConnection {
-    type Response = crate::RawObject;
+impl<X: crate::Function> crate::Function for InitConnection<X> {
+    type Response = <X as crate::Function>::Response;
     const ID: u32 = 0xc1cd5ea9;
 }
 /// `invokeWithLayer` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct InvokeWithLayer {
+#[derive(Clone, PartialEq)]
+pub struct InvokeWithLayer<X> {
     /// Field `layer`.
     pub layer: i32,
     /// Field `query`.
-    pub query: crate::RawObject,
+    pub query: X,
 }
-impl InvokeWithLayer {
+impl<X: std::fmt::Debug> std::fmt::Debug for InvokeWithLayer<X> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InvokeWithLayer")
+            .field("layer", &self.layer)
+            .field("query", &self.query)
+            .finish()
+    }
+}
+impl<X> InvokeWithLayer<X> {
     /// Combinator number.
     pub const ID: u32 = 0xda9b0d0d;
 }
-impl crate::Serialize for InvokeWithLayer {
+impl<X: crate::Function> crate::Serialize for InvokeWithLayer<X> {
     fn serialize(&self, out: &mut crate::BytesMut) {
         out.extend_from_slice(&Self::ID.to_le_bytes());
         self.serialize_bare(out);
@@ -188,7 +226,7 @@ impl crate::Serialize for InvokeWithLayer {
         self.query.serialize(out);
     }
 }
-impl crate::Deserialize for InvokeWithLayer {
+impl<X: crate::Function + crate::Deserialize> crate::Deserialize for InvokeWithLayer<X> {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let id = crate::read_id(input)?;
         if id != Self::ID {
@@ -199,25 +237,32 @@ impl crate::Deserialize for InvokeWithLayer {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let layer = <i32>::deserialize_depth(input, depth)?;
-        let query = <crate::RawObject>::deserialize_depth(input, depth)?;
+        let query = <X>::deserialize_depth(input, depth)?;
         Ok(Self { layer, query })
     }
 }
-impl crate::Function for InvokeWithLayer {
-    type Response = crate::RawObject;
+impl<X: crate::Function> crate::Function for InvokeWithLayer<X> {
+    type Response = <X as crate::Function>::Response;
     const ID: u32 = 0xda9b0d0d;
 }
 /// `invokeWithoutUpdates` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct InvokeWithoutUpdates {
+#[derive(Clone, PartialEq)]
+pub struct InvokeWithoutUpdates<X> {
     /// Field `query`.
-    pub query: crate::RawObject,
+    pub query: X,
 }
-impl InvokeWithoutUpdates {
+impl<X: std::fmt::Debug> std::fmt::Debug for InvokeWithoutUpdates<X> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InvokeWithoutUpdates")
+            .field("query", &self.query)
+            .finish()
+    }
+}
+impl<X> InvokeWithoutUpdates<X> {
     /// Combinator number.
     pub const ID: u32 = 0xbf9459b7;
 }
-impl crate::Serialize for InvokeWithoutUpdates {
+impl<X: crate::Function> crate::Serialize for InvokeWithoutUpdates<X> {
     fn serialize(&self, out: &mut crate::BytesMut) {
         out.extend_from_slice(&Self::ID.to_le_bytes());
         self.serialize_bare(out);
@@ -226,7 +271,7 @@ impl crate::Serialize for InvokeWithoutUpdates {
         self.query.serialize(out);
     }
 }
-impl crate::Deserialize for InvokeWithoutUpdates {
+impl<X: crate::Function + crate::Deserialize> crate::Deserialize for InvokeWithoutUpdates<X> {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let id = crate::read_id(input)?;
         if id != Self::ID {
@@ -236,27 +281,35 @@ impl crate::Deserialize for InvokeWithoutUpdates {
     }
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
-        let query = <crate::RawObject>::deserialize_depth(input, depth)?;
+        let query = <X>::deserialize_depth(input, depth)?;
         Ok(Self { query })
     }
 }
-impl crate::Function for InvokeWithoutUpdates {
-    type Response = crate::RawObject;
+impl<X: crate::Function> crate::Function for InvokeWithoutUpdates<X> {
+    type Response = <X as crate::Function>::Response;
     const ID: u32 = 0xbf9459b7;
 }
 /// `invokeWithMessagesRange` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct InvokeWithMessagesRange {
+#[derive(Clone, PartialEq)]
+pub struct InvokeWithMessagesRange<X> {
     /// Field `range`.
     pub range: crate::generated::types::MessageRange,
     /// Field `query`.
-    pub query: crate::RawObject,
+    pub query: X,
 }
-impl InvokeWithMessagesRange {
+impl<X: std::fmt::Debug> std::fmt::Debug for InvokeWithMessagesRange<X> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InvokeWithMessagesRange")
+            .field("range", &self.range)
+            .field("query", &self.query)
+            .finish()
+    }
+}
+impl<X> InvokeWithMessagesRange<X> {
     /// Combinator number.
     pub const ID: u32 = 0x365275f2;
 }
-impl crate::Serialize for InvokeWithMessagesRange {
+impl<X: crate::Function> crate::Serialize for InvokeWithMessagesRange<X> {
     fn serialize(&self, out: &mut crate::BytesMut) {
         out.extend_from_slice(&Self::ID.to_le_bytes());
         self.serialize_bare(out);
@@ -266,7 +319,7 @@ impl crate::Serialize for InvokeWithMessagesRange {
         self.query.serialize(out);
     }
 }
-impl crate::Deserialize for InvokeWithMessagesRange {
+impl<X: crate::Function + crate::Deserialize> crate::Deserialize for InvokeWithMessagesRange<X> {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let id = crate::read_id(input)?;
         if id != Self::ID {
@@ -277,27 +330,35 @@ impl crate::Deserialize for InvokeWithMessagesRange {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let range = <crate::generated::types::MessageRange>::deserialize_depth(input, depth)?;
-        let query = <crate::RawObject>::deserialize_depth(input, depth)?;
+        let query = <X>::deserialize_depth(input, depth)?;
         Ok(Self { range, query })
     }
 }
-impl crate::Function for InvokeWithMessagesRange {
-    type Response = crate::RawObject;
+impl<X: crate::Function> crate::Function for InvokeWithMessagesRange<X> {
+    type Response = <X as crate::Function>::Response;
     const ID: u32 = 0x365275f2;
 }
 /// `invokeWithTakeout` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct InvokeWithTakeout {
+#[derive(Clone, PartialEq)]
+pub struct InvokeWithTakeout<X> {
     /// Field `takeout_id`.
     pub takeout_id: i64,
     /// Field `query`.
-    pub query: crate::RawObject,
+    pub query: X,
 }
-impl InvokeWithTakeout {
+impl<X: std::fmt::Debug> std::fmt::Debug for InvokeWithTakeout<X> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InvokeWithTakeout")
+            .field("takeout_id", &self.takeout_id)
+            .field("query", &self.query)
+            .finish()
+    }
+}
+impl<X> InvokeWithTakeout<X> {
     /// Combinator number.
     pub const ID: u32 = 0xaca9fd2e;
 }
-impl crate::Serialize for InvokeWithTakeout {
+impl<X: crate::Function> crate::Serialize for InvokeWithTakeout<X> {
     fn serialize(&self, out: &mut crate::BytesMut) {
         out.extend_from_slice(&Self::ID.to_le_bytes());
         self.serialize_bare(out);
@@ -307,7 +368,7 @@ impl crate::Serialize for InvokeWithTakeout {
         self.query.serialize(out);
     }
 }
-impl crate::Deserialize for InvokeWithTakeout {
+impl<X: crate::Function + crate::Deserialize> crate::Deserialize for InvokeWithTakeout<X> {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let id = crate::read_id(input)?;
         if id != Self::ID {
@@ -318,27 +379,35 @@ impl crate::Deserialize for InvokeWithTakeout {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let takeout_id = <i64>::deserialize_depth(input, depth)?;
-        let query = <crate::RawObject>::deserialize_depth(input, depth)?;
+        let query = <X>::deserialize_depth(input, depth)?;
         Ok(Self { takeout_id, query })
     }
 }
-impl crate::Function for InvokeWithTakeout {
-    type Response = crate::RawObject;
+impl<X: crate::Function> crate::Function for InvokeWithTakeout<X> {
+    type Response = <X as crate::Function>::Response;
     const ID: u32 = 0xaca9fd2e;
 }
 /// `invokeWithBusinessConnection` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct InvokeWithBusinessConnection {
+#[derive(Clone, PartialEq)]
+pub struct InvokeWithBusinessConnection<X> {
     /// Field `connection_id`.
     pub connection_id: crate::ByteString,
     /// Field `query`.
-    pub query: crate::RawObject,
+    pub query: X,
 }
-impl InvokeWithBusinessConnection {
+impl<X: std::fmt::Debug> std::fmt::Debug for InvokeWithBusinessConnection<X> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InvokeWithBusinessConnection")
+            .field("connection_id", &self.connection_id)
+            .field("query", &self.query)
+            .finish()
+    }
+}
+impl<X> InvokeWithBusinessConnection<X> {
     /// Combinator number.
     pub const ID: u32 = 0xdd289f8e;
 }
-impl crate::Serialize for InvokeWithBusinessConnection {
+impl<X: crate::Function> crate::Serialize for InvokeWithBusinessConnection<X> {
     fn serialize(&self, out: &mut crate::BytesMut) {
         out.extend_from_slice(&Self::ID.to_le_bytes());
         self.serialize_bare(out);
@@ -348,7 +417,7 @@ impl crate::Serialize for InvokeWithBusinessConnection {
         self.query.serialize(out);
     }
 }
-impl crate::Deserialize for InvokeWithBusinessConnection {
+impl<X: crate::Function + crate::Deserialize> crate::Deserialize for InvokeWithBusinessConnection<X> {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let id = crate::read_id(input)?;
         if id != Self::ID {
@@ -359,29 +428,38 @@ impl crate::Deserialize for InvokeWithBusinessConnection {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let connection_id = <crate::ByteString>::deserialize_depth(input, depth)?;
-        let query = <crate::RawObject>::deserialize_depth(input, depth)?;
+        let query = <X>::deserialize_depth(input, depth)?;
         Ok(Self { connection_id, query })
     }
 }
-impl crate::Function for InvokeWithBusinessConnection {
-    type Response = crate::RawObject;
+impl<X: crate::Function> crate::Function for InvokeWithBusinessConnection<X> {
+    type Response = <X as crate::Function>::Response;
     const ID: u32 = 0xdd289f8e;
 }
 /// `invokeWithGooglePlayIntegrity` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct InvokeWithGooglePlayIntegrity {
+#[derive(Clone, PartialEq)]
+pub struct InvokeWithGooglePlayIntegrity<X> {
     /// Field `nonce`.
     pub nonce: crate::ByteString,
     /// Field `token`.
     pub token: crate::ByteString,
     /// Field `query`.
-    pub query: crate::RawObject,
+    pub query: X,
 }
-impl InvokeWithGooglePlayIntegrity {
+impl<X: std::fmt::Debug> std::fmt::Debug for InvokeWithGooglePlayIntegrity<X> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InvokeWithGooglePlayIntegrity")
+            .field("nonce", &self.nonce)
+            .field("token", &format_args!("<redacted>"))
+            .field("query", &self.query)
+            .finish()
+    }
+}
+impl<X> InvokeWithGooglePlayIntegrity<X> {
     /// Combinator number.
     pub const ID: u32 = 0x1df92984;
 }
-impl crate::Serialize for InvokeWithGooglePlayIntegrity {
+impl<X: crate::Function> crate::Serialize for InvokeWithGooglePlayIntegrity<X> {
     fn serialize(&self, out: &mut crate::BytesMut) {
         out.extend_from_slice(&Self::ID.to_le_bytes());
         self.serialize_bare(out);
@@ -392,7 +470,7 @@ impl crate::Serialize for InvokeWithGooglePlayIntegrity {
         self.query.serialize(out);
     }
 }
-impl crate::Deserialize for InvokeWithGooglePlayIntegrity {
+impl<X: crate::Function + crate::Deserialize> crate::Deserialize for InvokeWithGooglePlayIntegrity<X> {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let id = crate::read_id(input)?;
         if id != Self::ID {
@@ -404,29 +482,38 @@ impl crate::Deserialize for InvokeWithGooglePlayIntegrity {
         let depth = crate::check_depth(depth)?;
         let nonce = <crate::ByteString>::deserialize_depth(input, depth)?;
         let token = <crate::ByteString>::deserialize_depth(input, depth)?;
-        let query = <crate::RawObject>::deserialize_depth(input, depth)?;
+        let query = <X>::deserialize_depth(input, depth)?;
         Ok(Self { nonce, token, query })
     }
 }
-impl crate::Function for InvokeWithGooglePlayIntegrity {
-    type Response = crate::RawObject;
+impl<X: crate::Function> crate::Function for InvokeWithGooglePlayIntegrity<X> {
+    type Response = <X as crate::Function>::Response;
     const ID: u32 = 0x1df92984;
 }
 /// `invokeWithApnsSecret` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct InvokeWithApnsSecret {
+#[derive(Clone, PartialEq)]
+pub struct InvokeWithApnsSecret<X> {
     /// Field `nonce`.
     pub nonce: crate::ByteString,
     /// Field `secret`.
     pub secret: crate::ByteString,
     /// Field `query`.
-    pub query: crate::RawObject,
+    pub query: X,
 }
-impl InvokeWithApnsSecret {
+impl<X: std::fmt::Debug> std::fmt::Debug for InvokeWithApnsSecret<X> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InvokeWithApnsSecret")
+            .field("nonce", &self.nonce)
+            .field("secret", &format_args!("<redacted>"))
+            .field("query", &self.query)
+            .finish()
+    }
+}
+impl<X> InvokeWithApnsSecret<X> {
     /// Combinator number.
     pub const ID: u32 = 0x0dae54f8;
 }
-impl crate::Serialize for InvokeWithApnsSecret {
+impl<X: crate::Function> crate::Serialize for InvokeWithApnsSecret<X> {
     fn serialize(&self, out: &mut crate::BytesMut) {
         out.extend_from_slice(&Self::ID.to_le_bytes());
         self.serialize_bare(out);
@@ -437,7 +524,7 @@ impl crate::Serialize for InvokeWithApnsSecret {
         self.query.serialize(out);
     }
 }
-impl crate::Deserialize for InvokeWithApnsSecret {
+impl<X: crate::Function + crate::Deserialize> crate::Deserialize for InvokeWithApnsSecret<X> {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let id = crate::read_id(input)?;
         if id != Self::ID {
@@ -449,27 +536,35 @@ impl crate::Deserialize for InvokeWithApnsSecret {
         let depth = crate::check_depth(depth)?;
         let nonce = <crate::ByteString>::deserialize_depth(input, depth)?;
         let secret = <crate::ByteString>::deserialize_depth(input, depth)?;
-        let query = <crate::RawObject>::deserialize_depth(input, depth)?;
+        let query = <X>::deserialize_depth(input, depth)?;
         Ok(Self { nonce, secret, query })
     }
 }
-impl crate::Function for InvokeWithApnsSecret {
-    type Response = crate::RawObject;
+impl<X: crate::Function> crate::Function for InvokeWithApnsSecret<X> {
+    type Response = <X as crate::Function>::Response;
     const ID: u32 = 0x0dae54f8;
 }
 /// `invokeWithReCaptcha` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct InvokeWithReCaptcha {
+#[derive(Clone, PartialEq)]
+pub struct InvokeWithReCaptcha<X> {
     /// Field `token`.
     pub token: crate::ByteString,
     /// Field `query`.
-    pub query: crate::RawObject,
+    pub query: X,
 }
-impl InvokeWithReCaptcha {
+impl<X: std::fmt::Debug> std::fmt::Debug for InvokeWithReCaptcha<X> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InvokeWithReCaptcha")
+            .field("token", &format_args!("<redacted>"))
+            .field("query", &self.query)
+            .finish()
+    }
+}
+impl<X> InvokeWithReCaptcha<X> {
     /// Combinator number.
     pub const ID: u32 = 0xadbb0f94;
 }
-impl crate::Serialize for InvokeWithReCaptcha {
+impl<X: crate::Function> crate::Serialize for InvokeWithReCaptcha<X> {
     fn serialize(&self, out: &mut crate::BytesMut) {
         out.extend_from_slice(&Self::ID.to_le_bytes());
         self.serialize_bare(out);
@@ -479,7 +574,7 @@ impl crate::Serialize for InvokeWithReCaptcha {
         self.query.serialize(out);
     }
 }
-impl crate::Deserialize for InvokeWithReCaptcha {
+impl<X: crate::Function + crate::Deserialize> crate::Deserialize for InvokeWithReCaptcha<X> {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let id = crate::read_id(input)?;
         if id != Self::ID {
@@ -490,11 +585,11 @@ impl crate::Deserialize for InvokeWithReCaptcha {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let token = <crate::ByteString>::deserialize_depth(input, depth)?;
-        let query = <crate::RawObject>::deserialize_depth(input, depth)?;
+        let query = <X>::deserialize_depth(input, depth)?;
         Ok(Self { token, query })
     }
 }
-impl crate::Function for InvokeWithReCaptcha {
-    type Response = crate::RawObject;
+impl<X: crate::Function> crate::Function for InvokeWithReCaptcha<X> {
+    type Response = <X as crate::Function>::Response;
     const ID: u32 = 0xadbb0f94;
 }

@@ -2,12 +2,20 @@
 use crate::{Deserialize as _, Serialize as _};
 
 /// `channels.readHistory` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ReadHistory {
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
     /// Field `max_id`.
     pub max_id: i32,
+}
+impl std::fmt::Debug for ReadHistory {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReadHistory")
+            .field("channel", &self.channel)
+            .field("max_id", &self.max_id)
+            .finish()
+    }
 }
 impl ReadHistory {
     /// Combinator number.
@@ -43,12 +51,20 @@ impl crate::Function for ReadHistory {
     const ID: u32 = 0xcc104937;
 }
 /// `channels.deleteMessages` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct DeleteMessages {
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
     /// Field `id`.
     pub id: Vec<i32>,
+}
+impl std::fmt::Debug for DeleteMessages {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DeleteMessages")
+            .field("channel", &self.channel)
+            .field("id", &self.id)
+            .finish()
+    }
 }
 impl DeleteMessages {
     /// Combinator number.
@@ -84,7 +100,7 @@ impl crate::Function for DeleteMessages {
     const ID: u32 = 0x84c1fd4e;
 }
 /// `channels.reportSpam` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ReportSpam {
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
@@ -92,6 +108,15 @@ pub struct ReportSpam {
     pub participant: crate::generated::types::InputPeer,
     /// Field `id`.
     pub id: Vec<i32>,
+}
+impl std::fmt::Debug for ReportSpam {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReportSpam")
+            .field("channel", &self.channel)
+            .field("participant", &self.participant)
+            .field("id", &self.id)
+            .finish()
+    }
 }
 impl ReportSpam {
     /// Combinator number.
@@ -129,12 +154,20 @@ impl crate::Function for ReportSpam {
     const ID: u32 = 0xf44a8315;
 }
 /// `channels.getMessages` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetMessages {
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
     /// Field `id`.
     pub id: Vec<crate::generated::types::InputMessage>,
+}
+impl std::fmt::Debug for GetMessages {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetMessages")
+            .field("channel", &self.channel)
+            .field("id", &self.id)
+            .finish()
+    }
 }
 impl GetMessages {
     /// Combinator number.
@@ -170,7 +203,7 @@ impl crate::Function for GetMessages {
     const ID: u32 = 0xad8c9a23;
 }
 /// `channels.getParticipants` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetParticipants {
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
@@ -182,6 +215,17 @@ pub struct GetParticipants {
     pub limit: i32,
     /// Field `hash`.
     pub hash: i64,
+}
+impl std::fmt::Debug for GetParticipants {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetParticipants")
+            .field("channel", &self.channel)
+            .field("filter", &self.filter)
+            .field("offset", &self.offset)
+            .field("limit", &self.limit)
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetParticipants {
     /// Combinator number.
@@ -223,12 +267,20 @@ impl crate::Function for GetParticipants {
     const ID: u32 = 0x77ced9d0;
 }
 /// `channels.getParticipant` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetParticipant {
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
     /// Field `participant`.
     pub participant: crate::generated::types::InputPeer,
+}
+impl std::fmt::Debug for GetParticipant {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetParticipant")
+            .field("channel", &self.channel)
+            .field("participant", &self.participant)
+            .finish()
+    }
 }
 impl GetParticipant {
     /// Combinator number.
@@ -264,10 +316,17 @@ impl crate::Function for GetParticipant {
     const ID: u32 = 0xa0ab6cc6;
 }
 /// `channels.getChannels` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetChannels {
     /// Field `id`.
     pub id: Vec<crate::generated::types::InputChannel>,
+}
+impl std::fmt::Debug for GetChannels {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetChannels")
+            .field("id", &self.id)
+            .finish()
+    }
 }
 impl GetChannels {
     /// Combinator number.
@@ -301,10 +360,17 @@ impl crate::Function for GetChannels {
     const ID: u32 = 0x0a7f6bbb;
 }
 /// `channels.getFullChannel` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetFullChannel {
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
+}
+impl std::fmt::Debug for GetFullChannel {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetFullChannel")
+            .field("channel", &self.channel)
+            .finish()
+    }
 }
 impl GetFullChannel {
     /// Combinator number.
@@ -337,11 +403,25 @@ impl crate::Function for GetFullChannel {
     type Response = crate::generated::types::messages::ChatFull;
     const ID: u32 = 0x08736a09;
 }
+/// Fields sharing bit 2 of `flags` in `channels.createChannel`; presence of the group is the bit.
+#[derive(Clone, PartialEq)]
+pub struct CreateChannelFlags2 {
+    /// Field `geo_point`.
+    pub geo_point: crate::generated::types::InputGeoPoint,
+    /// Field `address`.
+    pub address: crate::ByteString,
+}
+impl std::fmt::Debug for CreateChannelFlags2 {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CreateChannelFlags2")
+            .field("geo_point", &self.geo_point)
+            .field("address", &self.address)
+            .finish()
+    }
+}
 /// `channels.createChannel` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct CreateChannel {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `broadcast`.
     pub broadcast: bool,
     /// Field `megagroup`.
@@ -354,12 +434,24 @@ pub struct CreateChannel {
     pub title: crate::ByteString,
     /// Field `about`.
     pub about: crate::ByteString,
-    /// Field `geo_point`.
-    pub geo_point: Option<crate::generated::types::InputGeoPoint>,
-    /// Field `address`.
-    pub address: Option<crate::ByteString>,
+    /// Shared-bit group for bit 2 of `flags`.
+    pub flags_bit2: Option<CreateChannelFlags2>,
     /// Field `ttl_period`.
     pub ttl_period: Option<i32>,
+}
+impl std::fmt::Debug for CreateChannel {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CreateChannel")
+            .field("broadcast", &self.broadcast)
+            .field("megagroup", &self.megagroup)
+            .field("for_import", &self.for_import)
+            .field("forum", &self.forum)
+            .field("title", &self.title)
+            .field("about", &self.about)
+            .field("flags_bit2", &self.flags_bit2)
+            .field("ttl_period", &self.ttl_period)
+            .finish()
+    }
 }
 impl CreateChannel {
     /// Combinator number.
@@ -371,15 +463,15 @@ impl crate::Serialize for CreateChannel {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x0000003f) | if self.broadcast { 1u32 << 0 } else { 0 } | if self.megagroup { 1u32 << 1 } else { 0 } | if self.for_import { 1u32 << 3 } else { 0 } | if self.forum { 1u32 << 5 } else { 0 } | if self.geo_point.is_some() { 1u32 << 2 } else { 0 } | if self.address.is_some() { 1u32 << 2 } else { 0 } | if self.ttl_period.is_some() { 1u32 << 4 } else { 0 };
+        let flags_out: u32 = if self.broadcast { 1u32 << 0 } else { 0 } | if self.megagroup { 1u32 << 1 } else { 0 } | if self.for_import { 1u32 << 3 } else { 0 } | if self.forum { 1u32 << 5 } else { 0 } | if self.flags_bit2.is_some() { 1u32 << 2 } else { 0 } | if self.ttl_period.is_some() { 1u32 << 4 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.title.serialize(out);
         self.about.serialize(out);
-        if let Some(v) = &self.geo_point {
-            v.serialize(out);
+        if let Some(g) = &self.flags_bit2 {
+            g.geo_point.serialize(out);
         }
-        if let Some(v) = &self.address {
-            v.serialize(out);
+        if let Some(g) = &self.flags_bit2 {
+            g.address.serialize(out);
         }
         if let Some(v) = &self.ttl_period {
             v.serialize(out);
@@ -397,7 +489,7 @@ impl crate::Deserialize for CreateChannel {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x0000003f != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000003f)); }
         let broadcast = flags & (1u32 << 0) != 0;
         let megagroup = flags & (1u32 << 1) != 0;
         let for_import = flags & (1u32 << 3) != 0;
@@ -407,7 +499,7 @@ impl crate::Deserialize for CreateChannel {
         let geo_point = if flags & (1u32 << 2) != 0 { Some(<crate::generated::types::InputGeoPoint>::deserialize_depth(input, depth)?) } else { None };
         let address = if flags & (1u32 << 2) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let ttl_period = if flags & (1u32 << 4) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, broadcast, megagroup, for_import, forum, title, about, geo_point, address, ttl_period })
+        Ok(Self { broadcast, megagroup, for_import, forum, title, about, flags_bit2: match (geo_point, address) { (Some(geo_point), Some(address)) => Some(CreateChannelFlags2 { geo_point, address }), _ => None }, ttl_period })
     }
 }
 impl crate::Function for CreateChannel {
@@ -415,10 +507,8 @@ impl crate::Function for CreateChannel {
     const ID: u32 = 0x91006707;
 }
 /// `channels.editAdmin` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct EditAdmin {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
     /// Field `user_id`.
@@ -427,6 +517,16 @@ pub struct EditAdmin {
     pub admin_rights: crate::generated::types::ChatAdminRights,
     /// Field `rank`.
     pub rank: Option<crate::ByteString>,
+}
+impl std::fmt::Debug for EditAdmin {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EditAdmin")
+            .field("channel", &self.channel)
+            .field("user_id", &self.user_id)
+            .field("admin_rights", &self.admin_rights)
+            .field("rank", &self.rank)
+            .finish()
+    }
 }
 impl EditAdmin {
     /// Combinator number.
@@ -438,7 +538,7 @@ impl crate::Serialize for EditAdmin {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.rank.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.rank.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.channel.serialize(out);
         self.user_id.serialize(out);
@@ -459,12 +559,12 @@ impl crate::Deserialize for EditAdmin {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let channel = <crate::generated::types::InputChannel>::deserialize_depth(input, depth)?;
         let user_id = <crate::generated::types::InputUser>::deserialize_depth(input, depth)?;
         let admin_rights = <crate::generated::types::ChatAdminRights>::deserialize_depth(input, depth)?;
         let rank = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, channel, user_id, admin_rights, rank })
+        Ok(Self { channel, user_id, admin_rights, rank })
     }
 }
 impl crate::Function for EditAdmin {
@@ -472,12 +572,20 @@ impl crate::Function for EditAdmin {
     const ID: u32 = 0x9a98ad68;
 }
 /// `channels.editTitle` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct EditTitle {
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
     /// Field `title`.
     pub title: crate::ByteString,
+}
+impl std::fmt::Debug for EditTitle {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EditTitle")
+            .field("channel", &self.channel)
+            .field("title", &self.title)
+            .finish()
+    }
 }
 impl EditTitle {
     /// Combinator number.
@@ -513,12 +621,20 @@ impl crate::Function for EditTitle {
     const ID: u32 = 0x566decd0;
 }
 /// `channels.editPhoto` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct EditPhoto {
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
     /// Field `photo`.
     pub photo: crate::generated::types::InputChatPhoto,
+}
+impl std::fmt::Debug for EditPhoto {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EditPhoto")
+            .field("channel", &self.channel)
+            .field("photo", &self.photo)
+            .finish()
+    }
 }
 impl EditPhoto {
     /// Combinator number.
@@ -554,12 +670,20 @@ impl crate::Function for EditPhoto {
     const ID: u32 = 0xf12e57c9;
 }
 /// `channels.checkUsername` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct CheckUsername {
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
     /// Field `username`.
     pub username: crate::ByteString,
+}
+impl std::fmt::Debug for CheckUsername {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CheckUsername")
+            .field("channel", &self.channel)
+            .field("username", &self.username)
+            .finish()
+    }
 }
 impl CheckUsername {
     /// Combinator number.
@@ -595,12 +719,20 @@ impl crate::Function for CheckUsername {
     const ID: u32 = 0x10e6bd2c;
 }
 /// `channels.updateUsername` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct UpdateUsername {
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
     /// Field `username`.
     pub username: crate::ByteString,
+}
+impl std::fmt::Debug for UpdateUsername {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("UpdateUsername")
+            .field("channel", &self.channel)
+            .field("username", &self.username)
+            .finish()
+    }
 }
 impl UpdateUsername {
     /// Combinator number.
@@ -636,10 +768,17 @@ impl crate::Function for UpdateUsername {
     const ID: u32 = 0x3514b3de;
 }
 /// `channels.joinChannel` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct JoinChannel {
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
+}
+impl std::fmt::Debug for JoinChannel {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("JoinChannel")
+            .field("channel", &self.channel)
+            .finish()
+    }
 }
 impl JoinChannel {
     /// Combinator number.
@@ -673,10 +812,17 @@ impl crate::Function for JoinChannel {
     const ID: u32 = 0x24b524c5;
 }
 /// `channels.leaveChannel` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct LeaveChannel {
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
+}
+impl std::fmt::Debug for LeaveChannel {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("LeaveChannel")
+            .field("channel", &self.channel)
+            .finish()
+    }
 }
 impl LeaveChannel {
     /// Combinator number.
@@ -710,12 +856,20 @@ impl crate::Function for LeaveChannel {
     const ID: u32 = 0xf836aa95;
 }
 /// `channels.inviteToChannel` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct InviteToChannel {
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
     /// Field `users`.
     pub users: Vec<crate::generated::types::InputUser>,
+}
+impl std::fmt::Debug for InviteToChannel {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InviteToChannel")
+            .field("channel", &self.channel)
+            .field("users", &self.users)
+            .finish()
+    }
 }
 impl InviteToChannel {
     /// Combinator number.
@@ -751,10 +905,17 @@ impl crate::Function for InviteToChannel {
     const ID: u32 = 0xc9e33d54;
 }
 /// `channels.deleteChannel` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct DeleteChannel {
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
+}
+impl std::fmt::Debug for DeleteChannel {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DeleteChannel")
+            .field("channel", &self.channel)
+            .finish()
+    }
 }
 impl DeleteChannel {
     /// Combinator number.
@@ -788,10 +949,8 @@ impl crate::Function for DeleteChannel {
     const ID: u32 = 0xc0111fe3;
 }
 /// `channels.exportMessageLink` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ExportMessageLink {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `grouped`.
     pub grouped: bool,
     /// Field `thread`.
@@ -800,6 +959,16 @@ pub struct ExportMessageLink {
     pub channel: crate::generated::types::InputChannel,
     /// Field `id`.
     pub id: i32,
+}
+impl std::fmt::Debug for ExportMessageLink {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ExportMessageLink")
+            .field("grouped", &self.grouped)
+            .field("thread", &self.thread)
+            .field("channel", &self.channel)
+            .field("id", &self.id)
+            .finish()
+    }
 }
 impl ExportMessageLink {
     /// Combinator number.
@@ -811,7 +980,7 @@ impl crate::Serialize for ExportMessageLink {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.grouped { 1u32 << 0 } else { 0 } | if self.thread { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.grouped { 1u32 << 0 } else { 0 } | if self.thread { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.channel.serialize(out);
         self.id.serialize(out);
@@ -828,12 +997,12 @@ impl crate::Deserialize for ExportMessageLink {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let grouped = flags & (1u32 << 0) != 0;
         let thread = flags & (1u32 << 1) != 0;
         let channel = <crate::generated::types::InputChannel>::deserialize_depth(input, depth)?;
         let id = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, grouped, thread, channel, id })
+        Ok(Self { grouped, thread, channel, id })
     }
 }
 impl crate::Function for ExportMessageLink {
@@ -841,16 +1010,23 @@ impl crate::Function for ExportMessageLink {
     const ID: u32 = 0xe63fadeb;
 }
 /// `channels.toggleSignatures` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ToggleSignatures {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `signatures_enabled`.
     pub signatures_enabled: bool,
     /// Field `profiles_enabled`.
     pub profiles_enabled: bool,
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
+}
+impl std::fmt::Debug for ToggleSignatures {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ToggleSignatures")
+            .field("signatures_enabled", &self.signatures_enabled)
+            .field("profiles_enabled", &self.profiles_enabled)
+            .field("channel", &self.channel)
+            .finish()
+    }
 }
 impl ToggleSignatures {
     /// Combinator number.
@@ -862,7 +1038,7 @@ impl crate::Serialize for ToggleSignatures {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.signatures_enabled { 1u32 << 0 } else { 0 } | if self.profiles_enabled { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.signatures_enabled { 1u32 << 0 } else { 0 } | if self.profiles_enabled { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.channel.serialize(out);
     }
@@ -878,11 +1054,11 @@ impl crate::Deserialize for ToggleSignatures {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let signatures_enabled = flags & (1u32 << 0) != 0;
         let profiles_enabled = flags & (1u32 << 1) != 0;
         let channel = <crate::generated::types::InputChannel>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, signatures_enabled, profiles_enabled, channel })
+        Ok(Self { signatures_enabled, profiles_enabled, channel })
     }
 }
 impl crate::Function for ToggleSignatures {
@@ -890,16 +1066,23 @@ impl crate::Function for ToggleSignatures {
     const ID: u32 = 0x418d549c;
 }
 /// `channels.getAdminedPublicChannels` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetAdminedPublicChannels {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `by_location`.
     pub by_location: bool,
     /// Field `check_limit`.
     pub check_limit: bool,
     /// Field `for_personal`.
     pub for_personal: bool,
+}
+impl std::fmt::Debug for GetAdminedPublicChannels {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetAdminedPublicChannels")
+            .field("by_location", &self.by_location)
+            .field("check_limit", &self.check_limit)
+            .field("for_personal", &self.for_personal)
+            .finish()
+    }
 }
 impl GetAdminedPublicChannels {
     /// Combinator number.
@@ -911,7 +1094,7 @@ impl crate::Serialize for GetAdminedPublicChannels {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000007) | if self.by_location { 1u32 << 0 } else { 0 } | if self.check_limit { 1u32 << 1 } else { 0 } | if self.for_personal { 1u32 << 2 } else { 0 };
+        let flags_out: u32 = if self.by_location { 1u32 << 0 } else { 0 } | if self.check_limit { 1u32 << 1 } else { 0 } | if self.for_personal { 1u32 << 2 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
     }
 }
@@ -926,11 +1109,11 @@ impl crate::Deserialize for GetAdminedPublicChannels {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000007 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000007)); }
         let by_location = flags & (1u32 << 0) != 0;
         let check_limit = flags & (1u32 << 1) != 0;
         let for_personal = flags & (1u32 << 2) != 0;
-        Ok(Self { flags, by_location, check_limit, for_personal })
+        Ok(Self { by_location, check_limit, for_personal })
     }
 }
 impl crate::Function for GetAdminedPublicChannels {
@@ -938,7 +1121,7 @@ impl crate::Function for GetAdminedPublicChannels {
     const ID: u32 = 0xf8b036af;
 }
 /// `channels.editBanned` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct EditBanned {
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
@@ -946,6 +1129,15 @@ pub struct EditBanned {
     pub participant: crate::generated::types::InputPeer,
     /// Field `banned_rights`.
     pub banned_rights: crate::generated::types::ChatBannedRights,
+}
+impl std::fmt::Debug for EditBanned {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EditBanned")
+            .field("channel", &self.channel)
+            .field("participant", &self.participant)
+            .field("banned_rights", &self.banned_rights)
+            .finish()
+    }
 }
 impl EditBanned {
     /// Combinator number.
@@ -983,10 +1175,8 @@ impl crate::Function for EditBanned {
     const ID: u32 = 0x96e6cd81;
 }
 /// `channels.getAdminLog` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetAdminLog {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
     /// Field `q`.
@@ -1002,6 +1192,19 @@ pub struct GetAdminLog {
     /// Field `limit`.
     pub limit: i32,
 }
+impl std::fmt::Debug for GetAdminLog {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetAdminLog")
+            .field("channel", &self.channel)
+            .field("q", &self.q)
+            .field("events_filter", &self.events_filter)
+            .field("admins", &self.admins)
+            .field("max_id", &self.max_id)
+            .field("min_id", &self.min_id)
+            .field("limit", &self.limit)
+            .finish()
+    }
+}
 impl GetAdminLog {
     /// Combinator number.
     pub const ID: u32 = 0x33ddf480;
@@ -1012,7 +1215,7 @@ impl crate::Serialize for GetAdminLog {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.events_filter.is_some() { 1u32 << 0 } else { 0 } | if self.admins.is_some() { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.events_filter.is_some() { 1u32 << 0 } else { 0 } | if self.admins.is_some() { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.channel.serialize(out);
         self.q.serialize(out);
@@ -1038,7 +1241,7 @@ impl crate::Deserialize for GetAdminLog {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let channel = <crate::generated::types::InputChannel>::deserialize_depth(input, depth)?;
         let q = <crate::ByteString>::deserialize_depth(input, depth)?;
         let events_filter = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::ChannelAdminLogEventsFilter>::deserialize_depth(input, depth)?) } else { None };
@@ -1046,7 +1249,7 @@ impl crate::Deserialize for GetAdminLog {
         let max_id = <i64>::deserialize_depth(input, depth)?;
         let min_id = <i64>::deserialize_depth(input, depth)?;
         let limit = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, channel, q, events_filter, admins, max_id, min_id, limit })
+        Ok(Self { channel, q, events_filter, admins, max_id, min_id, limit })
     }
 }
 impl crate::Function for GetAdminLog {
@@ -1054,12 +1257,20 @@ impl crate::Function for GetAdminLog {
     const ID: u32 = 0x33ddf480;
 }
 /// `channels.setStickers` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SetStickers {
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
     /// Field `stickerset`.
     pub stickerset: crate::generated::types::InputStickerSet,
+}
+impl std::fmt::Debug for SetStickers {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SetStickers")
+            .field("channel", &self.channel)
+            .field("stickerset", &self.stickerset)
+            .finish()
+    }
 }
 impl SetStickers {
     /// Combinator number.
@@ -1095,12 +1306,20 @@ impl crate::Function for SetStickers {
     const ID: u32 = 0xea8ca4f9;
 }
 /// `channels.readMessageContents` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ReadMessageContents {
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
     /// Field `id`.
     pub id: Vec<i32>,
+}
+impl std::fmt::Debug for ReadMessageContents {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReadMessageContents")
+            .field("channel", &self.channel)
+            .field("id", &self.id)
+            .finish()
+    }
 }
 impl ReadMessageContents {
     /// Combinator number.
@@ -1136,16 +1355,23 @@ impl crate::Function for ReadMessageContents {
     const ID: u32 = 0xeab5dc38;
 }
 /// `channels.deleteHistory` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct DeleteHistory {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `for_everyone`.
     pub for_everyone: bool,
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
     /// Field `max_id`.
     pub max_id: i32,
+}
+impl std::fmt::Debug for DeleteHistory {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DeleteHistory")
+            .field("for_everyone", &self.for_everyone)
+            .field("channel", &self.channel)
+            .field("max_id", &self.max_id)
+            .finish()
+    }
 }
 impl DeleteHistory {
     /// Combinator number.
@@ -1157,7 +1383,7 @@ impl crate::Serialize for DeleteHistory {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.for_everyone { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.for_everyone { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.channel.serialize(out);
         self.max_id.serialize(out);
@@ -1174,11 +1400,11 @@ impl crate::Deserialize for DeleteHistory {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let for_everyone = flags & (1u32 << 0) != 0;
         let channel = <crate::generated::types::InputChannel>::deserialize_depth(input, depth)?;
         let max_id = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, for_everyone, channel, max_id })
+        Ok(Self { for_everyone, channel, max_id })
     }
 }
 impl crate::Function for DeleteHistory {
@@ -1186,12 +1412,20 @@ impl crate::Function for DeleteHistory {
     const ID: u32 = 0x9baa9647;
 }
 /// `channels.togglePreHistoryHidden` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct TogglePreHistoryHidden {
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
     /// Field `enabled`.
     pub enabled: crate::generated::types::Bool,
+}
+impl std::fmt::Debug for TogglePreHistoryHidden {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("TogglePreHistoryHidden")
+            .field("channel", &self.channel)
+            .field("enabled", &self.enabled)
+            .finish()
+    }
 }
 impl TogglePreHistoryHidden {
     /// Combinator number.
@@ -1227,10 +1461,17 @@ impl crate::Function for TogglePreHistoryHidden {
     const ID: u32 = 0xeabbb94c;
 }
 /// `channels.getLeftChannels` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetLeftChannels {
     /// Field `offset`.
     pub offset: i32,
+}
+impl std::fmt::Debug for GetLeftChannels {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetLeftChannels")
+            .field("offset", &self.offset)
+            .finish()
+    }
 }
 impl GetLeftChannels {
     /// Combinator number.
@@ -1264,8 +1505,14 @@ impl crate::Function for GetLeftChannels {
     const ID: u32 = 0x8341ecc0;
 }
 /// `channels.getGroupsForDiscussion` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetGroupsForDiscussion {
+}
+impl std::fmt::Debug for GetGroupsForDiscussion {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetGroupsForDiscussion")
+            .finish()
+    }
 }
 impl GetGroupsForDiscussion {
     /// Combinator number.
@@ -1297,12 +1544,20 @@ impl crate::Function for GetGroupsForDiscussion {
     const ID: u32 = 0xf5dad378;
 }
 /// `channels.setDiscussionGroup` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SetDiscussionGroup {
     /// Field `broadcast`.
     pub broadcast: crate::generated::types::InputChannel,
     /// Field `group`.
     pub group: crate::generated::types::InputChannel,
+}
+impl std::fmt::Debug for SetDiscussionGroup {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SetDiscussionGroup")
+            .field("broadcast", &self.broadcast)
+            .field("group", &self.group)
+            .finish()
+    }
 }
 impl SetDiscussionGroup {
     /// Combinator number.
@@ -1338,7 +1593,7 @@ impl crate::Function for SetDiscussionGroup {
     const ID: u32 = 0x40582bb2;
 }
 /// `channels.editLocation` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct EditLocation {
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
@@ -1346,6 +1601,15 @@ pub struct EditLocation {
     pub geo_point: crate::generated::types::InputGeoPoint,
     /// Field `address`.
     pub address: crate::ByteString,
+}
+impl std::fmt::Debug for EditLocation {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EditLocation")
+            .field("channel", &self.channel)
+            .field("geo_point", &self.geo_point)
+            .field("address", &self.address)
+            .finish()
+    }
 }
 impl EditLocation {
     /// Combinator number.
@@ -1383,12 +1647,20 @@ impl crate::Function for EditLocation {
     const ID: u32 = 0x58e63f6d;
 }
 /// `channels.toggleSlowMode` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ToggleSlowMode {
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
     /// Field `seconds`.
     pub seconds: i32,
+}
+impl std::fmt::Debug for ToggleSlowMode {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ToggleSlowMode")
+            .field("channel", &self.channel)
+            .field("seconds", &self.seconds)
+            .finish()
+    }
 }
 impl ToggleSlowMode {
     /// Combinator number.
@@ -1424,8 +1696,14 @@ impl crate::Function for ToggleSlowMode {
     const ID: u32 = 0xedd49ef0;
 }
 /// `channels.getInactiveChannels` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetInactiveChannels {
+}
+impl std::fmt::Debug for GetInactiveChannels {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetInactiveChannels")
+            .finish()
+    }
 }
 impl GetInactiveChannels {
     /// Combinator number.
@@ -1457,10 +1735,17 @@ impl crate::Function for GetInactiveChannels {
     const ID: u32 = 0x11e831ee;
 }
 /// `channels.convertToGigagroup` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ConvertToGigagroup {
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
+}
+impl std::fmt::Debug for ConvertToGigagroup {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ConvertToGigagroup")
+            .field("channel", &self.channel)
+            .finish()
+    }
 }
 impl ConvertToGigagroup {
     /// Combinator number.
@@ -1494,16 +1779,23 @@ impl crate::Function for ConvertToGigagroup {
     const ID: u32 = 0x0b290c69;
 }
 /// `channels.getSendAs` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetSendAs {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `for_paid_reactions`.
     pub for_paid_reactions: bool,
     /// Field `for_live_stories`.
     pub for_live_stories: bool,
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
+}
+impl std::fmt::Debug for GetSendAs {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetSendAs")
+            .field("for_paid_reactions", &self.for_paid_reactions)
+            .field("for_live_stories", &self.for_live_stories)
+            .field("peer", &self.peer)
+            .finish()
+    }
 }
 impl GetSendAs {
     /// Combinator number.
@@ -1515,7 +1807,7 @@ impl crate::Serialize for GetSendAs {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.for_paid_reactions { 1u32 << 0 } else { 0 } | if self.for_live_stories { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.for_paid_reactions { 1u32 << 0 } else { 0 } | if self.for_live_stories { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
     }
@@ -1531,11 +1823,11 @@ impl crate::Deserialize for GetSendAs {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let for_paid_reactions = flags & (1u32 << 0) != 0;
         let for_live_stories = flags & (1u32 << 1) != 0;
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, for_paid_reactions, for_live_stories, peer })
+        Ok(Self { for_paid_reactions, for_live_stories, peer })
     }
 }
 impl crate::Function for GetSendAs {
@@ -1543,12 +1835,20 @@ impl crate::Function for GetSendAs {
     const ID: u32 = 0xe785a43f;
 }
 /// `channels.deleteParticipantHistory` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct DeleteParticipantHistory {
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
     /// Field `participant`.
     pub participant: crate::generated::types::InputPeer,
+}
+impl std::fmt::Debug for DeleteParticipantHistory {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DeleteParticipantHistory")
+            .field("channel", &self.channel)
+            .field("participant", &self.participant)
+            .finish()
+    }
 }
 impl DeleteParticipantHistory {
     /// Combinator number.
@@ -1584,12 +1884,20 @@ impl crate::Function for DeleteParticipantHistory {
     const ID: u32 = 0x367544db;
 }
 /// `channels.toggleJoinToSend` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ToggleJoinToSend {
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
     /// Field `enabled`.
     pub enabled: crate::generated::types::Bool,
+}
+impl std::fmt::Debug for ToggleJoinToSend {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ToggleJoinToSend")
+            .field("channel", &self.channel)
+            .field("enabled", &self.enabled)
+            .finish()
+    }
 }
 impl ToggleJoinToSend {
     /// Combinator number.
@@ -1625,12 +1933,20 @@ impl crate::Function for ToggleJoinToSend {
     const ID: u32 = 0xe4cb9580;
 }
 /// `channels.toggleJoinRequest` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ToggleJoinRequest {
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
     /// Field `enabled`.
     pub enabled: crate::generated::types::Bool,
+}
+impl std::fmt::Debug for ToggleJoinRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ToggleJoinRequest")
+            .field("channel", &self.channel)
+            .field("enabled", &self.enabled)
+            .finish()
+    }
 }
 impl ToggleJoinRequest {
     /// Combinator number.
@@ -1666,12 +1982,20 @@ impl crate::Function for ToggleJoinRequest {
     const ID: u32 = 0x4c2985b6;
 }
 /// `channels.reorderUsernames` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ReorderUsernames {
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
     /// Field `order`.
     pub order: Vec<crate::ByteString>,
+}
+impl std::fmt::Debug for ReorderUsernames {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReorderUsernames")
+            .field("channel", &self.channel)
+            .field("order", &self.order)
+            .finish()
+    }
 }
 impl ReorderUsernames {
     /// Combinator number.
@@ -1707,7 +2031,7 @@ impl crate::Function for ReorderUsernames {
     const ID: u32 = 0xb45ced1d;
 }
 /// `channels.toggleUsername` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ToggleUsername {
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
@@ -1715,6 +2039,15 @@ pub struct ToggleUsername {
     pub username: crate::ByteString,
     /// Field `active`.
     pub active: crate::generated::types::Bool,
+}
+impl std::fmt::Debug for ToggleUsername {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ToggleUsername")
+            .field("channel", &self.channel)
+            .field("username", &self.username)
+            .field("active", &self.active)
+            .finish()
+    }
 }
 impl ToggleUsername {
     /// Combinator number.
@@ -1752,10 +2085,17 @@ impl crate::Function for ToggleUsername {
     const ID: u32 = 0x50f24105;
 }
 /// `channels.deactivateAllUsernames` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct DeactivateAllUsernames {
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
+}
+impl std::fmt::Debug for DeactivateAllUsernames {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DeactivateAllUsernames")
+            .field("channel", &self.channel)
+            .finish()
+    }
 }
 impl DeactivateAllUsernames {
     /// Combinator number.
@@ -1789,7 +2129,7 @@ impl crate::Function for DeactivateAllUsernames {
     const ID: u32 = 0x0a245dd3;
 }
 /// `channels.toggleForum` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ToggleForum {
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
@@ -1797,6 +2137,15 @@ pub struct ToggleForum {
     pub enabled: crate::generated::types::Bool,
     /// Field `tabs`.
     pub tabs: crate::generated::types::Bool,
+}
+impl std::fmt::Debug for ToggleForum {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ToggleForum")
+            .field("channel", &self.channel)
+            .field("enabled", &self.enabled)
+            .field("tabs", &self.tabs)
+            .finish()
+    }
 }
 impl ToggleForum {
     /// Combinator number.
@@ -1834,12 +2183,20 @@ impl crate::Function for ToggleForum {
     const ID: u32 = 0x3ff75734;
 }
 /// `channels.toggleAntiSpam` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ToggleAntiSpam {
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
     /// Field `enabled`.
     pub enabled: crate::generated::types::Bool,
+}
+impl std::fmt::Debug for ToggleAntiSpam {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ToggleAntiSpam")
+            .field("channel", &self.channel)
+            .field("enabled", &self.enabled)
+            .finish()
+    }
 }
 impl ToggleAntiSpam {
     /// Combinator number.
@@ -1875,12 +2232,20 @@ impl crate::Function for ToggleAntiSpam {
     const ID: u32 = 0x68f3e4eb;
 }
 /// `channels.reportAntiSpamFalsePositive` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ReportAntiSpamFalsePositive {
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
     /// Field `msg_id`.
     pub msg_id: i32,
+}
+impl std::fmt::Debug for ReportAntiSpamFalsePositive {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReportAntiSpamFalsePositive")
+            .field("channel", &self.channel)
+            .field("msg_id", &self.msg_id)
+            .finish()
+    }
 }
 impl ReportAntiSpamFalsePositive {
     /// Combinator number.
@@ -1916,12 +2281,20 @@ impl crate::Function for ReportAntiSpamFalsePositive {
     const ID: u32 = 0xa850a693;
 }
 /// `channels.toggleParticipantsHidden` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ToggleParticipantsHidden {
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
     /// Field `enabled`.
     pub enabled: crate::generated::types::Bool,
+}
+impl std::fmt::Debug for ToggleParticipantsHidden {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ToggleParticipantsHidden")
+            .field("channel", &self.channel)
+            .field("enabled", &self.enabled)
+            .finish()
+    }
 }
 impl ToggleParticipantsHidden {
     /// Combinator number.
@@ -1957,10 +2330,8 @@ impl crate::Function for ToggleParticipantsHidden {
     const ID: u32 = 0x6a6e7854;
 }
 /// `channels.updateColor` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct UpdateColor {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `for_profile`.
     pub for_profile: bool,
     /// Field `channel`.
@@ -1969,6 +2340,16 @@ pub struct UpdateColor {
     pub color: Option<i32>,
     /// Field `background_emoji_id`.
     pub background_emoji_id: Option<i64>,
+}
+impl std::fmt::Debug for UpdateColor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("UpdateColor")
+            .field("for_profile", &self.for_profile)
+            .field("channel", &self.channel)
+            .field("color", &self.color)
+            .field("background_emoji_id", &self.background_emoji_id)
+            .finish()
+    }
 }
 impl UpdateColor {
     /// Combinator number.
@@ -1980,7 +2361,7 @@ impl crate::Serialize for UpdateColor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000007) | if self.for_profile { 1u32 << 1 } else { 0 } | if self.color.is_some() { 1u32 << 2 } else { 0 } | if self.background_emoji_id.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.for_profile { 1u32 << 1 } else { 0 } | if self.color.is_some() { 1u32 << 2 } else { 0 } | if self.background_emoji_id.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.channel.serialize(out);
         if let Some(v) = &self.color {
@@ -2002,12 +2383,12 @@ impl crate::Deserialize for UpdateColor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000007 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000007)); }
         let for_profile = flags & (1u32 << 1) != 0;
         let channel = <crate::generated::types::InputChannel>::deserialize_depth(input, depth)?;
         let color = if flags & (1u32 << 2) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
         let background_emoji_id = if flags & (1u32 << 0) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, for_profile, channel, color, background_emoji_id })
+        Ok(Self { for_profile, channel, color, background_emoji_id })
     }
 }
 impl crate::Function for UpdateColor {
@@ -2015,12 +2396,20 @@ impl crate::Function for UpdateColor {
     const ID: u32 = 0xd8aa3671;
 }
 /// `channels.toggleViewForumAsMessages` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ToggleViewForumAsMessages {
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
     /// Field `enabled`.
     pub enabled: crate::generated::types::Bool,
+}
+impl std::fmt::Debug for ToggleViewForumAsMessages {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ToggleViewForumAsMessages")
+            .field("channel", &self.channel)
+            .field("enabled", &self.enabled)
+            .finish()
+    }
 }
 impl ToggleViewForumAsMessages {
     /// Combinator number.
@@ -2056,12 +2445,17 @@ impl crate::Function for ToggleViewForumAsMessages {
     const ID: u32 = 0x9738bb15;
 }
 /// `channels.getChannelRecommendations` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetChannelRecommendations {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `channel`.
     pub channel: Option<crate::generated::types::InputChannel>,
+}
+impl std::fmt::Debug for GetChannelRecommendations {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetChannelRecommendations")
+            .field("channel", &self.channel)
+            .finish()
+    }
 }
 impl GetChannelRecommendations {
     /// Combinator number.
@@ -2073,7 +2467,7 @@ impl crate::Serialize for GetChannelRecommendations {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.channel.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.channel.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         if let Some(v) = &self.channel {
             v.serialize(out);
@@ -2091,9 +2485,9 @@ impl crate::Deserialize for GetChannelRecommendations {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let channel = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::InputChannel>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, channel })
+        Ok(Self { channel })
     }
 }
 impl crate::Function for GetChannelRecommendations {
@@ -2101,12 +2495,20 @@ impl crate::Function for GetChannelRecommendations {
     const ID: u32 = 0x25a71742;
 }
 /// `channels.updateEmojiStatus` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct UpdateEmojiStatus {
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
     /// Field `emoji_status`.
     pub emoji_status: crate::generated::types::EmojiStatus,
+}
+impl std::fmt::Debug for UpdateEmojiStatus {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("UpdateEmojiStatus")
+            .field("channel", &self.channel)
+            .field("emoji_status", &self.emoji_status)
+            .finish()
+    }
 }
 impl UpdateEmojiStatus {
     /// Combinator number.
@@ -2142,12 +2544,20 @@ impl crate::Function for UpdateEmojiStatus {
     const ID: u32 = 0xf0d3e6a8;
 }
 /// `channels.setBoostsToUnblockRestrictions` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SetBoostsToUnblockRestrictions {
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
     /// Field `boosts`.
     pub boosts: i32,
+}
+impl std::fmt::Debug for SetBoostsToUnblockRestrictions {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SetBoostsToUnblockRestrictions")
+            .field("channel", &self.channel)
+            .field("boosts", &self.boosts)
+            .finish()
+    }
 }
 impl SetBoostsToUnblockRestrictions {
     /// Combinator number.
@@ -2183,12 +2593,20 @@ impl crate::Function for SetBoostsToUnblockRestrictions {
     const ID: u32 = 0xad399cee;
 }
 /// `channels.setEmojiStickers` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SetEmojiStickers {
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
     /// Field `stickerset`.
     pub stickerset: crate::generated::types::InputStickerSet,
+}
+impl std::fmt::Debug for SetEmojiStickers {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SetEmojiStickers")
+            .field("channel", &self.channel)
+            .field("stickerset", &self.stickerset)
+            .finish()
+    }
 }
 impl SetEmojiStickers {
     /// Combinator number.
@@ -2224,12 +2642,20 @@ impl crate::Function for SetEmojiStickers {
     const ID: u32 = 0x3cd930b7;
 }
 /// `channels.restrictSponsoredMessages` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct RestrictSponsoredMessages {
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
     /// Field `restricted`.
     pub restricted: crate::generated::types::Bool,
+}
+impl std::fmt::Debug for RestrictSponsoredMessages {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RestrictSponsoredMessages")
+            .field("channel", &self.channel)
+            .field("restricted", &self.restricted)
+            .finish()
+    }
 }
 impl RestrictSponsoredMessages {
     /// Combinator number.
@@ -2265,10 +2691,8 @@ impl crate::Function for RestrictSponsoredMessages {
     const ID: u32 = 0x9ae91519;
 }
 /// `channels.searchPosts` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SearchPosts {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `hashtag`.
     pub hashtag: Option<crate::ByteString>,
     /// Field `query`.
@@ -2284,6 +2708,19 @@ pub struct SearchPosts {
     /// Field `allow_paid_stars`.
     pub allow_paid_stars: Option<i64>,
 }
+impl std::fmt::Debug for SearchPosts {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SearchPosts")
+            .field("hashtag", &format_args!("<redacted>"))
+            .field("query", &self.query)
+            .field("offset_rate", &self.offset_rate)
+            .field("offset_peer", &self.offset_peer)
+            .field("offset_id", &self.offset_id)
+            .field("limit", &self.limit)
+            .field("allow_paid_stars", &self.allow_paid_stars)
+            .finish()
+    }
+}
 impl SearchPosts {
     /// Combinator number.
     pub const ID: u32 = 0xf2c4f24d;
@@ -2294,7 +2731,7 @@ impl crate::Serialize for SearchPosts {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000007) | if self.hashtag.is_some() { 1u32 << 0 } else { 0 } | if self.query.is_some() { 1u32 << 1 } else { 0 } | if self.allow_paid_stars.is_some() { 1u32 << 2 } else { 0 };
+        let flags_out: u32 = if self.hashtag.is_some() { 1u32 << 0 } else { 0 } | if self.query.is_some() { 1u32 << 1 } else { 0 } | if self.allow_paid_stars.is_some() { 1u32 << 2 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         if let Some(v) = &self.hashtag {
             v.serialize(out);
@@ -2322,7 +2759,7 @@ impl crate::Deserialize for SearchPosts {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000007 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000007)); }
         let hashtag = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let query = if flags & (1u32 << 1) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let offset_rate = <i32>::deserialize_depth(input, depth)?;
@@ -2330,7 +2767,7 @@ impl crate::Deserialize for SearchPosts {
         let offset_id = <i32>::deserialize_depth(input, depth)?;
         let limit = <i32>::deserialize_depth(input, depth)?;
         let allow_paid_stars = if flags & (1u32 << 2) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, hashtag, query, offset_rate, offset_peer, offset_id, limit, allow_paid_stars })
+        Ok(Self { hashtag, query, offset_rate, offset_peer, offset_id, limit, allow_paid_stars })
     }
 }
 impl crate::Function for SearchPosts {
@@ -2338,16 +2775,23 @@ impl crate::Function for SearchPosts {
     const ID: u32 = 0xf2c4f24d;
 }
 /// `channels.updatePaidMessagesPrice` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct UpdatePaidMessagesPrice {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `broadcast_messages_allowed`.
     pub broadcast_messages_allowed: bool,
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
     /// Field `send_paid_messages_stars`.
     pub send_paid_messages_stars: i64,
+}
+impl std::fmt::Debug for UpdatePaidMessagesPrice {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("UpdatePaidMessagesPrice")
+            .field("broadcast_messages_allowed", &self.broadcast_messages_allowed)
+            .field("channel", &self.channel)
+            .field("send_paid_messages_stars", &self.send_paid_messages_stars)
+            .finish()
+    }
 }
 impl UpdatePaidMessagesPrice {
     /// Combinator number.
@@ -2359,7 +2803,7 @@ impl crate::Serialize for UpdatePaidMessagesPrice {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.broadcast_messages_allowed { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.broadcast_messages_allowed { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.channel.serialize(out);
         self.send_paid_messages_stars.serialize(out);
@@ -2376,11 +2820,11 @@ impl crate::Deserialize for UpdatePaidMessagesPrice {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let broadcast_messages_allowed = flags & (1u32 << 0) != 0;
         let channel = <crate::generated::types::InputChannel>::deserialize_depth(input, depth)?;
         let send_paid_messages_stars = <i64>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, broadcast_messages_allowed, channel, send_paid_messages_stars })
+        Ok(Self { broadcast_messages_allowed, channel, send_paid_messages_stars })
     }
 }
 impl crate::Function for UpdatePaidMessagesPrice {
@@ -2388,12 +2832,20 @@ impl crate::Function for UpdatePaidMessagesPrice {
     const ID: u32 = 0x4b12327b;
 }
 /// `channels.toggleAutotranslation` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ToggleAutotranslation {
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
     /// Field `enabled`.
     pub enabled: crate::generated::types::Bool,
+}
+impl std::fmt::Debug for ToggleAutotranslation {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ToggleAutotranslation")
+            .field("channel", &self.channel)
+            .field("enabled", &self.enabled)
+            .finish()
+    }
 }
 impl ToggleAutotranslation {
     /// Combinator number.
@@ -2429,12 +2881,20 @@ impl crate::Function for ToggleAutotranslation {
     const ID: u32 = 0x167fc0a1;
 }
 /// `channels.getMessageAuthor` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetMessageAuthor {
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
     /// Field `id`.
     pub id: i32,
+}
+impl std::fmt::Debug for GetMessageAuthor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetMessageAuthor")
+            .field("channel", &self.channel)
+            .field("id", &self.id)
+            .finish()
+    }
 }
 impl GetMessageAuthor {
     /// Combinator number.
@@ -2470,12 +2930,17 @@ impl crate::Function for GetMessageAuthor {
     const ID: u32 = 0xece2a0e6;
 }
 /// `channels.checkSearchPostsFlood` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct CheckSearchPostsFlood {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `query`.
     pub query: Option<crate::ByteString>,
+}
+impl std::fmt::Debug for CheckSearchPostsFlood {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CheckSearchPostsFlood")
+            .field("query", &self.query)
+            .finish()
+    }
 }
 impl CheckSearchPostsFlood {
     /// Combinator number.
@@ -2487,7 +2952,7 @@ impl crate::Serialize for CheckSearchPostsFlood {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.query.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.query.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         if let Some(v) = &self.query {
             v.serialize(out);
@@ -2505,9 +2970,9 @@ impl crate::Deserialize for CheckSearchPostsFlood {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let query = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, query })
+        Ok(Self { query })
     }
 }
 impl crate::Function for CheckSearchPostsFlood {
@@ -2515,12 +2980,20 @@ impl crate::Function for CheckSearchPostsFlood {
     const ID: u32 = 0x22567115;
 }
 /// `channels.setMainProfileTab` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SetMainProfileTab {
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
     /// Field `tab`.
     pub tab: crate::generated::types::ProfileTab,
+}
+impl std::fmt::Debug for SetMainProfileTab {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SetMainProfileTab")
+            .field("channel", &self.channel)
+            .field("tab", &self.tab)
+            .finish()
+    }
 }
 impl SetMainProfileTab {
     /// Combinator number.

@@ -2,12 +2,20 @@
 use crate::{Deserialize as _, Serialize as _};
 
 /// `bots.sendCustomRequest` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SendCustomRequest {
     /// Field `custom_method`.
     pub custom_method: crate::ByteString,
     /// Field `params`.
     pub params: crate::generated::types::DataJSON,
+}
+impl std::fmt::Debug for SendCustomRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SendCustomRequest")
+            .field("custom_method", &self.custom_method)
+            .field("params", &self.params)
+            .finish()
+    }
 }
 impl SendCustomRequest {
     /// Combinator number.
@@ -43,12 +51,20 @@ impl crate::Function for SendCustomRequest {
     const ID: u32 = 0xaa2769ed;
 }
 /// `bots.answerWebhookJSONQuery` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct AnswerWebhookJSONQuery {
     /// Field `query_id`.
     pub query_id: i64,
     /// Field `data`.
     pub data: crate::generated::types::DataJSON,
+}
+impl std::fmt::Debug for AnswerWebhookJSONQuery {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AnswerWebhookJSONQuery")
+            .field("query_id", &self.query_id)
+            .field("data", &self.data)
+            .finish()
+    }
 }
 impl AnswerWebhookJSONQuery {
     /// Combinator number.
@@ -84,7 +100,7 @@ impl crate::Function for AnswerWebhookJSONQuery {
     const ID: u32 = 0xe6213f4d;
 }
 /// `bots.setBotCommands` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SetBotCommands {
     /// Field `scope`.
     pub scope: crate::generated::types::BotCommandScope,
@@ -92,6 +108,15 @@ pub struct SetBotCommands {
     pub lang_code: crate::ByteString,
     /// Field `commands`.
     pub commands: Vec<crate::generated::types::BotCommand>,
+}
+impl std::fmt::Debug for SetBotCommands {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SetBotCommands")
+            .field("scope", &self.scope)
+            .field("lang_code", &format_args!("<redacted>"))
+            .field("commands", &self.commands)
+            .finish()
+    }
 }
 impl SetBotCommands {
     /// Combinator number.
@@ -129,12 +154,20 @@ impl crate::Function for SetBotCommands {
     const ID: u32 = 0x0517165a;
 }
 /// `bots.resetBotCommands` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ResetBotCommands {
     /// Field `scope`.
     pub scope: crate::generated::types::BotCommandScope,
     /// Field `lang_code`.
     pub lang_code: crate::ByteString,
+}
+impl std::fmt::Debug for ResetBotCommands {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ResetBotCommands")
+            .field("scope", &self.scope)
+            .field("lang_code", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl ResetBotCommands {
     /// Combinator number.
@@ -170,12 +203,20 @@ impl crate::Function for ResetBotCommands {
     const ID: u32 = 0x3d8de0f9;
 }
 /// `bots.getBotCommands` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetBotCommands {
     /// Field `scope`.
     pub scope: crate::generated::types::BotCommandScope,
     /// Field `lang_code`.
     pub lang_code: crate::ByteString,
+}
+impl std::fmt::Debug for GetBotCommands {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetBotCommands")
+            .field("scope", &self.scope)
+            .field("lang_code", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetBotCommands {
     /// Combinator number.
@@ -211,12 +252,20 @@ impl crate::Function for GetBotCommands {
     const ID: u32 = 0xe34c0dd6;
 }
 /// `bots.setBotMenuButton` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SetBotMenuButton {
     /// Field `user_id`.
     pub user_id: crate::generated::types::InputUser,
     /// Field `button`.
     pub button: crate::generated::types::BotMenuButton,
+}
+impl std::fmt::Debug for SetBotMenuButton {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SetBotMenuButton")
+            .field("user_id", &self.user_id)
+            .field("button", &self.button)
+            .finish()
+    }
 }
 impl SetBotMenuButton {
     /// Combinator number.
@@ -252,10 +301,17 @@ impl crate::Function for SetBotMenuButton {
     const ID: u32 = 0x4504d54f;
 }
 /// `bots.getBotMenuButton` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetBotMenuButton {
     /// Field `user_id`.
     pub user_id: crate::generated::types::InputUser,
+}
+impl std::fmt::Debug for GetBotMenuButton {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetBotMenuButton")
+            .field("user_id", &self.user_id)
+            .finish()
+    }
 }
 impl GetBotMenuButton {
     /// Combinator number.
@@ -289,10 +345,17 @@ impl crate::Function for GetBotMenuButton {
     const ID: u32 = 0x9c60eb28;
 }
 /// `bots.setBotBroadcastDefaultAdminRights` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SetBotBroadcastDefaultAdminRights {
     /// Field `admin_rights`.
     pub admin_rights: crate::generated::types::ChatAdminRights,
+}
+impl std::fmt::Debug for SetBotBroadcastDefaultAdminRights {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SetBotBroadcastDefaultAdminRights")
+            .field("admin_rights", &self.admin_rights)
+            .finish()
+    }
 }
 impl SetBotBroadcastDefaultAdminRights {
     /// Combinator number.
@@ -326,10 +389,17 @@ impl crate::Function for SetBotBroadcastDefaultAdminRights {
     const ID: u32 = 0x788464e1;
 }
 /// `bots.setBotGroupDefaultAdminRights` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SetBotGroupDefaultAdminRights {
     /// Field `admin_rights`.
     pub admin_rights: crate::generated::types::ChatAdminRights,
+}
+impl std::fmt::Debug for SetBotGroupDefaultAdminRights {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SetBotGroupDefaultAdminRights")
+            .field("admin_rights", &self.admin_rights)
+            .finish()
+    }
 }
 impl SetBotGroupDefaultAdminRights {
     /// Combinator number.
@@ -363,10 +433,8 @@ impl crate::Function for SetBotGroupDefaultAdminRights {
     const ID: u32 = 0x925ec9ea;
 }
 /// `bots.setBotInfo` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SetBotInfo {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `bot`.
     pub bot: Option<crate::generated::types::InputUser>,
     /// Field `lang_code`.
@@ -378,6 +446,17 @@ pub struct SetBotInfo {
     /// Field `description`.
     pub description: Option<crate::ByteString>,
 }
+impl std::fmt::Debug for SetBotInfo {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SetBotInfo")
+            .field("bot", &self.bot)
+            .field("lang_code", &format_args!("<redacted>"))
+            .field("name", &self.name)
+            .field("about", &self.about)
+            .field("description", &self.description)
+            .finish()
+    }
+}
 impl SetBotInfo {
     /// Combinator number.
     pub const ID: u32 = 0x10cf3123;
@@ -388,7 +467,7 @@ impl crate::Serialize for SetBotInfo {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x0000000f) | if self.bot.is_some() { 1u32 << 2 } else { 0 } | if self.name.is_some() { 1u32 << 3 } else { 0 } | if self.about.is_some() { 1u32 << 0 } else { 0 } | if self.description.is_some() { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.bot.is_some() { 1u32 << 2 } else { 0 } | if self.name.is_some() { 1u32 << 3 } else { 0 } | if self.about.is_some() { 1u32 << 0 } else { 0 } | if self.description.is_some() { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         if let Some(v) = &self.bot {
             v.serialize(out);
@@ -416,13 +495,13 @@ impl crate::Deserialize for SetBotInfo {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x0000000f != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000000f)); }
         let bot = if flags & (1u32 << 2) != 0 { Some(<crate::generated::types::InputUser>::deserialize_depth(input, depth)?) } else { None };
         let lang_code = <crate::ByteString>::deserialize_depth(input, depth)?;
         let name = if flags & (1u32 << 3) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let about = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let description = if flags & (1u32 << 1) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, bot, lang_code, name, about, description })
+        Ok(Self { bot, lang_code, name, about, description })
     }
 }
 impl crate::Function for SetBotInfo {
@@ -430,14 +509,20 @@ impl crate::Function for SetBotInfo {
     const ID: u32 = 0x10cf3123;
 }
 /// `bots.getBotInfo` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetBotInfo {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `bot`.
     pub bot: Option<crate::generated::types::InputUser>,
     /// Field `lang_code`.
     pub lang_code: crate::ByteString,
+}
+impl std::fmt::Debug for GetBotInfo {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetBotInfo")
+            .field("bot", &self.bot)
+            .field("lang_code", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetBotInfo {
     /// Combinator number.
@@ -449,7 +534,7 @@ impl crate::Serialize for GetBotInfo {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.bot.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.bot.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         if let Some(v) = &self.bot {
             v.serialize(out);
@@ -468,10 +553,10 @@ impl crate::Deserialize for GetBotInfo {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let bot = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::InputUser>::deserialize_depth(input, depth)?) } else { None };
         let lang_code = <crate::ByteString>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, bot, lang_code })
+        Ok(Self { bot, lang_code })
     }
 }
 impl crate::Function for GetBotInfo {
@@ -479,12 +564,20 @@ impl crate::Function for GetBotInfo {
     const ID: u32 = 0xdcd914fd;
 }
 /// `bots.reorderUsernames` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ReorderUsernames {
     /// Field `bot`.
     pub bot: crate::generated::types::InputUser,
     /// Field `order`.
     pub order: Vec<crate::ByteString>,
+}
+impl std::fmt::Debug for ReorderUsernames {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReorderUsernames")
+            .field("bot", &self.bot)
+            .field("order", &self.order)
+            .finish()
+    }
 }
 impl ReorderUsernames {
     /// Combinator number.
@@ -520,7 +613,7 @@ impl crate::Function for ReorderUsernames {
     const ID: u32 = 0x9709b1c2;
 }
 /// `bots.toggleUsername` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ToggleUsername {
     /// Field `bot`.
     pub bot: crate::generated::types::InputUser,
@@ -528,6 +621,15 @@ pub struct ToggleUsername {
     pub username: crate::ByteString,
     /// Field `active`.
     pub active: crate::generated::types::Bool,
+}
+impl std::fmt::Debug for ToggleUsername {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ToggleUsername")
+            .field("bot", &self.bot)
+            .field("username", &self.username)
+            .field("active", &self.active)
+            .finish()
+    }
 }
 impl ToggleUsername {
     /// Combinator number.
@@ -565,10 +667,17 @@ impl crate::Function for ToggleUsername {
     const ID: u32 = 0x053ca973;
 }
 /// `bots.canSendMessage` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct CanSendMessage {
     /// Field `bot`.
     pub bot: crate::generated::types::InputUser,
+}
+impl std::fmt::Debug for CanSendMessage {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CanSendMessage")
+            .field("bot", &self.bot)
+            .finish()
+    }
 }
 impl CanSendMessage {
     /// Combinator number.
@@ -602,10 +711,17 @@ impl crate::Function for CanSendMessage {
     const ID: u32 = 0x1359f4e6;
 }
 /// `bots.allowSendMessage` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct AllowSendMessage {
     /// Field `bot`.
     pub bot: crate::generated::types::InputUser,
+}
+impl std::fmt::Debug for AllowSendMessage {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AllowSendMessage")
+            .field("bot", &self.bot)
+            .finish()
+    }
 }
 impl AllowSendMessage {
     /// Combinator number.
@@ -639,7 +755,7 @@ impl crate::Function for AllowSendMessage {
     const ID: u32 = 0xf132e3ef;
 }
 /// `bots.invokeWebViewCustomMethod` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct InvokeWebViewCustomMethod {
     /// Field `bot`.
     pub bot: crate::generated::types::InputUser,
@@ -647,6 +763,15 @@ pub struct InvokeWebViewCustomMethod {
     pub custom_method: crate::ByteString,
     /// Field `params`.
     pub params: crate::generated::types::DataJSON,
+}
+impl std::fmt::Debug for InvokeWebViewCustomMethod {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InvokeWebViewCustomMethod")
+            .field("bot", &self.bot)
+            .field("custom_method", &self.custom_method)
+            .field("params", &self.params)
+            .finish()
+    }
 }
 impl InvokeWebViewCustomMethod {
     /// Combinator number.
@@ -684,12 +809,20 @@ impl crate::Function for InvokeWebViewCustomMethod {
     const ID: u32 = 0x087fc5e7;
 }
 /// `bots.getPopularAppBots` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetPopularAppBots {
     /// Field `offset`.
     pub offset: crate::ByteString,
     /// Field `limit`.
     pub limit: i32,
+}
+impl std::fmt::Debug for GetPopularAppBots {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetPopularAppBots")
+            .field("offset", &self.offset)
+            .field("limit", &self.limit)
+            .finish()
+    }
 }
 impl GetPopularAppBots {
     /// Combinator number.
@@ -725,7 +858,7 @@ impl crate::Function for GetPopularAppBots {
     const ID: u32 = 0xc2510192;
 }
 /// `bots.addPreviewMedia` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct AddPreviewMedia {
     /// Field `bot`.
     pub bot: crate::generated::types::InputUser,
@@ -733,6 +866,15 @@ pub struct AddPreviewMedia {
     pub lang_code: crate::ByteString,
     /// Field `media`.
     pub media: crate::generated::types::InputMedia,
+}
+impl std::fmt::Debug for AddPreviewMedia {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AddPreviewMedia")
+            .field("bot", &self.bot)
+            .field("lang_code", &format_args!("<redacted>"))
+            .field("media", &self.media)
+            .finish()
+    }
 }
 impl AddPreviewMedia {
     /// Combinator number.
@@ -770,7 +912,7 @@ impl crate::Function for AddPreviewMedia {
     const ID: u32 = 0x17aeb75a;
 }
 /// `bots.editPreviewMedia` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct EditPreviewMedia {
     /// Field `bot`.
     pub bot: crate::generated::types::InputUser,
@@ -780,6 +922,16 @@ pub struct EditPreviewMedia {
     pub media: crate::generated::types::InputMedia,
     /// Field `new_media`.
     pub new_media: crate::generated::types::InputMedia,
+}
+impl std::fmt::Debug for EditPreviewMedia {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EditPreviewMedia")
+            .field("bot", &self.bot)
+            .field("lang_code", &format_args!("<redacted>"))
+            .field("media", &self.media)
+            .field("new_media", &self.new_media)
+            .finish()
+    }
 }
 impl EditPreviewMedia {
     /// Combinator number.
@@ -819,7 +971,7 @@ impl crate::Function for EditPreviewMedia {
     const ID: u32 = 0x8525606f;
 }
 /// `bots.deletePreviewMedia` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct DeletePreviewMedia {
     /// Field `bot`.
     pub bot: crate::generated::types::InputUser,
@@ -827,6 +979,15 @@ pub struct DeletePreviewMedia {
     pub lang_code: crate::ByteString,
     /// Field `media`.
     pub media: Vec<crate::generated::types::InputMedia>,
+}
+impl std::fmt::Debug for DeletePreviewMedia {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DeletePreviewMedia")
+            .field("bot", &self.bot)
+            .field("lang_code", &format_args!("<redacted>"))
+            .field("media", &self.media)
+            .finish()
+    }
 }
 impl DeletePreviewMedia {
     /// Combinator number.
@@ -864,7 +1025,7 @@ impl crate::Function for DeletePreviewMedia {
     const ID: u32 = 0x2d0135b3;
 }
 /// `bots.reorderPreviewMedias` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ReorderPreviewMedias {
     /// Field `bot`.
     pub bot: crate::generated::types::InputUser,
@@ -872,6 +1033,15 @@ pub struct ReorderPreviewMedias {
     pub lang_code: crate::ByteString,
     /// Field `order`.
     pub order: Vec<crate::generated::types::InputMedia>,
+}
+impl std::fmt::Debug for ReorderPreviewMedias {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReorderPreviewMedias")
+            .field("bot", &self.bot)
+            .field("lang_code", &format_args!("<redacted>"))
+            .field("order", &self.order)
+            .finish()
+    }
 }
 impl ReorderPreviewMedias {
     /// Combinator number.
@@ -909,12 +1079,20 @@ impl crate::Function for ReorderPreviewMedias {
     const ID: u32 = 0xb627f3aa;
 }
 /// `bots.getPreviewInfo` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetPreviewInfo {
     /// Field `bot`.
     pub bot: crate::generated::types::InputUser,
     /// Field `lang_code`.
     pub lang_code: crate::ByteString,
+}
+impl std::fmt::Debug for GetPreviewInfo {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetPreviewInfo")
+            .field("bot", &self.bot)
+            .field("lang_code", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetPreviewInfo {
     /// Combinator number.
@@ -950,10 +1128,17 @@ impl crate::Function for GetPreviewInfo {
     const ID: u32 = 0x423ab3ad;
 }
 /// `bots.getPreviewMedias` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetPreviewMedias {
     /// Field `bot`.
     pub bot: crate::generated::types::InputUser,
+}
+impl std::fmt::Debug for GetPreviewMedias {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetPreviewMedias")
+            .field("bot", &self.bot)
+            .finish()
+    }
 }
 impl GetPreviewMedias {
     /// Combinator number.
@@ -987,12 +1172,20 @@ impl crate::Function for GetPreviewMedias {
     const ID: u32 = 0xa2a5594d;
 }
 /// `bots.updateUserEmojiStatus` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct UpdateUserEmojiStatus {
     /// Field `user_id`.
     pub user_id: crate::generated::types::InputUser,
     /// Field `emoji_status`.
     pub emoji_status: crate::generated::types::EmojiStatus,
+}
+impl std::fmt::Debug for UpdateUserEmojiStatus {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("UpdateUserEmojiStatus")
+            .field("user_id", &self.user_id)
+            .field("emoji_status", &self.emoji_status)
+            .finish()
+    }
 }
 impl UpdateUserEmojiStatus {
     /// Combinator number.
@@ -1028,12 +1221,20 @@ impl crate::Function for UpdateUserEmojiStatus {
     const ID: u32 = 0xed9f30c5;
 }
 /// `bots.toggleUserEmojiStatusPermission` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ToggleUserEmojiStatusPermission {
     /// Field `bot`.
     pub bot: crate::generated::types::InputUser,
     /// Field `enabled`.
     pub enabled: crate::generated::types::Bool,
+}
+impl std::fmt::Debug for ToggleUserEmojiStatusPermission {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ToggleUserEmojiStatusPermission")
+            .field("bot", &self.bot)
+            .field("enabled", &self.enabled)
+            .finish()
+    }
 }
 impl ToggleUserEmojiStatusPermission {
     /// Combinator number.
@@ -1069,7 +1270,7 @@ impl crate::Function for ToggleUserEmojiStatusPermission {
     const ID: u32 = 0x06de6392;
 }
 /// `bots.checkDownloadFileParams` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct CheckDownloadFileParams {
     /// Field `bot`.
     pub bot: crate::generated::types::InputUser,
@@ -1077,6 +1278,15 @@ pub struct CheckDownloadFileParams {
     pub file_name: crate::ByteString,
     /// Field `url`.
     pub url: crate::ByteString,
+}
+impl std::fmt::Debug for CheckDownloadFileParams {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CheckDownloadFileParams")
+            .field("bot", &self.bot)
+            .field("file_name", &self.file_name)
+            .field("url", &self.url)
+            .finish()
+    }
 }
 impl CheckDownloadFileParams {
     /// Combinator number.
@@ -1114,8 +1324,14 @@ impl crate::Function for CheckDownloadFileParams {
     const ID: u32 = 0x50077589;
 }
 /// `bots.getAdminedBots` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetAdminedBots {
+}
+impl std::fmt::Debug for GetAdminedBots {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetAdminedBots")
+            .finish()
+    }
 }
 impl GetAdminedBots {
     /// Combinator number.
@@ -1147,16 +1363,23 @@ impl crate::Function for GetAdminedBots {
     const ID: u32 = 0xb0711d83;
 }
 /// `bots.updateStarRefProgram` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct UpdateStarRefProgram {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `bot`.
     pub bot: crate::generated::types::InputUser,
     /// Field `commission_permille`.
     pub commission_permille: i32,
     /// Field `duration_months`.
     pub duration_months: Option<i32>,
+}
+impl std::fmt::Debug for UpdateStarRefProgram {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("UpdateStarRefProgram")
+            .field("bot", &self.bot)
+            .field("commission_permille", &self.commission_permille)
+            .field("duration_months", &self.duration_months)
+            .finish()
+    }
 }
 impl UpdateStarRefProgram {
     /// Combinator number.
@@ -1168,7 +1391,7 @@ impl crate::Serialize for UpdateStarRefProgram {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.duration_months.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.duration_months.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.bot.serialize(out);
         self.commission_permille.serialize(out);
@@ -1188,11 +1411,11 @@ impl crate::Deserialize for UpdateStarRefProgram {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let bot = <crate::generated::types::InputUser>::deserialize_depth(input, depth)?;
         let commission_permille = <i32>::deserialize_depth(input, depth)?;
         let duration_months = if flags & (1u32 << 0) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, bot, commission_permille, duration_months })
+        Ok(Self { bot, commission_permille, duration_months })
     }
 }
 impl crate::Function for UpdateStarRefProgram {
@@ -1200,10 +1423,8 @@ impl crate::Function for UpdateStarRefProgram {
     const ID: u32 = 0x778b5ab3;
 }
 /// `bots.setCustomVerification` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SetCustomVerification {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `enabled`.
     pub enabled: bool,
     /// Field `bot`.
@@ -1212,6 +1433,16 @@ pub struct SetCustomVerification {
     pub peer: crate::generated::types::InputPeer,
     /// Field `custom_description`.
     pub custom_description: Option<crate::ByteString>,
+}
+impl std::fmt::Debug for SetCustomVerification {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SetCustomVerification")
+            .field("enabled", &self.enabled)
+            .field("bot", &self.bot)
+            .field("peer", &self.peer)
+            .field("custom_description", &self.custom_description)
+            .finish()
+    }
 }
 impl SetCustomVerification {
     /// Combinator number.
@@ -1223,7 +1454,7 @@ impl crate::Serialize for SetCustomVerification {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000007) | if self.enabled { 1u32 << 1 } else { 0 } | if self.bot.is_some() { 1u32 << 0 } else { 0 } | if self.custom_description.is_some() { 1u32 << 2 } else { 0 };
+        let flags_out: u32 = if self.enabled { 1u32 << 1 } else { 0 } | if self.bot.is_some() { 1u32 << 0 } else { 0 } | if self.custom_description.is_some() { 1u32 << 2 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         if let Some(v) = &self.bot {
             v.serialize(out);
@@ -1245,12 +1476,12 @@ impl crate::Deserialize for SetCustomVerification {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000007 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000007)); }
         let enabled = flags & (1u32 << 1) != 0;
         let bot = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::InputUser>::deserialize_depth(input, depth)?) } else { None };
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let custom_description = if flags & (1u32 << 2) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, enabled, bot, peer, custom_description })
+        Ok(Self { enabled, bot, peer, custom_description })
     }
 }
 impl crate::Function for SetCustomVerification {
@@ -1258,10 +1489,17 @@ impl crate::Function for SetCustomVerification {
     const ID: u32 = 0x8b89dfbd;
 }
 /// `bots.getBotRecommendations` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetBotRecommendations {
     /// Field `bot`.
     pub bot: crate::generated::types::InputUser,
+}
+impl std::fmt::Debug for GetBotRecommendations {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetBotRecommendations")
+            .field("bot", &self.bot)
+            .finish()
+    }
 }
 impl GetBotRecommendations {
     /// Combinator number.
@@ -1295,10 +1533,17 @@ impl crate::Function for GetBotRecommendations {
     const ID: u32 = 0xa1b70815;
 }
 /// `bots.checkUsername` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct CheckUsername {
     /// Field `username`.
     pub username: crate::ByteString,
+}
+impl std::fmt::Debug for CheckUsername {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CheckUsername")
+            .field("username", &self.username)
+            .finish()
+    }
 }
 impl CheckUsername {
     /// Combinator number.
@@ -1332,10 +1577,8 @@ impl crate::Function for CheckUsername {
     const ID: u32 = 0x87f2219b;
 }
 /// `bots.createBot` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct CreateBot {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `via_deeplink`.
     pub via_deeplink: bool,
     /// Field `name`.
@@ -1344,6 +1587,16 @@ pub struct CreateBot {
     pub username: crate::ByteString,
     /// Field `manager_id`.
     pub manager_id: crate::generated::types::InputUser,
+}
+impl std::fmt::Debug for CreateBot {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CreateBot")
+            .field("via_deeplink", &self.via_deeplink)
+            .field("name", &self.name)
+            .field("username", &self.username)
+            .field("manager_id", &self.manager_id)
+            .finish()
+    }
 }
 impl CreateBot {
     /// Combinator number.
@@ -1355,7 +1608,7 @@ impl crate::Serialize for CreateBot {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.via_deeplink { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.via_deeplink { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.name.serialize(out);
         self.username.serialize(out);
@@ -1373,12 +1626,12 @@ impl crate::Deserialize for CreateBot {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let via_deeplink = flags & (1u32 << 0) != 0;
         let name = <crate::ByteString>::deserialize_depth(input, depth)?;
         let username = <crate::ByteString>::deserialize_depth(input, depth)?;
         let manager_id = <crate::generated::types::InputUser>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, via_deeplink, name, username, manager_id })
+        Ok(Self { via_deeplink, name, username, manager_id })
     }
 }
 impl crate::Function for CreateBot {
@@ -1386,12 +1639,20 @@ impl crate::Function for CreateBot {
     const ID: u32 = 0xe5b17f2b;
 }
 /// `bots.exportBotToken` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ExportBotToken {
     /// Field `bot`.
     pub bot: crate::generated::types::InputUser,
     /// Field `revoke`.
     pub revoke: crate::generated::types::Bool,
+}
+impl std::fmt::Debug for ExportBotToken {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ExportBotToken")
+            .field("bot", &self.bot)
+            .field("revoke", &self.revoke)
+            .finish()
+    }
 }
 impl ExportBotToken {
     /// Combinator number.
@@ -1427,12 +1688,20 @@ impl crate::Function for ExportBotToken {
     const ID: u32 = 0xbd0d99eb;
 }
 /// `bots.requestWebViewButton` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct RequestWebViewButton {
     /// Field `user_id`.
     pub user_id: crate::generated::types::InputUser,
     /// Field `button`.
     pub button: crate::generated::types::KeyboardButton,
+}
+impl std::fmt::Debug for RequestWebViewButton {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RequestWebViewButton")
+            .field("user_id", &self.user_id)
+            .field("button", &self.button)
+            .finish()
+    }
 }
 impl RequestWebViewButton {
     /// Combinator number.
@@ -1468,12 +1737,20 @@ impl crate::Function for RequestWebViewButton {
     const ID: u32 = 0x31a2a35e;
 }
 /// `bots.getRequestedWebViewButton` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetRequestedWebViewButton {
     /// Field `bot`.
     pub bot: crate::generated::types::InputUser,
     /// Field `webapp_req_id`.
     pub webapp_req_id: crate::ByteString,
+}
+impl std::fmt::Debug for GetRequestedWebViewButton {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetRequestedWebViewButton")
+            .field("bot", &self.bot)
+            .field("webapp_req_id", &self.webapp_req_id)
+            .finish()
+    }
 }
 impl GetRequestedWebViewButton {
     /// Combinator number.
@@ -1509,10 +1786,17 @@ impl crate::Function for GetRequestedWebViewButton {
     const ID: u32 = 0xbf25b7f3;
 }
 /// `bots.getAccessSettings` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetAccessSettings {
     /// Field `bot`.
     pub bot: crate::generated::types::InputUser,
+}
+impl std::fmt::Debug for GetAccessSettings {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetAccessSettings")
+            .field("bot", &self.bot)
+            .finish()
+    }
 }
 impl GetAccessSettings {
     /// Combinator number.
@@ -1546,16 +1830,23 @@ impl crate::Function for GetAccessSettings {
     const ID: u32 = 0x213853a3;
 }
 /// `bots.editAccessSettings` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct EditAccessSettings {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `restricted`.
     pub restricted: bool,
     /// Field `bot`.
     pub bot: crate::generated::types::InputUser,
     /// Field `add_users`.
     pub add_users: Option<Vec<crate::generated::types::InputUser>>,
+}
+impl std::fmt::Debug for EditAccessSettings {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EditAccessSettings")
+            .field("restricted", &self.restricted)
+            .field("bot", &self.bot)
+            .field("add_users", &self.add_users)
+            .finish()
+    }
 }
 impl EditAccessSettings {
     /// Combinator number.
@@ -1567,7 +1858,7 @@ impl crate::Serialize for EditAccessSettings {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.restricted { 1u32 << 0 } else { 0 } | if self.add_users.is_some() { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.restricted { 1u32 << 0 } else { 0 } | if self.add_users.is_some() { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.bot.serialize(out);
         if let Some(v) = &self.add_users {
@@ -1586,11 +1877,11 @@ impl crate::Deserialize for EditAccessSettings {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let restricted = flags & (1u32 << 0) != 0;
         let bot = <crate::generated::types::InputUser>::deserialize_depth(input, depth)?;
         let add_users = if flags & (1u32 << 1) != 0 { Some(<Vec<crate::generated::types::InputUser>>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, restricted, bot, add_users })
+        Ok(Self { restricted, bot, add_users })
     }
 }
 impl crate::Function for EditAccessSettings {
