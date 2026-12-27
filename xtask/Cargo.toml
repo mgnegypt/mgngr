@@ -8,3 +8,7 @@ publish = false
 
 [lints]
 workspace = true
+
+[dependencies]
+mgngr-tl-parser = { version = "0.0.0", path = "../crates/mgngr-tl-parser" }
+crc32fast = "1.5.6"
