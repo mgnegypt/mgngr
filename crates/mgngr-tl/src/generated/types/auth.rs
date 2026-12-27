@@ -1182,6 +1182,9 @@ impl crate::Serialize for ExportedAuthorization {
             Self::ExportedAuthorization(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::ExportedAuthorization(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for ExportedAuthorization {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -1192,6 +1195,9 @@ impl crate::Deserialize for ExportedAuthorization {
             0xb434e2b8 => Ok(Self::ExportedAuthorization(Box::new(<crate::generated::types::auth::ExportedAuthorizationConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::ExportedAuthorization(Box::new(<crate::generated::types::auth::ExportedAuthorizationConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `auth.LoggedOut` type.
@@ -1206,6 +1212,9 @@ impl crate::Serialize for LoggedOut {
             Self::LoggedOut(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::LoggedOut(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for LoggedOut {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -1216,6 +1225,9 @@ impl crate::Deserialize for LoggedOut {
             0xc3a2835f => Ok(Self::LoggedOut(Box::new(<crate::generated::types::auth::LoggedOutConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::LoggedOut(Box::new(<crate::generated::types::auth::LoggedOutConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `auth.LoginToken` type.
@@ -1262,6 +1274,9 @@ impl crate::Serialize for PasskeyLoginOptions {
             Self::PasskeyLoginOptions(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::PasskeyLoginOptions(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for PasskeyLoginOptions {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -1272,6 +1287,9 @@ impl crate::Deserialize for PasskeyLoginOptions {
             0xe2037789 => Ok(Self::PasskeyLoginOptions(Box::new(<crate::generated::types::auth::PasskeyLoginOptionsConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::PasskeyLoginOptions(Box::new(<crate::generated::types::auth::PasskeyLoginOptionsConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `auth.PasswordRecovery` type.
@@ -1286,6 +1304,9 @@ impl crate::Serialize for PasswordRecovery {
             Self::PasswordRecovery(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::PasswordRecovery(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for PasswordRecovery {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -1296,6 +1317,9 @@ impl crate::Deserialize for PasswordRecovery {
             0x137948a5 => Ok(Self::PasswordRecovery(Box::new(<crate::generated::types::auth::PasswordRecoveryConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::PasswordRecovery(Box::new(<crate::generated::types::auth::PasswordRecoveryConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `auth.SentCode` type.

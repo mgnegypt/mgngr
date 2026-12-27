@@ -118,6 +118,9 @@ impl crate::Serialize for EligibilityToJoin {
             Self::EligibleToJoin(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::EligibleToJoin(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for EligibilityToJoin {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -128,6 +131,9 @@ impl crate::Deserialize for EligibilityToJoin {
             0xdc8b44cf => Ok(Self::EligibleToJoin(Box::new(<crate::generated::types::smsjobs::EligibleToJoinConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::EligibleToJoin(Box::new(<crate::generated::types::smsjobs::EligibleToJoinConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `smsjobs.Status` type.
@@ -142,6 +148,9 @@ impl crate::Serialize for Status {
             Self::Status(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::Status(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for Status {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -152,5 +161,8 @@ impl crate::Deserialize for Status {
             0x2aee9191 => Ok(Self::Status(Box::new(<crate::generated::types::smsjobs::StatusConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::Status(Box::new(<crate::generated::types::smsjobs::StatusConstructor>::deserialize_bare(input, depth)?)))
     }
 }

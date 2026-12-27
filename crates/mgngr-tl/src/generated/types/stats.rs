@@ -391,6 +391,9 @@ impl crate::Serialize for BroadcastStats {
             Self::BroadcastStats(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::BroadcastStats(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for BroadcastStats {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -401,6 +404,9 @@ impl crate::Deserialize for BroadcastStats {
             0x396ca5fc => Ok(Self::BroadcastStats(Box::new(<crate::generated::types::stats::BroadcastStatsConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::BroadcastStats(Box::new(<crate::generated::types::stats::BroadcastStatsConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `stats.MegagroupStats` type.
@@ -415,6 +421,9 @@ impl crate::Serialize for MegagroupStats {
             Self::MegagroupStats(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::MegagroupStats(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for MegagroupStats {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -425,6 +434,9 @@ impl crate::Deserialize for MegagroupStats {
             0xef7ff916 => Ok(Self::MegagroupStats(Box::new(<crate::generated::types::stats::MegagroupStatsConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::MegagroupStats(Box::new(<crate::generated::types::stats::MegagroupStatsConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `stats.MessageStats` type.
@@ -439,6 +451,9 @@ impl crate::Serialize for MessageStats {
             Self::MessageStats(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::MessageStats(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for MessageStats {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -449,6 +464,9 @@ impl crate::Deserialize for MessageStats {
             0x7fe91c14 => Ok(Self::MessageStats(Box::new(<crate::generated::types::stats::MessageStatsConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::MessageStats(Box::new(<crate::generated::types::stats::MessageStatsConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `stats.PollStats` type.
@@ -463,6 +481,9 @@ impl crate::Serialize for PollStats {
             Self::PollStats(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::PollStats(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for PollStats {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -473,6 +494,9 @@ impl crate::Deserialize for PollStats {
             0x2999beed => Ok(Self::PollStats(Box::new(<crate::generated::types::stats::PollStatsConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::PollStats(Box::new(<crate::generated::types::stats::PollStatsConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `stats.PublicForwards` type.
@@ -487,6 +511,9 @@ impl crate::Serialize for PublicForwards {
             Self::PublicForwards(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::PublicForwards(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for PublicForwards {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -497,6 +524,9 @@ impl crate::Deserialize for PublicForwards {
             0x93037e20 => Ok(Self::PublicForwards(Box::new(<crate::generated::types::stats::PublicForwardsConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::PublicForwards(Box::new(<crate::generated::types::stats::PublicForwardsConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `stats.StoryStats` type.
@@ -511,6 +541,9 @@ impl crate::Serialize for StoryStats {
             Self::StoryStats(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::StoryStats(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for StoryStats {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -521,5 +554,8 @@ impl crate::Deserialize for StoryStats {
             0x50cd067c => Ok(Self::StoryStats(Box::new(<crate::generated::types::stats::StoryStatsConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::StoryStats(Box::new(<crate::generated::types::stats::StoryStatsConstructor>::deserialize_bare(input, depth)?)))
     }
 }

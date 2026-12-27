@@ -5,3 +5,4 @@ include!("types_part2.rs");
 include!("types_part3.rs");
 include!("types_part4.rs");
 include!("types_part5.rs");
+include!("types_part6.rs");

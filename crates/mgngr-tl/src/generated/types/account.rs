@@ -1510,6 +1510,9 @@ impl crate::Serialize for AuthorizationForm {
             Self::AuthorizationForm(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::AuthorizationForm(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for AuthorizationForm {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -1520,6 +1523,9 @@ impl crate::Deserialize for AuthorizationForm {
             0xad2e1cd8 => Ok(Self::AuthorizationForm(Box::new(<crate::generated::types::account::AuthorizationFormConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::AuthorizationForm(Box::new(<crate::generated::types::account::AuthorizationFormConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `account.Authorizations` type.
@@ -1534,6 +1540,9 @@ impl crate::Serialize for Authorizations {
             Self::Authorizations(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::Authorizations(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for Authorizations {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -1544,6 +1553,9 @@ impl crate::Deserialize for Authorizations {
             0x4bff8ea0 => Ok(Self::Authorizations(Box::new(<crate::generated::types::account::AuthorizationsConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::Authorizations(Box::new(<crate::generated::types::account::AuthorizationsConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `account.AutoDownloadSettings` type.
@@ -1558,6 +1570,9 @@ impl crate::Serialize for AutoDownloadSettings {
             Self::AutoDownloadSettings(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::AutoDownloadSettings(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for AutoDownloadSettings {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -1568,6 +1583,9 @@ impl crate::Deserialize for AutoDownloadSettings {
             0x63cacf26 => Ok(Self::AutoDownloadSettings(Box::new(<crate::generated::types::account::AutoDownloadSettingsConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::AutoDownloadSettings(Box::new(<crate::generated::types::account::AutoDownloadSettingsConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `account.AutoSaveSettings` type.
@@ -1582,6 +1600,9 @@ impl crate::Serialize for AutoSaveSettings {
             Self::AutoSaveSettings(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::AutoSaveSettings(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for AutoSaveSettings {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -1592,6 +1613,9 @@ impl crate::Deserialize for AutoSaveSettings {
             0x4c3e069d => Ok(Self::AutoSaveSettings(Box::new(<crate::generated::types::account::AutoSaveSettingsConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::AutoSaveSettings(Box::new(<crate::generated::types::account::AutoSaveSettingsConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `account.BusinessChatLinks` type.
@@ -1606,6 +1630,9 @@ impl crate::Serialize for BusinessChatLinks {
             Self::BusinessChatLinks(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::BusinessChatLinks(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for BusinessChatLinks {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -1616,6 +1643,9 @@ impl crate::Deserialize for BusinessChatLinks {
             0xec43a2d1 => Ok(Self::BusinessChatLinks(Box::new(<crate::generated::types::account::BusinessChatLinksConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::BusinessChatLinks(Box::new(<crate::generated::types::account::BusinessChatLinksConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `account.ChatThemes` type.
@@ -1658,6 +1688,9 @@ impl crate::Serialize for ConnectedBots {
             Self::ConnectedBots(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::ConnectedBots(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for ConnectedBots {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -1668,6 +1701,9 @@ impl crate::Deserialize for ConnectedBots {
             0x17d7f87b => Ok(Self::ConnectedBots(Box::new(<crate::generated::types::account::ConnectedBotsConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::ConnectedBots(Box::new(<crate::generated::types::account::ConnectedBotsConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `account.ContentSettings` type.
@@ -1682,6 +1718,9 @@ impl crate::Serialize for ContentSettings {
             Self::ContentSettings(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::ContentSettings(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for ContentSettings {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -1692,6 +1731,9 @@ impl crate::Deserialize for ContentSettings {
             0x57e28221 => Ok(Self::ContentSettings(Box::new(<crate::generated::types::account::ContentSettingsConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::ContentSettings(Box::new(<crate::generated::types::account::ContentSettingsConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `account.EmailVerified` type.
@@ -1762,6 +1804,9 @@ impl crate::Serialize for PaidMessagesRevenue {
             Self::PaidMessagesRevenue(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::PaidMessagesRevenue(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for PaidMessagesRevenue {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -1772,6 +1817,9 @@ impl crate::Deserialize for PaidMessagesRevenue {
             0x1e109708 => Ok(Self::PaidMessagesRevenue(Box::new(<crate::generated::types::account::PaidMessagesRevenueConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::PaidMessagesRevenue(Box::new(<crate::generated::types::account::PaidMessagesRevenueConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `account.PasskeyRegistrationOptions` type.
@@ -1786,6 +1834,9 @@ impl crate::Serialize for PasskeyRegistrationOptions {
             Self::PasskeyRegistrationOptions(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::PasskeyRegistrationOptions(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for PasskeyRegistrationOptions {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -1796,6 +1847,9 @@ impl crate::Deserialize for PasskeyRegistrationOptions {
             0xe16b5ce1 => Ok(Self::PasskeyRegistrationOptions(Box::new(<crate::generated::types::account::PasskeyRegistrationOptionsConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::PasskeyRegistrationOptions(Box::new(<crate::generated::types::account::PasskeyRegistrationOptionsConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `account.Passkeys` type.
@@ -1810,6 +1864,9 @@ impl crate::Serialize for Passkeys {
             Self::Passkeys(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::Passkeys(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for Passkeys {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -1820,6 +1877,9 @@ impl crate::Deserialize for Passkeys {
             0xf8e0aa1c => Ok(Self::Passkeys(Box::new(<crate::generated::types::account::PasskeysConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::Passkeys(Box::new(<crate::generated::types::account::PasskeysConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `account.Password` type.
@@ -1834,6 +1894,9 @@ impl crate::Serialize for Password {
             Self::Password(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::Password(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for Password {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -1844,6 +1907,9 @@ impl crate::Deserialize for Password {
             0x957b50fb => Ok(Self::Password(Box::new(<crate::generated::types::account::PasswordConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::Password(Box::new(<crate::generated::types::account::PasswordConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `account.PasswordInputSettings` type.
@@ -1858,6 +1924,9 @@ impl crate::Serialize for PasswordInputSettings {
             Self::PasswordInputSettings(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::PasswordInputSettings(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for PasswordInputSettings {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -1868,6 +1937,9 @@ impl crate::Deserialize for PasswordInputSettings {
             0xc23727c9 => Ok(Self::PasswordInputSettings(Box::new(<crate::generated::types::account::PasswordInputSettingsConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::PasswordInputSettings(Box::new(<crate::generated::types::account::PasswordInputSettingsConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `account.PasswordSettings` type.
@@ -1882,6 +1954,9 @@ impl crate::Serialize for PasswordSettings {
             Self::PasswordSettings(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::PasswordSettings(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for PasswordSettings {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -1892,6 +1967,9 @@ impl crate::Deserialize for PasswordSettings {
             0x9a5c33e5 => Ok(Self::PasswordSettings(Box::new(<crate::generated::types::account::PasswordSettingsConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::PasswordSettings(Box::new(<crate::generated::types::account::PasswordSettingsConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `account.PrivacyRules` type.
@@ -1906,6 +1984,9 @@ impl crate::Serialize for PrivacyRules {
             Self::PrivacyRules(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::PrivacyRules(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for PrivacyRules {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -1916,6 +1997,9 @@ impl crate::Deserialize for PrivacyRules {
             0x50a04e45 => Ok(Self::PrivacyRules(Box::new(<crate::generated::types::account::PrivacyRulesConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::PrivacyRules(Box::new(<crate::generated::types::account::PrivacyRulesConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `account.ResetPasswordResult` type.
@@ -1962,6 +2046,9 @@ impl crate::Serialize for ResolvedBusinessChatLinks {
             Self::ResolvedBusinessChatLinks(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::ResolvedBusinessChatLinks(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for ResolvedBusinessChatLinks {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -1972,6 +2059,9 @@ impl crate::Deserialize for ResolvedBusinessChatLinks {
             0x9a23af21 => Ok(Self::ResolvedBusinessChatLinks(Box::new(<crate::generated::types::account::ResolvedBusinessChatLinksConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::ResolvedBusinessChatLinks(Box::new(<crate::generated::types::account::ResolvedBusinessChatLinksConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `account.SavedMusicIds` type.
@@ -2070,6 +2160,9 @@ impl crate::Serialize for SentEmailCode {
             Self::SentEmailCode(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::SentEmailCode(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for SentEmailCode {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -2080,6 +2173,9 @@ impl crate::Deserialize for SentEmailCode {
             0x811f854f => Ok(Self::SentEmailCode(Box::new(<crate::generated::types::account::SentEmailCodeConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::SentEmailCode(Box::new(<crate::generated::types::account::SentEmailCodeConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `account.Takeout` type.
@@ -2094,6 +2190,9 @@ impl crate::Serialize for Takeout {
             Self::Takeout(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::Takeout(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for Takeout {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -2104,6 +2203,9 @@ impl crate::Deserialize for Takeout {
             0x4dba4501 => Ok(Self::Takeout(Box::new(<crate::generated::types::account::TakeoutConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::Takeout(Box::new(<crate::generated::types::account::TakeoutConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `account.Themes` type.
@@ -2146,6 +2248,9 @@ impl crate::Serialize for TmpPassword {
             Self::TmpPassword(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::TmpPassword(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for TmpPassword {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -2156,6 +2261,9 @@ impl crate::Deserialize for TmpPassword {
             0xdb64fd34 => Ok(Self::TmpPassword(Box::new(<crate::generated::types::account::TmpPasswordConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::TmpPassword(Box::new(<crate::generated::types::account::TmpPasswordConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `account.WallPapers` type.
@@ -2198,6 +2306,9 @@ impl crate::Serialize for WebAuthorizations {
             Self::WebAuthorizations(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::WebAuthorizations(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for WebAuthorizations {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -2208,5 +2319,8 @@ impl crate::Deserialize for WebAuthorizations {
             0xed56c9fc => Ok(Self::WebAuthorizations(Box::new(<crate::generated::types::account::WebAuthorizationsConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::WebAuthorizations(Box::new(<crate::generated::types::account::WebAuthorizationsConstructor>::deserialize_bare(input, depth)?)))
     }
 }

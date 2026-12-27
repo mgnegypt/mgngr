@@ -274,6 +274,9 @@ impl crate::Serialize for WebFile {
             Self::WebFile(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::WebFile(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for WebFile {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -284,5 +287,8 @@ impl crate::Deserialize for WebFile {
             0x21e753bc => Ok(Self::WebFile(Box::new(<crate::generated::types::upload::WebFileConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::WebFile(Box::new(<crate::generated::types::upload::WebFileConstructor>::deserialize_bare(input, depth)?)))
     }
 }

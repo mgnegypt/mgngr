@@ -1880,6 +1880,9 @@ impl crate::Serialize for BankCardData {
             Self::BankCardData(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::BankCardData(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for BankCardData {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -1890,6 +1893,9 @@ impl crate::Deserialize for BankCardData {
             0x3e24e573 => Ok(Self::BankCardData(Box::new(<crate::generated::types::payments::BankCardDataConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::BankCardData(Box::new(<crate::generated::types::payments::BankCardDataConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `payments.CheckCanSendGiftResult` type.
@@ -1932,6 +1938,9 @@ impl crate::Serialize for CheckedGiftCode {
             Self::CheckedGiftCode(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::CheckedGiftCode(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for CheckedGiftCode {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -1942,6 +1951,9 @@ impl crate::Deserialize for CheckedGiftCode {
             0xeb983f8f => Ok(Self::CheckedGiftCode(Box::new(<crate::generated::types::payments::CheckedGiftCodeConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::CheckedGiftCode(Box::new(<crate::generated::types::payments::CheckedGiftCodeConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `payments.ConnectedStarRefBots` type.
@@ -1956,6 +1968,9 @@ impl crate::Serialize for ConnectedStarRefBots {
             Self::ConnectedStarRefBots(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::ConnectedStarRefBots(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for ConnectedStarRefBots {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -1966,6 +1981,9 @@ impl crate::Deserialize for ConnectedStarRefBots {
             0x98d5ea1d => Ok(Self::ConnectedStarRefBots(Box::new(<crate::generated::types::payments::ConnectedStarRefBotsConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::ConnectedStarRefBots(Box::new(<crate::generated::types::payments::ConnectedStarRefBotsConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `payments.ExportedInvoice` type.
@@ -1980,6 +1998,9 @@ impl crate::Serialize for ExportedInvoice {
             Self::ExportedInvoice(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::ExportedInvoice(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for ExportedInvoice {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -1990,6 +2011,9 @@ impl crate::Deserialize for ExportedInvoice {
             0xaed0cbd9 => Ok(Self::ExportedInvoice(Box::new(<crate::generated::types::payments::ExportedInvoiceConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::ExportedInvoice(Box::new(<crate::generated::types::payments::ExportedInvoiceConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `payments.GiveawayInfo` type.
@@ -2120,6 +2144,9 @@ impl crate::Serialize for ResaleStarGifts {
             Self::ResaleStarGifts(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::ResaleStarGifts(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for ResaleStarGifts {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -2130,6 +2157,9 @@ impl crate::Deserialize for ResaleStarGifts {
             0x947a12df => Ok(Self::ResaleStarGifts(Box::new(<crate::generated::types::payments::ResaleStarGiftsConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::ResaleStarGifts(Box::new(<crate::generated::types::payments::ResaleStarGiftsConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `payments.SavedInfo` type.
@@ -2144,6 +2174,9 @@ impl crate::Serialize for SavedInfo {
             Self::SavedInfo(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::SavedInfo(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for SavedInfo {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -2154,6 +2187,9 @@ impl crate::Deserialize for SavedInfo {
             0xfb8fe43c => Ok(Self::SavedInfo(Box::new(<crate::generated::types::payments::SavedInfoConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::SavedInfo(Box::new(<crate::generated::types::payments::SavedInfoConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `payments.SavedStarGifts` type.
@@ -2168,6 +2204,9 @@ impl crate::Serialize for SavedStarGifts {
             Self::SavedStarGifts(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::SavedStarGifts(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for SavedStarGifts {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -2178,6 +2217,9 @@ impl crate::Deserialize for SavedStarGifts {
             0x95f389b1 => Ok(Self::SavedStarGifts(Box::new(<crate::generated::types::payments::SavedStarGiftsConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::SavedStarGifts(Box::new(<crate::generated::types::payments::SavedStarGiftsConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `payments.StarGiftActiveAuctions` type.
@@ -2220,6 +2262,9 @@ impl crate::Serialize for StarGiftAuctionAcquiredGifts {
             Self::StarGiftAuctionAcquiredGifts(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::StarGiftAuctionAcquiredGifts(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for StarGiftAuctionAcquiredGifts {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -2230,6 +2275,9 @@ impl crate::Deserialize for StarGiftAuctionAcquiredGifts {
             0x7d5bd1f0 => Ok(Self::StarGiftAuctionAcquiredGifts(Box::new(<crate::generated::types::payments::StarGiftAuctionAcquiredGiftsConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::StarGiftAuctionAcquiredGifts(Box::new(<crate::generated::types::payments::StarGiftAuctionAcquiredGiftsConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `payments.StarGiftAuctionState` type.
@@ -2244,6 +2292,9 @@ impl crate::Serialize for StarGiftAuctionState {
             Self::StarGiftAuctionState(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::StarGiftAuctionState(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for StarGiftAuctionState {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -2254,6 +2305,9 @@ impl crate::Deserialize for StarGiftAuctionState {
             0x6b39f4ec => Ok(Self::StarGiftAuctionState(Box::new(<crate::generated::types::payments::StarGiftAuctionStateConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::StarGiftAuctionState(Box::new(<crate::generated::types::payments::StarGiftAuctionStateConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `payments.StarGiftCollections` type.
@@ -2296,6 +2350,9 @@ impl crate::Serialize for StarGiftUpgradeAttributes {
             Self::StarGiftUpgradeAttributes(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::StarGiftUpgradeAttributes(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for StarGiftUpgradeAttributes {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -2306,6 +2363,9 @@ impl crate::Deserialize for StarGiftUpgradeAttributes {
             0x46c6e36f => Ok(Self::StarGiftUpgradeAttributes(Box::new(<crate::generated::types::payments::StarGiftUpgradeAttributesConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::StarGiftUpgradeAttributes(Box::new(<crate::generated::types::payments::StarGiftUpgradeAttributesConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `payments.StarGiftUpgradePreview` type.
@@ -2320,6 +2380,9 @@ impl crate::Serialize for StarGiftUpgradePreview {
             Self::StarGiftUpgradePreview(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::StarGiftUpgradePreview(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for StarGiftUpgradePreview {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -2330,6 +2393,9 @@ impl crate::Deserialize for StarGiftUpgradePreview {
             0x3de1dfed => Ok(Self::StarGiftUpgradePreview(Box::new(<crate::generated::types::payments::StarGiftUpgradePreviewConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::StarGiftUpgradePreview(Box::new(<crate::generated::types::payments::StarGiftUpgradePreviewConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `payments.StarGiftWithdrawalUrl` type.
@@ -2344,6 +2410,9 @@ impl crate::Serialize for StarGiftWithdrawalUrl {
             Self::StarGiftWithdrawalUrl(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::StarGiftWithdrawalUrl(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for StarGiftWithdrawalUrl {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -2354,6 +2423,9 @@ impl crate::Deserialize for StarGiftWithdrawalUrl {
             0x84aa3a9c => Ok(Self::StarGiftWithdrawalUrl(Box::new(<crate::generated::types::payments::StarGiftWithdrawalUrlConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::StarGiftWithdrawalUrl(Box::new(<crate::generated::types::payments::StarGiftWithdrawalUrlConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `payments.StarGifts` type.
@@ -2396,6 +2468,9 @@ impl crate::Serialize for StarsRevenueAdsAccountUrl {
             Self::StarsRevenueAdsAccountUrl(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::StarsRevenueAdsAccountUrl(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for StarsRevenueAdsAccountUrl {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -2406,6 +2481,9 @@ impl crate::Deserialize for StarsRevenueAdsAccountUrl {
             0x394e7f21 => Ok(Self::StarsRevenueAdsAccountUrl(Box::new(<crate::generated::types::payments::StarsRevenueAdsAccountUrlConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::StarsRevenueAdsAccountUrl(Box::new(<crate::generated::types::payments::StarsRevenueAdsAccountUrlConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `payments.StarsRevenueStats` type.
@@ -2420,6 +2498,9 @@ impl crate::Serialize for StarsRevenueStats {
             Self::StarsRevenueStats(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::StarsRevenueStats(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for StarsRevenueStats {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -2430,6 +2511,9 @@ impl crate::Deserialize for StarsRevenueStats {
             0x6c207376 => Ok(Self::StarsRevenueStats(Box::new(<crate::generated::types::payments::StarsRevenueStatsConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::StarsRevenueStats(Box::new(<crate::generated::types::payments::StarsRevenueStatsConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `payments.StarsRevenueWithdrawalUrl` type.
@@ -2444,6 +2528,9 @@ impl crate::Serialize for StarsRevenueWithdrawalUrl {
             Self::StarsRevenueWithdrawalUrl(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::StarsRevenueWithdrawalUrl(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for StarsRevenueWithdrawalUrl {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -2454,6 +2541,9 @@ impl crate::Deserialize for StarsRevenueWithdrawalUrl {
             0x1dab80b7 => Ok(Self::StarsRevenueWithdrawalUrl(Box::new(<crate::generated::types::payments::StarsRevenueWithdrawalUrlConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::StarsRevenueWithdrawalUrl(Box::new(<crate::generated::types::payments::StarsRevenueWithdrawalUrlConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `payments.StarsStatus` type.
@@ -2468,6 +2558,9 @@ impl crate::Serialize for StarsStatus {
             Self::StarsStatus(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::StarsStatus(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for StarsStatus {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -2478,6 +2571,9 @@ impl crate::Deserialize for StarsStatus {
             0x6c9ce8ed => Ok(Self::StarsStatus(Box::new(<crate::generated::types::payments::StarsStatusConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::StarsStatus(Box::new(<crate::generated::types::payments::StarsStatusConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `payments.SuggestedStarRefBots` type.
@@ -2492,6 +2588,9 @@ impl crate::Serialize for SuggestedStarRefBots {
             Self::SuggestedStarRefBots(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::SuggestedStarRefBots(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for SuggestedStarRefBots {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -2502,6 +2601,9 @@ impl crate::Deserialize for SuggestedStarRefBots {
             0xb4d5d859 => Ok(Self::SuggestedStarRefBots(Box::new(<crate::generated::types::payments::SuggestedStarRefBotsConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::SuggestedStarRefBots(Box::new(<crate::generated::types::payments::SuggestedStarRefBotsConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `payments.UniqueStarGift` type.
@@ -2516,6 +2618,9 @@ impl crate::Serialize for UniqueStarGift {
             Self::UniqueStarGift(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::UniqueStarGift(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for UniqueStarGift {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -2526,6 +2631,9 @@ impl crate::Deserialize for UniqueStarGift {
             0x416c56e8 => Ok(Self::UniqueStarGift(Box::new(<crate::generated::types::payments::UniqueStarGiftConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::UniqueStarGift(Box::new(<crate::generated::types::payments::UniqueStarGiftConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `payments.UniqueStarGiftValueInfo` type.
@@ -2540,6 +2648,9 @@ impl crate::Serialize for UniqueStarGiftValueInfo {
             Self::UniqueStarGiftValueInfo(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::UniqueStarGiftValueInfo(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for UniqueStarGiftValueInfo {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -2550,6 +2661,9 @@ impl crate::Deserialize for UniqueStarGiftValueInfo {
             0x512fe446 => Ok(Self::UniqueStarGiftValueInfo(Box::new(<crate::generated::types::payments::UniqueStarGiftValueInfoConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::UniqueStarGiftValueInfo(Box::new(<crate::generated::types::payments::UniqueStarGiftValueInfoConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `payments.ValidatedRequestedInfo` type.
@@ -2564,6 +2678,9 @@ impl crate::Serialize for ValidatedRequestedInfo {
             Self::ValidatedRequestedInfo(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::ValidatedRequestedInfo(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for ValidatedRequestedInfo {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -2574,5 +2691,8 @@ impl crate::Deserialize for ValidatedRequestedInfo {
             0xd1451883 => Ok(Self::ValidatedRequestedInfo(Box::new(<crate::generated::types::payments::ValidatedRequestedInfoConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::ValidatedRequestedInfo(Box::new(<crate::generated::types::payments::ValidatedRequestedInfoConstructor>::deserialize_bare(input, depth)?)))
     }
 }

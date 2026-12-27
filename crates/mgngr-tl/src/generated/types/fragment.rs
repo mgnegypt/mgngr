@@ -66,6 +66,9 @@ impl crate::Serialize for CollectibleInfo {
             Self::CollectibleInfo(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::CollectibleInfo(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for CollectibleInfo {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -76,5 +79,8 @@ impl crate::Deserialize for CollectibleInfo {
             0x6ebdff91 => Ok(Self::CollectibleInfo(Box::new(<crate::generated::types::fragment::CollectibleInfoConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::CollectibleInfo(Box::new(<crate::generated::types::fragment::CollectibleInfoConstructor>::deserialize_bare(input, depth)?)))
     }
 }

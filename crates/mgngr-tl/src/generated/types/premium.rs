@@ -191,6 +191,9 @@ impl crate::Serialize for BoostsList {
             Self::BoostsList(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::BoostsList(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for BoostsList {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -201,6 +204,9 @@ impl crate::Deserialize for BoostsList {
             0x86f8613c => Ok(Self::BoostsList(Box::new(<crate::generated::types::premium::BoostsListConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::BoostsList(Box::new(<crate::generated::types::premium::BoostsListConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `premium.BoostsStatus` type.
@@ -215,6 +221,9 @@ impl crate::Serialize for BoostsStatus {
             Self::BoostsStatus(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::BoostsStatus(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for BoostsStatus {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -225,6 +234,9 @@ impl crate::Deserialize for BoostsStatus {
             0x4959427a => Ok(Self::BoostsStatus(Box::new(<crate::generated::types::premium::BoostsStatusConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::BoostsStatus(Box::new(<crate::generated::types::premium::BoostsStatusConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `premium.MyBoosts` type.
@@ -239,6 +251,9 @@ impl crate::Serialize for MyBoosts {
             Self::MyBoosts(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::MyBoosts(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for MyBoosts {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -249,5 +264,8 @@ impl crate::Deserialize for MyBoosts {
             0x9ae228e2 => Ok(Self::MyBoosts(Box::new(<crate::generated::types::premium::MyBoostsConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::MyBoosts(Box::new(<crate::generated::types::premium::MyBoostsConstructor>::deserialize_bare(input, depth)?)))
     }
 }

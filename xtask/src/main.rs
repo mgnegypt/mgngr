@@ -298,7 +298,16 @@ impl Gen<'_> {
                         let _ = writeln!(out, "        }}");
                     }
                 }
-                ty => Self::write_value(out, &format!("self.{fname}"), ty),
+                ty => {
+                    if c.name == "message" && fname == "bytes" {
+                        let _ = writeln!(
+                            out,
+                            "        out.extend_from_slice(&i32::try_from(self.body.bytes.len()).unwrap_or(i32::MAX).to_le_bytes());"
+                        );
+                    } else {
+                        Self::write_value(out, &format!("self.{fname}"), ty);
+                    }
+                }
             }
         }
         let _ = writeln!(out, "    }}");
@@ -353,8 +362,23 @@ impl Gen<'_> {
                     }
                 }
                 ty => {
-                    let read = self.read_value(ty, item.mtproto);
-                    let _ = writeln!(out, "        let {fname} = {read};");
+                    if c.name == "message" && fname == "body" {
+                        let _ = writeln!(
+                            out,
+                            "        let body_len = usize::try_from(bytes).map_err(|_| crate::Error::InvalidLength)?;"
+                        );
+                        let _ = writeln!(
+                            out,
+                            "        if body_len < 4 || body_len > crate::MAX_FIELD_LEN {{ return Err(crate::Error::InvalidLength); }}"
+                        );
+                        let _ = writeln!(
+                            out,
+                            "        let body = crate::RawObject {{ bytes: crate::Bytes::copy_from_slice(crate::take(input, body_len)?) }};"
+                        );
+                    } else {
+                        let read = self.read_value(ty, item.mtproto);
+                        let _ = writeln!(out, "        let {fname} = {read};");
+                    }
                 }
             }
         }
@@ -402,6 +426,18 @@ impl Gen<'_> {
         }
         let _ = writeln!(out, "        }}");
         let _ = writeln!(out, "    }}");
+        if idxs.len() == 1 {
+            let variant = pascal(split_ns(&self.items[idxs[0]].combinator.name).1);
+            let _ = writeln!(
+                out,
+                "    fn serialize_bare(&self, out: &mut crate::BytesMut) {{"
+            );
+            let _ = writeln!(
+                out,
+                "        match self {{ Self::{variant}(v) => v.serialize_bare(out) }}"
+            );
+            let _ = writeln!(out, "    }}");
+        }
         let _ = writeln!(out, "}}");
         let _ = writeln!(out, "impl crate::Deserialize for {name} {{");
         let _ = writeln!(
@@ -428,6 +464,19 @@ impl Gen<'_> {
         );
         let _ = writeln!(out, "        }}");
         let _ = writeln!(out, "    }}");
+        if idxs.len() == 1 {
+            let variant = pascal(split_ns(&self.items[idxs[0]].combinator.name).1);
+            let path = format!("crate::generated::{}", struct_path(&self.items[idxs[0]]));
+            let _ = writeln!(
+                out,
+                "    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {{"
+            );
+            let _ = writeln!(
+                out,
+                "        Ok(Self::{variant}(Box::new(<{path}>::deserialize_bare(input, depth)?)))"
+            );
+            let _ = writeln!(out, "    }}");
+        }
         let _ = writeln!(out, "}}");
         let _ = mtproto;
     }
@@ -473,12 +522,44 @@ fn canonical(c: &Combinator) -> String {
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.get(1).map(String::as_str) != Some("gen") {
-        println!("usage: cargo xtask gen");
+        println!("usage: cargo xtask gen [--check]");
         return;
     }
+    let check = args.get(2).map(String::as_str) == Some("--check");
     let root = Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .expect("workspace root");
+    let snapshot = |root: &Path| -> BTreeMap<String, Vec<u8>> {
+        let mut map = BTreeMap::new();
+        for rel in ["schema/crc-exceptions.txt", "crates/mgngr-tl/Cargo.toml"] {
+            map.insert(
+                rel.to_owned(),
+                std::fs::read(root.join(rel)).unwrap_or_default(),
+            );
+        }
+        let mut stack = vec![root.join("crates/mgngr-tl/src/generated")];
+        while let Some(dir) = stack.pop() {
+            if let Ok(entries) = std::fs::read_dir(&dir) {
+                for e in entries.flatten() {
+                    let path = e.path();
+                    if path.is_dir() {
+                        stack.push(path);
+                    } else if let Ok(rel) = path.strip_prefix(root) {
+                        map.insert(
+                            rel.to_string_lossy().into_owned(),
+                            std::fs::read(&path).unwrap_or_default(),
+                        );
+                    }
+                }
+            }
+        }
+        map
+    };
+    let before = if check {
+        snapshot(root)
+    } else {
+        BTreeMap::new()
+    };
     let mut items = Vec::new();
     for (file, mtproto) in [("schema/api.tl", false), ("schema/mtproto.tl", true)] {
         let text = std::fs::read_to_string(root.join(file)).expect("read schema");
@@ -697,6 +778,10 @@ fn main() {
     };
     std::fs::write(&cargo_path, updated).expect("write Cargo.toml");
 
+    if check && snapshot(root) != before {
+        eprintln!("generated code is stale: run cargo xtask gen");
+        std::process::exit(1);
+    }
     println!(
         "generated {} combinators, {} enums, {} namespaces, crc matched {matched}",
         items.len(),

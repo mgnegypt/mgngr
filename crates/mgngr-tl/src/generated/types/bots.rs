@@ -246,6 +246,9 @@ impl crate::Serialize for AccessSettings {
             Self::AccessSettings(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::AccessSettings(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for AccessSettings {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -256,6 +259,9 @@ impl crate::Deserialize for AccessSettings {
             0xdd1fbf93 => Ok(Self::AccessSettings(Box::new(<crate::generated::types::bots::AccessSettingsConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::AccessSettings(Box::new(<crate::generated::types::bots::AccessSettingsConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `bots.BotInfo` type.
@@ -270,6 +276,9 @@ impl crate::Serialize for BotInfo {
             Self::BotInfo(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::BotInfo(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for BotInfo {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -280,6 +289,9 @@ impl crate::Deserialize for BotInfo {
             0xe8a775b0 => Ok(Self::BotInfo(Box::new(<crate::generated::types::bots::BotInfoConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::BotInfo(Box::new(<crate::generated::types::bots::BotInfoConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `bots.ExportedBotToken` type.
@@ -294,6 +306,9 @@ impl crate::Serialize for ExportedBotToken {
             Self::ExportedBotToken(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::ExportedBotToken(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for ExportedBotToken {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -304,6 +319,9 @@ impl crate::Deserialize for ExportedBotToken {
             0x3c60b621 => Ok(Self::ExportedBotToken(Box::new(<crate::generated::types::bots::ExportedBotTokenConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::ExportedBotToken(Box::new(<crate::generated::types::bots::ExportedBotTokenConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `bots.PopularAppBots` type.
@@ -318,6 +336,9 @@ impl crate::Serialize for PopularAppBots {
             Self::PopularAppBots(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::PopularAppBots(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for PopularAppBots {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -328,6 +349,9 @@ impl crate::Deserialize for PopularAppBots {
             0x1991b13b => Ok(Self::PopularAppBots(Box::new(<crate::generated::types::bots::PopularAppBotsConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::PopularAppBots(Box::new(<crate::generated::types::bots::PopularAppBotsConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `bots.PreviewInfo` type.
@@ -342,6 +366,9 @@ impl crate::Serialize for PreviewInfo {
             Self::PreviewInfo(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::PreviewInfo(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for PreviewInfo {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -352,6 +379,9 @@ impl crate::Deserialize for PreviewInfo {
             0x0ca71d64 => Ok(Self::PreviewInfo(Box::new(<crate::generated::types::bots::PreviewInfoConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::PreviewInfo(Box::new(<crate::generated::types::bots::PreviewInfoConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `bots.RequestedButton` type.
@@ -366,6 +396,9 @@ impl crate::Serialize for RequestedButton {
             Self::RequestedButton(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::RequestedButton(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for RequestedButton {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -376,5 +409,8 @@ impl crate::Deserialize for RequestedButton {
             0xf13bbcd7 => Ok(Self::RequestedButton(Box::new(<crate::generated::types::bots::RequestedButtonConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::RequestedButton(Box::new(<crate::generated::types::bots::RequestedButtonConstructor>::deserialize_bare(input, depth)?)))
     }
 }

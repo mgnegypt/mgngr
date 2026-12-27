@@ -997,7 +997,7 @@ impl crate::Serialize for MessageConstructor {
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
         self.msg_id.serialize(out);
         self.seqno.serialize(out);
-        self.bytes.serialize(out);
+        out.extend_from_slice(&i32::try_from(self.body.bytes.len()).unwrap_or(i32::MAX).to_le_bytes());
         self.body.serialize(out);
     }
 }
@@ -1014,7 +1014,9 @@ impl crate::Deserialize for MessageConstructor {
         let msg_id = <i64>::deserialize_depth(input, depth)?;
         let seqno = <i32>::deserialize_depth(input, depth)?;
         let bytes = <i32>::deserialize_depth(input, depth)?;
-        let body = <crate::RawObject>::deserialize_depth(input, depth)?;
+        let body_len = usize::try_from(bytes).map_err(|_| crate::Error::InvalidLength)?;
+        if body_len < 4 || body_len > crate::MAX_FIELD_LEN { return Err(crate::Error::InvalidLength); }
+        let body = crate::RawObject { bytes: crate::Bytes::copy_from_slice(crate::take(input, body_len)?) };
         Ok(Self { msg_id, seqno, bytes, body })
     }
 }
@@ -1597,6 +1599,9 @@ impl crate::Serialize for BindAuthKeyInner {
             Self::BindAuthKeyInner(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::BindAuthKeyInner(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for BindAuthKeyInner {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -1607,6 +1612,9 @@ impl crate::Deserialize for BindAuthKeyInner {
             0x75a3f765 => Ok(Self::BindAuthKeyInner(Box::new(<crate::generated::types::mtproto::BindAuthKeyInnerConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::BindAuthKeyInner(Box::new(<crate::generated::types::mtproto::BindAuthKeyInnerConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `Client_DH_Inner_Data` type.
@@ -1621,6 +1629,9 @@ impl crate::Serialize for ClientDHInnerData {
             Self::ClientDHInnerData(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::ClientDHInnerData(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for ClientDHInnerData {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -1631,6 +1642,9 @@ impl crate::Deserialize for ClientDHInnerData {
             0x6643b654 => Ok(Self::ClientDHInnerData(Box::new(<crate::generated::types::mtproto::ClientDHInnerDataConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::ClientDHInnerData(Box::new(<crate::generated::types::mtproto::ClientDHInnerDataConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `DestroyAuthKeyRes` type.
@@ -1705,6 +1719,9 @@ impl crate::Serialize for FutureSalt {
             Self::FutureSalt(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::FutureSalt(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for FutureSalt {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -1715,6 +1732,9 @@ impl crate::Deserialize for FutureSalt {
             0x0949d9dc => Ok(Self::FutureSalt(Box::new(<crate::generated::types::mtproto::FutureSaltConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::FutureSalt(Box::new(<crate::generated::types::mtproto::FutureSaltConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `FutureSalts` type.
@@ -1729,6 +1749,9 @@ impl crate::Serialize for FutureSalts {
             Self::FutureSalts(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::FutureSalts(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for FutureSalts {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -1739,6 +1762,9 @@ impl crate::Deserialize for FutureSalts {
             0xae500895 => Ok(Self::FutureSalts(Box::new(<crate::generated::types::mtproto::FutureSaltsConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::FutureSalts(Box::new(<crate::generated::types::mtproto::FutureSaltsConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `HttpWait` type.
@@ -1753,6 +1779,9 @@ impl crate::Serialize for HttpWait {
             Self::HttpWait(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::HttpWait(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for HttpWait {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -1763,6 +1792,9 @@ impl crate::Deserialize for HttpWait {
             0x9299359f => Ok(Self::HttpWait(Box::new(<crate::generated::types::mtproto::HttpWaitConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::HttpWait(Box::new(<crate::generated::types::mtproto::HttpWaitConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `Int128` type.
@@ -1777,6 +1809,9 @@ impl crate::Serialize for Int128 {
             Self::Int128(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::Int128(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for Int128 {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -1787,6 +1822,9 @@ impl crate::Deserialize for Int128 {
             0x00000000 => Ok(Self::Int128(Box::new(<crate::generated::types::mtproto::Int128Constructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::Int128(Box::new(<crate::generated::types::mtproto::Int128Constructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `Int256` type.
@@ -1801,6 +1839,9 @@ impl crate::Serialize for Int256 {
             Self::Int256(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::Int256(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for Int256 {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -1811,6 +1852,9 @@ impl crate::Deserialize for Int256 {
             0x00000000 => Ok(Self::Int256(Box::new(<crate::generated::types::mtproto::Int256Constructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::Int256(Box::new(<crate::generated::types::mtproto::Int256Constructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `Message` type.
@@ -1825,6 +1869,9 @@ impl crate::Serialize for Message {
             Self::Message(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::Message(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for Message {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -1835,6 +1882,9 @@ impl crate::Deserialize for Message {
             0x00000000 => Ok(Self::Message(Box::new(<crate::generated::types::mtproto::MessageConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::Message(Box::new(<crate::generated::types::mtproto::MessageConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `MessageContainer` type.
@@ -1849,6 +1899,9 @@ impl crate::Serialize for MessageContainer {
             Self::MsgContainer(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::MsgContainer(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for MessageContainer {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -1859,6 +1912,9 @@ impl crate::Deserialize for MessageContainer {
             0x73f1f8dc => Ok(Self::MsgContainer(Box::new(<crate::generated::types::mtproto::MsgContainerConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::MsgContainer(Box::new(<crate::generated::types::mtproto::MsgContainerConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `MessageCopy` type.
@@ -1873,6 +1929,9 @@ impl crate::Serialize for MessageCopy {
             Self::MsgCopy(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::MsgCopy(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for MessageCopy {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -1883,6 +1942,9 @@ impl crate::Deserialize for MessageCopy {
             0xe06046b2 => Ok(Self::MsgCopy(Box::new(<crate::generated::types::mtproto::MsgCopyConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::MsgCopy(Box::new(<crate::generated::types::mtproto::MsgCopyConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `MsgDetailedInfo` type.
@@ -1925,6 +1987,9 @@ impl crate::Serialize for MsgResendReq {
             Self::MsgResendReq(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::MsgResendReq(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for MsgResendReq {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -1935,6 +2000,9 @@ impl crate::Deserialize for MsgResendReq {
             0x7d861a08 => Ok(Self::MsgResendReq(Box::new(<crate::generated::types::mtproto::MsgResendReqConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::MsgResendReq(Box::new(<crate::generated::types::mtproto::MsgResendReqConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `MsgsAck` type.
@@ -1949,6 +2017,9 @@ impl crate::Serialize for MsgsAck {
             Self::MsgsAck(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::MsgsAck(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for MsgsAck {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -1959,6 +2030,9 @@ impl crate::Deserialize for MsgsAck {
             0x62d6b459 => Ok(Self::MsgsAck(Box::new(<crate::generated::types::mtproto::MsgsAckConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::MsgsAck(Box::new(<crate::generated::types::mtproto::MsgsAckConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `MsgsAllInfo` type.
@@ -1973,6 +2047,9 @@ impl crate::Serialize for MsgsAllInfo {
             Self::MsgsAllInfo(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::MsgsAllInfo(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for MsgsAllInfo {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -1983,6 +2060,9 @@ impl crate::Deserialize for MsgsAllInfo {
             0x8cc0d131 => Ok(Self::MsgsAllInfo(Box::new(<crate::generated::types::mtproto::MsgsAllInfoConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::MsgsAllInfo(Box::new(<crate::generated::types::mtproto::MsgsAllInfoConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `MsgsStateInfo` type.
@@ -1997,6 +2077,9 @@ impl crate::Serialize for MsgsStateInfo {
             Self::MsgsStateInfo(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::MsgsStateInfo(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for MsgsStateInfo {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -2007,6 +2090,9 @@ impl crate::Deserialize for MsgsStateInfo {
             0x04deb57d => Ok(Self::MsgsStateInfo(Box::new(<crate::generated::types::mtproto::MsgsStateInfoConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::MsgsStateInfo(Box::new(<crate::generated::types::mtproto::MsgsStateInfoConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `MsgsStateReq` type.
@@ -2021,6 +2107,9 @@ impl crate::Serialize for MsgsStateReq {
             Self::MsgsStateReq(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::MsgsStateReq(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for MsgsStateReq {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -2031,6 +2120,9 @@ impl crate::Deserialize for MsgsStateReq {
             0xda69fb52 => Ok(Self::MsgsStateReq(Box::new(<crate::generated::types::mtproto::MsgsStateReqConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::MsgsStateReq(Box::new(<crate::generated::types::mtproto::MsgsStateReqConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `NewSession` type.
@@ -2045,6 +2137,9 @@ impl crate::Serialize for NewSession {
             Self::NewSessionCreated(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::NewSessionCreated(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for NewSession {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -2055,6 +2150,9 @@ impl crate::Deserialize for NewSession {
             0x9ec20908 => Ok(Self::NewSessionCreated(Box::new(<crate::generated::types::mtproto::NewSessionCreatedConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::NewSessionCreated(Box::new(<crate::generated::types::mtproto::NewSessionCreatedConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `Object` type.
@@ -2069,6 +2167,9 @@ impl crate::Serialize for Object {
             Self::GzipPacked(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::GzipPacked(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for Object {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -2079,6 +2180,9 @@ impl crate::Deserialize for Object {
             0x3072cfa1 => Ok(Self::GzipPacked(Box::new(<crate::generated::types::mtproto::GzipPackedConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::GzipPacked(Box::new(<crate::generated::types::mtproto::GzipPackedConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `P_Q_inner_data` type.
@@ -2121,6 +2225,9 @@ impl crate::Serialize for Pong {
             Self::Pong(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::Pong(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for Pong {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -2131,6 +2238,9 @@ impl crate::Deserialize for Pong {
             0x347773c5 => Ok(Self::Pong(Box::new(<crate::generated::types::mtproto::PongConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::Pong(Box::new(<crate::generated::types::mtproto::PongConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `ResPQ` type.
@@ -2145,6 +2255,9 @@ impl crate::Serialize for ResPQ {
             Self::ResPQ(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::ResPQ(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for ResPQ {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -2155,6 +2268,9 @@ impl crate::Deserialize for ResPQ {
             0x05162463 => Ok(Self::ResPQ(Box::new(<crate::generated::types::mtproto::ResPQConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::ResPQ(Box::new(<crate::generated::types::mtproto::ResPQConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `RpcDropAnswer` type.
@@ -2201,6 +2317,9 @@ impl crate::Serialize for RpcError {
             Self::RpcError(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::RpcError(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for RpcError {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -2211,6 +2330,9 @@ impl crate::Deserialize for RpcError {
             0x2144ca19 => Ok(Self::RpcError(Box::new(<crate::generated::types::mtproto::RpcErrorConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::RpcError(Box::new(<crate::generated::types::mtproto::RpcErrorConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `RpcResult` type.
@@ -2225,6 +2347,9 @@ impl crate::Serialize for RpcResult {
             Self::RpcResult(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::RpcResult(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for RpcResult {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -2235,6 +2360,9 @@ impl crate::Deserialize for RpcResult {
             0xf35c6d01 => Ok(Self::RpcResult(Box::new(<crate::generated::types::mtproto::RpcResultConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::RpcResult(Box::new(<crate::generated::types::mtproto::RpcResultConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `Server_DH_Params` type.
@@ -2249,6 +2377,9 @@ impl crate::Serialize for ServerDHParams {
             Self::ServerDHParamsOk(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::ServerDHParamsOk(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for ServerDHParams {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -2259,6 +2390,9 @@ impl crate::Deserialize for ServerDHParams {
             0xd0e8075c => Ok(Self::ServerDHParamsOk(Box::new(<crate::generated::types::mtproto::ServerDHParamsOkConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::ServerDHParamsOk(Box::new(<crate::generated::types::mtproto::ServerDHParamsOkConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `Server_DH_inner_data` type.
@@ -2273,6 +2407,9 @@ impl crate::Serialize for ServerDHInnerData {
             Self::ServerDHInnerData(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::ServerDHInnerData(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for ServerDHInnerData {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -2283,6 +2420,9 @@ impl crate::Deserialize for ServerDHInnerData {
             0xb5890dba => Ok(Self::ServerDHInnerData(Box::new(<crate::generated::types::mtproto::ServerDHInnerDataConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::ServerDHInnerData(Box::new(<crate::generated::types::mtproto::ServerDHInnerDataConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `Set_client_DH_params_answer` type.

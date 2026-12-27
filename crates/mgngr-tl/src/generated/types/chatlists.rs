@@ -269,6 +269,9 @@ impl crate::Serialize for ChatlistUpdates {
             Self::ChatlistUpdates(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::ChatlistUpdates(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for ChatlistUpdates {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -279,6 +282,9 @@ impl crate::Deserialize for ChatlistUpdates {
             0x93bd878d => Ok(Self::ChatlistUpdates(Box::new(<crate::generated::types::chatlists::ChatlistUpdatesConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::ChatlistUpdates(Box::new(<crate::generated::types::chatlists::ChatlistUpdatesConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `chatlists.ExportedChatlistInvite` type.
@@ -293,6 +299,9 @@ impl crate::Serialize for ExportedChatlistInvite {
             Self::ExportedChatlistInvite(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::ExportedChatlistInvite(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for ExportedChatlistInvite {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -303,6 +312,9 @@ impl crate::Deserialize for ExportedChatlistInvite {
             0x10e6e3a6 => Ok(Self::ExportedChatlistInvite(Box::new(<crate::generated::types::chatlists::ExportedChatlistInviteConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::ExportedChatlistInvite(Box::new(<crate::generated::types::chatlists::ExportedChatlistInviteConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `chatlists.ExportedInvites` type.
@@ -317,6 +329,9 @@ impl crate::Serialize for ExportedInvites {
             Self::ExportedInvites(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::ExportedInvites(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for ExportedInvites {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -327,5 +342,8 @@ impl crate::Deserialize for ExportedInvites {
             0x10ab6dc7 => Ok(Self::ExportedInvites(Box::new(<crate::generated::types::chatlists::ExportedInvitesConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::ExportedInvites(Box::new(<crate::generated::types::chatlists::ExportedInvitesConstructor>::deserialize_bare(input, depth)?)))
     }
 }

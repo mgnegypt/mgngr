@@ -478,6 +478,9 @@ impl crate::Serialize for State {
             Self::State(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::State(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for State {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -488,5 +491,8 @@ impl crate::Deserialize for State {
             0xa56c2a3e => Ok(Self::State(Box::new(<crate::generated::types::updates::StateConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::State(Box::new(<crate::generated::types::updates::StateConstructor>::deserialize_bare(input, depth)?)))
     }
 }

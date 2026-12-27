@@ -341,6 +341,9 @@ impl crate::Serialize for ExportedGroupCallInvite {
             Self::ExportedGroupCallInvite(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::ExportedGroupCallInvite(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for ExportedGroupCallInvite {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -351,6 +354,9 @@ impl crate::Deserialize for ExportedGroupCallInvite {
             0x204bd158 => Ok(Self::ExportedGroupCallInvite(Box::new(<crate::generated::types::phone::ExportedGroupCallInviteConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::ExportedGroupCallInvite(Box::new(<crate::generated::types::phone::ExportedGroupCallInviteConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `phone.GroupCall` type.
@@ -365,6 +371,9 @@ impl crate::Serialize for GroupCall {
             Self::GroupCall(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::GroupCall(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for GroupCall {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -375,6 +384,9 @@ impl crate::Deserialize for GroupCall {
             0x9e727aad => Ok(Self::GroupCall(Box::new(<crate::generated::types::phone::GroupCallConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::GroupCall(Box::new(<crate::generated::types::phone::GroupCallConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `phone.GroupCallStars` type.
@@ -389,6 +401,9 @@ impl crate::Serialize for GroupCallStars {
             Self::GroupCallStars(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::GroupCallStars(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for GroupCallStars {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -399,6 +414,9 @@ impl crate::Deserialize for GroupCallStars {
             0x9d1dbd26 => Ok(Self::GroupCallStars(Box::new(<crate::generated::types::phone::GroupCallStarsConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::GroupCallStars(Box::new(<crate::generated::types::phone::GroupCallStarsConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `phone.GroupCallStreamChannels` type.
@@ -413,6 +431,9 @@ impl crate::Serialize for GroupCallStreamChannels {
             Self::GroupCallStreamChannels(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::GroupCallStreamChannels(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for GroupCallStreamChannels {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -423,6 +444,9 @@ impl crate::Deserialize for GroupCallStreamChannels {
             0xd0e482b2 => Ok(Self::GroupCallStreamChannels(Box::new(<crate::generated::types::phone::GroupCallStreamChannelsConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::GroupCallStreamChannels(Box::new(<crate::generated::types::phone::GroupCallStreamChannelsConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `phone.GroupCallStreamRtmpUrl` type.
@@ -437,6 +461,9 @@ impl crate::Serialize for GroupCallStreamRtmpUrl {
             Self::GroupCallStreamRtmpUrl(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::GroupCallStreamRtmpUrl(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for GroupCallStreamRtmpUrl {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -447,6 +474,9 @@ impl crate::Deserialize for GroupCallStreamRtmpUrl {
             0x2dbf3432 => Ok(Self::GroupCallStreamRtmpUrl(Box::new(<crate::generated::types::phone::GroupCallStreamRtmpUrlConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::GroupCallStreamRtmpUrl(Box::new(<crate::generated::types::phone::GroupCallStreamRtmpUrlConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `phone.GroupParticipants` type.
@@ -461,6 +491,9 @@ impl crate::Serialize for GroupParticipants {
             Self::GroupParticipants(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::GroupParticipants(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for GroupParticipants {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -471,6 +504,9 @@ impl crate::Deserialize for GroupParticipants {
             0xf47751b6 => Ok(Self::GroupParticipants(Box::new(<crate::generated::types::phone::GroupParticipantsConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::GroupParticipants(Box::new(<crate::generated::types::phone::GroupParticipantsConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `phone.JoinAsPeers` type.
@@ -485,6 +521,9 @@ impl crate::Serialize for JoinAsPeers {
             Self::JoinAsPeers(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::JoinAsPeers(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for JoinAsPeers {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -495,6 +534,9 @@ impl crate::Deserialize for JoinAsPeers {
             0xafe5623f => Ok(Self::JoinAsPeers(Box::new(<crate::generated::types::phone::JoinAsPeersConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::JoinAsPeers(Box::new(<crate::generated::types::phone::JoinAsPeersConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `phone.PhoneCall` type.
@@ -509,6 +551,9 @@ impl crate::Serialize for PhoneCall {
             Self::PhoneCall(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::PhoneCall(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for PhoneCall {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -519,5 +564,8 @@ impl crate::Deserialize for PhoneCall {
             0xec82e140 => Ok(Self::PhoneCall(Box::new(<crate::generated::types::phone::PhoneCallConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::PhoneCall(Box::new(<crate::generated::types::phone::PhoneCallConstructor>::deserialize_bare(input, depth)?)))
     }
 }

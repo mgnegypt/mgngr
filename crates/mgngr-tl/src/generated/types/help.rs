@@ -1364,6 +1364,9 @@ impl crate::Serialize for Country {
             Self::Country(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::Country(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for Country {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -1374,6 +1377,9 @@ impl crate::Deserialize for Country {
             0xc3878e23 => Ok(Self::Country(Box::new(<crate::generated::types::help::CountryConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::Country(Box::new(<crate::generated::types::help::CountryConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `help.CountryCode` type.
@@ -1388,6 +1394,9 @@ impl crate::Serialize for CountryCode {
             Self::CountryCode(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::CountryCode(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for CountryCode {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -1398,6 +1407,9 @@ impl crate::Deserialize for CountryCode {
             0x4203c5ef => Ok(Self::CountryCode(Box::new(<crate::generated::types::help::CountryCodeConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::CountryCode(Box::new(<crate::generated::types::help::CountryCodeConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `help.DeepLinkInfo` type.
@@ -1440,6 +1452,9 @@ impl crate::Serialize for InviteText {
             Self::InviteText(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::InviteText(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for InviteText {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -1450,6 +1465,9 @@ impl crate::Deserialize for InviteText {
             0x18cb9f78 => Ok(Self::InviteText(Box::new(<crate::generated::types::help::InviteTextConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::InviteText(Box::new(<crate::generated::types::help::InviteTextConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `help.PassportConfig` type.
@@ -1492,6 +1510,9 @@ impl crate::Serialize for PeerColorOption {
             Self::PeerColorOption(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::PeerColorOption(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for PeerColorOption {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -1502,6 +1523,9 @@ impl crate::Deserialize for PeerColorOption {
             0xadec6ebe => Ok(Self::PeerColorOption(Box::new(<crate::generated::types::help::PeerColorOptionConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::PeerColorOption(Box::new(<crate::generated::types::help::PeerColorOptionConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `help.PeerColorSet` type.
@@ -1572,6 +1596,9 @@ impl crate::Serialize for PremiumPromo {
             Self::PremiumPromo(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::PremiumPromo(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for PremiumPromo {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -1582,6 +1609,9 @@ impl crate::Deserialize for PremiumPromo {
             0x5334759c => Ok(Self::PremiumPromo(Box::new(<crate::generated::types::help::PremiumPromoConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::PremiumPromo(Box::new(<crate::generated::types::help::PremiumPromoConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `help.PromoData` type.
@@ -1624,6 +1654,9 @@ impl crate::Serialize for RecentMeUrls {
             Self::RecentMeUrls(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::RecentMeUrls(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for RecentMeUrls {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -1634,6 +1667,9 @@ impl crate::Deserialize for RecentMeUrls {
             0x0e0310d7 => Ok(Self::RecentMeUrls(Box::new(<crate::generated::types::help::RecentMeUrlsConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::RecentMeUrls(Box::new(<crate::generated::types::help::RecentMeUrlsConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `help.Support` type.
@@ -1648,6 +1684,9 @@ impl crate::Serialize for Support {
             Self::Support(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::Support(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for Support {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -1658,6 +1697,9 @@ impl crate::Deserialize for Support {
             0x17c6b5f6 => Ok(Self::Support(Box::new(<crate::generated::types::help::SupportConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::Support(Box::new(<crate::generated::types::help::SupportConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `help.SupportName` type.
@@ -1672,6 +1714,9 @@ impl crate::Serialize for SupportName {
             Self::SupportName(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::SupportName(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for SupportName {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -1682,6 +1727,9 @@ impl crate::Deserialize for SupportName {
             0x8c05f1c9 => Ok(Self::SupportName(Box::new(<crate::generated::types::help::SupportNameConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::SupportName(Box::new(<crate::generated::types::help::SupportNameConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `help.TermsOfService` type.
@@ -1696,6 +1744,9 @@ impl crate::Serialize for TermsOfService {
             Self::TermsOfService(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::TermsOfService(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for TermsOfService {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -1706,6 +1757,9 @@ impl crate::Deserialize for TermsOfService {
             0x780a0310 => Ok(Self::TermsOfService(Box::new(<crate::generated::types::help::TermsOfServiceConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::TermsOfService(Box::new(<crate::generated::types::help::TermsOfServiceConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `help.TermsOfServiceUpdate` type.

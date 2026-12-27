@@ -534,6 +534,9 @@ impl crate::Serialize for ContactBirthdays {
             Self::ContactBirthdays(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::ContactBirthdays(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for ContactBirthdays {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -544,6 +547,9 @@ impl crate::Deserialize for ContactBirthdays {
             0x114ff30d => Ok(Self::ContactBirthdays(Box::new(<crate::generated::types::contacts::ContactBirthdaysConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::ContactBirthdays(Box::new(<crate::generated::types::contacts::ContactBirthdaysConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `contacts.Contacts` type.
@@ -586,6 +592,9 @@ impl crate::Serialize for Found {
             Self::Found(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::Found(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for Found {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -596,6 +605,9 @@ impl crate::Deserialize for Found {
             0xb3134d9d => Ok(Self::Found(Box::new(<crate::generated::types::contacts::FoundConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::Found(Box::new(<crate::generated::types::contacts::FoundConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `contacts.ImportedContacts` type.
@@ -610,6 +622,9 @@ impl crate::Serialize for ImportedContacts {
             Self::ImportedContacts(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::ImportedContacts(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for ImportedContacts {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -620,6 +635,9 @@ impl crate::Deserialize for ImportedContacts {
             0x77d01c3b => Ok(Self::ImportedContacts(Box::new(<crate::generated::types::contacts::ImportedContactsConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::ImportedContacts(Box::new(<crate::generated::types::contacts::ImportedContactsConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `contacts.ResolvedPeer` type.
@@ -634,6 +652,9 @@ impl crate::Serialize for ResolvedPeer {
             Self::ResolvedPeer(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::ResolvedPeer(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for ResolvedPeer {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -644,6 +665,9 @@ impl crate::Deserialize for ResolvedPeer {
             0x7f077ad9 => Ok(Self::ResolvedPeer(Box::new(<crate::generated::types::contacts::ResolvedPeerConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::ResolvedPeer(Box::new(<crate::generated::types::contacts::ResolvedPeerConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `contacts.SponsoredPeers` type.

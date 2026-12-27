@@ -222,6 +222,9 @@ impl crate::Serialize for UserFull {
             Self::UserFull(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::UserFull(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for UserFull {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -232,6 +235,9 @@ impl crate::Deserialize for UserFull {
             0x3b6d152e => Ok(Self::UserFull(Box::new(<crate::generated::types::users::UserFullConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::UserFull(Box::new(<crate::generated::types::users::UserFullConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `users.Users` type.

@@ -591,6 +591,9 @@ impl crate::Serialize for CanSendStoryCount {
             Self::CanSendStoryCount(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::CanSendStoryCount(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for CanSendStoryCount {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -601,6 +604,9 @@ impl crate::Deserialize for CanSendStoryCount {
             0xc387c04e => Ok(Self::CanSendStoryCount(Box::new(<crate::generated::types::stories::CanSendStoryCountConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::CanSendStoryCount(Box::new(<crate::generated::types::stories::CanSendStoryCountConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `stories.FoundStories` type.
@@ -615,6 +621,9 @@ impl crate::Serialize for FoundStories {
             Self::FoundStories(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::FoundStories(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for FoundStories {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -625,6 +634,9 @@ impl crate::Deserialize for FoundStories {
             0xe2de7737 => Ok(Self::FoundStories(Box::new(<crate::generated::types::stories::FoundStoriesConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::FoundStories(Box::new(<crate::generated::types::stories::FoundStoriesConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `stories.PeerStories` type.
@@ -639,6 +651,9 @@ impl crate::Serialize for PeerStories {
             Self::PeerStories(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::PeerStories(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for PeerStories {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -649,6 +664,9 @@ impl crate::Deserialize for PeerStories {
             0xcae68768 => Ok(Self::PeerStories(Box::new(<crate::generated::types::stories::PeerStoriesConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::PeerStories(Box::new(<crate::generated::types::stories::PeerStoriesConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `stories.Stories` type.
@@ -663,6 +681,9 @@ impl crate::Serialize for Stories {
             Self::Stories(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::Stories(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for Stories {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -673,6 +694,9 @@ impl crate::Deserialize for Stories {
             0x63c3dd0a => Ok(Self::Stories(Box::new(<crate::generated::types::stories::StoriesConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::Stories(Box::new(<crate::generated::types::stories::StoriesConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `stories.StoryReactionsList` type.
@@ -687,6 +711,9 @@ impl crate::Serialize for StoryReactionsList {
             Self::StoryReactionsList(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::StoryReactionsList(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for StoryReactionsList {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -697,6 +724,9 @@ impl crate::Deserialize for StoryReactionsList {
             0xaa5f789c => Ok(Self::StoryReactionsList(Box::new(<crate::generated::types::stories::StoryReactionsListConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::StoryReactionsList(Box::new(<crate::generated::types::stories::StoryReactionsListConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `stories.StoryViews` type.
@@ -711,6 +741,9 @@ impl crate::Serialize for StoryViews {
             Self::StoryViews(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::StoryViews(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for StoryViews {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -721,6 +754,9 @@ impl crate::Deserialize for StoryViews {
             0xde9eed1d => Ok(Self::StoryViews(Box::new(<crate::generated::types::stories::StoryViewsConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::StoryViews(Box::new(<crate::generated::types::stories::StoryViewsConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `stories.StoryViewsList` type.
@@ -735,6 +771,9 @@ impl crate::Serialize for StoryViewsList {
             Self::StoryViewsList(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::StoryViewsList(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for StoryViewsList {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -745,5 +784,8 @@ impl crate::Deserialize for StoryViewsList {
             0x59d78fc5 => Ok(Self::StoryViewsList(Box::new(<crate::generated::types::stories::StoryViewsListConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::StoryViewsList(Box::new(<crate::generated::types::stories::StoryViewsListConstructor>::deserialize_bare(input, depth)?)))
     }
 }

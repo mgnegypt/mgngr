@@ -305,6 +305,9 @@ impl crate::Serialize for AdminLogResults {
             Self::AdminLogResults(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::AdminLogResults(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for AdminLogResults {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -315,6 +318,9 @@ impl crate::Deserialize for AdminLogResults {
             0xed8af74d => Ok(Self::AdminLogResults(Box::new(<crate::generated::types::channels::AdminLogResultsConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::AdminLogResults(Box::new(<crate::generated::types::channels::AdminLogResultsConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `channels.ChannelParticipant` type.
@@ -329,6 +335,9 @@ impl crate::Serialize for ChannelParticipant {
             Self::ChannelParticipant(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::ChannelParticipant(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for ChannelParticipant {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -339,6 +348,9 @@ impl crate::Deserialize for ChannelParticipant {
             0xdfb80317 => Ok(Self::ChannelParticipant(Box::new(<crate::generated::types::channels::ChannelParticipantConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::ChannelParticipant(Box::new(<crate::generated::types::channels::ChannelParticipantConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `channels.ChannelParticipants` type.
@@ -381,6 +393,9 @@ impl crate::Serialize for SendAsPeers {
             Self::SendAsPeers(v) => v.serialize(out),
         }
     }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        match self { Self::SendAsPeers(v) => v.serialize_bare(out) }
+    }
 }
 impl crate::Deserialize for SendAsPeers {
     fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
@@ -391,6 +406,9 @@ impl crate::Deserialize for SendAsPeers {
             0xf496b0c6 => Ok(Self::SendAsPeers(Box::new(<crate::generated::types::channels::SendAsPeersConstructor>::deserialize_depth(input, depth)?))),
             other => Err(crate::Error::UnknownConstructor(other)),
         }
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        Ok(Self::SendAsPeers(Box::new(<crate::generated::types::channels::SendAsPeersConstructor>::deserialize_bare(input, depth)?)))
     }
 }
 /// `channels.SponsoredMessageReportResult` type.
