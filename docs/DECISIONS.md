@@ -98,3 +98,14 @@ Annotations. عاد بادج CI إلى READMEين في نفس التغيير ا�
    `cargo-deny`): `bytes` و`bytestring` و`thiserror` لـ`mgngr-tl`،
    و`crc32fast` لـ`xtask`، و`proptest` و`criterion` للاختبار
    والقياس.
+
+7. **إصلاحات مراجعة العقد الستة (2026-12-27):** بت flags المشترك
+   بين حقلين أو أكثر يصبح `Option` لمجموعة مولّدة واحدة لا خيارات
+   مستقلة؛ لا `Debug` مشتق على الأنواع المولّدة بل يدوي يحجب
+   الحقول الحساسة و`RawTlObject` يطبع الطول فقط؛ حد العمق 128 في
+   توقيع الفك عبر `TlReader` فلا يعيد التداخل تصفيره؛ رد الـwrapper
+   ذي `query:!X` هو `X::Response`؛ `flags:int` حقل عادي ظاهر وكلمة
+   flags هي المعلنة بنوع `#` فقط وشرطي على غيرها خطأ توليد؛ فرض
+   `gen --check` باختبار xtask داخل `cargo test` الحالي زائد خطوة
+   workflow تُطلب من محمود، و`cargo deny check` خطوة CI قائمة
+   يُذكر ناتجها وrunها في دليل كل مهمة تضيف dependency.
