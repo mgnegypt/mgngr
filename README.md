@@ -19,8 +19,10 @@ MTProto and TL from the official protocol documentation, for both bots and
 userbots. It is not affiliated with Telegram.
 
 > **Honest status: phase 0.** This repository currently contains only the
-> workspace skeleton (seven empty crates plus `xtask`), CI, and
-> documentation. There is no working client yet, nothing is published on
+> workspace skeleton (seven empty crates plus `xtask`) and
+> documentation. CI runs on every pull request and on pushes to
+> `main` (fmt, clippy with `-D warnings`, tests, cargo-deny). There is
+> no working client yet, nothing is published on
 > crates.io, and no performance numbers exist. Everything below that is
 > not built yet is marked **planned**.
 
@@ -123,7 +125,8 @@ cargo deny check   # needs cargo-deny 0.22.3
 ```
 
 There is nothing to run as a client yet; the commands above verify the
-empty workspace exactly as CI does.
+empty workspace locally, with the same commands the pending CI
+workflow will run.
 
 ## License
 
