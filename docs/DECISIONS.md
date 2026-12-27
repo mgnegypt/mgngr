@@ -69,3 +69,32 @@ public بملف `LICENSE` بنص Apache License 2.0 في الـinitial commit.
 Annotations. عاد بادج CI إلى READMEين في نفس التغيير الذي سجل
 هذا، كما اشترط القرار السابق. بوابة المرحلة 0 لا تُعد معبورة
 قبل دليل README في light وdark وعرض موبايل ومراجعة الـReviewer.
+
+## 2026-12-27: عقد توليد أنواع TL (المرحلة 1، مقترح للاعتماد)
+
+المصدر: `docs/research/003.md`. لا كود توليد قبل مراجعة الـagent الآخر
+واعتماد هذا العقد؛ تعديله بعد الاعتماد بـPR عقد منفصل (قسم 6).
+
+1. **تقسيم المرحلة 1:** الـagent الآخر بحث الـparser والـschema
+   (بحث 002، مهام 005-011، Layer 225 رسميًا)، وهذا الجزء بحث توليد
+   الأنواع والعقود ومهامها (بحث 003، مهام 012-016). لا يلمس أيٌّ
+   ملفات الآخر، والـlayer يُثبَّت في مهمة الـschema عند صاحبه.
+2. **شكل الأنواع:** متعدد الـconstructors يصبح `enum` بـvariants
+   مسماة كاملة، وأحادي الـconstructor يصبح `struct`، والـfunction
+   تصبح `struct` مربوطة بردها بـ`TlFunction::Response`. modules حسب
+   الـnamespace وملف مولّد لكل namespace.
+3. **خريطة الأساسيات:** `string` إلى `ByteString` (lossy عند تلف
+   UTF-8)، `bytes` إلى `Bytes`، `Bool` و`true` إلى `bool`،
+   `Vector<T>` إلى `Vec<T>`، `int128`/`int256` إلى مصفوفات بايتات،
+   `Object` إلى `RawTlObject`، وحقول `flags` لا تظهر في الـAPI بل
+   تُحسب من `Option` و`bool`.
+4. **عقد الفك:** أخطاء مسمّاة `TlError`، حدود عمق وطول وعدد قبل
+   الحجز، وconstructor أو بت flags غير معروف خطأ صريح لا تخطٍّ
+   صامت. الصورة الـbare داخلية والـboxed هي الافتراضية العامة.
+5. **المولّد:** `cargo xtask gen` من `schema/*.tl` عبر الـparser
+   وحده، مخرج ملتزم حتمي، و`--check` في CI، وتحقق CRC32 والرقم
+   المكتوب في الـschema هو المعتمد مع استثناءات موثقة بالسبب.
+6. **dependencies هذا الجزء** (من قائمة قسم 1، تُضاف في مهامها بفحص
+   `cargo-deny`): `bytes` و`bytestring` و`thiserror` لـ`mgngr-tl`،
+   و`crc32fast` لـ`xtask`، و`proptest` و`criterion` للاختبار
+   والقياس.
