@@ -168,3 +168,16 @@ Annotations. عاد بادج CI إلى READMEين في نفس التغيير ا�
    يعمل في نفس الـbuffer، والإطار والأسرار المؤقتة تُمسح على كل
    مسار، ولا plaintext سري في Bytes، ومكتبة big integers تُرفض
    إن لم يمكن ضبط نسخ الأس والمفتاح ومسحها.
+8. **إصلاحات مراجعة العقد الأربعة (2026-12-27):** لا `dc_id`
+   خام في واجهة handshake؛ `DcTarget` بمعرف أساسي `1..=9999`
+   وبيئة إنتاج/اختبار وmedia غير CDN وترميز وحيد
+   `sign * (id + test*10000)`، وpayload النقل 4 بايتات `-404`
+   و`-444` يصنف قبل إطار TL في كل حالة انتظار، الأول يفرض
+   handshake جديدًا كليًا والثاني تصحيح الهدف بلا قلب تلقائي؛
+   توليد `b` في `[2, dh_prime-2]` وبسقف 128 مرشحًا لكل
+   محاولة DH ثم خطأ terminal؛ فك `pq` بـPollard-Brent حتمي
+   وميزانية 2,000,000 تقييم و128 إعادة بدء ثم خطأ terminal،
+   ولا قبول إلا عاملين أوليين مختلفين؛ وfuzz مهمة 021 بأمر
+   `cargo +nightly fuzz run --fuzz-dir crates/mgngr-proto/fuzz auth_key_handshake -- -max_total_time=300 -timeout=10 -max_len=1024 -rss_limit_mb=2048 -print_final_stats=1`
+   مع corpus بذور ودليل نسخ وعدد تنفيذات، بلا ادعاء تغطية من
+   `fuzz-smoke` على stable.
