@@ -32,6 +32,9 @@ pub enum Error {
     TrailingBytes(usize),
     /// Invalid padding or length prefix in a string or bytes field.
     InvalidLength,
+    /// Flag bits set that the pinned schema does not know; their
+    /// field lengths are unknown, so they cannot be skipped safely.
+    UnknownFlagBits(u32),
 }
 
 impl std::fmt::Display for Error {
@@ -43,6 +46,7 @@ impl std::fmt::Display for Error {
             Self::TooDeep => write!(f, "TL nesting exceeds decoding limits"),
             Self::TrailingBytes(n) => write!(f, "{n} trailing bytes after TL value"),
             Self::InvalidLength => write!(f, "invalid TL length prefix or padding"),
+            Self::UnknownFlagBits(bits) => write!(f, "unknown TL flag bits {bits:#010x}"),
         }
     }
 }
@@ -84,10 +88,19 @@ pub trait Deserialize: Sized {
 
 /// A raw boxed TL object whose type is not known statically
 /// (`Object` and `!X` in the schema). Bytes are preserved exactly.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[derive(Clone, PartialEq, Eq, Default)]
 pub struct RawObject {
     /// Complete boxed bytes of the object.
     pub bytes: Bytes,
+}
+
+impl std::fmt::Debug for RawObject {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        // Length only: raw bytes may carry secrets (contract fix 2).
+        f.debug_struct("RawObject")
+            .field("bytes_len", &self.bytes.len())
+            .finish()
+    }
 }
 
 impl Serialize for RawObject {

@@ -10,6 +10,15 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::Path;
 
+/// Fields sharing one flag bit in a combinator.
+struct Group {
+    flags: String,
+    bit: u32,
+    members: Vec<usize>,
+    type_name: String,
+    field_name: String,
+}
+
 #[derive(Clone)]
 struct Item {
     combinator: Combinator,
@@ -202,6 +211,43 @@ impl Gen<'_> {
         }
     }
 
+    fn is_true(ty: &TypeExpr) -> bool {
+        matches!(ty, TypeExpr::Conditional { inner, .. }
+            if **inner == TypeExpr::Named("true".to_owned()))
+    }
+
+    fn is_sensitive(name: &str, ty: &TypeExpr) -> bool {
+        let lower = name.to_ascii_lowercase();
+        if [
+            "password", "token", "secret", "auth_key", "api_hash", "code", "hash", "session", "key",
+        ]
+        .iter()
+        .any(|word| lower.contains(word))
+        {
+            return true;
+        }
+        match ty {
+            TypeExpr::Named(n) => matches!(n.as_str(), "bytes" | "int128" | "int256"),
+            TypeExpr::Generic(_, args) => args.iter().any(|a| Self::is_sensitive("", a)),
+            TypeExpr::Bare(inner)
+            | TypeExpr::Bracket(inner)
+            | TypeExpr::Conditional { inner, .. }
+            | TypeExpr::Repeat(_, inner) => Self::is_sensitive("", inner),
+            _ => false,
+        }
+    }
+
+    fn debug_field(out: &mut String, fname: &str, sensitive: bool) {
+        if sensitive {
+            let _ = writeln!(
+                out,
+                "            .field(\"{fname}\", &format_args!(\"<redacted>\"))"
+            );
+        } else {
+            let _ = writeln!(out, "            .field(\"{fname}\", &self.{fname})");
+        }
+    }
+
     fn gen_struct(&self, item: &Item, out: &mut String) {
         let c = &item.combinator;
         let mut name = pascal(split_ns(&c.name).1);
@@ -210,34 +256,219 @@ impl Gen<'_> {
         }
         let id = c.id.unwrap_or(0);
         let fields: Vec<&Param> = c.params.iter().filter(|p| !p.is_template).collect();
-        let _ = writeln!(out, "/// `{}` combinator.", c.name);
-        let _ = writeln!(out, "#[derive(Debug, Clone, PartialEq)]");
-        let _ = writeln!(out, "pub struct {name} {{");
-        for (i, p) in fields.iter().enumerate() {
-            let fname = p
-                .name
+        let fname_of = |i: usize, p: &Param| {
+            p.name
                 .as_deref()
-                .map_or_else(|| format!("field_{i}"), snake);
+                .map_or_else(|| format!("field_{i}"), snake)
+        };
+
+        // Wrapper validation: `query:!X` last, result `X` (contract fix 4).
+        let bang: Vec<usize> = fields
+            .iter()
+            .enumerate()
+            .filter(|(_, p)| matches!(p.ty, TypeExpr::Bang(_)))
+            .map(|(i, _)| i)
+            .collect();
+        let wrapper = if bang.is_empty() {
+            false
+        } else {
+            let ok = c.is_function
+                && bang.len() == 1
+                && bang[0] == fields.len() - 1
+                && fields[bang[0]].name.as_deref() == Some("query")
+                && matches!(&fields[bang[0]].ty, TypeExpr::Bang(var)
+                    if c.result == TypeExpr::Named(var.clone()));
+            assert!(
+                ok,
+                "generation error: {} has !X outside a wrapper query field",
+                c.name
+            );
+            true
+        };
+
+        // Flags words are only fields declared with type `#`; a field
+        // named flags with another type is an ordinary field, and a
+        // conditional on an undeclared word is a generation error.
+        let hash_words: BTreeSet<&str> = fields
+            .iter()
+            .filter(|p| p.ty == TypeExpr::Hash)
+            .filter_map(|p| p.name.as_deref())
+            .collect();
+        for (i, p) in fields.iter().enumerate() {
+            if let TypeExpr::Conditional { flags, bit, .. } = &p.ty {
+                assert!(
+                    hash_words.contains(flags.as_str()) && *bit < 32,
+                    "generation error: {} field {} conditional on undeclared flags word {flags} bit {bit}",
+                    c.name,
+                    fname_of(i, p)
+                );
+            }
+        }
+
+        // Shared flag bits become one Option<Group> (contract fix 1).
+        let mut group_map: BTreeMap<(String, u32), Vec<usize>> = BTreeMap::new();
+        for (i, p) in fields.iter().enumerate() {
+            if let TypeExpr::Conditional { flags, bit, .. } = &p.ty {
+                group_map.entry((flags.clone(), *bit)).or_default().push(i);
+            }
+        }
+        let mut groups: Vec<Group> = Vec::new();
+        let mut group_of: BTreeMap<usize, usize> = BTreeMap::new();
+        for ((flags, bit), members) in group_map {
+            if members.len() < 2 {
+                continue;
+            }
+            let field_name = members
+                .iter()
+                .find(|&&i| Self::is_true(&fields[i].ty))
+                .map_or_else(
+                    || format!("{}_bit{bit}", snake(&flags)),
+                    |&i| fname_of(i, fields[i]),
+                );
+            let gi = groups.len();
+            for &i in &members {
+                group_of.insert(i, gi);
+            }
+            groups.push(Group {
+                type_name: format!("{name}{}{bit}", pascal(&flags)),
+                flags,
+                bit,
+                members,
+                field_name,
+            });
+        }
+
+        // Group structs first.
+        for group in &groups {
+            let _ = writeln!(
+                out,
+                "/// Fields sharing bit {} of `{}` in `{}`; presence of the group is the bit.",
+                group.bit, group.flags, c.name
+            );
+            let _ = writeln!(out, "#[derive(Clone, PartialEq)]");
+            let _ = writeln!(out, "pub struct {} {{", group.type_name);
+            for &i in &group.members {
+                let p = fields[i];
+                if Self::is_true(&p.ty) {
+                    continue;
+                }
+                let TypeExpr::Conditional { inner, .. } = &p.ty else {
+                    unreachable!()
+                };
+                let _ = writeln!(out, "    /// Field `{}`.", p.name.as_deref().unwrap_or(""));
+                let _ = writeln!(
+                    out,
+                    "    pub {}: {},",
+                    fname_of(i, p),
+                    self.rust_type(inner, item.mtproto)
+                );
+            }
+            let _ = writeln!(out, "}}");
+            let _ = writeln!(out, "impl std::fmt::Debug for {} {{", group.type_name);
+            let _ = writeln!(
+                out,
+                "    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {{"
+            );
+            let _ = writeln!(out, "        f.debug_struct(\"{}\")", group.type_name);
+            for &i in &group.members {
+                let p = fields[i];
+                if Self::is_true(&p.ty) {
+                    continue;
+                }
+                Self::debug_field(
+                    out,
+                    &fname_of(i, p),
+                    Self::is_sensitive(p.name.as_deref().unwrap_or(""), &p.ty),
+                );
+            }
+            let _ = writeln!(out, "            .finish()");
+            let _ = writeln!(out, "    }}");
+            let _ = writeln!(out, "}}");
+        }
+
+        let generic = if wrapper { "<X>" } else { "" };
+        let _ = writeln!(out, "/// `{}` combinator.", c.name);
+        let _ = writeln!(out, "#[derive(Clone, PartialEq)]");
+        let _ = writeln!(out, "pub struct {name}{generic} {{");
+        for (i, p) in fields.iter().enumerate() {
+            if p.ty == TypeExpr::Hash {
+                continue;
+            }
+            if let Some(&gi) = group_of.get(&i) {
+                if groups[gi].members[0] == i {
+                    let _ = writeln!(
+                        out,
+                        "    /// Shared-bit group for bit {} of `{}`.",
+                        groups[gi].bit, groups[gi].flags
+                    );
+                    let _ = writeln!(
+                        out,
+                        "    pub {}: Option<{}>,",
+                        groups[gi].field_name, groups[gi].type_name
+                    );
+                }
+                continue;
+            }
             let fty = match &p.ty {
+                TypeExpr::Bang(_) => "X".to_owned(),
                 TypeExpr::Conditional { inner, .. }
                     if **inner == TypeExpr::Named("true".to_owned()) =>
                 {
                     "bool".to_owned()
                 }
-                TypeExpr::Hash => "u32".to_owned(),
                 ty => self.rust_type(ty, item.mtproto),
             };
             let _ = writeln!(out, "    /// Field `{}`.", p.name.as_deref().unwrap_or(""));
-            let _ = writeln!(out, "    pub {fname}: {fty},");
+            let _ = writeln!(out, "    pub {}: {fty},", fname_of(i, p));
         }
         let _ = writeln!(out, "}}");
-        let _ = writeln!(out, "impl {name} {{");
+        // Manual Debug with redaction (contract fix 2).
+        if wrapper {
+            let _ = writeln!(
+                out,
+                "impl<X: std::fmt::Debug> std::fmt::Debug for {name}<X> {{"
+            );
+        } else {
+            let _ = writeln!(out, "impl std::fmt::Debug for {name} {{");
+        }
+        let _ = writeln!(
+            out,
+            "    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {{"
+        );
+        let _ = writeln!(out, "        f.debug_struct(\"{name}\")");
+        for (i, p) in fields.iter().enumerate() {
+            if p.ty == TypeExpr::Hash {
+                continue;
+            }
+            if let Some(&gi) = group_of.get(&i) {
+                if groups[gi].members[0] == i {
+                    Self::debug_field(out, &groups[gi].field_name, false);
+                }
+                continue;
+            }
+            Self::debug_field(
+                out,
+                &fname_of(i, p),
+                Self::is_sensitive(p.name.as_deref().unwrap_or(""), &p.ty),
+            );
+        }
+        let _ = writeln!(out, "            .finish()");
+        let _ = writeln!(out, "    }}");
+        let _ = writeln!(out, "}}");
+        let _ = writeln!(out, "impl{generic} {name}{generic} {{");
         let _ = writeln!(out, "    /// Combinator number.");
         let _ = writeln!(out, "    pub const ID: u32 = {id:#010x};");
         let _ = writeln!(out, "}}");
 
         // Serialize
-        let _ = writeln!(out, "impl crate::Serialize for {name} {{");
+        if wrapper {
+            let _ = writeln!(
+                out,
+                "impl<X: crate::Function> crate::Serialize for {name}<X> {{"
+            );
+        } else {
+            let _ = writeln!(out, "impl crate::Serialize for {name} {{");
+        }
         let _ = writeln!(out, "    fn serialize(&self, out: &mut crate::BytesMut) {{");
         let _ = writeln!(
             out,
@@ -250,46 +481,64 @@ impl Gen<'_> {
             "    fn serialize_bare(&self, out: &mut crate::BytesMut) {{"
         );
         for (i, p) in fields.iter().enumerate() {
-            let fname = p
-                .name
-                .as_deref()
-                .map_or_else(|| format!("field_{i}"), snake);
+            let fname = fname_of(i, p);
             match &p.ty {
                 TypeExpr::Hash => {
-                    // Recompute known bits, preserve unknown bits.
-                    let mut known = 0u32;
+                    // Flags word computed from Option/bool/group
+                    // presence only; never exposed, unknown bits are
+                    // not preserved (contract fix for flags words).
                     let mut sets = String::new();
-                    for q in &fields {
-                        if let TypeExpr::Conditional { flags, bit, inner } = &q.ty
+                    for (j, q) in fields.iter().enumerate() {
+                        if let TypeExpr::Conditional { flags, bit, .. } = &q.ty
                             && Some(flags.as_str()) == p.name.as_deref()
                         {
-                            known |= 1u32 << bit;
-                            let qname = snake(q.name.as_deref().unwrap_or(""));
-                            if **inner == TypeExpr::Named("true".to_owned()) {
+                            if let Some(&gi) = group_of.get(&j) {
+                                if groups[gi].members[0] == j {
+                                    let _ = write!(
+                                        sets,
+                                        " | if self.{}.is_some() {{ 1u32 << {bit} }} else {{ 0 }}",
+                                        groups[gi].field_name
+                                    );
+                                }
+                            } else if Self::is_true(&q.ty) {
                                 let _ = write!(
                                     sets,
-                                    " | if self.{qname} {{ 1u32 << {bit} }} else {{ 0 }}"
+                                    " | if self.{} {{ 1u32 << {bit} }} else {{ 0 }}",
+                                    fname_of(j, q)
                                 );
                             } else {
                                 let _ = write!(
                                     sets,
-                                    " | if self.{qname}.is_some() {{ 1u32 << {bit} }} else {{ 0 }}"
+                                    " | if self.{}.is_some() {{ 1u32 << {bit} }} else {{ 0 }}",
+                                    fname_of(j, q)
                                 );
                             }
                         }
                     }
-                    let _ = writeln!(
-                        out,
-                        "        let {fname}_out = (self.{fname} & !{known:#010x}){sets};"
-                    );
+                    if sets.is_empty() {
+                        "0".clone_into(&mut sets);
+                    } else {
+                        sets = sets.trim_start_matches(" | ").to_owned();
+                    }
+                    let _ = writeln!(out, "        let {fname}_out: u32 = {sets};");
                     let _ = writeln!(
                         out,
                         "        out.extend_from_slice(&{fname}_out.to_le_bytes());"
                     );
                 }
                 TypeExpr::Conditional { inner, .. } => {
-                    if **inner == TypeExpr::Named("true".to_owned()) {
+                    if Self::is_true(&p.ty) {
                         // Value is the flag bit itself; nothing on the wire.
+                    } else if let Some(&gi) = group_of.get(&i) {
+                        let _ = writeln!(
+                            out,
+                            "        if let Some(g) = &self.{} {{",
+                            groups[gi].field_name
+                        );
+                        let mut inner_out = String::new();
+                        Self::write_value(&mut inner_out, &format!("g.{fname}"), inner);
+                        out.push_str(&inner_out.replace("        ", "            "));
+                        let _ = writeln!(out, "        }}");
                     } else {
                         let _ = writeln!(out, "        if let Some(v) = &self.{fname} {{");
                         let mut inner_out = String::new();
@@ -297,6 +546,9 @@ impl Gen<'_> {
                         out.push_str(&inner_out.replace("        ", "            "));
                         let _ = writeln!(out, "        }}");
                     }
+                }
+                TypeExpr::Bang(_) => {
+                    let _ = writeln!(out, "        self.{fname}.serialize(out);");
                 }
                 ty => {
                     if c.name == "message" && fname == "bytes" {
@@ -314,7 +566,14 @@ impl Gen<'_> {
         let _ = writeln!(out, "}}");
 
         // Deserialize
-        let _ = writeln!(out, "impl crate::Deserialize for {name} {{");
+        if wrapper {
+            let _ = writeln!(
+                out,
+                "impl<X: crate::Function + crate::Deserialize> crate::Deserialize for {name}<X> {{"
+            );
+        } else {
+            let _ = writeln!(out, "impl crate::Deserialize for {name} {{");
+        }
         let _ = writeln!(
             out,
             "    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {{"
@@ -334,25 +593,37 @@ impl Gen<'_> {
         );
         let _ = writeln!(out, "        let depth = crate::check_depth(depth)?;");
         for (i, p) in fields.iter().enumerate() {
-            let fname = p
-                .name
-                .as_deref()
-                .map_or_else(|| format!("field_{i}"), snake);
+            let fname = fname_of(i, p);
             match &p.ty {
                 TypeExpr::Hash => {
+                    let mut known = 0u32;
+                    for q in &fields {
+                        if let TypeExpr::Conditional { flags, bit, .. } = &q.ty
+                            && Some(flags.as_str()) == p.name.as_deref()
+                        {
+                            known |= 1u32 << bit;
+                        }
+                    }
                     let _ = writeln!(
                         out,
                         "        let {fname} = u32::deserialize_depth(input, depth)?;"
                     );
-                    let _ = writeln!(out, "        let _ = &{fname};");
+                    let _ = writeln!(
+                        out,
+                        "        if {fname} & !{known:#010x} != 0 {{ return Err(crate::Error::UnknownFlagBits({fname} & !{known:#010x})); }}"
+                    );
                 }
                 TypeExpr::Conditional { flags, bit, inner } => {
                     let flags_name = snake(flags);
-                    if **inner == TypeExpr::Named("true".to_owned()) {
-                        let _ = writeln!(
-                            out,
-                            "        let {fname} = {flags_name} & (1u32 << {bit}) != 0;"
-                        );
+                    if Self::is_true(&p.ty) {
+                        if group_of.contains_key(&i) {
+                            // Group presence carries the true value.
+                        } else {
+                            let _ = writeln!(
+                                out,
+                                "        let {fname} = {flags_name} & (1u32 << {bit}) != 0;"
+                            );
+                        }
                     } else {
                         let read = self.read_value(inner, item.mtproto);
                         let _ = writeln!(
@@ -360,6 +631,12 @@ impl Gen<'_> {
                             "        let {fname} = if {flags_name} & (1u32 << {bit}) != 0 {{ Some({read}) }} else {{ None }};"
                         );
                     }
+                }
+                TypeExpr::Bang(_) => {
+                    let _ = writeln!(
+                        out,
+                        "        let {fname} = <X>::deserialize_depth(input, depth)?;"
+                    );
                 }
                 ty => {
                     if c.name == "message" && fname == "body" {
@@ -382,23 +659,71 @@ impl Gen<'_> {
                 }
             }
         }
-        let names: Vec<String> = fields
-            .iter()
-            .enumerate()
-            .map(|(i, p)| {
-                p.name
-                    .as_deref()
-                    .map_or_else(|| format!("field_{i}"), snake)
-            })
-            .collect();
+        let mut names: Vec<String> = Vec::new();
+        for (i, p) in fields.iter().enumerate() {
+            if p.ty == TypeExpr::Hash {
+                continue;
+            }
+            if let Some(&gi) = group_of.get(&i) {
+                if groups[gi].members[0] != i {
+                    continue;
+                }
+                let group = &groups[gi];
+                let value_members: Vec<usize> = group
+                    .members
+                    .iter()
+                    .copied()
+                    .filter(|&j| !Self::is_true(&fields[j].ty))
+                    .collect();
+                let expr = if value_members.is_empty() {
+                    format!(
+                        "if {} & (1u32 << {}) != 0 {{ Some({} {{}}) }} else {{ None }}",
+                        snake(&group.flags),
+                        group.bit,
+                        group.type_name
+                    )
+                } else if value_members.len() == 1 {
+                    let j = value_members[0];
+                    let mname = fname_of(j, fields[j]);
+                    format!("{mname}.map(|{mname}| {} {{ {mname} }})", group.type_name)
+                } else {
+                    let locals: Vec<String> = value_members
+                        .iter()
+                        .map(|&j| fname_of(j, fields[j]))
+                        .collect();
+                    format!(
+                        "match ({}) {{ ({}) => Some({} {{ {} }}), _ => None }}",
+                        locals.join(", "),
+                        locals
+                            .iter()
+                            .map(|n| format!("Some({n})"))
+                            .collect::<Vec<_>>()
+                            .join(", "),
+                        group.type_name,
+                        locals.join(", ")
+                    )
+                };
+                names.push(format!("{}: {expr}", group.field_name));
+                continue;
+            }
+            names.push(fname_of(i, p));
+        }
         let _ = writeln!(out, "        Ok(Self {{ {} }})", names.join(", "));
         let _ = writeln!(out, "    }}");
         let _ = writeln!(out, "}}");
 
         if c.is_function {
-            let response = self.rust_type(&c.result, item.mtproto);
-            let _ = writeln!(out, "impl crate::Function for {name} {{");
-            let _ = writeln!(out, "    type Response = {response};");
+            if wrapper {
+                let _ = writeln!(
+                    out,
+                    "impl<X: crate::Function> crate::Function for {name}<X> {{"
+                );
+                let _ = writeln!(out, "    type Response = <X as crate::Function>::Response;");
+            } else {
+                let response = self.rust_type(&c.result, item.mtproto);
+                let _ = writeln!(out, "impl crate::Function for {name} {{");
+                let _ = writeln!(out, "    type Response = {response};");
+            }
             let _ = writeln!(out, "    const ID: u32 = {id:#010x};");
             let _ = writeln!(out, "}}");
         }
@@ -407,7 +732,7 @@ impl Gen<'_> {
     fn gen_enum(&self, mtproto: bool, result: &str, idxs: &[usize], out: &mut String) {
         let name = pascal(split_ns(result).1);
         let _ = writeln!(out, "/// `{result}` type.");
-        let _ = writeln!(out, "#[derive(Debug, Clone, PartialEq)]");
+        let _ = writeln!(out, "#[derive(Clone, PartialEq)]");
         let _ = writeln!(out, "pub enum {name} {{");
         for idx in idxs {
             let item = &self.items[*idx];
@@ -416,6 +741,22 @@ impl Gen<'_> {
             let _ = writeln!(out, "    /// `{}`.", item.combinator.name);
             let _ = writeln!(out, "    {variant}(Box<{path}>),");
         }
+        let _ = writeln!(out, "}}");
+        let _ = writeln!(out, "impl std::fmt::Debug for {name} {{");
+        let _ = writeln!(
+            out,
+            "    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {{"
+        );
+        let _ = writeln!(out, "        match self {{");
+        for idx in idxs {
+            let variant = pascal(split_ns(&self.items[*idx].combinator.name).1);
+            let _ = writeln!(
+                out,
+                "            Self::{variant}(v) => f.debug_tuple(\"{variant}\").field(v).finish(),"
+            );
+        }
+        let _ = writeln!(out, "        }}");
+        let _ = writeln!(out, "    }}");
         let _ = writeln!(out, "}}");
         let _ = writeln!(out, "impl crate::Serialize for {name} {{");
         let _ = writeln!(out, "    fn serialize(&self, out: &mut crate::BytesMut) {{");
