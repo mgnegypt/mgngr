@@ -1,8 +1,10836 @@
+/// `videoSize` combinator.
+#[derive(Clone, PartialEq)]
+pub struct VideoSizeConstructor {
+    /// Field `type`.
+    pub type_: crate::ByteString,
+    /// Field `w`.
+    pub w: i32,
+    /// Field `h`.
+    pub h: i32,
+    /// Field `size`.
+    pub size: i32,
+    /// Field `video_start_ts`.
+    pub video_start_ts: Option<f64>,
+}
+impl std::fmt::Debug for VideoSizeConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("VideoSizeConstructor")
+            .field("type_", &self.type_)
+            .field("w", &self.w)
+            .field("h", &self.h)
+            .field("size", &self.size)
+            .field("video_start_ts", &self.video_start_ts)
+            .finish()
+    }
+}
+impl VideoSizeConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xde33b094;
+}
+impl crate::Serialize for VideoSizeConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.video_start_ts.is_some() { 1u32 << 0 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.type_.serialize(out);
+        self.w.serialize(out);
+        self.h.serialize(out);
+        self.size.serialize(out);
+        if let Some(v) = &self.video_start_ts {
+            v.serialize(out);
+        }
+    }
+}
+impl crate::Deserialize for VideoSizeConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
+        let type_ = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let w = <i32>::deserialize_depth(input, depth)?;
+        let h = <i32>::deserialize_depth(input, depth)?;
+        let size = <i32>::deserialize_depth(input, depth)?;
+        let video_start_ts = if flags & (1u32 << 0) != 0 { Some(<f64>::deserialize_depth(input, depth)?) } else { None };
+        Ok(Self { type_, w, h, size, video_start_ts })
+    }
+}
+/// `videoSizeEmojiMarkup` combinator.
+#[derive(Clone, PartialEq)]
+pub struct VideoSizeEmojiMarkupConstructor {
+    /// Field `emoji_id`.
+    pub emoji_id: i64,
+    /// Field `background_colors`.
+    pub background_colors: Vec<i32>,
+}
+impl std::fmt::Debug for VideoSizeEmojiMarkupConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("VideoSizeEmojiMarkupConstructor")
+            .field("emoji_id", &self.emoji_id)
+            .field("background_colors", &self.background_colors)
+            .finish()
+    }
+}
+impl VideoSizeEmojiMarkupConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xf85c413c;
+}
+impl crate::Serialize for VideoSizeEmojiMarkupConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.emoji_id.serialize(out);
+        self.background_colors.serialize(out);
+    }
+}
+impl crate::Deserialize for VideoSizeEmojiMarkupConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let emoji_id = <i64>::deserialize_depth(input, depth)?;
+        let background_colors = <Vec<i32>>::deserialize_depth(input, depth)?;
+        Ok(Self { emoji_id, background_colors })
+    }
+}
+/// `videoSizeStickerMarkup` combinator.
+#[derive(Clone, PartialEq)]
+pub struct VideoSizeStickerMarkupConstructor {
+    /// Field `stickerset`.
+    pub stickerset: crate::generated::types::InputStickerSet,
+    /// Field `sticker_id`.
+    pub sticker_id: i64,
+    /// Field `background_colors`.
+    pub background_colors: Vec<i32>,
+}
+impl std::fmt::Debug for VideoSizeStickerMarkupConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("VideoSizeStickerMarkupConstructor")
+            .field("stickerset", &self.stickerset)
+            .field("sticker_id", &self.sticker_id)
+            .field("background_colors", &self.background_colors)
+            .finish()
+    }
+}
+impl VideoSizeStickerMarkupConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x0da082fe;
+}
+impl crate::Serialize for VideoSizeStickerMarkupConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.stickerset.serialize(out);
+        self.sticker_id.serialize(out);
+        self.background_colors.serialize(out);
+    }
+}
+impl crate::Deserialize for VideoSizeStickerMarkupConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let stickerset = <crate::generated::types::InputStickerSet>::deserialize_depth(input, depth)?;
+        let sticker_id = <i64>::deserialize_depth(input, depth)?;
+        let background_colors = <Vec<i32>>::deserialize_depth(input, depth)?;
+        Ok(Self { stickerset, sticker_id, background_colors })
+    }
+}
+/// `statsGroupTopPoster` combinator.
+#[derive(Clone, PartialEq)]
+pub struct StatsGroupTopPosterConstructor {
+    /// Field `user_id`.
+    pub user_id: i64,
+    /// Field `messages`.
+    pub messages: i32,
+    /// Field `avg_chars`.
+    pub avg_chars: i32,
+}
+impl std::fmt::Debug for StatsGroupTopPosterConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("StatsGroupTopPosterConstructor")
+            .field("user_id", &self.user_id)
+            .field("messages", &self.messages)
+            .field("avg_chars", &self.avg_chars)
+            .finish()
+    }
+}
+impl StatsGroupTopPosterConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x9d04af9b;
+}
+impl crate::Serialize for StatsGroupTopPosterConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.user_id.serialize(out);
+        self.messages.serialize(out);
+        self.avg_chars.serialize(out);
+    }
+}
+impl crate::Deserialize for StatsGroupTopPosterConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let user_id = <i64>::deserialize_depth(input, depth)?;
+        let messages = <i32>::deserialize_depth(input, depth)?;
+        let avg_chars = <i32>::deserialize_depth(input, depth)?;
+        Ok(Self { user_id, messages, avg_chars })
+    }
+}
+/// `statsGroupTopAdmin` combinator.
+#[derive(Clone, PartialEq)]
+pub struct StatsGroupTopAdminConstructor {
+    /// Field `user_id`.
+    pub user_id: i64,
+    /// Field `deleted`.
+    pub deleted: i32,
+    /// Field `kicked`.
+    pub kicked: i32,
+    /// Field `banned`.
+    pub banned: i32,
+}
+impl std::fmt::Debug for StatsGroupTopAdminConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("StatsGroupTopAdminConstructor")
+            .field("user_id", &self.user_id)
+            .field("deleted", &self.deleted)
+            .field("kicked", &self.kicked)
+            .field("banned", &self.banned)
+            .finish()
+    }
+}
+impl StatsGroupTopAdminConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xd7584c87;
+}
+impl crate::Serialize for StatsGroupTopAdminConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.user_id.serialize(out);
+        self.deleted.serialize(out);
+        self.kicked.serialize(out);
+        self.banned.serialize(out);
+    }
+}
+impl crate::Deserialize for StatsGroupTopAdminConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let user_id = <i64>::deserialize_depth(input, depth)?;
+        let deleted = <i32>::deserialize_depth(input, depth)?;
+        let kicked = <i32>::deserialize_depth(input, depth)?;
+        let banned = <i32>::deserialize_depth(input, depth)?;
+        Ok(Self { user_id, deleted, kicked, banned })
+    }
+}
+/// `statsGroupTopInviter` combinator.
+#[derive(Clone, PartialEq)]
+pub struct StatsGroupTopInviterConstructor {
+    /// Field `user_id`.
+    pub user_id: i64,
+    /// Field `invitations`.
+    pub invitations: i32,
+}
+impl std::fmt::Debug for StatsGroupTopInviterConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("StatsGroupTopInviterConstructor")
+            .field("user_id", &self.user_id)
+            .field("invitations", &self.invitations)
+            .finish()
+    }
+}
+impl StatsGroupTopInviterConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x535f779d;
+}
+impl crate::Serialize for StatsGroupTopInviterConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.user_id.serialize(out);
+        self.invitations.serialize(out);
+    }
+}
+impl crate::Deserialize for StatsGroupTopInviterConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let user_id = <i64>::deserialize_depth(input, depth)?;
+        let invitations = <i32>::deserialize_depth(input, depth)?;
+        Ok(Self { user_id, invitations })
+    }
+}
+/// `globalPrivacySettings` combinator.
+#[derive(Clone, PartialEq)]
+pub struct GlobalPrivacySettingsConstructor {
+    /// Field `archive_and_mute_new_noncontact_peers`.
+    pub archive_and_mute_new_noncontact_peers: bool,
+    /// Field `keep_archived_unmuted`.
+    pub keep_archived_unmuted: bool,
+    /// Field `keep_archived_folders`.
+    pub keep_archived_folders: bool,
+    /// Field `hide_read_marks`.
+    pub hide_read_marks: bool,
+    /// Field `new_noncontact_peers_require_premium`.
+    pub new_noncontact_peers_require_premium: bool,
+    /// Field `display_gifts_button`.
+    pub display_gifts_button: bool,
+    /// Field `noncontact_peers_paid_stars`.
+    pub noncontact_peers_paid_stars: Option<i64>,
+    /// Field `disallowed_gifts`.
+    pub disallowed_gifts: Option<crate::generated::types::DisallowedGiftsSettings>,
+}
+impl std::fmt::Debug for GlobalPrivacySettingsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GlobalPrivacySettingsConstructor")
+            .field("archive_and_mute_new_noncontact_peers", &self.archive_and_mute_new_noncontact_peers)
+            .field("keep_archived_unmuted", &self.keep_archived_unmuted)
+            .field("keep_archived_folders", &self.keep_archived_folders)
+            .field("hide_read_marks", &self.hide_read_marks)
+            .field("new_noncontact_peers_require_premium", &self.new_noncontact_peers_require_premium)
+            .field("display_gifts_button", &self.display_gifts_button)
+            .field("noncontact_peers_paid_stars", &self.noncontact_peers_paid_stars)
+            .field("disallowed_gifts", &self.disallowed_gifts)
+            .finish()
+    }
+}
+impl GlobalPrivacySettingsConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xfe41b34f;
+}
+impl crate::Serialize for GlobalPrivacySettingsConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.archive_and_mute_new_noncontact_peers { 1u32 << 0 } else { 0 } | if self.keep_archived_unmuted { 1u32 << 1 } else { 0 } | if self.keep_archived_folders { 1u32 << 2 } else { 0 } | if self.hide_read_marks { 1u32 << 3 } else { 0 } | if self.new_noncontact_peers_require_premium { 1u32 << 4 } else { 0 } | if self.display_gifts_button { 1u32 << 7 } else { 0 } | if self.noncontact_peers_paid_stars.is_some() { 1u32 << 5 } else { 0 } | if self.disallowed_gifts.is_some() { 1u32 << 6 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        if let Some(v) = &self.noncontact_peers_paid_stars {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.disallowed_gifts {
+            v.serialize(out);
+        }
+    }
+}
+impl crate::Deserialize for GlobalPrivacySettingsConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x000000ff != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x000000ff)); }
+        let archive_and_mute_new_noncontact_peers = flags & (1u32 << 0) != 0;
+        let keep_archived_unmuted = flags & (1u32 << 1) != 0;
+        let keep_archived_folders = flags & (1u32 << 2) != 0;
+        let hide_read_marks = flags & (1u32 << 3) != 0;
+        let new_noncontact_peers_require_premium = flags & (1u32 << 4) != 0;
+        let display_gifts_button = flags & (1u32 << 7) != 0;
+        let noncontact_peers_paid_stars = if flags & (1u32 << 5) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
+        let disallowed_gifts = if flags & (1u32 << 6) != 0 { Some(<crate::generated::types::DisallowedGiftsSettings>::deserialize_depth(input, depth)?) } else { None };
+        Ok(Self { archive_and_mute_new_noncontact_peers, keep_archived_unmuted, keep_archived_folders, hide_read_marks, new_noncontact_peers_require_premium, display_gifts_button, noncontact_peers_paid_stars, disallowed_gifts })
+    }
+}
+/// `messageViews` combinator.
+#[derive(Clone, PartialEq)]
+pub struct MessageViewsConstructor {
+    /// Field `views`.
+    pub views: Option<i32>,
+    /// Field `forwards`.
+    pub forwards: Option<i32>,
+    /// Field `replies`.
+    pub replies: Option<crate::generated::types::MessageReplies>,
+}
+impl std::fmt::Debug for MessageViewsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("MessageViewsConstructor")
+            .field("views", &self.views)
+            .field("forwards", &self.forwards)
+            .field("replies", &self.replies)
+            .finish()
+    }
+}
+impl MessageViewsConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x455b853d;
+}
+impl crate::Serialize for MessageViewsConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.views.is_some() { 1u32 << 0 } else { 0 } | if self.forwards.is_some() { 1u32 << 1 } else { 0 } | if self.replies.is_some() { 1u32 << 2 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        if let Some(v) = &self.views {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.forwards {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.replies {
+            v.serialize(out);
+        }
+    }
+}
+impl crate::Deserialize for MessageViewsConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000007 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000007)); }
+        let views = if flags & (1u32 << 0) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
+        let forwards = if flags & (1u32 << 1) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
+        let replies = if flags & (1u32 << 2) != 0 { Some(<crate::generated::types::MessageReplies>::deserialize_depth(input, depth)?) } else { None };
+        Ok(Self { views, forwards, replies })
+    }
+}
+/// `messageReplyHeader` combinator.
+#[derive(Clone, PartialEq)]
+pub struct MessageReplyHeaderConstructor {
+    /// Field `reply_to_scheduled`.
+    pub reply_to_scheduled: bool,
+    /// Field `forum_topic`.
+    pub forum_topic: bool,
+    /// Field `quote`.
+    pub quote: bool,
+    /// Field `reply_to_ephemeral`.
+    pub reply_to_ephemeral: bool,
+    /// Field `reply_to_msg_id`.
+    pub reply_to_msg_id: Option<i32>,
+    /// Field `reply_to_peer_id`.
+    pub reply_to_peer_id: Option<crate::generated::types::Peer>,
+    /// Field `reply_from`.
+    pub reply_from: Option<crate::generated::types::MessageFwdHeader>,
+    /// Field `reply_media`.
+    pub reply_media: Option<crate::generated::types::MessageMedia>,
+    /// Field `reply_to_top_id`.
+    pub reply_to_top_id: Option<i32>,
+    /// Field `quote_text`.
+    pub quote_text: Option<crate::ByteString>,
+    /// Field `quote_entities`.
+    pub quote_entities: Option<Vec<crate::generated::types::MessageEntity>>,
+    /// Field `quote_offset`.
+    pub quote_offset: Option<i32>,
+    /// Field `todo_item_id`.
+    pub todo_item_id: Option<i32>,
+    /// Field `poll_option`.
+    pub poll_option: Option<crate::Bytes>,
+}
+impl std::fmt::Debug for MessageReplyHeaderConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("MessageReplyHeaderConstructor")
+            .field("reply_to_scheduled", &self.reply_to_scheduled)
+            .field("forum_topic", &self.forum_topic)
+            .field("quote", &self.quote)
+            .field("reply_to_ephemeral", &self.reply_to_ephemeral)
+            .field("reply_to_msg_id", &self.reply_to_msg_id)
+            .field("reply_to_peer_id", &self.reply_to_peer_id)
+            .field("reply_from", &self.reply_from)
+            .field("reply_media", &self.reply_media)
+            .field("reply_to_top_id", &self.reply_to_top_id)
+            .field("quote_text", &self.quote_text)
+            .field("quote_entities", &self.quote_entities)
+            .field("quote_offset", &self.quote_offset)
+            .field("todo_item_id", &self.todo_item_id)
+            .field("poll_option", &format_args!("<redacted>"))
+            .finish()
+    }
+}
+impl MessageReplyHeaderConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x1b97dd66;
+}
+impl crate::Serialize for MessageReplyHeaderConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.reply_to_scheduled { 1u32 << 2 } else { 0 } | if self.forum_topic { 1u32 << 3 } else { 0 } | if self.quote { 1u32 << 9 } else { 0 } | if self.reply_to_ephemeral { 1u32 << 13 } else { 0 } | if self.reply_to_msg_id.is_some() { 1u32 << 4 } else { 0 } | if self.reply_to_peer_id.is_some() { 1u32 << 0 } else { 0 } | if self.reply_from.is_some() { 1u32 << 5 } else { 0 } | if self.reply_media.is_some() { 1u32 << 8 } else { 0 } | if self.reply_to_top_id.is_some() { 1u32 << 1 } else { 0 } | if self.quote_text.is_some() { 1u32 << 6 } else { 0 } | if self.quote_entities.is_some() { 1u32 << 7 } else { 0 } | if self.quote_offset.is_some() { 1u32 << 10 } else { 0 } | if self.todo_item_id.is_some() { 1u32 << 11 } else { 0 } | if self.poll_option.is_some() { 1u32 << 12 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        if let Some(v) = &self.reply_to_msg_id {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.reply_to_peer_id {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.reply_from {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.reply_media {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.reply_to_top_id {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.quote_text {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.quote_entities {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.quote_offset {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.todo_item_id {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.poll_option {
+            v.serialize(out);
+        }
+    }
+}
+impl crate::Deserialize for MessageReplyHeaderConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00003fff != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00003fff)); }
+        let reply_to_scheduled = flags & (1u32 << 2) != 0;
+        let forum_topic = flags & (1u32 << 3) != 0;
+        let quote = flags & (1u32 << 9) != 0;
+        let reply_to_ephemeral = flags & (1u32 << 13) != 0;
+        let reply_to_msg_id = if flags & (1u32 << 4) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
+        let reply_to_peer_id = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::Peer>::deserialize_depth(input, depth)?) } else { None };
+        let reply_from = if flags & (1u32 << 5) != 0 { Some(<crate::generated::types::MessageFwdHeader>::deserialize_depth(input, depth)?) } else { None };
+        let reply_media = if flags & (1u32 << 8) != 0 { Some(<crate::generated::types::MessageMedia>::deserialize_depth(input, depth)?) } else { None };
+        let reply_to_top_id = if flags & (1u32 << 1) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
+        let quote_text = if flags & (1u32 << 6) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
+        let quote_entities = if flags & (1u32 << 7) != 0 { Some(<Vec<crate::generated::types::MessageEntity>>::deserialize_depth(input, depth)?) } else { None };
+        let quote_offset = if flags & (1u32 << 10) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
+        let todo_item_id = if flags & (1u32 << 11) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
+        let poll_option = if flags & (1u32 << 12) != 0 { Some(<crate::Bytes>::deserialize_depth(input, depth)?) } else { None };
+        Ok(Self { reply_to_scheduled, forum_topic, quote, reply_to_ephemeral, reply_to_msg_id, reply_to_peer_id, reply_from, reply_media, reply_to_top_id, quote_text, quote_entities, quote_offset, todo_item_id, poll_option })
+    }
+}
+/// `messageReplyStoryHeader` combinator.
+#[derive(Clone, PartialEq)]
+pub struct MessageReplyStoryHeaderConstructor {
+    /// Field `peer`.
+    pub peer: crate::generated::types::Peer,
+    /// Field `story_id`.
+    pub story_id: i32,
+}
+impl std::fmt::Debug for MessageReplyStoryHeaderConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("MessageReplyStoryHeaderConstructor")
+            .field("peer", &self.peer)
+            .field("story_id", &self.story_id)
+            .finish()
+    }
+}
+impl MessageReplyStoryHeaderConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x0e5af939;
+}
+impl crate::Serialize for MessageReplyStoryHeaderConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.peer.serialize(out);
+        self.story_id.serialize(out);
+    }
+}
+impl crate::Deserialize for MessageReplyStoryHeaderConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let peer = <crate::generated::types::Peer>::deserialize_depth(input, depth)?;
+        let story_id = <i32>::deserialize_depth(input, depth)?;
+        Ok(Self { peer, story_id })
+    }
+}
+/// Fields sharing bit 0 of `flags` in `messageReplies`; presence of the group is the bit.
+#[derive(Clone, PartialEq)]
+pub struct MessageRepliesConstructorFlags0 {
+    /// Field `channel_id`.
+    pub channel_id: i64,
+}
+impl std::fmt::Debug for MessageRepliesConstructorFlags0 {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("MessageRepliesConstructorFlags0")
+            .field("channel_id", &self.channel_id)
+            .finish()
+    }
+}
+/// `messageReplies` combinator.
+#[derive(Clone, PartialEq)]
+pub struct MessageRepliesConstructor {
+    /// Shared-bit group for bit 0 of `flags`.
+    pub comments: Option<MessageRepliesConstructorFlags0>,
+    /// Field `replies`.
+    pub replies: i32,
+    /// Field `replies_pts`.
+    pub replies_pts: i32,
+    /// Field `recent_repliers`.
+    pub recent_repliers: Option<Vec<crate::generated::types::Peer>>,
+    /// Field `max_id`.
+    pub max_id: Option<i32>,
+    /// Field `read_max_id`.
+    pub read_max_id: Option<i32>,
+}
+impl std::fmt::Debug for MessageRepliesConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("MessageRepliesConstructor")
+            .field("comments", &self.comments)
+            .field("replies", &self.replies)
+            .field("replies_pts", &self.replies_pts)
+            .field("recent_repliers", &self.recent_repliers)
+            .field("max_id", &self.max_id)
+            .field("read_max_id", &self.read_max_id)
+            .finish()
+    }
+}
+impl MessageRepliesConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x83d60fc2;
+}
+impl crate::Serialize for MessageRepliesConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.comments.is_some() { 1u32 << 0 } else { 0 } | if self.recent_repliers.is_some() { 1u32 << 1 } else { 0 } | if self.max_id.is_some() { 1u32 << 2 } else { 0 } | if self.read_max_id.is_some() { 1u32 << 3 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.replies.serialize(out);
+        self.replies_pts.serialize(out);
+        if let Some(v) = &self.recent_repliers {
+            v.serialize(out);
+        }
+        if let Some(g) = &self.comments {
+            g.channel_id.serialize(out);
+        }
+        if let Some(v) = &self.max_id {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.read_max_id {
+            v.serialize(out);
+        }
+    }
+}
+impl crate::Deserialize for MessageRepliesConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x0000000f != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000000f)); }
+        let replies = <i32>::deserialize_depth(input, depth)?;
+        let replies_pts = <i32>::deserialize_depth(input, depth)?;
+        let recent_repliers = if flags & (1u32 << 1) != 0 { Some(<Vec<crate::generated::types::Peer>>::deserialize_depth(input, depth)?) } else { None };
+        let channel_id = if flags & (1u32 << 0) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
+        let max_id = if flags & (1u32 << 2) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
+        let read_max_id = if flags & (1u32 << 3) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
+        Ok(Self { comments: channel_id.map(|channel_id| MessageRepliesConstructorFlags0 { channel_id }), replies, replies_pts, recent_repliers, max_id, read_max_id })
+    }
+}
+/// `peerBlocked` combinator.
+#[derive(Clone, PartialEq)]
+pub struct PeerBlockedConstructor {
+    /// Field `peer_id`.
+    pub peer_id: crate::generated::types::Peer,
+    /// Field `date`.
+    pub date: i32,
+}
+impl std::fmt::Debug for PeerBlockedConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PeerBlockedConstructor")
+            .field("peer_id", &self.peer_id)
+            .field("date", &self.date)
+            .finish()
+    }
+}
+impl PeerBlockedConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xe8fd8014;
+}
+impl crate::Serialize for PeerBlockedConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.peer_id.serialize(out);
+        self.date.serialize(out);
+    }
+}
+impl crate::Deserialize for PeerBlockedConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let peer_id = <crate::generated::types::Peer>::deserialize_depth(input, depth)?;
+        let date = <i32>::deserialize_depth(input, depth)?;
+        Ok(Self { peer_id, date })
+    }
+}
+/// `groupCallDiscarded` combinator.
+#[derive(Clone, PartialEq)]
+pub struct GroupCallDiscardedConstructor {
+    /// Field `id`.
+    pub id: i64,
+    /// Field `access_hash`.
+    pub access_hash: i64,
+    /// Field `duration`.
+    pub duration: i32,
+}
+impl std::fmt::Debug for GroupCallDiscardedConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GroupCallDiscardedConstructor")
+            .field("id", &self.id)
+            .field("access_hash", &format_args!("<redacted>"))
+            .field("duration", &self.duration)
+            .finish()
+    }
+}
+impl GroupCallDiscardedConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x7780bcb4;
+}
+impl crate::Serialize for GroupCallDiscardedConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.id.serialize(out);
+        self.access_hash.serialize(out);
+        self.duration.serialize(out);
+    }
+}
+impl crate::Deserialize for GroupCallDiscardedConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let id = <i64>::deserialize_depth(input, depth)?;
+        let access_hash = <i64>::deserialize_depth(input, depth)?;
+        let duration = <i32>::deserialize_depth(input, depth)?;
+        Ok(Self { id, access_hash, duration })
+    }
+}
+/// `groupCall` combinator.
+#[derive(Clone, PartialEq)]
+pub struct GroupCallConstructor {
+    /// Field `join_muted`.
+    pub join_muted: bool,
+    /// Field `can_change_join_muted`.
+    pub can_change_join_muted: bool,
+    /// Field `join_date_asc`.
+    pub join_date_asc: bool,
+    /// Field `schedule_start_subscribed`.
+    pub schedule_start_subscribed: bool,
+    /// Field `can_start_video`.
+    pub can_start_video: bool,
+    /// Field `record_video_active`.
+    pub record_video_active: bool,
+    /// Field `rtmp_stream`.
+    pub rtmp_stream: bool,
+    /// Field `listeners_hidden`.
+    pub listeners_hidden: bool,
+    /// Field `conference`.
+    pub conference: bool,
+    /// Field `creator`.
+    pub creator: bool,
+    /// Field `messages_enabled`.
+    pub messages_enabled: bool,
+    /// Field `can_change_messages_enabled`.
+    pub can_change_messages_enabled: bool,
+    /// Field `min`.
+    pub min: bool,
+    /// Field `id`.
+    pub id: i64,
+    /// Field `access_hash`.
+    pub access_hash: i64,
+    /// Field `participants_count`.
+    pub participants_count: i32,
+    /// Field `title`.
+    pub title: Option<crate::ByteString>,
+    /// Field `stream_dc_id`.
+    pub stream_dc_id: Option<i32>,
+    /// Field `record_start_date`.
+    pub record_start_date: Option<i32>,
+    /// Field `schedule_date`.
+    pub schedule_date: Option<i32>,
+    /// Field `unmuted_video_count`.
+    pub unmuted_video_count: Option<i32>,
+    /// Field `unmuted_video_limit`.
+    pub unmuted_video_limit: i32,
+    /// Field `version`.
+    pub version: i32,
+    /// Field `invite_link`.
+    pub invite_link: Option<crate::ByteString>,
+    /// Field `send_paid_messages_stars`.
+    pub send_paid_messages_stars: Option<i64>,
+    /// Field `default_send_as`.
+    pub default_send_as: Option<crate::generated::types::Peer>,
+}
+impl std::fmt::Debug for GroupCallConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GroupCallConstructor")
+            .field("join_muted", &self.join_muted)
+            .field("can_change_join_muted", &self.can_change_join_muted)
+            .field("join_date_asc", &self.join_date_asc)
+            .field("schedule_start_subscribed", &self.schedule_start_subscribed)
+            .field("can_start_video", &self.can_start_video)
+            .field("record_video_active", &self.record_video_active)
+            .field("rtmp_stream", &self.rtmp_stream)
+            .field("listeners_hidden", &self.listeners_hidden)
+            .field("conference", &self.conference)
+            .field("creator", &self.creator)
+            .field("messages_enabled", &self.messages_enabled)
+            .field("can_change_messages_enabled", &self.can_change_messages_enabled)
+            .field("min", &self.min)
+            .field("id", &self.id)
+            .field("access_hash", &format_args!("<redacted>"))
+            .field("participants_count", &self.participants_count)
+            .field("title", &self.title)
+            .field("stream_dc_id", &self.stream_dc_id)
+            .field("record_start_date", &self.record_start_date)
+            .field("schedule_date", &self.schedule_date)
+            .field("unmuted_video_count", &self.unmuted_video_count)
+            .field("unmuted_video_limit", &self.unmuted_video_limit)
+            .field("version", &self.version)
+            .field("invite_link", &self.invite_link)
+            .field("send_paid_messages_stars", &self.send_paid_messages_stars)
+            .field("default_send_as", &self.default_send_as)
+            .finish()
+    }
+}
+impl GroupCallConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xefb2b617;
+}
+impl crate::Serialize for GroupCallConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.join_muted { 1u32 << 1 } else { 0 } | if self.can_change_join_muted { 1u32 << 2 } else { 0 } | if self.join_date_asc { 1u32 << 6 } else { 0 } | if self.schedule_start_subscribed { 1u32 << 8 } else { 0 } | if self.can_start_video { 1u32 << 9 } else { 0 } | if self.record_video_active { 1u32 << 11 } else { 0 } | if self.rtmp_stream { 1u32 << 12 } else { 0 } | if self.listeners_hidden { 1u32 << 13 } else { 0 } | if self.conference { 1u32 << 14 } else { 0 } | if self.creator { 1u32 << 15 } else { 0 } | if self.messages_enabled { 1u32 << 17 } else { 0 } | if self.can_change_messages_enabled { 1u32 << 18 } else { 0 } | if self.min { 1u32 << 19 } else { 0 } | if self.title.is_some() { 1u32 << 3 } else { 0 } | if self.stream_dc_id.is_some() { 1u32 << 4 } else { 0 } | if self.record_start_date.is_some() { 1u32 << 5 } else { 0 } | if self.schedule_date.is_some() { 1u32 << 7 } else { 0 } | if self.unmuted_video_count.is_some() { 1u32 << 10 } else { 0 } | if self.invite_link.is_some() { 1u32 << 16 } else { 0 } | if self.send_paid_messages_stars.is_some() { 1u32 << 20 } else { 0 } | if self.default_send_as.is_some() { 1u32 << 21 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.id.serialize(out);
+        self.access_hash.serialize(out);
+        self.participants_count.serialize(out);
+        if let Some(v) = &self.title {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.stream_dc_id {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.record_start_date {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.schedule_date {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.unmuted_video_count {
+            v.serialize(out);
+        }
+        self.unmuted_video_limit.serialize(out);
+        self.version.serialize(out);
+        if let Some(v) = &self.invite_link {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.send_paid_messages_stars {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.default_send_as {
+            v.serialize(out);
+        }
+    }
+}
+impl crate::Deserialize for GroupCallConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x003ffffe != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x003ffffe)); }
+        let join_muted = flags & (1u32 << 1) != 0;
+        let can_change_join_muted = flags & (1u32 << 2) != 0;
+        let join_date_asc = flags & (1u32 << 6) != 0;
+        let schedule_start_subscribed = flags & (1u32 << 8) != 0;
+        let can_start_video = flags & (1u32 << 9) != 0;
+        let record_video_active = flags & (1u32 << 11) != 0;
+        let rtmp_stream = flags & (1u32 << 12) != 0;
+        let listeners_hidden = flags & (1u32 << 13) != 0;
+        let conference = flags & (1u32 << 14) != 0;
+        let creator = flags & (1u32 << 15) != 0;
+        let messages_enabled = flags & (1u32 << 17) != 0;
+        let can_change_messages_enabled = flags & (1u32 << 18) != 0;
+        let min = flags & (1u32 << 19) != 0;
+        let id = <i64>::deserialize_depth(input, depth)?;
+        let access_hash = <i64>::deserialize_depth(input, depth)?;
+        let participants_count = <i32>::deserialize_depth(input, depth)?;
+        let title = if flags & (1u32 << 3) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
+        let stream_dc_id = if flags & (1u32 << 4) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
+        let record_start_date = if flags & (1u32 << 5) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
+        let schedule_date = if flags & (1u32 << 7) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
+        let unmuted_video_count = if flags & (1u32 << 10) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
+        let unmuted_video_limit = <i32>::deserialize_depth(input, depth)?;
+        let version = <i32>::deserialize_depth(input, depth)?;
+        let invite_link = if flags & (1u32 << 16) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
+        let send_paid_messages_stars = if flags & (1u32 << 20) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
+        let default_send_as = if flags & (1u32 << 21) != 0 { Some(<crate::generated::types::Peer>::deserialize_depth(input, depth)?) } else { None };
+        Ok(Self { join_muted, can_change_join_muted, join_date_asc, schedule_start_subscribed, can_start_video, record_video_active, rtmp_stream, listeners_hidden, conference, creator, messages_enabled, can_change_messages_enabled, min, id, access_hash, participants_count, title, stream_dc_id, record_start_date, schedule_date, unmuted_video_count, unmuted_video_limit, version, invite_link, send_paid_messages_stars, default_send_as })
+    }
+}
+/// `inputGroupCall` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InputGroupCallConstructor {
+    /// Field `id`.
+    pub id: i64,
+    /// Field `access_hash`.
+    pub access_hash: i64,
+}
+impl std::fmt::Debug for InputGroupCallConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputGroupCallConstructor")
+            .field("id", &self.id)
+            .field("access_hash", &format_args!("<redacted>"))
+            .finish()
+    }
+}
+impl InputGroupCallConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xd8aa840f;
+}
+impl crate::Serialize for InputGroupCallConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.id.serialize(out);
+        self.access_hash.serialize(out);
+    }
+}
+impl crate::Deserialize for InputGroupCallConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let id = <i64>::deserialize_depth(input, depth)?;
+        let access_hash = <i64>::deserialize_depth(input, depth)?;
+        Ok(Self { id, access_hash })
+    }
+}
+/// `inputGroupCallSlug` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InputGroupCallSlugConstructor {
+    /// Field `slug`.
+    pub slug: crate::ByteString,
+}
+impl std::fmt::Debug for InputGroupCallSlugConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputGroupCallSlugConstructor")
+            .field("slug", &self.slug)
+            .finish()
+    }
+}
+impl InputGroupCallSlugConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xfe06823f;
+}
+impl crate::Serialize for InputGroupCallSlugConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.slug.serialize(out);
+    }
+}
+impl crate::Deserialize for InputGroupCallSlugConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let slug = <crate::ByteString>::deserialize_depth(input, depth)?;
+        Ok(Self { slug })
+    }
+}
+/// `inputGroupCallInviteMessage` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InputGroupCallInviteMessageConstructor {
+    /// Field `msg_id`.
+    pub msg_id: i32,
+}
+impl std::fmt::Debug for InputGroupCallInviteMessageConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputGroupCallInviteMessageConstructor")
+            .field("msg_id", &self.msg_id)
+            .finish()
+    }
+}
+impl InputGroupCallInviteMessageConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x8c10603f;
+}
+impl crate::Serialize for InputGroupCallInviteMessageConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.msg_id.serialize(out);
+    }
+}
+impl crate::Deserialize for InputGroupCallInviteMessageConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let msg_id = <i32>::deserialize_depth(input, depth)?;
+        Ok(Self { msg_id })
+    }
+}
+/// `groupCallParticipant` combinator.
+#[derive(Clone, PartialEq)]
+pub struct GroupCallParticipantConstructor {
+    /// Field `muted`.
+    pub muted: bool,
+    /// Field `left`.
+    pub left: bool,
+    /// Field `can_self_unmute`.
+    pub can_self_unmute: bool,
+    /// Field `just_joined`.
+    pub just_joined: bool,
+    /// Field `versioned`.
+    pub versioned: bool,
+    /// Field `min`.
+    pub min: bool,
+    /// Field `muted_by_you`.
+    pub muted_by_you: bool,
+    /// Field `volume_by_admin`.
+    pub volume_by_admin: bool,
+    /// Field `self`.
+    pub self_: bool,
+    /// Field `video_joined`.
+    pub video_joined: bool,
+    /// Field `peer`.
+    pub peer: crate::generated::types::Peer,
+    /// Field `date`.
+    pub date: i32,
+    /// Field `active_date`.
+    pub active_date: Option<i32>,
+    /// Field `source`.
+    pub source: i32,
+    /// Field `volume`.
+    pub volume: Option<i32>,
+    /// Field `about`.
+    pub about: Option<crate::ByteString>,
+    /// Field `raise_hand_rating`.
+    pub raise_hand_rating: Option<i64>,
+    /// Field `video`.
+    pub video: Option<crate::generated::types::GroupCallParticipantVideo>,
+    /// Field `presentation`.
+    pub presentation: Option<crate::generated::types::GroupCallParticipantVideo>,
+    /// Field `paid_stars_total`.
+    pub paid_stars_total: Option<i64>,
+}
+impl std::fmt::Debug for GroupCallParticipantConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GroupCallParticipantConstructor")
+            .field("muted", &self.muted)
+            .field("left", &self.left)
+            .field("can_self_unmute", &self.can_self_unmute)
+            .field("just_joined", &self.just_joined)
+            .field("versioned", &self.versioned)
+            .field("min", &self.min)
+            .field("muted_by_you", &self.muted_by_you)
+            .field("volume_by_admin", &self.volume_by_admin)
+            .field("self_", &self.self_)
+            .field("video_joined", &self.video_joined)
+            .field("peer", &self.peer)
+            .field("date", &self.date)
+            .field("active_date", &self.active_date)
+            .field("source", &self.source)
+            .field("volume", &self.volume)
+            .field("about", &self.about)
+            .field("raise_hand_rating", &self.raise_hand_rating)
+            .field("video", &self.video)
+            .field("presentation", &self.presentation)
+            .field("paid_stars_total", &self.paid_stars_total)
+            .finish()
+    }
+}
+impl GroupCallParticipantConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x2a3dc7ac;
+}
+impl crate::Serialize for GroupCallParticipantConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.muted { 1u32 << 0 } else { 0 } | if self.left { 1u32 << 1 } else { 0 } | if self.can_self_unmute { 1u32 << 2 } else { 0 } | if self.just_joined { 1u32 << 4 } else { 0 } | if self.versioned { 1u32 << 5 } else { 0 } | if self.min { 1u32 << 8 } else { 0 } | if self.muted_by_you { 1u32 << 9 } else { 0 } | if self.volume_by_admin { 1u32 << 10 } else { 0 } | if self.self_ { 1u32 << 12 } else { 0 } | if self.video_joined { 1u32 << 15 } else { 0 } | if self.active_date.is_some() { 1u32 << 3 } else { 0 } | if self.volume.is_some() { 1u32 << 7 } else { 0 } | if self.about.is_some() { 1u32 << 11 } else { 0 } | if self.raise_hand_rating.is_some() { 1u32 << 13 } else { 0 } | if self.video.is_some() { 1u32 << 6 } else { 0 } | if self.presentation.is_some() { 1u32 << 14 } else { 0 } | if self.paid_stars_total.is_some() { 1u32 << 16 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.peer.serialize(out);
+        self.date.serialize(out);
+        if let Some(v) = &self.active_date {
+            v.serialize(out);
+        }
+        self.source.serialize(out);
+        if let Some(v) = &self.volume {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.about {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.raise_hand_rating {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.video {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.presentation {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.paid_stars_total {
+            v.serialize(out);
+        }
+    }
+}
+impl crate::Deserialize for GroupCallParticipantConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x0001ffff != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0001ffff)); }
+        let muted = flags & (1u32 << 0) != 0;
+        let left = flags & (1u32 << 1) != 0;
+        let can_self_unmute = flags & (1u32 << 2) != 0;
+        let just_joined = flags & (1u32 << 4) != 0;
+        let versioned = flags & (1u32 << 5) != 0;
+        let min = flags & (1u32 << 8) != 0;
+        let muted_by_you = flags & (1u32 << 9) != 0;
+        let volume_by_admin = flags & (1u32 << 10) != 0;
+        let self_ = flags & (1u32 << 12) != 0;
+        let video_joined = flags & (1u32 << 15) != 0;
+        let peer = <crate::generated::types::Peer>::deserialize_depth(input, depth)?;
+        let date = <i32>::deserialize_depth(input, depth)?;
+        let active_date = if flags & (1u32 << 3) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
+        let source = <i32>::deserialize_depth(input, depth)?;
+        let volume = if flags & (1u32 << 7) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
+        let about = if flags & (1u32 << 11) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
+        let raise_hand_rating = if flags & (1u32 << 13) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
+        let video = if flags & (1u32 << 6) != 0 { Some(<crate::generated::types::GroupCallParticipantVideo>::deserialize_depth(input, depth)?) } else { None };
+        let presentation = if flags & (1u32 << 14) != 0 { Some(<crate::generated::types::GroupCallParticipantVideo>::deserialize_depth(input, depth)?) } else { None };
+        let paid_stars_total = if flags & (1u32 << 16) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
+        Ok(Self { muted, left, can_self_unmute, just_joined, versioned, min, muted_by_you, volume_by_admin, self_, video_joined, peer, date, active_date, source, volume, about, raise_hand_rating, video, presentation, paid_stars_total })
+    }
+}
+/// `inlineQueryPeerTypeSameBotPM` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InlineQueryPeerTypeSameBotPMConstructor {
+}
+impl std::fmt::Debug for InlineQueryPeerTypeSameBotPMConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InlineQueryPeerTypeSameBotPMConstructor")
+            .finish()
+    }
+}
+impl InlineQueryPeerTypeSameBotPMConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x3081ed9d;
+}
+impl crate::Serialize for InlineQueryPeerTypeSameBotPMConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+    }
+}
+impl crate::Deserialize for InlineQueryPeerTypeSameBotPMConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        Ok(Self {  })
+    }
+}
+/// `inlineQueryPeerTypePM` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InlineQueryPeerTypePMConstructor {
+}
+impl std::fmt::Debug for InlineQueryPeerTypePMConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InlineQueryPeerTypePMConstructor")
+            .finish()
+    }
+}
+impl InlineQueryPeerTypePMConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x833c0fac;
+}
+impl crate::Serialize for InlineQueryPeerTypePMConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+    }
+}
+impl crate::Deserialize for InlineQueryPeerTypePMConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        Ok(Self {  })
+    }
+}
+/// `inlineQueryPeerTypeChat` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InlineQueryPeerTypeChatConstructor {
+}
+impl std::fmt::Debug for InlineQueryPeerTypeChatConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InlineQueryPeerTypeChatConstructor")
+            .finish()
+    }
+}
+impl InlineQueryPeerTypeChatConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xd766c50a;
+}
+impl crate::Serialize for InlineQueryPeerTypeChatConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+    }
+}
+impl crate::Deserialize for InlineQueryPeerTypeChatConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        Ok(Self {  })
+    }
+}
+/// `inlineQueryPeerTypeMegagroup` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InlineQueryPeerTypeMegagroupConstructor {
+}
+impl std::fmt::Debug for InlineQueryPeerTypeMegagroupConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InlineQueryPeerTypeMegagroupConstructor")
+            .finish()
+    }
+}
+impl InlineQueryPeerTypeMegagroupConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x5ec4be43;
+}
+impl crate::Serialize for InlineQueryPeerTypeMegagroupConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+    }
+}
+impl crate::Deserialize for InlineQueryPeerTypeMegagroupConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        Ok(Self {  })
+    }
+}
+/// `inlineQueryPeerTypeBroadcast` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InlineQueryPeerTypeBroadcastConstructor {
+}
+impl std::fmt::Debug for InlineQueryPeerTypeBroadcastConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InlineQueryPeerTypeBroadcastConstructor")
+            .finish()
+    }
+}
+impl InlineQueryPeerTypeBroadcastConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x6334ee9a;
+}
+impl crate::Serialize for InlineQueryPeerTypeBroadcastConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+    }
+}
+impl crate::Deserialize for InlineQueryPeerTypeBroadcastConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        Ok(Self {  })
+    }
+}
+/// `inlineQueryPeerTypeBotPM` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InlineQueryPeerTypeBotPMConstructor {
+}
+impl std::fmt::Debug for InlineQueryPeerTypeBotPMConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InlineQueryPeerTypeBotPMConstructor")
+            .finish()
+    }
+}
+impl InlineQueryPeerTypeBotPMConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x0e3b2d0c;
+}
+impl crate::Serialize for InlineQueryPeerTypeBotPMConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+    }
+}
+impl crate::Deserialize for InlineQueryPeerTypeBotPMConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        Ok(Self {  })
+    }
+}
+/// `chatInviteImporter` combinator.
+#[derive(Clone, PartialEq)]
+pub struct ChatInviteImporterConstructor {
+    /// Field `requested`.
+    pub requested: bool,
+    /// Field `via_chatlist`.
+    pub via_chatlist: bool,
+    /// Field `user_id`.
+    pub user_id: i64,
+    /// Field `date`.
+    pub date: i32,
+    /// Field `about`.
+    pub about: Option<crate::ByteString>,
+    /// Field `approved_by`.
+    pub approved_by: Option<i64>,
+}
+impl std::fmt::Debug for ChatInviteImporterConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ChatInviteImporterConstructor")
+            .field("requested", &self.requested)
+            .field("via_chatlist", &self.via_chatlist)
+            .field("user_id", &self.user_id)
+            .field("date", &self.date)
+            .field("about", &self.about)
+            .field("approved_by", &self.approved_by)
+            .finish()
+    }
+}
+impl ChatInviteImporterConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x8c5adfd9;
+}
+impl crate::Serialize for ChatInviteImporterConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.requested { 1u32 << 0 } else { 0 } | if self.via_chatlist { 1u32 << 3 } else { 0 } | if self.about.is_some() { 1u32 << 2 } else { 0 } | if self.approved_by.is_some() { 1u32 << 1 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.user_id.serialize(out);
+        self.date.serialize(out);
+        if let Some(v) = &self.about {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.approved_by {
+            v.serialize(out);
+        }
+    }
+}
+impl crate::Deserialize for ChatInviteImporterConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x0000000f != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000000f)); }
+        let requested = flags & (1u32 << 0) != 0;
+        let via_chatlist = flags & (1u32 << 3) != 0;
+        let user_id = <i64>::deserialize_depth(input, depth)?;
+        let date = <i32>::deserialize_depth(input, depth)?;
+        let about = if flags & (1u32 << 2) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
+        let approved_by = if flags & (1u32 << 1) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
+        Ok(Self { requested, via_chatlist, user_id, date, about, approved_by })
+    }
+}
+/// `chatAdminWithInvites` combinator.
+#[derive(Clone, PartialEq)]
+pub struct ChatAdminWithInvitesConstructor {
+    /// Field `admin_id`.
+    pub admin_id: i64,
+    /// Field `invites_count`.
+    pub invites_count: i32,
+    /// Field `revoked_invites_count`.
+    pub revoked_invites_count: i32,
+}
+impl std::fmt::Debug for ChatAdminWithInvitesConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ChatAdminWithInvitesConstructor")
+            .field("admin_id", &self.admin_id)
+            .field("invites_count", &self.invites_count)
+            .field("revoked_invites_count", &self.revoked_invites_count)
+            .finish()
+    }
+}
+impl ChatAdminWithInvitesConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xf2ecef23;
+}
+impl crate::Serialize for ChatAdminWithInvitesConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.admin_id.serialize(out);
+        self.invites_count.serialize(out);
+        self.revoked_invites_count.serialize(out);
+    }
+}
+impl crate::Deserialize for ChatAdminWithInvitesConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let admin_id = <i64>::deserialize_depth(input, depth)?;
+        let invites_count = <i32>::deserialize_depth(input, depth)?;
+        let revoked_invites_count = <i32>::deserialize_depth(input, depth)?;
+        Ok(Self { admin_id, invites_count, revoked_invites_count })
+    }
+}
+/// `groupCallParticipantVideoSourceGroup` combinator.
+#[derive(Clone, PartialEq)]
+pub struct GroupCallParticipantVideoSourceGroupConstructor {
+    /// Field `semantics`.
+    pub semantics: crate::ByteString,
+    /// Field `sources`.
+    pub sources: Vec<i32>,
+}
+impl std::fmt::Debug for GroupCallParticipantVideoSourceGroupConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GroupCallParticipantVideoSourceGroupConstructor")
+            .field("semantics", &self.semantics)
+            .field("sources", &self.sources)
+            .finish()
+    }
+}
+impl GroupCallParticipantVideoSourceGroupConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xdcb118b7;
+}
+impl crate::Serialize for GroupCallParticipantVideoSourceGroupConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.semantics.serialize(out);
+        self.sources.serialize(out);
+    }
+}
+impl crate::Deserialize for GroupCallParticipantVideoSourceGroupConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let semantics = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let sources = <Vec<i32>>::deserialize_depth(input, depth)?;
+        Ok(Self { semantics, sources })
+    }
+}
+/// `groupCallParticipantVideo` combinator.
+#[derive(Clone, PartialEq)]
+pub struct GroupCallParticipantVideoConstructor {
+    /// Field `paused`.
+    pub paused: bool,
+    /// Field `endpoint`.
+    pub endpoint: crate::ByteString,
+    /// Field `source_groups`.
+    pub source_groups: Vec<crate::generated::types::GroupCallParticipantVideoSourceGroup>,
+    /// Field `audio_source`.
+    pub audio_source: Option<i32>,
+}
+impl std::fmt::Debug for GroupCallParticipantVideoConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GroupCallParticipantVideoConstructor")
+            .field("paused", &self.paused)
+            .field("endpoint", &self.endpoint)
+            .field("source_groups", &self.source_groups)
+            .field("audio_source", &self.audio_source)
+            .finish()
+    }
+}
+impl GroupCallParticipantVideoConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x67753ac8;
+}
+impl crate::Serialize for GroupCallParticipantVideoConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.paused { 1u32 << 0 } else { 0 } | if self.audio_source.is_some() { 1u32 << 1 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.endpoint.serialize(out);
+        self.source_groups.serialize(out);
+        if let Some(v) = &self.audio_source {
+            v.serialize(out);
+        }
+    }
+}
+impl crate::Deserialize for GroupCallParticipantVideoConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
+        let paused = flags & (1u32 << 0) != 0;
+        let endpoint = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let source_groups = <Vec<crate::generated::types::GroupCallParticipantVideoSourceGroup>>::deserialize_depth(input, depth)?;
+        let audio_source = if flags & (1u32 << 1) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
+        Ok(Self { paused, endpoint, source_groups, audio_source })
+    }
+}
+/// `botCommandScopeDefault` combinator.
+#[derive(Clone, PartialEq)]
+pub struct BotCommandScopeDefaultConstructor {
+}
+impl std::fmt::Debug for BotCommandScopeDefaultConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("BotCommandScopeDefaultConstructor")
+            .finish()
+    }
+}
+impl BotCommandScopeDefaultConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x2f6cb2ab;
+}
+impl crate::Serialize for BotCommandScopeDefaultConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+    }
+}
+impl crate::Deserialize for BotCommandScopeDefaultConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        Ok(Self {  })
+    }
+}
+/// `botCommandScopeUsers` combinator.
+#[derive(Clone, PartialEq)]
+pub struct BotCommandScopeUsersConstructor {
+}
+impl std::fmt::Debug for BotCommandScopeUsersConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("BotCommandScopeUsersConstructor")
+            .finish()
+    }
+}
+impl BotCommandScopeUsersConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x3c4f04d8;
+}
+impl crate::Serialize for BotCommandScopeUsersConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+    }
+}
+impl crate::Deserialize for BotCommandScopeUsersConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        Ok(Self {  })
+    }
+}
+/// `botCommandScopeChats` combinator.
+#[derive(Clone, PartialEq)]
+pub struct BotCommandScopeChatsConstructor {
+}
+impl std::fmt::Debug for BotCommandScopeChatsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("BotCommandScopeChatsConstructor")
+            .finish()
+    }
+}
+impl BotCommandScopeChatsConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x6fe1a881;
+}
+impl crate::Serialize for BotCommandScopeChatsConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+    }
+}
+impl crate::Deserialize for BotCommandScopeChatsConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        Ok(Self {  })
+    }
+}
+/// `botCommandScopeChatAdmins` combinator.
+#[derive(Clone, PartialEq)]
+pub struct BotCommandScopeChatAdminsConstructor {
+}
+impl std::fmt::Debug for BotCommandScopeChatAdminsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("BotCommandScopeChatAdminsConstructor")
+            .finish()
+    }
+}
+impl BotCommandScopeChatAdminsConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xb9aa606a;
+}
+impl crate::Serialize for BotCommandScopeChatAdminsConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+    }
+}
+impl crate::Deserialize for BotCommandScopeChatAdminsConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        Ok(Self {  })
+    }
+}
+/// `botCommandScopePeer` combinator.
+#[derive(Clone, PartialEq)]
+pub struct BotCommandScopePeerConstructor {
+    /// Field `peer`.
+    pub peer: crate::generated::types::InputPeer,
+}
+impl std::fmt::Debug for BotCommandScopePeerConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("BotCommandScopePeerConstructor")
+            .field("peer", &self.peer)
+            .finish()
+    }
+}
+impl BotCommandScopePeerConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xdb9d897d;
+}
+impl crate::Serialize for BotCommandScopePeerConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.peer.serialize(out);
+    }
+}
+impl crate::Deserialize for BotCommandScopePeerConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
+        Ok(Self { peer })
+    }
+}
+/// `botCommandScopePeerAdmins` combinator.
+#[derive(Clone, PartialEq)]
+pub struct BotCommandScopePeerAdminsConstructor {
+    /// Field `peer`.
+    pub peer: crate::generated::types::InputPeer,
+}
+impl std::fmt::Debug for BotCommandScopePeerAdminsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("BotCommandScopePeerAdminsConstructor")
+            .field("peer", &self.peer)
+            .finish()
+    }
+}
+impl BotCommandScopePeerAdminsConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x3fd863d1;
+}
+impl crate::Serialize for BotCommandScopePeerAdminsConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.peer.serialize(out);
+    }
+}
+impl crate::Deserialize for BotCommandScopePeerAdminsConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
+        Ok(Self { peer })
+    }
+}
+/// `botCommandScopePeerUser` combinator.
+#[derive(Clone, PartialEq)]
+pub struct BotCommandScopePeerUserConstructor {
+    /// Field `peer`.
+    pub peer: crate::generated::types::InputPeer,
+    /// Field `user_id`.
+    pub user_id: crate::generated::types::InputUser,
+}
+impl std::fmt::Debug for BotCommandScopePeerUserConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("BotCommandScopePeerUserConstructor")
+            .field("peer", &self.peer)
+            .field("user_id", &self.user_id)
+            .finish()
+    }
+}
+impl BotCommandScopePeerUserConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x0a1321f3;
+}
+impl crate::Serialize for BotCommandScopePeerUserConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.peer.serialize(out);
+        self.user_id.serialize(out);
+    }
+}
+impl crate::Deserialize for BotCommandScopePeerUserConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
+        let user_id = <crate::generated::types::InputUser>::deserialize_depth(input, depth)?;
+        Ok(Self { peer, user_id })
+    }
+}
+/// `chatTheme` combinator.
+#[derive(Clone, PartialEq)]
+pub struct ChatThemeConstructor {
+    /// Field `emoticon`.
+    pub emoticon: crate::ByteString,
+}
+impl std::fmt::Debug for ChatThemeConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ChatThemeConstructor")
+            .field("emoticon", &self.emoticon)
+            .finish()
+    }
+}
+impl ChatThemeConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xc3dffc04;
+}
+impl crate::Serialize for ChatThemeConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.emoticon.serialize(out);
+    }
+}
+impl crate::Deserialize for ChatThemeConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let emoticon = <crate::ByteString>::deserialize_depth(input, depth)?;
+        Ok(Self { emoticon })
+    }
+}
+/// `chatThemeUniqueGift` combinator.
+#[derive(Clone, PartialEq)]
+pub struct ChatThemeUniqueGiftConstructor {
+    /// Field `gift`.
+    pub gift: crate::generated::types::StarGift,
+    /// Field `theme_settings`.
+    pub theme_settings: Vec<crate::generated::types::ThemeSettings>,
+}
+impl std::fmt::Debug for ChatThemeUniqueGiftConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ChatThemeUniqueGiftConstructor")
+            .field("gift", &self.gift)
+            .field("theme_settings", &self.theme_settings)
+            .finish()
+    }
+}
+impl ChatThemeUniqueGiftConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x3458f9c8;
+}
+impl crate::Serialize for ChatThemeUniqueGiftConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.gift.serialize(out);
+        self.theme_settings.serialize(out);
+    }
+}
+impl crate::Deserialize for ChatThemeUniqueGiftConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let gift = <crate::generated::types::StarGift>::deserialize_depth(input, depth)?;
+        let theme_settings = <Vec<crate::generated::types::ThemeSettings>>::deserialize_depth(input, depth)?;
+        Ok(Self { gift, theme_settings })
+    }
+}
+/// Fields sharing bit 15 of `flags` in `sponsoredMessage`; presence of the group is the bit.
+#[derive(Clone, PartialEq)]
+pub struct SponsoredMessageConstructorFlags15 {
+    /// Field `min_display_duration`.
+    pub min_display_duration: i32,
+    /// Field `max_display_duration`.
+    pub max_display_duration: i32,
+}
+impl std::fmt::Debug for SponsoredMessageConstructorFlags15 {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SponsoredMessageConstructorFlags15")
+            .field("min_display_duration", &self.min_display_duration)
+            .field("max_display_duration", &self.max_display_duration)
+            .finish()
+    }
+}
+/// `sponsoredMessage` combinator.
+#[derive(Clone, PartialEq)]
+pub struct SponsoredMessageConstructor {
+    /// Field `recommended`.
+    pub recommended: bool,
+    /// Field `can_report`.
+    pub can_report: bool,
+    /// Field `random_id`.
+    pub random_id: crate::Bytes,
+    /// Field `url`.
+    pub url: crate::ByteString,
+    /// Field `title`.
+    pub title: crate::ByteString,
+    /// Field `message`.
+    pub message: crate::ByteString,
+    /// Field `entities`.
+    pub entities: Option<Vec<crate::generated::types::MessageEntity>>,
+    /// Field `photo`.
+    pub photo: Option<crate::generated::types::Photo>,
+    /// Field `media`.
+    pub media: Option<crate::generated::types::MessageMedia>,
+    /// Field `color`.
+    pub color: Option<crate::generated::types::PeerColor>,
+    /// Field `button_text`.
+    pub button_text: crate::ByteString,
+    /// Field `sponsor_info`.
+    pub sponsor_info: Option<crate::ByteString>,
+    /// Field `additional_info`.
+    pub additional_info: Option<crate::ByteString>,
+    /// Shared-bit group for bit 15 of `flags`.
+    pub flags_bit15: Option<SponsoredMessageConstructorFlags15>,
+}
+impl std::fmt::Debug for SponsoredMessageConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SponsoredMessageConstructor")
+            .field("recommended", &self.recommended)
+            .field("can_report", &self.can_report)
+            .field("random_id", &format_args!("<redacted>"))
+            .field("url", &self.url)
+            .field("title", &self.title)
+            .field("message", &self.message)
+            .field("entities", &self.entities)
+            .field("photo", &self.photo)
+            .field("media", &self.media)
+            .field("color", &self.color)
+            .field("button_text", &self.button_text)
+            .field("sponsor_info", &self.sponsor_info)
+            .field("additional_info", &self.additional_info)
+            .field("flags_bit15", &self.flags_bit15)
+            .finish()
+    }
+}
+impl SponsoredMessageConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x7dbf8673;
+}
+impl crate::Serialize for SponsoredMessageConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.recommended { 1u32 << 5 } else { 0 } | if self.can_report { 1u32 << 12 } else { 0 } | if self.entities.is_some() { 1u32 << 1 } else { 0 } | if self.photo.is_some() { 1u32 << 6 } else { 0 } | if self.media.is_some() { 1u32 << 14 } else { 0 } | if self.color.is_some() { 1u32 << 13 } else { 0 } | if self.sponsor_info.is_some() { 1u32 << 7 } else { 0 } | if self.additional_info.is_some() { 1u32 << 8 } else { 0 } | if self.flags_bit15.is_some() { 1u32 << 15 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.random_id.serialize(out);
+        self.url.serialize(out);
+        self.title.serialize(out);
+        self.message.serialize(out);
+        if let Some(v) = &self.entities {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.photo {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.media {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.color {
+            v.serialize(out);
+        }
+        self.button_text.serialize(out);
+        if let Some(v) = &self.sponsor_info {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.additional_info {
+            v.serialize(out);
+        }
+        if let Some(g) = &self.flags_bit15 {
+            g.min_display_duration.serialize(out);
+        }
+        if let Some(g) = &self.flags_bit15 {
+            g.max_display_duration.serialize(out);
+        }
+    }
+}
+impl crate::Deserialize for SponsoredMessageConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x0000f1e2 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000f1e2)); }
+        let recommended = flags & (1u32 << 5) != 0;
+        let can_report = flags & (1u32 << 12) != 0;
+        let random_id = <crate::Bytes>::deserialize_depth(input, depth)?;
+        let url = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let title = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let message = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let entities = if flags & (1u32 << 1) != 0 { Some(<Vec<crate::generated::types::MessageEntity>>::deserialize_depth(input, depth)?) } else { None };
+        let photo = if flags & (1u32 << 6) != 0 { Some(<crate::generated::types::Photo>::deserialize_depth(input, depth)?) } else { None };
+        let media = if flags & (1u32 << 14) != 0 { Some(<crate::generated::types::MessageMedia>::deserialize_depth(input, depth)?) } else { None };
+        let color = if flags & (1u32 << 13) != 0 { Some(<crate::generated::types::PeerColor>::deserialize_depth(input, depth)?) } else { None };
+        let button_text = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let sponsor_info = if flags & (1u32 << 7) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
+        let additional_info = if flags & (1u32 << 8) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
+        let min_display_duration = if flags & (1u32 << 15) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
+        let max_display_duration = if flags & (1u32 << 15) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
+        Ok(Self { recommended, can_report, random_id, url, title, message, entities, photo, media, color, button_text, sponsor_info, additional_info, flags_bit15: match (min_display_duration, max_display_duration) { (Some(min_display_duration), Some(max_display_duration)) => Some(SponsoredMessageConstructorFlags15 { min_display_duration, max_display_duration }), _ => None } })
+    }
+}
+/// `searchResultsCalendarPeriod` combinator.
+#[derive(Clone, PartialEq)]
+pub struct SearchResultsCalendarPeriodConstructor {
+    /// Field `date`.
+    pub date: i32,
+    /// Field `min_msg_id`.
+    pub min_msg_id: i32,
+    /// Field `max_msg_id`.
+    pub max_msg_id: i32,
+    /// Field `count`.
+    pub count: i32,
+}
+impl std::fmt::Debug for SearchResultsCalendarPeriodConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SearchResultsCalendarPeriodConstructor")
+            .field("date", &self.date)
+            .field("min_msg_id", &self.min_msg_id)
+            .field("max_msg_id", &self.max_msg_id)
+            .field("count", &self.count)
+            .finish()
+    }
+}
+impl SearchResultsCalendarPeriodConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xc9b0539f;
+}
+impl crate::Serialize for SearchResultsCalendarPeriodConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.date.serialize(out);
+        self.min_msg_id.serialize(out);
+        self.max_msg_id.serialize(out);
+        self.count.serialize(out);
+    }
+}
+impl crate::Deserialize for SearchResultsCalendarPeriodConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let date = <i32>::deserialize_depth(input, depth)?;
+        let min_msg_id = <i32>::deserialize_depth(input, depth)?;
+        let max_msg_id = <i32>::deserialize_depth(input, depth)?;
+        let count = <i32>::deserialize_depth(input, depth)?;
+        Ok(Self { date, min_msg_id, max_msg_id, count })
+    }
+}
+/// `searchResultPosition` combinator.
+#[derive(Clone, PartialEq)]
+pub struct SearchResultPositionConstructor {
+    /// Field `msg_id`.
+    pub msg_id: i32,
+    /// Field `date`.
+    pub date: i32,
+    /// Field `offset`.
+    pub offset: i32,
+}
+impl std::fmt::Debug for SearchResultPositionConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SearchResultPositionConstructor")
+            .field("msg_id", &self.msg_id)
+            .field("date", &self.date)
+            .field("offset", &self.offset)
+            .finish()
+    }
+}
+impl SearchResultPositionConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x7f648b67;
+}
+impl crate::Serialize for SearchResultPositionConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.msg_id.serialize(out);
+        self.date.serialize(out);
+        self.offset.serialize(out);
+    }
+}
+impl crate::Deserialize for SearchResultPositionConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let msg_id = <i32>::deserialize_depth(input, depth)?;
+        let date = <i32>::deserialize_depth(input, depth)?;
+        let offset = <i32>::deserialize_depth(input, depth)?;
+        Ok(Self { msg_id, date, offset })
+    }
+}
+/// `reactionCount` combinator.
+#[derive(Clone, PartialEq)]
+pub struct ReactionCountConstructor {
+    /// Field `chosen_order`.
+    pub chosen_order: Option<i32>,
+    /// Field `reaction`.
+    pub reaction: crate::generated::types::Reaction,
+    /// Field `count`.
+    pub count: i32,
+}
+impl std::fmt::Debug for ReactionCountConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReactionCountConstructor")
+            .field("chosen_order", &self.chosen_order)
+            .field("reaction", &self.reaction)
+            .field("count", &self.count)
+            .finish()
+    }
+}
+impl ReactionCountConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xa3d1cb80;
+}
+impl crate::Serialize for ReactionCountConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.chosen_order.is_some() { 1u32 << 0 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        if let Some(v) = &self.chosen_order {
+            v.serialize(out);
+        }
+        self.reaction.serialize(out);
+        self.count.serialize(out);
+    }
+}
+impl crate::Deserialize for ReactionCountConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
+        let chosen_order = if flags & (1u32 << 0) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
+        let reaction = <crate::generated::types::Reaction>::deserialize_depth(input, depth)?;
+        let count = <i32>::deserialize_depth(input, depth)?;
+        Ok(Self { chosen_order, reaction, count })
+    }
+}
+/// `messageReactions` combinator.
+#[derive(Clone, PartialEq)]
+pub struct MessageReactionsConstructor {
+    /// Field `min`.
+    pub min: bool,
+    /// Field `can_see_list`.
+    pub can_see_list: bool,
+    /// Field `reactions_as_tags`.
+    pub reactions_as_tags: bool,
+    /// Field `results`.
+    pub results: Vec<crate::generated::types::ReactionCount>,
+    /// Field `recent_reactions`.
+    pub recent_reactions: Option<Vec<crate::generated::types::MessagePeerReaction>>,
+    /// Field `top_reactors`.
+    pub top_reactors: Option<Vec<crate::generated::types::MessageReactor>>,
+}
+impl std::fmt::Debug for MessageReactionsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("MessageReactionsConstructor")
+            .field("min", &self.min)
+            .field("can_see_list", &self.can_see_list)
+            .field("reactions_as_tags", &self.reactions_as_tags)
+            .field("results", &self.results)
+            .field("recent_reactions", &self.recent_reactions)
+            .field("top_reactors", &self.top_reactors)
+            .finish()
+    }
+}
+impl MessageReactionsConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x0a339f0b;
+}
+impl crate::Serialize for MessageReactionsConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.min { 1u32 << 0 } else { 0 } | if self.can_see_list { 1u32 << 2 } else { 0 } | if self.reactions_as_tags { 1u32 << 3 } else { 0 } | if self.recent_reactions.is_some() { 1u32 << 1 } else { 0 } | if self.top_reactors.is_some() { 1u32 << 4 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.results.serialize(out);
+        if let Some(v) = &self.recent_reactions {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.top_reactors {
+            v.serialize(out);
+        }
+    }
+}
+impl crate::Deserialize for MessageReactionsConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x0000001f != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000001f)); }
+        let min = flags & (1u32 << 0) != 0;
+        let can_see_list = flags & (1u32 << 2) != 0;
+        let reactions_as_tags = flags & (1u32 << 3) != 0;
+        let results = <Vec<crate::generated::types::ReactionCount>>::deserialize_depth(input, depth)?;
+        let recent_reactions = if flags & (1u32 << 1) != 0 { Some(<Vec<crate::generated::types::MessagePeerReaction>>::deserialize_depth(input, depth)?) } else { None };
+        let top_reactors = if flags & (1u32 << 4) != 0 { Some(<Vec<crate::generated::types::MessageReactor>>::deserialize_depth(input, depth)?) } else { None };
+        Ok(Self { min, can_see_list, reactions_as_tags, results, recent_reactions, top_reactors })
+    }
+}
+/// Fields sharing bit 1 of `flags` in `availableReaction`; presence of the group is the bit.
+#[derive(Clone, PartialEq)]
+pub struct AvailableReactionConstructorFlags1 {
+    /// Field `around_animation`.
+    pub around_animation: crate::generated::types::Document,
+    /// Field `center_icon`.
+    pub center_icon: crate::generated::types::Document,
+}
+impl std::fmt::Debug for AvailableReactionConstructorFlags1 {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AvailableReactionConstructorFlags1")
+            .field("around_animation", &self.around_animation)
+            .field("center_icon", &self.center_icon)
+            .finish()
+    }
+}
+/// `availableReaction` combinator.
+#[derive(Clone, PartialEq)]
+pub struct AvailableReactionConstructor {
+    /// Field `inactive`.
+    pub inactive: bool,
+    /// Field `premium`.
+    pub premium: bool,
+    /// Field `reaction`.
+    pub reaction: crate::ByteString,
+    /// Field `title`.
+    pub title: crate::ByteString,
+    /// Field `static_icon`.
+    pub static_icon: crate::generated::types::Document,
+    /// Field `appear_animation`.
+    pub appear_animation: crate::generated::types::Document,
+    /// Field `select_animation`.
+    pub select_animation: crate::generated::types::Document,
+    /// Field `activate_animation`.
+    pub activate_animation: crate::generated::types::Document,
+    /// Field `effect_animation`.
+    pub effect_animation: crate::generated::types::Document,
+    /// Shared-bit group for bit 1 of `flags`.
+    pub flags_bit1: Option<AvailableReactionConstructorFlags1>,
+}
+impl std::fmt::Debug for AvailableReactionConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AvailableReactionConstructor")
+            .field("inactive", &self.inactive)
+            .field("premium", &self.premium)
+            .field("reaction", &self.reaction)
+            .field("title", &self.title)
+            .field("static_icon", &self.static_icon)
+            .field("appear_animation", &self.appear_animation)
+            .field("select_animation", &self.select_animation)
+            .field("activate_animation", &self.activate_animation)
+            .field("effect_animation", &self.effect_animation)
+            .field("flags_bit1", &self.flags_bit1)
+            .finish()
+    }
+}
+impl AvailableReactionConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xc077ec01;
+}
+impl crate::Serialize for AvailableReactionConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.inactive { 1u32 << 0 } else { 0 } | if self.premium { 1u32 << 2 } else { 0 } | if self.flags_bit1.is_some() { 1u32 << 1 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.reaction.serialize(out);
+        self.title.serialize(out);
+        self.static_icon.serialize(out);
+        self.appear_animation.serialize(out);
+        self.select_animation.serialize(out);
+        self.activate_animation.serialize(out);
+        self.effect_animation.serialize(out);
+        if let Some(g) = &self.flags_bit1 {
+            g.around_animation.serialize(out);
+        }
+        if let Some(g) = &self.flags_bit1 {
+            g.center_icon.serialize(out);
+        }
+    }
+}
+impl crate::Deserialize for AvailableReactionConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000007 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000007)); }
+        let inactive = flags & (1u32 << 0) != 0;
+        let premium = flags & (1u32 << 2) != 0;
+        let reaction = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let title = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let static_icon = <crate::generated::types::Document>::deserialize_depth(input, depth)?;
+        let appear_animation = <crate::generated::types::Document>::deserialize_depth(input, depth)?;
+        let select_animation = <crate::generated::types::Document>::deserialize_depth(input, depth)?;
+        let activate_animation = <crate::generated::types::Document>::deserialize_depth(input, depth)?;
+        let effect_animation = <crate::generated::types::Document>::deserialize_depth(input, depth)?;
+        let around_animation = if flags & (1u32 << 1) != 0 { Some(<crate::generated::types::Document>::deserialize_depth(input, depth)?) } else { None };
+        let center_icon = if flags & (1u32 << 1) != 0 { Some(<crate::generated::types::Document>::deserialize_depth(input, depth)?) } else { None };
+        Ok(Self { inactive, premium, reaction, title, static_icon, appear_animation, select_animation, activate_animation, effect_animation, flags_bit1: match (around_animation, center_icon) { (Some(around_animation), Some(center_icon)) => Some(AvailableReactionConstructorFlags1 { around_animation, center_icon }), _ => None } })
+    }
+}
+/// `messagePeerReaction` combinator.
+#[derive(Clone, PartialEq)]
+pub struct MessagePeerReactionConstructor {
+    /// Field `big`.
+    pub big: bool,
+    /// Field `unread`.
+    pub unread: bool,
+    /// Field `my`.
+    pub my: bool,
+    /// Field `peer_id`.
+    pub peer_id: crate::generated::types::Peer,
+    /// Field `date`.
+    pub date: i32,
+    /// Field `reaction`.
+    pub reaction: crate::generated::types::Reaction,
+}
+impl std::fmt::Debug for MessagePeerReactionConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("MessagePeerReactionConstructor")
+            .field("big", &self.big)
+            .field("unread", &self.unread)
+            .field("my", &self.my)
+            .field("peer_id", &self.peer_id)
+            .field("date", &self.date)
+            .field("reaction", &self.reaction)
+            .finish()
+    }
+}
+impl MessagePeerReactionConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x8c79b63c;
+}
+impl crate::Serialize for MessagePeerReactionConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.big { 1u32 << 0 } else { 0 } | if self.unread { 1u32 << 1 } else { 0 } | if self.my { 1u32 << 2 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.peer_id.serialize(out);
+        self.date.serialize(out);
+        self.reaction.serialize(out);
+    }
+}
+impl crate::Deserialize for MessagePeerReactionConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000007 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000007)); }
+        let big = flags & (1u32 << 0) != 0;
+        let unread = flags & (1u32 << 1) != 0;
+        let my = flags & (1u32 << 2) != 0;
+        let peer_id = <crate::generated::types::Peer>::deserialize_depth(input, depth)?;
+        let date = <i32>::deserialize_depth(input, depth)?;
+        let reaction = <crate::generated::types::Reaction>::deserialize_depth(input, depth)?;
+        Ok(Self { big, unread, my, peer_id, date, reaction })
+    }
+}
+/// `groupCallStreamChannel` combinator.
+#[derive(Clone, PartialEq)]
+pub struct GroupCallStreamChannelConstructor {
+    /// Field `channel`.
+    pub channel: i32,
+    /// Field `scale`.
+    pub scale: i32,
+    /// Field `last_timestamp_ms`.
+    pub last_timestamp_ms: i64,
+}
+impl std::fmt::Debug for GroupCallStreamChannelConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GroupCallStreamChannelConstructor")
+            .field("channel", &self.channel)
+            .field("scale", &self.scale)
+            .field("last_timestamp_ms", &self.last_timestamp_ms)
+            .finish()
+    }
+}
+impl GroupCallStreamChannelConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x80eb48af;
+}
+impl crate::Serialize for GroupCallStreamChannelConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.channel.serialize(out);
+        self.scale.serialize(out);
+        self.last_timestamp_ms.serialize(out);
+    }
+}
+impl crate::Deserialize for GroupCallStreamChannelConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let channel = <i32>::deserialize_depth(input, depth)?;
+        let scale = <i32>::deserialize_depth(input, depth)?;
+        let last_timestamp_ms = <i64>::deserialize_depth(input, depth)?;
+        Ok(Self { channel, scale, last_timestamp_ms })
+    }
+}
+/// `attachMenuBotIconColor` combinator.
+#[derive(Clone, PartialEq)]
+pub struct AttachMenuBotIconColorConstructor {
+    /// Field `name`.
+    pub name: crate::ByteString,
+    /// Field `color`.
+    pub color: i32,
+}
+impl std::fmt::Debug for AttachMenuBotIconColorConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AttachMenuBotIconColorConstructor")
+            .field("name", &self.name)
+            .field("color", &self.color)
+            .finish()
+    }
+}
+impl AttachMenuBotIconColorConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x4576f3f0;
+}
+impl crate::Serialize for AttachMenuBotIconColorConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.name.serialize(out);
+        self.color.serialize(out);
+    }
+}
+impl crate::Deserialize for AttachMenuBotIconColorConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let name = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let color = <i32>::deserialize_depth(input, depth)?;
+        Ok(Self { name, color })
+    }
+}
+/// `attachMenuBotIcon` combinator.
+#[derive(Clone, PartialEq)]
+pub struct AttachMenuBotIconConstructor {
+    /// Field `name`.
+    pub name: crate::ByteString,
+    /// Field `icon`.
+    pub icon: crate::generated::types::Document,
+    /// Field `colors`.
+    pub colors: Option<Vec<crate::generated::types::AttachMenuBotIconColor>>,
+}
+impl std::fmt::Debug for AttachMenuBotIconConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AttachMenuBotIconConstructor")
+            .field("name", &self.name)
+            .field("icon", &self.icon)
+            .field("colors", &self.colors)
+            .finish()
+    }
+}
+impl AttachMenuBotIconConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xb2a7386b;
+}
+impl crate::Serialize for AttachMenuBotIconConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.colors.is_some() { 1u32 << 0 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.name.serialize(out);
+        self.icon.serialize(out);
+        if let Some(v) = &self.colors {
+            v.serialize(out);
+        }
+    }
+}
+impl crate::Deserialize for AttachMenuBotIconConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
+        let name = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let icon = <crate::generated::types::Document>::deserialize_depth(input, depth)?;
+        let colors = if flags & (1u32 << 0) != 0 { Some(<Vec<crate::generated::types::AttachMenuBotIconColor>>::deserialize_depth(input, depth)?) } else { None };
+        Ok(Self { name, icon, colors })
+    }
+}
+/// Fields sharing bit 3 of `flags` in `attachMenuBot`; presence of the group is the bit.
+#[derive(Clone, PartialEq)]
+pub struct AttachMenuBotConstructorFlags3 {
+    /// Field `peer_types`.
+    pub peer_types: Vec<crate::generated::types::AttachMenuPeerType>,
+}
+impl std::fmt::Debug for AttachMenuBotConstructorFlags3 {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AttachMenuBotConstructorFlags3")
+            .field("peer_types", &self.peer_types)
+            .finish()
+    }
+}
+/// `attachMenuBot` combinator.
+#[derive(Clone, PartialEq)]
+pub struct AttachMenuBotConstructor {
+    /// Field `inactive`.
+    pub inactive: bool,
+    /// Field `has_settings`.
+    pub has_settings: bool,
+    /// Field `request_write_access`.
+    pub request_write_access: bool,
+    /// Shared-bit group for bit 3 of `flags`.
+    pub show_in_attach_menu: Option<AttachMenuBotConstructorFlags3>,
+    /// Field `show_in_side_menu`.
+    pub show_in_side_menu: bool,
+    /// Field `side_menu_disclaimer_needed`.
+    pub side_menu_disclaimer_needed: bool,
+    /// Field `bot_id`.
+    pub bot_id: i64,
+    /// Field `short_name`.
+    pub short_name: crate::ByteString,
+    /// Field `icons`.
+    pub icons: Vec<crate::generated::types::AttachMenuBotIcon>,
+}
+impl std::fmt::Debug for AttachMenuBotConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AttachMenuBotConstructor")
+            .field("inactive", &self.inactive)
+            .field("has_settings", &self.has_settings)
+            .field("request_write_access", &self.request_write_access)
+            .field("show_in_attach_menu", &self.show_in_attach_menu)
+            .field("show_in_side_menu", &self.show_in_side_menu)
+            .field("side_menu_disclaimer_needed", &self.side_menu_disclaimer_needed)
+            .field("bot_id", &self.bot_id)
+            .field("short_name", &self.short_name)
+            .field("icons", &self.icons)
+            .finish()
+    }
+}
+impl AttachMenuBotConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xd90d8dfe;
+}
+impl crate::Serialize for AttachMenuBotConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.inactive { 1u32 << 0 } else { 0 } | if self.has_settings { 1u32 << 1 } else { 0 } | if self.request_write_access { 1u32 << 2 } else { 0 } | if self.show_in_attach_menu.is_some() { 1u32 << 3 } else { 0 } | if self.show_in_side_menu { 1u32 << 4 } else { 0 } | if self.side_menu_disclaimer_needed { 1u32 << 5 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.bot_id.serialize(out);
+        self.short_name.serialize(out);
+        if let Some(g) = &self.show_in_attach_menu {
+            g.peer_types.serialize(out);
+        }
+        self.icons.serialize(out);
+    }
+}
+impl crate::Deserialize for AttachMenuBotConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x0000003f != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000003f)); }
+        let inactive = flags & (1u32 << 0) != 0;
+        let has_settings = flags & (1u32 << 1) != 0;
+        let request_write_access = flags & (1u32 << 2) != 0;
+        let show_in_side_menu = flags & (1u32 << 4) != 0;
+        let side_menu_disclaimer_needed = flags & (1u32 << 5) != 0;
+        let bot_id = <i64>::deserialize_depth(input, depth)?;
+        let short_name = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let peer_types = if flags & (1u32 << 3) != 0 { Some(<Vec<crate::generated::types::AttachMenuPeerType>>::deserialize_depth(input, depth)?) } else { None };
+        let icons = <Vec<crate::generated::types::AttachMenuBotIcon>>::deserialize_depth(input, depth)?;
+        Ok(Self { inactive, has_settings, request_write_access, show_in_attach_menu: peer_types.map(|peer_types| AttachMenuBotConstructorFlags3 { peer_types }), show_in_side_menu, side_menu_disclaimer_needed, bot_id, short_name, icons })
+    }
+}
+/// `attachMenuBotsNotModified` combinator.
+#[derive(Clone, PartialEq)]
+pub struct AttachMenuBotsNotModifiedConstructor {
+}
+impl std::fmt::Debug for AttachMenuBotsNotModifiedConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AttachMenuBotsNotModifiedConstructor")
+            .finish()
+    }
+}
+impl AttachMenuBotsNotModifiedConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xf1d88a5c;
+}
+impl crate::Serialize for AttachMenuBotsNotModifiedConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+    }
+}
+impl crate::Deserialize for AttachMenuBotsNotModifiedConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        Ok(Self {  })
+    }
+}
+/// `attachMenuBots` combinator.
+#[derive(Clone, PartialEq)]
+pub struct AttachMenuBotsConstructor {
+    /// Field `hash`.
+    pub hash: i64,
+    /// Field `bots`.
+    pub bots: Vec<crate::generated::types::AttachMenuBot>,
+    /// Field `users`.
+    pub users: Vec<crate::generated::types::User>,
+}
+impl std::fmt::Debug for AttachMenuBotsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AttachMenuBotsConstructor")
+            .field("hash", &format_args!("<redacted>"))
+            .field("bots", &self.bots)
+            .field("users", &self.users)
+            .finish()
+    }
+}
+impl AttachMenuBotsConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x3c4301c0;
+}
+impl crate::Serialize for AttachMenuBotsConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.hash.serialize(out);
+        self.bots.serialize(out);
+        self.users.serialize(out);
+    }
+}
+impl crate::Deserialize for AttachMenuBotsConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let hash = <i64>::deserialize_depth(input, depth)?;
+        let bots = <Vec<crate::generated::types::AttachMenuBot>>::deserialize_depth(input, depth)?;
+        let users = <Vec<crate::generated::types::User>>::deserialize_depth(input, depth)?;
+        Ok(Self { hash, bots, users })
+    }
+}
+/// `attachMenuBotsBot` combinator.
+#[derive(Clone, PartialEq)]
+pub struct AttachMenuBotsBotConstructor {
+    /// Field `bot`.
+    pub bot: crate::generated::types::AttachMenuBot,
+    /// Field `users`.
+    pub users: Vec<crate::generated::types::User>,
+}
+impl std::fmt::Debug for AttachMenuBotsBotConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AttachMenuBotsBotConstructor")
+            .field("bot", &self.bot)
+            .field("users", &self.users)
+            .finish()
+    }
+}
+impl AttachMenuBotsBotConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x93bf667f;
+}
+impl crate::Serialize for AttachMenuBotsBotConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.bot.serialize(out);
+        self.users.serialize(out);
+    }
+}
+impl crate::Deserialize for AttachMenuBotsBotConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let bot = <crate::generated::types::AttachMenuBot>::deserialize_depth(input, depth)?;
+        let users = <Vec<crate::generated::types::User>>::deserialize_depth(input, depth)?;
+        Ok(Self { bot, users })
+    }
+}
+/// `webViewResultUrl` combinator.
+#[derive(Clone, PartialEq)]
+pub struct WebViewResultUrlConstructor {
+    /// Field `fullsize`.
+    pub fullsize: bool,
+    /// Field `fullscreen`.
+    pub fullscreen: bool,
+    /// Field `query_id`.
+    pub query_id: Option<i64>,
+    /// Field `url`.
+    pub url: crate::ByteString,
+}
+impl std::fmt::Debug for WebViewResultUrlConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("WebViewResultUrlConstructor")
+            .field("fullsize", &self.fullsize)
+            .field("fullscreen", &self.fullscreen)
+            .field("query_id", &self.query_id)
+            .field("url", &self.url)
+            .finish()
+    }
+}
+impl WebViewResultUrlConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x4d22ff98;
+}
+impl crate::Serialize for WebViewResultUrlConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.fullsize { 1u32 << 1 } else { 0 } | if self.fullscreen { 1u32 << 2 } else { 0 } | if self.query_id.is_some() { 1u32 << 0 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        if let Some(v) = &self.query_id {
+            v.serialize(out);
+        }
+        self.url.serialize(out);
+    }
+}
+impl crate::Deserialize for WebViewResultUrlConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000007 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000007)); }
+        let fullsize = flags & (1u32 << 1) != 0;
+        let fullscreen = flags & (1u32 << 2) != 0;
+        let query_id = if flags & (1u32 << 0) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
+        let url = <crate::ByteString>::deserialize_depth(input, depth)?;
+        Ok(Self { fullsize, fullscreen, query_id, url })
+    }
+}
+/// `webViewMessageSent` combinator.
+#[derive(Clone, PartialEq)]
+pub struct WebViewMessageSentConstructor {
+    /// Field `msg_id`.
+    pub msg_id: Option<crate::generated::types::InputBotInlineMessageID>,
+}
+impl std::fmt::Debug for WebViewMessageSentConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("WebViewMessageSentConstructor")
+            .field("msg_id", &self.msg_id)
+            .finish()
+    }
+}
+impl WebViewMessageSentConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x0c94511c;
+}
+impl crate::Serialize for WebViewMessageSentConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.msg_id.is_some() { 1u32 << 0 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        if let Some(v) = &self.msg_id {
+            v.serialize(out);
+        }
+    }
+}
+impl crate::Deserialize for WebViewMessageSentConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
+        let msg_id = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::InputBotInlineMessageID>::deserialize_depth(input, depth)?) } else { None };
+        Ok(Self { msg_id })
+    }
+}
+/// `botMenuButtonDefault` combinator.
+#[derive(Clone, PartialEq)]
+pub struct BotMenuButtonDefaultConstructor {
+}
+impl std::fmt::Debug for BotMenuButtonDefaultConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("BotMenuButtonDefaultConstructor")
+            .finish()
+    }
+}
+impl BotMenuButtonDefaultConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x7533a588;
+}
+impl crate::Serialize for BotMenuButtonDefaultConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+    }
+}
+impl crate::Deserialize for BotMenuButtonDefaultConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        Ok(Self {  })
+    }
+}
+/// `botMenuButtonCommands` combinator.
+#[derive(Clone, PartialEq)]
+pub struct BotMenuButtonCommandsConstructor {
+}
+impl std::fmt::Debug for BotMenuButtonCommandsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("BotMenuButtonCommandsConstructor")
+            .finish()
+    }
+}
+impl BotMenuButtonCommandsConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x4258c205;
+}
+impl crate::Serialize for BotMenuButtonCommandsConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+    }
+}
+impl crate::Deserialize for BotMenuButtonCommandsConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        Ok(Self {  })
+    }
+}
+/// `botMenuButton` combinator.
+#[derive(Clone, PartialEq)]
+pub struct BotMenuButtonConstructor {
+    /// Field `text`.
+    pub text: crate::ByteString,
+    /// Field `url`.
+    pub url: crate::ByteString,
+}
+impl std::fmt::Debug for BotMenuButtonConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("BotMenuButtonConstructor")
+            .field("text", &self.text)
+            .field("url", &self.url)
+            .finish()
+    }
+}
+impl BotMenuButtonConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xc7b57ce6;
+}
+impl crate::Serialize for BotMenuButtonConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.text.serialize(out);
+        self.url.serialize(out);
+    }
+}
+impl crate::Deserialize for BotMenuButtonConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let text = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let url = <crate::ByteString>::deserialize_depth(input, depth)?;
+        Ok(Self { text, url })
+    }
+}
+/// `notificationSoundDefault` combinator.
+#[derive(Clone, PartialEq)]
+pub struct NotificationSoundDefaultConstructor {
+}
+impl std::fmt::Debug for NotificationSoundDefaultConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("NotificationSoundDefaultConstructor")
+            .finish()
+    }
+}
+impl NotificationSoundDefaultConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x97e8bebe;
+}
+impl crate::Serialize for NotificationSoundDefaultConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+    }
+}
+impl crate::Deserialize for NotificationSoundDefaultConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        Ok(Self {  })
+    }
+}
+/// `notificationSoundNone` combinator.
+#[derive(Clone, PartialEq)]
+pub struct NotificationSoundNoneConstructor {
+}
+impl std::fmt::Debug for NotificationSoundNoneConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("NotificationSoundNoneConstructor")
+            .finish()
+    }
+}
+impl NotificationSoundNoneConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x6f0c34df;
+}
+impl crate::Serialize for NotificationSoundNoneConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+    }
+}
+impl crate::Deserialize for NotificationSoundNoneConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        Ok(Self {  })
+    }
+}
+/// `notificationSoundLocal` combinator.
+#[derive(Clone, PartialEq)]
+pub struct NotificationSoundLocalConstructor {
+    /// Field `title`.
+    pub title: crate::ByteString,
+    /// Field `data`.
+    pub data: crate::ByteString,
+}
+impl std::fmt::Debug for NotificationSoundLocalConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("NotificationSoundLocalConstructor")
+            .field("title", &self.title)
+            .field("data", &self.data)
+            .finish()
+    }
+}
+impl NotificationSoundLocalConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x830b9ae4;
+}
+impl crate::Serialize for NotificationSoundLocalConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.title.serialize(out);
+        self.data.serialize(out);
+    }
+}
+impl crate::Deserialize for NotificationSoundLocalConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let title = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let data = <crate::ByteString>::deserialize_depth(input, depth)?;
+        Ok(Self { title, data })
+    }
+}
+/// `notificationSoundRingtone` combinator.
+#[derive(Clone, PartialEq)]
+pub struct NotificationSoundRingtoneConstructor {
+    /// Field `id`.
+    pub id: i64,
+}
+impl std::fmt::Debug for NotificationSoundRingtoneConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("NotificationSoundRingtoneConstructor")
+            .field("id", &self.id)
+            .finish()
+    }
+}
+impl NotificationSoundRingtoneConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xff6c8049;
+}
+impl crate::Serialize for NotificationSoundRingtoneConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.id.serialize(out);
+    }
+}
+impl crate::Deserialize for NotificationSoundRingtoneConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let id = <i64>::deserialize_depth(input, depth)?;
+        Ok(Self { id })
+    }
+}
+/// `attachMenuPeerTypeSameBotPM` combinator.
+#[derive(Clone, PartialEq)]
+pub struct AttachMenuPeerTypeSameBotPMConstructor {
+}
+impl std::fmt::Debug for AttachMenuPeerTypeSameBotPMConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AttachMenuPeerTypeSameBotPMConstructor")
+            .finish()
+    }
+}
+impl AttachMenuPeerTypeSameBotPMConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x7d6be90e;
+}
+impl crate::Serialize for AttachMenuPeerTypeSameBotPMConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+    }
+}
+impl crate::Deserialize for AttachMenuPeerTypeSameBotPMConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        Ok(Self {  })
+    }
+}
+/// `attachMenuPeerTypeBotPM` combinator.
+#[derive(Clone, PartialEq)]
+pub struct AttachMenuPeerTypeBotPMConstructor {
+}
+impl std::fmt::Debug for AttachMenuPeerTypeBotPMConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AttachMenuPeerTypeBotPMConstructor")
+            .finish()
+    }
+}
+impl AttachMenuPeerTypeBotPMConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xc32bfa1a;
+}
+impl crate::Serialize for AttachMenuPeerTypeBotPMConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+    }
+}
+impl crate::Deserialize for AttachMenuPeerTypeBotPMConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        Ok(Self {  })
+    }
+}
+/// `attachMenuPeerTypePM` combinator.
+#[derive(Clone, PartialEq)]
+pub struct AttachMenuPeerTypePMConstructor {
+}
+impl std::fmt::Debug for AttachMenuPeerTypePMConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AttachMenuPeerTypePMConstructor")
+            .finish()
+    }
+}
+impl AttachMenuPeerTypePMConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xf146d31f;
+}
+impl crate::Serialize for AttachMenuPeerTypePMConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+    }
+}
+impl crate::Deserialize for AttachMenuPeerTypePMConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        Ok(Self {  })
+    }
+}
+/// `attachMenuPeerTypeChat` combinator.
+#[derive(Clone, PartialEq)]
+pub struct AttachMenuPeerTypeChatConstructor {
+}
+impl std::fmt::Debug for AttachMenuPeerTypeChatConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AttachMenuPeerTypeChatConstructor")
+            .finish()
+    }
+}
+impl AttachMenuPeerTypeChatConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x0509113f;
+}
+impl crate::Serialize for AttachMenuPeerTypeChatConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+    }
+}
+impl crate::Deserialize for AttachMenuPeerTypeChatConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        Ok(Self {  })
+    }
+}
+/// `attachMenuPeerTypeBroadcast` combinator.
+#[derive(Clone, PartialEq)]
+pub struct AttachMenuPeerTypeBroadcastConstructor {
+}
+impl std::fmt::Debug for AttachMenuPeerTypeBroadcastConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AttachMenuPeerTypeBroadcastConstructor")
+            .finish()
+    }
+}
+impl AttachMenuPeerTypeBroadcastConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x7bfbdefc;
+}
+impl crate::Serialize for AttachMenuPeerTypeBroadcastConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+    }
+}
+impl crate::Deserialize for AttachMenuPeerTypeBroadcastConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        Ok(Self {  })
+    }
+}
+/// `inputInvoiceMessage` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InputInvoiceMessageConstructor {
+    /// Field `peer`.
+    pub peer: crate::generated::types::InputPeer,
+    /// Field `msg_id`.
+    pub msg_id: i32,
+}
+impl std::fmt::Debug for InputInvoiceMessageConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputInvoiceMessageConstructor")
+            .field("peer", &self.peer)
+            .field("msg_id", &self.msg_id)
+            .finish()
+    }
+}
+impl InputInvoiceMessageConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xc5b56859;
+}
+impl crate::Serialize for InputInvoiceMessageConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.peer.serialize(out);
+        self.msg_id.serialize(out);
+    }
+}
+impl crate::Deserialize for InputInvoiceMessageConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
+        let msg_id = <i32>::deserialize_depth(input, depth)?;
+        Ok(Self { peer, msg_id })
+    }
+}
+/// `inputInvoiceSlug` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InputInvoiceSlugConstructor {
+    /// Field `slug`.
+    pub slug: crate::ByteString,
+}
+impl std::fmt::Debug for InputInvoiceSlugConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputInvoiceSlugConstructor")
+            .field("slug", &self.slug)
+            .finish()
+    }
+}
+impl InputInvoiceSlugConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xc326caef;
+}
+impl crate::Serialize for InputInvoiceSlugConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.slug.serialize(out);
+    }
+}
+impl crate::Deserialize for InputInvoiceSlugConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let slug = <crate::ByteString>::deserialize_depth(input, depth)?;
+        Ok(Self { slug })
+    }
+}
+/// `inputInvoicePremiumGiftCode` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InputInvoicePremiumGiftCodeConstructor {
+    /// Field `purpose`.
+    pub purpose: crate::generated::types::InputStorePaymentPurpose,
+    /// Field `option`.
+    pub option: crate::generated::types::PremiumGiftCodeOption,
+}
+impl std::fmt::Debug for InputInvoicePremiumGiftCodeConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputInvoicePremiumGiftCodeConstructor")
+            .field("purpose", &self.purpose)
+            .field("option", &self.option)
+            .finish()
+    }
+}
+impl InputInvoicePremiumGiftCodeConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x98986c0d;
+}
+impl crate::Serialize for InputInvoicePremiumGiftCodeConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.purpose.serialize(out);
+        self.option.serialize(out);
+    }
+}
+impl crate::Deserialize for InputInvoicePremiumGiftCodeConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let purpose = <crate::generated::types::InputStorePaymentPurpose>::deserialize_depth(input, depth)?;
+        let option = <crate::generated::types::PremiumGiftCodeOption>::deserialize_depth(input, depth)?;
+        Ok(Self { purpose, option })
+    }
+}
+/// `inputInvoiceStars` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InputInvoiceStarsConstructor {
+    /// Field `purpose`.
+    pub purpose: crate::generated::types::InputStorePaymentPurpose,
+}
+impl std::fmt::Debug for InputInvoiceStarsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputInvoiceStarsConstructor")
+            .field("purpose", &self.purpose)
+            .finish()
+    }
+}
+impl InputInvoiceStarsConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x65f00ce3;
+}
+impl crate::Serialize for InputInvoiceStarsConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.purpose.serialize(out);
+    }
+}
+impl crate::Deserialize for InputInvoiceStarsConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let purpose = <crate::generated::types::InputStorePaymentPurpose>::deserialize_depth(input, depth)?;
+        Ok(Self { purpose })
+    }
+}
+/// `inputInvoiceChatInviteSubscription` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InputInvoiceChatInviteSubscriptionConstructor {
+    /// Field `hash`.
+    pub hash: crate::ByteString,
+}
+impl std::fmt::Debug for InputInvoiceChatInviteSubscriptionConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputInvoiceChatInviteSubscriptionConstructor")
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
+}
+impl InputInvoiceChatInviteSubscriptionConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x34e793f1;
+}
+impl crate::Serialize for InputInvoiceChatInviteSubscriptionConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.hash.serialize(out);
+    }
+}
+impl crate::Deserialize for InputInvoiceChatInviteSubscriptionConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let hash = <crate::ByteString>::deserialize_depth(input, depth)?;
+        Ok(Self { hash })
+    }
+}
+/// `inputInvoiceStarGift` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InputInvoiceStarGiftConstructor {
+    /// Field `hide_name`.
+    pub hide_name: bool,
+    /// Field `include_upgrade`.
+    pub include_upgrade: bool,
+    /// Field `peer`.
+    pub peer: crate::generated::types::InputPeer,
+    /// Field `gift_id`.
+    pub gift_id: i64,
+    /// Field `message`.
+    pub message: Option<crate::generated::types::TextWithEntities>,
+}
+impl std::fmt::Debug for InputInvoiceStarGiftConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputInvoiceStarGiftConstructor")
+            .field("hide_name", &self.hide_name)
+            .field("include_upgrade", &self.include_upgrade)
+            .field("peer", &self.peer)
+            .field("gift_id", &self.gift_id)
+            .field("message", &self.message)
+            .finish()
+    }
+}
+impl InputInvoiceStarGiftConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xe8625e92;
+}
+impl crate::Serialize for InputInvoiceStarGiftConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.hide_name { 1u32 << 0 } else { 0 } | if self.include_upgrade { 1u32 << 2 } else { 0 } | if self.message.is_some() { 1u32 << 1 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.peer.serialize(out);
+        self.gift_id.serialize(out);
+        if let Some(v) = &self.message {
+            v.serialize(out);
+        }
+    }
+}
+impl crate::Deserialize for InputInvoiceStarGiftConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000007 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000007)); }
+        let hide_name = flags & (1u32 << 0) != 0;
+        let include_upgrade = flags & (1u32 << 2) != 0;
+        let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
+        let gift_id = <i64>::deserialize_depth(input, depth)?;
+        let message = if flags & (1u32 << 1) != 0 { Some(<crate::generated::types::TextWithEntities>::deserialize_depth(input, depth)?) } else { None };
+        Ok(Self { hide_name, include_upgrade, peer, gift_id, message })
+    }
+}
+/// `inputInvoiceStarGiftUpgrade` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InputInvoiceStarGiftUpgradeConstructor {
+    /// Field `keep_original_details`.
+    pub keep_original_details: bool,
+    /// Field `stargift`.
+    pub stargift: crate::generated::types::InputSavedStarGift,
+}
+impl std::fmt::Debug for InputInvoiceStarGiftUpgradeConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputInvoiceStarGiftUpgradeConstructor")
+            .field("keep_original_details", &self.keep_original_details)
+            .field("stargift", &self.stargift)
+            .finish()
+    }
+}
+impl InputInvoiceStarGiftUpgradeConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x4d818d5d;
+}
+impl crate::Serialize for InputInvoiceStarGiftUpgradeConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.keep_original_details { 1u32 << 0 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.stargift.serialize(out);
+    }
+}
+impl crate::Deserialize for InputInvoiceStarGiftUpgradeConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
+        let keep_original_details = flags & (1u32 << 0) != 0;
+        let stargift = <crate::generated::types::InputSavedStarGift>::deserialize_depth(input, depth)?;
+        Ok(Self { keep_original_details, stargift })
+    }
+}
+/// `inputInvoiceStarGiftTransfer` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InputInvoiceStarGiftTransferConstructor {
+    /// Field `stargift`.
+    pub stargift: crate::generated::types::InputSavedStarGift,
+    /// Field `to_id`.
+    pub to_id: crate::generated::types::InputPeer,
+}
+impl std::fmt::Debug for InputInvoiceStarGiftTransferConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputInvoiceStarGiftTransferConstructor")
+            .field("stargift", &self.stargift)
+            .field("to_id", &self.to_id)
+            .finish()
+    }
+}
+impl InputInvoiceStarGiftTransferConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x4a5f5bd9;
+}
+impl crate::Serialize for InputInvoiceStarGiftTransferConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.stargift.serialize(out);
+        self.to_id.serialize(out);
+    }
+}
+impl crate::Deserialize for InputInvoiceStarGiftTransferConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let stargift = <crate::generated::types::InputSavedStarGift>::deserialize_depth(input, depth)?;
+        let to_id = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
+        Ok(Self { stargift, to_id })
+    }
+}
+/// `inputInvoicePremiumGiftStars` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InputInvoicePremiumGiftStarsConstructor {
+    /// Field `user_id`.
+    pub user_id: crate::generated::types::InputUser,
+    /// Field `months`.
+    pub months: i32,
+    /// Field `message`.
+    pub message: Option<crate::generated::types::TextWithEntities>,
+}
+impl std::fmt::Debug for InputInvoicePremiumGiftStarsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputInvoicePremiumGiftStarsConstructor")
+            .field("user_id", &self.user_id)
+            .field("months", &self.months)
+            .field("message", &self.message)
+            .finish()
+    }
+}
+impl InputInvoicePremiumGiftStarsConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xdabab2ef;
+}
+impl crate::Serialize for InputInvoicePremiumGiftStarsConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.message.is_some() { 1u32 << 0 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.user_id.serialize(out);
+        self.months.serialize(out);
+        if let Some(v) = &self.message {
+            v.serialize(out);
+        }
+    }
+}
+impl crate::Deserialize for InputInvoicePremiumGiftStarsConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
+        let user_id = <crate::generated::types::InputUser>::deserialize_depth(input, depth)?;
+        let months = <i32>::deserialize_depth(input, depth)?;
+        let message = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::TextWithEntities>::deserialize_depth(input, depth)?) } else { None };
+        Ok(Self { user_id, months, message })
+    }
+}
+/// `inputInvoiceBusinessBotTransferStars` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InputInvoiceBusinessBotTransferStarsConstructor {
+    /// Field `bot`.
+    pub bot: crate::generated::types::InputUser,
+    /// Field `stars`.
+    pub stars: i64,
+}
+impl std::fmt::Debug for InputInvoiceBusinessBotTransferStarsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputInvoiceBusinessBotTransferStarsConstructor")
+            .field("bot", &self.bot)
+            .field("stars", &self.stars)
+            .finish()
+    }
+}
+impl InputInvoiceBusinessBotTransferStarsConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xf4997e42;
+}
+impl crate::Serialize for InputInvoiceBusinessBotTransferStarsConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.bot.serialize(out);
+        self.stars.serialize(out);
+    }
+}
+impl crate::Deserialize for InputInvoiceBusinessBotTransferStarsConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let bot = <crate::generated::types::InputUser>::deserialize_depth(input, depth)?;
+        let stars = <i64>::deserialize_depth(input, depth)?;
+        Ok(Self { bot, stars })
+    }
+}
+/// `inputInvoiceStarGiftResale` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InputInvoiceStarGiftResaleConstructor {
+    /// Field `ton`.
+    pub ton: bool,
+    /// Field `slug`.
+    pub slug: crate::ByteString,
+    /// Field `to_id`.
+    pub to_id: crate::generated::types::InputPeer,
+}
+impl std::fmt::Debug for InputInvoiceStarGiftResaleConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputInvoiceStarGiftResaleConstructor")
+            .field("ton", &self.ton)
+            .field("slug", &self.slug)
+            .field("to_id", &self.to_id)
+            .finish()
+    }
+}
+impl InputInvoiceStarGiftResaleConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xc39f5324;
+}
+impl crate::Serialize for InputInvoiceStarGiftResaleConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.ton { 1u32 << 0 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.slug.serialize(out);
+        self.to_id.serialize(out);
+    }
+}
+impl crate::Deserialize for InputInvoiceStarGiftResaleConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
+        let ton = flags & (1u32 << 0) != 0;
+        let slug = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let to_id = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
+        Ok(Self { ton, slug, to_id })
+    }
+}
+/// `inputInvoiceStarGiftPrepaidUpgrade` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InputInvoiceStarGiftPrepaidUpgradeConstructor {
+    /// Field `peer`.
+    pub peer: crate::generated::types::InputPeer,
+    /// Field `hash`.
+    pub hash: crate::ByteString,
+}
+impl std::fmt::Debug for InputInvoiceStarGiftPrepaidUpgradeConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputInvoiceStarGiftPrepaidUpgradeConstructor")
+            .field("peer", &self.peer)
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
+}
+impl InputInvoiceStarGiftPrepaidUpgradeConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x9a0b48b8;
+}
+impl crate::Serialize for InputInvoiceStarGiftPrepaidUpgradeConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.peer.serialize(out);
+        self.hash.serialize(out);
+    }
+}
+impl crate::Deserialize for InputInvoiceStarGiftPrepaidUpgradeConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
+        let hash = <crate::ByteString>::deserialize_depth(input, depth)?;
+        Ok(Self { peer, hash })
+    }
+}
+/// `inputInvoicePremiumAuthCode` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InputInvoicePremiumAuthCodeConstructor {
+    /// Field `purpose`.
+    pub purpose: crate::generated::types::InputStorePaymentPurpose,
+}
+impl std::fmt::Debug for InputInvoicePremiumAuthCodeConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputInvoicePremiumAuthCodeConstructor")
+            .field("purpose", &self.purpose)
+            .finish()
+    }
+}
+impl InputInvoicePremiumAuthCodeConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x3e77f614;
+}
+impl crate::Serialize for InputInvoicePremiumAuthCodeConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.purpose.serialize(out);
+    }
+}
+impl crate::Deserialize for InputInvoicePremiumAuthCodeConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let purpose = <crate::generated::types::InputStorePaymentPurpose>::deserialize_depth(input, depth)?;
+        Ok(Self { purpose })
+    }
+}
+/// `inputInvoiceStarGiftDropOriginalDetails` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InputInvoiceStarGiftDropOriginalDetailsConstructor {
+    /// Field `stargift`.
+    pub stargift: crate::generated::types::InputSavedStarGift,
+}
+impl std::fmt::Debug for InputInvoiceStarGiftDropOriginalDetailsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputInvoiceStarGiftDropOriginalDetailsConstructor")
+            .field("stargift", &self.stargift)
+            .finish()
+    }
+}
+impl InputInvoiceStarGiftDropOriginalDetailsConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x0923d8d1;
+}
+impl crate::Serialize for InputInvoiceStarGiftDropOriginalDetailsConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.stargift.serialize(out);
+    }
+}
+impl crate::Deserialize for InputInvoiceStarGiftDropOriginalDetailsConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let stargift = <crate::generated::types::InputSavedStarGift>::deserialize_depth(input, depth)?;
+        Ok(Self { stargift })
+    }
+}
+/// `inputInvoiceStarGiftAuctionBid` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InputInvoiceStarGiftAuctionBidConstructor {
+    /// Field `hide_name`.
+    pub hide_name: bool,
+    /// Field `update_bid`.
+    pub update_bid: bool,
+    /// Field `peer`.
+    pub peer: Option<crate::generated::types::InputPeer>,
+    /// Field `gift_id`.
+    pub gift_id: i64,
+    /// Field `bid_amount`.
+    pub bid_amount: i64,
+    /// Field `message`.
+    pub message: Option<crate::generated::types::TextWithEntities>,
+}
+impl std::fmt::Debug for InputInvoiceStarGiftAuctionBidConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputInvoiceStarGiftAuctionBidConstructor")
+            .field("hide_name", &self.hide_name)
+            .field("update_bid", &self.update_bid)
+            .field("peer", &self.peer)
+            .field("gift_id", &self.gift_id)
+            .field("bid_amount", &self.bid_amount)
+            .field("message", &self.message)
+            .finish()
+    }
+}
+impl InputInvoiceStarGiftAuctionBidConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x1ecafa10;
+}
+impl crate::Serialize for InputInvoiceStarGiftAuctionBidConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.hide_name { 1u32 << 0 } else { 0 } | if self.update_bid { 1u32 << 2 } else { 0 } | if self.peer.is_some() { 1u32 << 3 } else { 0 } | if self.message.is_some() { 1u32 << 1 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        if let Some(v) = &self.peer {
+            v.serialize(out);
+        }
+        self.gift_id.serialize(out);
+        self.bid_amount.serialize(out);
+        if let Some(v) = &self.message {
+            v.serialize(out);
+        }
+    }
+}
+impl crate::Deserialize for InputInvoiceStarGiftAuctionBidConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x0000000f != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000000f)); }
+        let hide_name = flags & (1u32 << 0) != 0;
+        let update_bid = flags & (1u32 << 2) != 0;
+        let peer = if flags & (1u32 << 3) != 0 { Some(<crate::generated::types::InputPeer>::deserialize_depth(input, depth)?) } else { None };
+        let gift_id = <i64>::deserialize_depth(input, depth)?;
+        let bid_amount = <i64>::deserialize_depth(input, depth)?;
+        let message = if flags & (1u32 << 1) != 0 { Some(<crate::generated::types::TextWithEntities>::deserialize_depth(input, depth)?) } else { None };
+        Ok(Self { hide_name, update_bid, peer, gift_id, bid_amount, message })
+    }
+}
+/// `inputStorePaymentPremiumSubscription` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InputStorePaymentPremiumSubscriptionConstructor {
+    /// Field `restore`.
+    pub restore: bool,
+    /// Field `upgrade`.
+    pub upgrade: bool,
+}
+impl std::fmt::Debug for InputStorePaymentPremiumSubscriptionConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputStorePaymentPremiumSubscriptionConstructor")
+            .field("restore", &self.restore)
+            .field("upgrade", &self.upgrade)
+            .finish()
+    }
+}
+impl InputStorePaymentPremiumSubscriptionConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xa6751e66;
+}
+impl crate::Serialize for InputStorePaymentPremiumSubscriptionConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.restore { 1u32 << 0 } else { 0 } | if self.upgrade { 1u32 << 1 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+    }
+}
+impl crate::Deserialize for InputStorePaymentPremiumSubscriptionConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
+        let restore = flags & (1u32 << 0) != 0;
+        let upgrade = flags & (1u32 << 1) != 0;
+        Ok(Self { restore, upgrade })
+    }
+}
+/// `inputStorePaymentGiftPremium` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InputStorePaymentGiftPremiumConstructor {
+    /// Field `user_id`.
+    pub user_id: crate::generated::types::InputUser,
+    /// Field `currency`.
+    pub currency: crate::ByteString,
+    /// Field `amount`.
+    pub amount: i64,
+}
+impl std::fmt::Debug for InputStorePaymentGiftPremiumConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputStorePaymentGiftPremiumConstructor")
+            .field("user_id", &self.user_id)
+            .field("currency", &self.currency)
+            .field("amount", &self.amount)
+            .finish()
+    }
+}
+impl InputStorePaymentGiftPremiumConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x616f7fe8;
+}
+impl crate::Serialize for InputStorePaymentGiftPremiumConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.user_id.serialize(out);
+        self.currency.serialize(out);
+        self.amount.serialize(out);
+    }
+}
+impl crate::Deserialize for InputStorePaymentGiftPremiumConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let user_id = <crate::generated::types::InputUser>::deserialize_depth(input, depth)?;
+        let currency = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let amount = <i64>::deserialize_depth(input, depth)?;
+        Ok(Self { user_id, currency, amount })
+    }
+}
+/// `inputStorePaymentPremiumGiftCode` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InputStorePaymentPremiumGiftCodeConstructor {
+    /// Field `users`.
+    pub users: Vec<crate::generated::types::InputUser>,
+    /// Field `boost_peer`.
+    pub boost_peer: Option<crate::generated::types::InputPeer>,
+    /// Field `currency`.
+    pub currency: crate::ByteString,
+    /// Field `amount`.
+    pub amount: i64,
+    /// Field `message`.
+    pub message: Option<crate::generated::types::TextWithEntities>,
+}
+impl std::fmt::Debug for InputStorePaymentPremiumGiftCodeConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputStorePaymentPremiumGiftCodeConstructor")
+            .field("users", &self.users)
+            .field("boost_peer", &self.boost_peer)
+            .field("currency", &self.currency)
+            .field("amount", &self.amount)
+            .field("message", &self.message)
+            .finish()
+    }
+}
+impl InputStorePaymentPremiumGiftCodeConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xfb790393;
+}
+impl crate::Serialize for InputStorePaymentPremiumGiftCodeConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.boost_peer.is_some() { 1u32 << 0 } else { 0 } | if self.message.is_some() { 1u32 << 1 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.users.serialize(out);
+        if let Some(v) = &self.boost_peer {
+            v.serialize(out);
+        }
+        self.currency.serialize(out);
+        self.amount.serialize(out);
+        if let Some(v) = &self.message {
+            v.serialize(out);
+        }
+    }
+}
+impl crate::Deserialize for InputStorePaymentPremiumGiftCodeConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
+        let users = <Vec<crate::generated::types::InputUser>>::deserialize_depth(input, depth)?;
+        let boost_peer = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::InputPeer>::deserialize_depth(input, depth)?) } else { None };
+        let currency = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let amount = <i64>::deserialize_depth(input, depth)?;
+        let message = if flags & (1u32 << 1) != 0 { Some(<crate::generated::types::TextWithEntities>::deserialize_depth(input, depth)?) } else { None };
+        Ok(Self { users, boost_peer, currency, amount, message })
+    }
+}
+/// `inputStorePaymentPremiumGiveaway` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InputStorePaymentPremiumGiveawayConstructor {
+    /// Field `only_new_subscribers`.
+    pub only_new_subscribers: bool,
+    /// Field `winners_are_visible`.
+    pub winners_are_visible: bool,
+    /// Field `boost_peer`.
+    pub boost_peer: crate::generated::types::InputPeer,
+    /// Field `additional_peers`.
+    pub additional_peers: Option<Vec<crate::generated::types::InputPeer>>,
+    /// Field `countries_iso2`.
+    pub countries_iso2: Option<Vec<crate::ByteString>>,
+    /// Field `prize_description`.
+    pub prize_description: Option<crate::ByteString>,
+    /// Field `random_id`.
+    pub random_id: i64,
+    /// Field `until_date`.
+    pub until_date: i32,
+    /// Field `currency`.
+    pub currency: crate::ByteString,
+    /// Field `amount`.
+    pub amount: i64,
+}
+impl std::fmt::Debug for InputStorePaymentPremiumGiveawayConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputStorePaymentPremiumGiveawayConstructor")
+            .field("only_new_subscribers", &self.only_new_subscribers)
+            .field("winners_are_visible", &self.winners_are_visible)
+            .field("boost_peer", &self.boost_peer)
+            .field("additional_peers", &self.additional_peers)
+            .field("countries_iso2", &self.countries_iso2)
+            .field("prize_description", &self.prize_description)
+            .field("random_id", &self.random_id)
+            .field("until_date", &self.until_date)
+            .field("currency", &self.currency)
+            .field("amount", &self.amount)
+            .finish()
+    }
+}
+impl InputStorePaymentPremiumGiveawayConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x160544ca;
+}
+impl crate::Serialize for InputStorePaymentPremiumGiveawayConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.only_new_subscribers { 1u32 << 0 } else { 0 } | if self.winners_are_visible { 1u32 << 3 } else { 0 } | if self.additional_peers.is_some() { 1u32 << 1 } else { 0 } | if self.countries_iso2.is_some() { 1u32 << 2 } else { 0 } | if self.prize_description.is_some() { 1u32 << 4 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.boost_peer.serialize(out);
+        if let Some(v) = &self.additional_peers {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.countries_iso2 {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.prize_description {
+            v.serialize(out);
+        }
+        self.random_id.serialize(out);
+        self.until_date.serialize(out);
+        self.currency.serialize(out);
+        self.amount.serialize(out);
+    }
+}
+impl crate::Deserialize for InputStorePaymentPremiumGiveawayConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x0000001f != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000001f)); }
+        let only_new_subscribers = flags & (1u32 << 0) != 0;
+        let winners_are_visible = flags & (1u32 << 3) != 0;
+        let boost_peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
+        let additional_peers = if flags & (1u32 << 1) != 0 { Some(<Vec<crate::generated::types::InputPeer>>::deserialize_depth(input, depth)?) } else { None };
+        let countries_iso2 = if flags & (1u32 << 2) != 0 { Some(<Vec<crate::ByteString>>::deserialize_depth(input, depth)?) } else { None };
+        let prize_description = if flags & (1u32 << 4) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
+        let random_id = <i64>::deserialize_depth(input, depth)?;
+        let until_date = <i32>::deserialize_depth(input, depth)?;
+        let currency = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let amount = <i64>::deserialize_depth(input, depth)?;
+        Ok(Self { only_new_subscribers, winners_are_visible, boost_peer, additional_peers, countries_iso2, prize_description, random_id, until_date, currency, amount })
+    }
+}
+/// `inputStorePaymentStarsTopup` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InputStorePaymentStarsTopupConstructor {
+    /// Field `stars`.
+    pub stars: i64,
+    /// Field `currency`.
+    pub currency: crate::ByteString,
+    /// Field `amount`.
+    pub amount: i64,
+    /// Field `spend_purpose_peer`.
+    pub spend_purpose_peer: Option<crate::generated::types::InputPeer>,
+}
+impl std::fmt::Debug for InputStorePaymentStarsTopupConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputStorePaymentStarsTopupConstructor")
+            .field("stars", &self.stars)
+            .field("currency", &self.currency)
+            .field("amount", &self.amount)
+            .field("spend_purpose_peer", &self.spend_purpose_peer)
+            .finish()
+    }
+}
+impl InputStorePaymentStarsTopupConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xf9a2a6cb;
+}
+impl crate::Serialize for InputStorePaymentStarsTopupConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.spend_purpose_peer.is_some() { 1u32 << 0 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.stars.serialize(out);
+        self.currency.serialize(out);
+        self.amount.serialize(out);
+        if let Some(v) = &self.spend_purpose_peer {
+            v.serialize(out);
+        }
+    }
+}
+impl crate::Deserialize for InputStorePaymentStarsTopupConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
+        let stars = <i64>::deserialize_depth(input, depth)?;
+        let currency = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let amount = <i64>::deserialize_depth(input, depth)?;
+        let spend_purpose_peer = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::InputPeer>::deserialize_depth(input, depth)?) } else { None };
+        Ok(Self { stars, currency, amount, spend_purpose_peer })
+    }
+}
+/// `inputStorePaymentStarsGift` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InputStorePaymentStarsGiftConstructor {
+    /// Field `user_id`.
+    pub user_id: crate::generated::types::InputUser,
+    /// Field `stars`.
+    pub stars: i64,
+    /// Field `currency`.
+    pub currency: crate::ByteString,
+    /// Field `amount`.
+    pub amount: i64,
+}
+impl std::fmt::Debug for InputStorePaymentStarsGiftConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputStorePaymentStarsGiftConstructor")
+            .field("user_id", &self.user_id)
+            .field("stars", &self.stars)
+            .field("currency", &self.currency)
+            .field("amount", &self.amount)
+            .finish()
+    }
+}
+impl InputStorePaymentStarsGiftConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x1d741ef7;
+}
+impl crate::Serialize for InputStorePaymentStarsGiftConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.user_id.serialize(out);
+        self.stars.serialize(out);
+        self.currency.serialize(out);
+        self.amount.serialize(out);
+    }
+}
+impl crate::Deserialize for InputStorePaymentStarsGiftConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let user_id = <crate::generated::types::InputUser>::deserialize_depth(input, depth)?;
+        let stars = <i64>::deserialize_depth(input, depth)?;
+        let currency = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let amount = <i64>::deserialize_depth(input, depth)?;
+        Ok(Self { user_id, stars, currency, amount })
+    }
+}
+/// `inputStorePaymentStarsGiveaway` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InputStorePaymentStarsGiveawayConstructor {
+    /// Field `only_new_subscribers`.
+    pub only_new_subscribers: bool,
+    /// Field `winners_are_visible`.
+    pub winners_are_visible: bool,
+    /// Field `stars`.
+    pub stars: i64,
+    /// Field `boost_peer`.
+    pub boost_peer: crate::generated::types::InputPeer,
+    /// Field `additional_peers`.
+    pub additional_peers: Option<Vec<crate::generated::types::InputPeer>>,
+    /// Field `countries_iso2`.
+    pub countries_iso2: Option<Vec<crate::ByteString>>,
+    /// Field `prize_description`.
+    pub prize_description: Option<crate::ByteString>,
+    /// Field `random_id`.
+    pub random_id: i64,
+    /// Field `until_date`.
+    pub until_date: i32,
+    /// Field `currency`.
+    pub currency: crate::ByteString,
+    /// Field `amount`.
+    pub amount: i64,
+    /// Field `users`.
+    pub users: i32,
+}
+impl std::fmt::Debug for InputStorePaymentStarsGiveawayConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputStorePaymentStarsGiveawayConstructor")
+            .field("only_new_subscribers", &self.only_new_subscribers)
+            .field("winners_are_visible", &self.winners_are_visible)
+            .field("stars", &self.stars)
+            .field("boost_peer", &self.boost_peer)
+            .field("additional_peers", &self.additional_peers)
+            .field("countries_iso2", &self.countries_iso2)
+            .field("prize_description", &self.prize_description)
+            .field("random_id", &self.random_id)
+            .field("until_date", &self.until_date)
+            .field("currency", &self.currency)
+            .field("amount", &self.amount)
+            .field("users", &self.users)
+            .finish()
+    }
+}
+impl InputStorePaymentStarsGiveawayConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x751f08fa;
+}
+impl crate::Serialize for InputStorePaymentStarsGiveawayConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.only_new_subscribers { 1u32 << 0 } else { 0 } | if self.winners_are_visible { 1u32 << 3 } else { 0 } | if self.additional_peers.is_some() { 1u32 << 1 } else { 0 } | if self.countries_iso2.is_some() { 1u32 << 2 } else { 0 } | if self.prize_description.is_some() { 1u32 << 4 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.stars.serialize(out);
+        self.boost_peer.serialize(out);
+        if let Some(v) = &self.additional_peers {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.countries_iso2 {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.prize_description {
+            v.serialize(out);
+        }
+        self.random_id.serialize(out);
+        self.until_date.serialize(out);
+        self.currency.serialize(out);
+        self.amount.serialize(out);
+        self.users.serialize(out);
+    }
+}
+impl crate::Deserialize for InputStorePaymentStarsGiveawayConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x0000001f != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000001f)); }
+        let only_new_subscribers = flags & (1u32 << 0) != 0;
+        let winners_are_visible = flags & (1u32 << 3) != 0;
+        let stars = <i64>::deserialize_depth(input, depth)?;
+        let boost_peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
+        let additional_peers = if flags & (1u32 << 1) != 0 { Some(<Vec<crate::generated::types::InputPeer>>::deserialize_depth(input, depth)?) } else { None };
+        let countries_iso2 = if flags & (1u32 << 2) != 0 { Some(<Vec<crate::ByteString>>::deserialize_depth(input, depth)?) } else { None };
+        let prize_description = if flags & (1u32 << 4) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
+        let random_id = <i64>::deserialize_depth(input, depth)?;
+        let until_date = <i32>::deserialize_depth(input, depth)?;
+        let currency = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let amount = <i64>::deserialize_depth(input, depth)?;
+        let users = <i32>::deserialize_depth(input, depth)?;
+        Ok(Self { only_new_subscribers, winners_are_visible, stars, boost_peer, additional_peers, countries_iso2, prize_description, random_id, until_date, currency, amount, users })
+    }
+}
+/// `inputStorePaymentAuthCode` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InputStorePaymentAuthCodeConstructor {
+    /// Field `restore`.
+    pub restore: bool,
+    /// Field `phone_number`.
+    pub phone_number: crate::ByteString,
+    /// Field `phone_code_hash`.
+    pub phone_code_hash: crate::ByteString,
+    /// Field `premium_days`.
+    pub premium_days: i32,
+    /// Field `currency`.
+    pub currency: crate::ByteString,
+    /// Field `amount`.
+    pub amount: i64,
+}
+impl std::fmt::Debug for InputStorePaymentAuthCodeConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputStorePaymentAuthCodeConstructor")
+            .field("restore", &self.restore)
+            .field("phone_number", &self.phone_number)
+            .field("phone_code_hash", &format_args!("<redacted>"))
+            .field("premium_days", &self.premium_days)
+            .field("currency", &self.currency)
+            .field("amount", &self.amount)
+            .finish()
+    }
+}
+impl InputStorePaymentAuthCodeConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x3fc18057;
+}
+impl crate::Serialize for InputStorePaymentAuthCodeConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.restore { 1u32 << 0 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.phone_number.serialize(out);
+        self.phone_code_hash.serialize(out);
+        self.premium_days.serialize(out);
+        self.currency.serialize(out);
+        self.amount.serialize(out);
+    }
+}
+impl crate::Deserialize for InputStorePaymentAuthCodeConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
+        let restore = flags & (1u32 << 0) != 0;
+        let phone_number = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let phone_code_hash = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let premium_days = <i32>::deserialize_depth(input, depth)?;
+        let currency = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let amount = <i64>::deserialize_depth(input, depth)?;
+        Ok(Self { restore, phone_number, phone_code_hash, premium_days, currency, amount })
+    }
+}
+/// `paymentFormMethod` combinator.
+#[derive(Clone, PartialEq)]
+pub struct PaymentFormMethodConstructor {
+    /// Field `url`.
+    pub url: crate::ByteString,
+    /// Field `title`.
+    pub title: crate::ByteString,
+}
+impl std::fmt::Debug for PaymentFormMethodConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PaymentFormMethodConstructor")
+            .field("url", &self.url)
+            .field("title", &self.title)
+            .finish()
+    }
+}
+impl PaymentFormMethodConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x88f8f21b;
+}
+impl crate::Serialize for PaymentFormMethodConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.url.serialize(out);
+        self.title.serialize(out);
+    }
+}
+impl crate::Deserialize for PaymentFormMethodConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let url = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let title = <crate::ByteString>::deserialize_depth(input, depth)?;
+        Ok(Self { url, title })
+    }
+}
+/// `emojiStatusEmpty` combinator.
+#[derive(Clone, PartialEq)]
+pub struct EmojiStatusEmptyConstructor {
+}
+impl std::fmt::Debug for EmojiStatusEmptyConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EmojiStatusEmptyConstructor")
+            .finish()
+    }
+}
+impl EmojiStatusEmptyConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x2de11aae;
+}
+impl crate::Serialize for EmojiStatusEmptyConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+    }
+}
+impl crate::Deserialize for EmojiStatusEmptyConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        Ok(Self {  })
+    }
+}
+/// `emojiStatus` combinator.
+#[derive(Clone, PartialEq)]
+pub struct EmojiStatusConstructor {
+    /// Field `document_id`.
+    pub document_id: i64,
+    /// Field `until`.
+    pub until: Option<i32>,
+}
+impl std::fmt::Debug for EmojiStatusConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EmojiStatusConstructor")
+            .field("document_id", &self.document_id)
+            .field("until", &self.until)
+            .finish()
+    }
+}
+impl EmojiStatusConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xe7ff068a;
+}
+impl crate::Serialize for EmojiStatusConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.until.is_some() { 1u32 << 0 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.document_id.serialize(out);
+        if let Some(v) = &self.until {
+            v.serialize(out);
+        }
+    }
+}
+impl crate::Deserialize for EmojiStatusConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
+        let document_id = <i64>::deserialize_depth(input, depth)?;
+        let until = if flags & (1u32 << 0) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
+        Ok(Self { document_id, until })
+    }
+}
+/// `emojiStatusCollectible` combinator.
+#[derive(Clone, PartialEq)]
+pub struct EmojiStatusCollectibleConstructor {
+    /// Field `collectible_id`.
+    pub collectible_id: i64,
+    /// Field `document_id`.
+    pub document_id: i64,
+    /// Field `title`.
+    pub title: crate::ByteString,
+    /// Field `slug`.
+    pub slug: crate::ByteString,
+    /// Field `pattern_document_id`.
+    pub pattern_document_id: i64,
+    /// Field `center_color`.
+    pub center_color: i32,
+    /// Field `edge_color`.
+    pub edge_color: i32,
+    /// Field `pattern_color`.
+    pub pattern_color: i32,
+    /// Field `text_color`.
+    pub text_color: i32,
+    /// Field `until`.
+    pub until: Option<i32>,
+}
+impl std::fmt::Debug for EmojiStatusCollectibleConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EmojiStatusCollectibleConstructor")
+            .field("collectible_id", &self.collectible_id)
+            .field("document_id", &self.document_id)
+            .field("title", &self.title)
+            .field("slug", &self.slug)
+            .field("pattern_document_id", &self.pattern_document_id)
+            .field("center_color", &self.center_color)
+            .field("edge_color", &self.edge_color)
+            .field("pattern_color", &self.pattern_color)
+            .field("text_color", &self.text_color)
+            .field("until", &self.until)
+            .finish()
+    }
+}
+impl EmojiStatusCollectibleConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x7184603b;
+}
+impl crate::Serialize for EmojiStatusCollectibleConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.until.is_some() { 1u32 << 0 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.collectible_id.serialize(out);
+        self.document_id.serialize(out);
+        self.title.serialize(out);
+        self.slug.serialize(out);
+        self.pattern_document_id.serialize(out);
+        self.center_color.serialize(out);
+        self.edge_color.serialize(out);
+        self.pattern_color.serialize(out);
+        self.text_color.serialize(out);
+        if let Some(v) = &self.until {
+            v.serialize(out);
+        }
+    }
+}
+impl crate::Deserialize for EmojiStatusCollectibleConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
+        let collectible_id = <i64>::deserialize_depth(input, depth)?;
+        let document_id = <i64>::deserialize_depth(input, depth)?;
+        let title = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let slug = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let pattern_document_id = <i64>::deserialize_depth(input, depth)?;
+        let center_color = <i32>::deserialize_depth(input, depth)?;
+        let edge_color = <i32>::deserialize_depth(input, depth)?;
+        let pattern_color = <i32>::deserialize_depth(input, depth)?;
+        let text_color = <i32>::deserialize_depth(input, depth)?;
+        let until = if flags & (1u32 << 0) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
+        Ok(Self { collectible_id, document_id, title, slug, pattern_document_id, center_color, edge_color, pattern_color, text_color, until })
+    }
+}
+/// `inputEmojiStatusCollectible` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InputEmojiStatusCollectibleConstructor {
+    /// Field `collectible_id`.
+    pub collectible_id: i64,
+    /// Field `until`.
+    pub until: Option<i32>,
+}
+impl std::fmt::Debug for InputEmojiStatusCollectibleConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputEmojiStatusCollectibleConstructor")
+            .field("collectible_id", &self.collectible_id)
+            .field("until", &self.until)
+            .finish()
+    }
+}
+impl InputEmojiStatusCollectibleConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x07141dbf;
+}
+impl crate::Serialize for InputEmojiStatusCollectibleConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.until.is_some() { 1u32 << 0 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.collectible_id.serialize(out);
+        if let Some(v) = &self.until {
+            v.serialize(out);
+        }
+    }
+}
+impl crate::Deserialize for InputEmojiStatusCollectibleConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
+        let collectible_id = <i64>::deserialize_depth(input, depth)?;
+        let until = if flags & (1u32 << 0) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
+        Ok(Self { collectible_id, until })
+    }
+}
+/// `reactionEmpty` combinator.
+#[derive(Clone, PartialEq)]
+pub struct ReactionEmptyConstructor {
+}
+impl std::fmt::Debug for ReactionEmptyConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReactionEmptyConstructor")
+            .finish()
+    }
+}
+impl ReactionEmptyConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x79f5d419;
+}
+impl crate::Serialize for ReactionEmptyConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+    }
+}
+impl crate::Deserialize for ReactionEmptyConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        Ok(Self {  })
+    }
+}
+/// `reactionEmoji` combinator.
+#[derive(Clone, PartialEq)]
+pub struct ReactionEmojiConstructor {
+    /// Field `emoticon`.
+    pub emoticon: crate::ByteString,
+}
+impl std::fmt::Debug for ReactionEmojiConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReactionEmojiConstructor")
+            .field("emoticon", &self.emoticon)
+            .finish()
+    }
+}
+impl ReactionEmojiConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x1b2286b8;
+}
+impl crate::Serialize for ReactionEmojiConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.emoticon.serialize(out);
+    }
+}
+impl crate::Deserialize for ReactionEmojiConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let emoticon = <crate::ByteString>::deserialize_depth(input, depth)?;
+        Ok(Self { emoticon })
+    }
+}
+/// `reactionCustomEmoji` combinator.
+#[derive(Clone, PartialEq)]
+pub struct ReactionCustomEmojiConstructor {
+    /// Field `document_id`.
+    pub document_id: i64,
+}
+impl std::fmt::Debug for ReactionCustomEmojiConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReactionCustomEmojiConstructor")
+            .field("document_id", &self.document_id)
+            .finish()
+    }
+}
+impl ReactionCustomEmojiConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x8935fc73;
+}
+impl crate::Serialize for ReactionCustomEmojiConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.document_id.serialize(out);
+    }
+}
+impl crate::Deserialize for ReactionCustomEmojiConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let document_id = <i64>::deserialize_depth(input, depth)?;
+        Ok(Self { document_id })
+    }
+}
+/// `reactionPaid` combinator.
+#[derive(Clone, PartialEq)]
+pub struct ReactionPaidConstructor {
+}
+impl std::fmt::Debug for ReactionPaidConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReactionPaidConstructor")
+            .finish()
+    }
+}
+impl ReactionPaidConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x523da4eb;
+}
+impl crate::Serialize for ReactionPaidConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+    }
+}
+impl crate::Deserialize for ReactionPaidConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        Ok(Self {  })
+    }
+}
+/// `chatReactionsNone` combinator.
+#[derive(Clone, PartialEq)]
+pub struct ChatReactionsNoneConstructor {
+}
+impl std::fmt::Debug for ChatReactionsNoneConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ChatReactionsNoneConstructor")
+            .finish()
+    }
+}
+impl ChatReactionsNoneConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xeafc32bc;
+}
+impl crate::Serialize for ChatReactionsNoneConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+    }
+}
+impl crate::Deserialize for ChatReactionsNoneConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        Ok(Self {  })
+    }
+}
+/// `chatReactionsAll` combinator.
+#[derive(Clone, PartialEq)]
+pub struct ChatReactionsAllConstructor {
+    /// Field `allow_custom`.
+    pub allow_custom: bool,
+}
+impl std::fmt::Debug for ChatReactionsAllConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ChatReactionsAllConstructor")
+            .field("allow_custom", &self.allow_custom)
+            .finish()
+    }
+}
+impl ChatReactionsAllConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x52928bca;
+}
+impl crate::Serialize for ChatReactionsAllConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.allow_custom { 1u32 << 0 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+    }
+}
+impl crate::Deserialize for ChatReactionsAllConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
+        let allow_custom = flags & (1u32 << 0) != 0;
+        Ok(Self { allow_custom })
+    }
+}
+/// `chatReactionsSome` combinator.
+#[derive(Clone, PartialEq)]
+pub struct ChatReactionsSomeConstructor {
+    /// Field `reactions`.
+    pub reactions: Vec<crate::generated::types::Reaction>,
+}
+impl std::fmt::Debug for ChatReactionsSomeConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ChatReactionsSomeConstructor")
+            .field("reactions", &self.reactions)
+            .finish()
+    }
+}
+impl ChatReactionsSomeConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x661d4037;
+}
+impl crate::Serialize for ChatReactionsSomeConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.reactions.serialize(out);
+    }
+}
+impl crate::Deserialize for ChatReactionsSomeConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let reactions = <Vec<crate::generated::types::Reaction>>::deserialize_depth(input, depth)?;
+        Ok(Self { reactions })
+    }
+}
+/// `emailVerifyPurposeLoginSetup` combinator.
+#[derive(Clone, PartialEq)]
+pub struct EmailVerifyPurposeLoginSetupConstructor {
+    /// Field `phone_number`.
+    pub phone_number: crate::ByteString,
+    /// Field `phone_code_hash`.
+    pub phone_code_hash: crate::ByteString,
+}
+impl std::fmt::Debug for EmailVerifyPurposeLoginSetupConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EmailVerifyPurposeLoginSetupConstructor")
+            .field("phone_number", &self.phone_number)
+            .field("phone_code_hash", &format_args!("<redacted>"))
+            .finish()
+    }
+}
+impl EmailVerifyPurposeLoginSetupConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x4345be73;
+}
+impl crate::Serialize for EmailVerifyPurposeLoginSetupConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.phone_number.serialize(out);
+        self.phone_code_hash.serialize(out);
+    }
+}
+impl crate::Deserialize for EmailVerifyPurposeLoginSetupConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let phone_number = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let phone_code_hash = <crate::ByteString>::deserialize_depth(input, depth)?;
+        Ok(Self { phone_number, phone_code_hash })
+    }
+}
+/// `emailVerifyPurposeLoginChange` combinator.
+#[derive(Clone, PartialEq)]
+pub struct EmailVerifyPurposeLoginChangeConstructor {
+}
+impl std::fmt::Debug for EmailVerifyPurposeLoginChangeConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EmailVerifyPurposeLoginChangeConstructor")
+            .finish()
+    }
+}
+impl EmailVerifyPurposeLoginChangeConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x527d22eb;
+}
+impl crate::Serialize for EmailVerifyPurposeLoginChangeConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+    }
+}
+impl crate::Deserialize for EmailVerifyPurposeLoginChangeConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        Ok(Self {  })
+    }
+}
+/// `emailVerifyPurposePassport` combinator.
+#[derive(Clone, PartialEq)]
+pub struct EmailVerifyPurposePassportConstructor {
+}
+impl std::fmt::Debug for EmailVerifyPurposePassportConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EmailVerifyPurposePassportConstructor")
+            .finish()
+    }
+}
+impl EmailVerifyPurposePassportConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xbbf51685;
+}
+impl crate::Serialize for EmailVerifyPurposePassportConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+    }
+}
+impl crate::Deserialize for EmailVerifyPurposePassportConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        Ok(Self {  })
+    }
+}
+/// `emailVerificationCode` combinator.
+#[derive(Clone, PartialEq)]
+pub struct EmailVerificationCodeConstructor {
+    /// Field `code`.
+    pub code: crate::ByteString,
+}
+impl std::fmt::Debug for EmailVerificationCodeConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EmailVerificationCodeConstructor")
+            .field("code", &format_args!("<redacted>"))
+            .finish()
+    }
+}
+impl EmailVerificationCodeConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x922e55a9;
+}
+impl crate::Serialize for EmailVerificationCodeConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.code.serialize(out);
+    }
+}
+impl crate::Deserialize for EmailVerificationCodeConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let code = <crate::ByteString>::deserialize_depth(input, depth)?;
+        Ok(Self { code })
+    }
+}
+/// `emailVerificationGoogle` combinator.
+#[derive(Clone, PartialEq)]
+pub struct EmailVerificationGoogleConstructor {
+    /// Field `token`.
+    pub token: crate::ByteString,
+}
+impl std::fmt::Debug for EmailVerificationGoogleConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EmailVerificationGoogleConstructor")
+            .field("token", &format_args!("<redacted>"))
+            .finish()
+    }
+}
+impl EmailVerificationGoogleConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xdb909ec2;
+}
+impl crate::Serialize for EmailVerificationGoogleConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.token.serialize(out);
+    }
+}
+impl crate::Deserialize for EmailVerificationGoogleConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let token = <crate::ByteString>::deserialize_depth(input, depth)?;
+        Ok(Self { token })
+    }
+}
+/// `emailVerificationApple` combinator.
+#[derive(Clone, PartialEq)]
+pub struct EmailVerificationAppleConstructor {
+    /// Field `token`.
+    pub token: crate::ByteString,
+}
+impl std::fmt::Debug for EmailVerificationAppleConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EmailVerificationAppleConstructor")
+            .field("token", &format_args!("<redacted>"))
+            .finish()
+    }
+}
+impl EmailVerificationAppleConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x96d074fd;
+}
+impl crate::Serialize for EmailVerificationAppleConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.token.serialize(out);
+    }
+}
+impl crate::Deserialize for EmailVerificationAppleConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let token = <crate::ByteString>::deserialize_depth(input, depth)?;
+        Ok(Self { token })
+    }
+}
+/// `premiumSubscriptionOption` combinator.
+#[derive(Clone, PartialEq)]
+pub struct PremiumSubscriptionOptionConstructor {
+    /// Field `current`.
+    pub current: bool,
+    /// Field `can_purchase_upgrade`.
+    pub can_purchase_upgrade: bool,
+    /// Field `transaction`.
+    pub transaction: Option<crate::ByteString>,
+    /// Field `months`.
+    pub months: i32,
+    /// Field `currency`.
+    pub currency: crate::ByteString,
+    /// Field `amount`.
+    pub amount: i64,
+    /// Field `bot_url`.
+    pub bot_url: crate::ByteString,
+    /// Field `store_product`.
+    pub store_product: Option<crate::ByteString>,
+}
+impl std::fmt::Debug for PremiumSubscriptionOptionConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PremiumSubscriptionOptionConstructor")
+            .field("current", &self.current)
+            .field("can_purchase_upgrade", &self.can_purchase_upgrade)
+            .field("transaction", &self.transaction)
+            .field("months", &self.months)
+            .field("currency", &self.currency)
+            .field("amount", &self.amount)
+            .field("bot_url", &self.bot_url)
+            .field("store_product", &self.store_product)
+            .finish()
+    }
+}
+impl PremiumSubscriptionOptionConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x5f2d1df2;
+}
+impl crate::Serialize for PremiumSubscriptionOptionConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.current { 1u32 << 1 } else { 0 } | if self.can_purchase_upgrade { 1u32 << 2 } else { 0 } | if self.transaction.is_some() { 1u32 << 3 } else { 0 } | if self.store_product.is_some() { 1u32 << 0 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        if let Some(v) = &self.transaction {
+            v.serialize(out);
+        }
+        self.months.serialize(out);
+        self.currency.serialize(out);
+        self.amount.serialize(out);
+        self.bot_url.serialize(out);
+        if let Some(v) = &self.store_product {
+            v.serialize(out);
+        }
+    }
+}
+impl crate::Deserialize for PremiumSubscriptionOptionConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x0000000f != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000000f)); }
+        let current = flags & (1u32 << 1) != 0;
+        let can_purchase_upgrade = flags & (1u32 << 2) != 0;
+        let transaction = if flags & (1u32 << 3) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
+        let months = <i32>::deserialize_depth(input, depth)?;
+        let currency = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let amount = <i64>::deserialize_depth(input, depth)?;
+        let bot_url = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let store_product = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
+        Ok(Self { current, can_purchase_upgrade, transaction, months, currency, amount, bot_url, store_product })
+    }
+}
+/// `sendAsPeer` combinator.
+#[derive(Clone, PartialEq)]
+pub struct SendAsPeerConstructor {
+    /// Field `premium_required`.
+    pub premium_required: bool,
+    /// Field `peer`.
+    pub peer: crate::generated::types::Peer,
+}
+impl std::fmt::Debug for SendAsPeerConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SendAsPeerConstructor")
+            .field("premium_required", &self.premium_required)
+            .field("peer", &self.peer)
+            .finish()
+    }
+}
+impl SendAsPeerConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xb81c7034;
+}
+impl crate::Serialize for SendAsPeerConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.premium_required { 1u32 << 0 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.peer.serialize(out);
+    }
+}
+impl crate::Deserialize for SendAsPeerConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
+        let premium_required = flags & (1u32 << 0) != 0;
+        let peer = <crate::generated::types::Peer>::deserialize_depth(input, depth)?;
+        Ok(Self { premium_required, peer })
+    }
+}
+/// Fields sharing bit 0 of `flags` in `messageExtendedMediaPreview`; presence of the group is the bit.
+#[derive(Clone, PartialEq)]
+pub struct MessageExtendedMediaPreviewConstructorFlags0 {
+    /// Field `w`.
+    pub w: i32,
+    /// Field `h`.
+    pub h: i32,
+}
+impl std::fmt::Debug for MessageExtendedMediaPreviewConstructorFlags0 {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("MessageExtendedMediaPreviewConstructorFlags0")
+            .field("w", &self.w)
+            .field("h", &self.h)
+            .finish()
+    }
+}
+/// `messageExtendedMediaPreview` combinator.
+#[derive(Clone, PartialEq)]
+pub struct MessageExtendedMediaPreviewConstructor {
+    /// Shared-bit group for bit 0 of `flags`.
+    pub flags_bit0: Option<MessageExtendedMediaPreviewConstructorFlags0>,
+    /// Field `thumb`.
+    pub thumb: Option<crate::generated::types::PhotoSize>,
+    /// Field `video_duration`.
+    pub video_duration: Option<i32>,
+}
+impl std::fmt::Debug for MessageExtendedMediaPreviewConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("MessageExtendedMediaPreviewConstructor")
+            .field("flags_bit0", &self.flags_bit0)
+            .field("thumb", &self.thumb)
+            .field("video_duration", &self.video_duration)
+            .finish()
+    }
+}
+impl MessageExtendedMediaPreviewConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xad628cc8;
+}
+impl crate::Serialize for MessageExtendedMediaPreviewConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.flags_bit0.is_some() { 1u32 << 0 } else { 0 } | if self.thumb.is_some() { 1u32 << 1 } else { 0 } | if self.video_duration.is_some() { 1u32 << 2 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        if let Some(g) = &self.flags_bit0 {
+            g.w.serialize(out);
+        }
+        if let Some(g) = &self.flags_bit0 {
+            g.h.serialize(out);
+        }
+        if let Some(v) = &self.thumb {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.video_duration {
+            v.serialize(out);
+        }
+    }
+}
+impl crate::Deserialize for MessageExtendedMediaPreviewConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000007 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000007)); }
+        let w = if flags & (1u32 << 0) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
+        let h = if flags & (1u32 << 0) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
+        let thumb = if flags & (1u32 << 1) != 0 { Some(<crate::generated::types::PhotoSize>::deserialize_depth(input, depth)?) } else { None };
+        let video_duration = if flags & (1u32 << 2) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
+        Ok(Self { flags_bit0: match (w, h) { (Some(w), Some(h)) => Some(MessageExtendedMediaPreviewConstructorFlags0 { w, h }), _ => None }, thumb, video_duration })
+    }
+}
+/// `messageExtendedMedia` combinator.
+#[derive(Clone, PartialEq)]
+pub struct MessageExtendedMediaConstructor {
+    /// Field `media`.
+    pub media: crate::generated::types::MessageMedia,
+}
+impl std::fmt::Debug for MessageExtendedMediaConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("MessageExtendedMediaConstructor")
+            .field("media", &self.media)
+            .finish()
+    }
+}
+impl MessageExtendedMediaConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xee479c64;
+}
+impl crate::Serialize for MessageExtendedMediaConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.media.serialize(out);
+    }
+}
+impl crate::Deserialize for MessageExtendedMediaConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let media = <crate::generated::types::MessageMedia>::deserialize_depth(input, depth)?;
+        Ok(Self { media })
+    }
+}
+/// `stickerKeyword` combinator.
+#[derive(Clone, PartialEq)]
+pub struct StickerKeywordConstructor {
+    /// Field `document_id`.
+    pub document_id: i64,
+    /// Field `keyword`.
+    pub keyword: Vec<crate::ByteString>,
+}
+impl std::fmt::Debug for StickerKeywordConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("StickerKeywordConstructor")
+            .field("document_id", &self.document_id)
+            .field("keyword", &format_args!("<redacted>"))
+            .finish()
+    }
+}
+impl StickerKeywordConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xfcfeb29c;
+}
+impl crate::Serialize for StickerKeywordConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.document_id.serialize(out);
+        self.keyword.serialize(out);
+    }
+}
+impl crate::Deserialize for StickerKeywordConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let document_id = <i64>::deserialize_depth(input, depth)?;
+        let keyword = <Vec<crate::ByteString>>::deserialize_depth(input, depth)?;
+        Ok(Self { document_id, keyword })
+    }
+}
+/// `username` combinator.
+#[derive(Clone, PartialEq)]
+pub struct UsernameConstructor {
+    /// Field `editable`.
+    pub editable: bool,
+    /// Field `active`.
+    pub active: bool,
+    /// Field `username`.
+    pub username: crate::ByteString,
+}
+impl std::fmt::Debug for UsernameConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("UsernameConstructor")
+            .field("editable", &self.editable)
+            .field("active", &self.active)
+            .field("username", &self.username)
+            .finish()
+    }
+}
+impl UsernameConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xb4073647;
+}
+impl crate::Serialize for UsernameConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.editable { 1u32 << 0 } else { 0 } | if self.active { 1u32 << 1 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.username.serialize(out);
+    }
+}
+impl crate::Deserialize for UsernameConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
+        let editable = flags & (1u32 << 0) != 0;
+        let active = flags & (1u32 << 1) != 0;
+        let username = <crate::ByteString>::deserialize_depth(input, depth)?;
+        Ok(Self { editable, active, username })
+    }
+}
+/// `forumTopicDeleted` combinator.
+#[derive(Clone, PartialEq)]
+pub struct ForumTopicDeletedConstructor {
+    /// Field `id`.
+    pub id: i32,
+}
+impl std::fmt::Debug for ForumTopicDeletedConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ForumTopicDeletedConstructor")
+            .field("id", &self.id)
+            .finish()
+    }
+}
+impl ForumTopicDeletedConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x023f109b;
+}
+impl crate::Serialize for ForumTopicDeletedConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.id.serialize(out);
+    }
+}
+impl crate::Deserialize for ForumTopicDeletedConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let id = <i32>::deserialize_depth(input, depth)?;
+        Ok(Self { id })
+    }
+}
+/// `forumTopic` combinator.
+#[derive(Clone, PartialEq)]
+pub struct ForumTopicConstructor {
+    /// Field `my`.
+    pub my: bool,
+    /// Field `closed`.
+    pub closed: bool,
+    /// Field `pinned`.
+    pub pinned: bool,
+    /// Field `short`.
+    pub short: bool,
+    /// Field `hidden`.
+    pub hidden: bool,
+    /// Field `title_missing`.
+    pub title_missing: bool,
+    /// Field `id`.
+    pub id: i32,
+    /// Field `date`.
+    pub date: i32,
+    /// Field `peer`.
+    pub peer: crate::generated::types::Peer,
+    /// Field `title`.
+    pub title: crate::ByteString,
+    /// Field `icon_color`.
+    pub icon_color: i32,
+    /// Field `icon_emoji_id`.
+    pub icon_emoji_id: Option<i64>,
+    /// Field `top_message`.
+    pub top_message: i32,
+    /// Field `read_inbox_max_id`.
+    pub read_inbox_max_id: i32,
+    /// Field `read_outbox_max_id`.
+    pub read_outbox_max_id: i32,
+    /// Field `unread_count`.
+    pub unread_count: i32,
+    /// Field `unread_mentions_count`.
+    pub unread_mentions_count: i32,
+    /// Field `unread_reactions_count`.
+    pub unread_reactions_count: i32,
+    /// Field `unread_poll_votes_count`.
+    pub unread_poll_votes_count: i32,
+    /// Field `from_id`.
+    pub from_id: crate::generated::types::Peer,
+    /// Field `notify_settings`.
+    pub notify_settings: crate::generated::types::PeerNotifySettings,
+    /// Field `draft`.
+    pub draft: Option<crate::generated::types::DraftMessage>,
+}
+impl std::fmt::Debug for ForumTopicConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ForumTopicConstructor")
+            .field("my", &self.my)
+            .field("closed", &self.closed)
+            .field("pinned", &self.pinned)
+            .field("short", &self.short)
+            .field("hidden", &self.hidden)
+            .field("title_missing", &self.title_missing)
+            .field("id", &self.id)
+            .field("date", &self.date)
+            .field("peer", &self.peer)
+            .field("title", &self.title)
+            .field("icon_color", &self.icon_color)
+            .field("icon_emoji_id", &self.icon_emoji_id)
+            .field("top_message", &self.top_message)
+            .field("read_inbox_max_id", &self.read_inbox_max_id)
+            .field("read_outbox_max_id", &self.read_outbox_max_id)
+            .field("unread_count", &self.unread_count)
+            .field("unread_mentions_count", &self.unread_mentions_count)
+            .field("unread_reactions_count", &self.unread_reactions_count)
+            .field("unread_poll_votes_count", &self.unread_poll_votes_count)
+            .field("from_id", &self.from_id)
+            .field("notify_settings", &self.notify_settings)
+            .field("draft", &self.draft)
+            .finish()
+    }
+}
+impl ForumTopicConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xfcdad815;
+}
+impl crate::Serialize for ForumTopicConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.my { 1u32 << 1 } else { 0 } | if self.closed { 1u32 << 2 } else { 0 } | if self.pinned { 1u32 << 3 } else { 0 } | if self.short { 1u32 << 5 } else { 0 } | if self.hidden { 1u32 << 6 } else { 0 } | if self.title_missing { 1u32 << 7 } else { 0 } | if self.icon_emoji_id.is_some() { 1u32 << 0 } else { 0 } | if self.draft.is_some() { 1u32 << 4 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.id.serialize(out);
+        self.date.serialize(out);
+        self.peer.serialize(out);
+        self.title.serialize(out);
+        self.icon_color.serialize(out);
+        if let Some(v) = &self.icon_emoji_id {
+            v.serialize(out);
+        }
+        self.top_message.serialize(out);
+        self.read_inbox_max_id.serialize(out);
+        self.read_outbox_max_id.serialize(out);
+        self.unread_count.serialize(out);
+        self.unread_mentions_count.serialize(out);
+        self.unread_reactions_count.serialize(out);
+        self.unread_poll_votes_count.serialize(out);
+        self.from_id.serialize(out);
+        self.notify_settings.serialize(out);
+        if let Some(v) = &self.draft {
+            v.serialize(out);
+        }
+    }
+}
+impl crate::Deserialize for ForumTopicConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x000000ff != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x000000ff)); }
+        let my = flags & (1u32 << 1) != 0;
+        let closed = flags & (1u32 << 2) != 0;
+        let pinned = flags & (1u32 << 3) != 0;
+        let short = flags & (1u32 << 5) != 0;
+        let hidden = flags & (1u32 << 6) != 0;
+        let title_missing = flags & (1u32 << 7) != 0;
+        let id = <i32>::deserialize_depth(input, depth)?;
+        let date = <i32>::deserialize_depth(input, depth)?;
+        let peer = <crate::generated::types::Peer>::deserialize_depth(input, depth)?;
+        let title = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let icon_color = <i32>::deserialize_depth(input, depth)?;
+        let icon_emoji_id = if flags & (1u32 << 0) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
+        let top_message = <i32>::deserialize_depth(input, depth)?;
+        let read_inbox_max_id = <i32>::deserialize_depth(input, depth)?;
+        let read_outbox_max_id = <i32>::deserialize_depth(input, depth)?;
+        let unread_count = <i32>::deserialize_depth(input, depth)?;
+        let unread_mentions_count = <i32>::deserialize_depth(input, depth)?;
+        let unread_reactions_count = <i32>::deserialize_depth(input, depth)?;
+        let unread_poll_votes_count = <i32>::deserialize_depth(input, depth)?;
+        let from_id = <crate::generated::types::Peer>::deserialize_depth(input, depth)?;
+        let notify_settings = <crate::generated::types::PeerNotifySettings>::deserialize_depth(input, depth)?;
+        let draft = if flags & (1u32 << 4) != 0 { Some(<crate::generated::types::DraftMessage>::deserialize_depth(input, depth)?) } else { None };
+        Ok(Self { my, closed, pinned, short, hidden, title_missing, id, date, peer, title, icon_color, icon_emoji_id, top_message, read_inbox_max_id, read_outbox_max_id, unread_count, unread_mentions_count, unread_reactions_count, unread_poll_votes_count, from_id, notify_settings, draft })
+    }
+}
+/// `defaultHistoryTTL` combinator.
+#[derive(Clone, PartialEq)]
+pub struct DefaultHistoryTTLConstructor {
+    /// Field `period`.
+    pub period: i32,
+}
+impl std::fmt::Debug for DefaultHistoryTTLConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DefaultHistoryTTLConstructor")
+            .field("period", &self.period)
+            .finish()
+    }
+}
+impl DefaultHistoryTTLConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x43b46b20;
+}
+impl crate::Serialize for DefaultHistoryTTLConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.period.serialize(out);
+    }
+}
+impl crate::Deserialize for DefaultHistoryTTLConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let period = <i32>::deserialize_depth(input, depth)?;
+        Ok(Self { period })
+    }
+}
+/// `exportedContactToken` combinator.
+#[derive(Clone, PartialEq)]
+pub struct ExportedContactTokenConstructor {
+    /// Field `url`.
+    pub url: crate::ByteString,
+    /// Field `expires`.
+    pub expires: i32,
+}
+impl std::fmt::Debug for ExportedContactTokenConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ExportedContactTokenConstructor")
+            .field("url", &self.url)
+            .field("expires", &self.expires)
+            .finish()
+    }
+}
+impl ExportedContactTokenConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x41bf109b;
+}
+impl crate::Serialize for ExportedContactTokenConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.url.serialize(out);
+        self.expires.serialize(out);
+    }
+}
+impl crate::Deserialize for ExportedContactTokenConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let url = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let expires = <i32>::deserialize_depth(input, depth)?;
+        Ok(Self { url, expires })
+    }
+}
+/// `requestPeerTypeUser` combinator.
+#[derive(Clone, PartialEq)]
+pub struct RequestPeerTypeUserConstructor {
+    /// Field `bot`.
+    pub bot: Option<crate::generated::types::Bool>,
+    /// Field `premium`.
+    pub premium: Option<crate::generated::types::Bool>,
+}
+impl std::fmt::Debug for RequestPeerTypeUserConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RequestPeerTypeUserConstructor")
+            .field("bot", &self.bot)
+            .field("premium", &self.premium)
+            .finish()
+    }
+}
+impl RequestPeerTypeUserConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x5f3b8a00;
+}
+impl crate::Serialize for RequestPeerTypeUserConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.bot.is_some() { 1u32 << 0 } else { 0 } | if self.premium.is_some() { 1u32 << 1 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        if let Some(v) = &self.bot {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.premium {
+            v.serialize(out);
+        }
+    }
+}
+impl crate::Deserialize for RequestPeerTypeUserConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
+        let bot = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::Bool>::deserialize_depth(input, depth)?) } else { None };
+        let premium = if flags & (1u32 << 1) != 0 { Some(<crate::generated::types::Bool>::deserialize_depth(input, depth)?) } else { None };
+        Ok(Self { bot, premium })
+    }
+}
+/// `requestPeerTypeChat` combinator.
+#[derive(Clone, PartialEq)]
+pub struct RequestPeerTypeChatConstructor {
+    /// Field `creator`.
+    pub creator: bool,
+    /// Field `bot_participant`.
+    pub bot_participant: bool,
+    /// Field `has_username`.
+    pub has_username: Option<crate::generated::types::Bool>,
+    /// Field `forum`.
+    pub forum: Option<crate::generated::types::Bool>,
+    /// Field `user_admin_rights`.
+    pub user_admin_rights: Option<crate::generated::types::ChatAdminRights>,
+    /// Field `bot_admin_rights`.
+    pub bot_admin_rights: Option<crate::generated::types::ChatAdminRights>,
+}
+impl std::fmt::Debug for RequestPeerTypeChatConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RequestPeerTypeChatConstructor")
+            .field("creator", &self.creator)
+            .field("bot_participant", &self.bot_participant)
+            .field("has_username", &self.has_username)
+            .field("forum", &self.forum)
+            .field("user_admin_rights", &self.user_admin_rights)
+            .field("bot_admin_rights", &self.bot_admin_rights)
+            .finish()
+    }
+}
+impl RequestPeerTypeChatConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xc9f06e1b;
+}
+impl crate::Serialize for RequestPeerTypeChatConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.creator { 1u32 << 0 } else { 0 } | if self.bot_participant { 1u32 << 5 } else { 0 } | if self.has_username.is_some() { 1u32 << 3 } else { 0 } | if self.forum.is_some() { 1u32 << 4 } else { 0 } | if self.user_admin_rights.is_some() { 1u32 << 1 } else { 0 } | if self.bot_admin_rights.is_some() { 1u32 << 2 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        if let Some(v) = &self.has_username {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.forum {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.user_admin_rights {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.bot_admin_rights {
+            v.serialize(out);
+        }
+    }
+}
+impl crate::Deserialize for RequestPeerTypeChatConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x0000003f != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000003f)); }
+        let creator = flags & (1u32 << 0) != 0;
+        let bot_participant = flags & (1u32 << 5) != 0;
+        let has_username = if flags & (1u32 << 3) != 0 { Some(<crate::generated::types::Bool>::deserialize_depth(input, depth)?) } else { None };
+        let forum = if flags & (1u32 << 4) != 0 { Some(<crate::generated::types::Bool>::deserialize_depth(input, depth)?) } else { None };
+        let user_admin_rights = if flags & (1u32 << 1) != 0 { Some(<crate::generated::types::ChatAdminRights>::deserialize_depth(input, depth)?) } else { None };
+        let bot_admin_rights = if flags & (1u32 << 2) != 0 { Some(<crate::generated::types::ChatAdminRights>::deserialize_depth(input, depth)?) } else { None };
+        Ok(Self { creator, bot_participant, has_username, forum, user_admin_rights, bot_admin_rights })
+    }
+}
+/// `requestPeerTypeBroadcast` combinator.
+#[derive(Clone, PartialEq)]
+pub struct RequestPeerTypeBroadcastConstructor {
+    /// Field `creator`.
+    pub creator: bool,
+    /// Field `has_username`.
+    pub has_username: Option<crate::generated::types::Bool>,
+    /// Field `user_admin_rights`.
+    pub user_admin_rights: Option<crate::generated::types::ChatAdminRights>,
+    /// Field `bot_admin_rights`.
+    pub bot_admin_rights: Option<crate::generated::types::ChatAdminRights>,
+}
+impl std::fmt::Debug for RequestPeerTypeBroadcastConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RequestPeerTypeBroadcastConstructor")
+            .field("creator", &self.creator)
+            .field("has_username", &self.has_username)
+            .field("user_admin_rights", &self.user_admin_rights)
+            .field("bot_admin_rights", &self.bot_admin_rights)
+            .finish()
+    }
+}
+impl RequestPeerTypeBroadcastConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x339bef6c;
+}
+impl crate::Serialize for RequestPeerTypeBroadcastConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.creator { 1u32 << 0 } else { 0 } | if self.has_username.is_some() { 1u32 << 3 } else { 0 } | if self.user_admin_rights.is_some() { 1u32 << 1 } else { 0 } | if self.bot_admin_rights.is_some() { 1u32 << 2 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        if let Some(v) = &self.has_username {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.user_admin_rights {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.bot_admin_rights {
+            v.serialize(out);
+        }
+    }
+}
+impl crate::Deserialize for RequestPeerTypeBroadcastConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x0000000f != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000000f)); }
+        let creator = flags & (1u32 << 0) != 0;
+        let has_username = if flags & (1u32 << 3) != 0 { Some(<crate::generated::types::Bool>::deserialize_depth(input, depth)?) } else { None };
+        let user_admin_rights = if flags & (1u32 << 1) != 0 { Some(<crate::generated::types::ChatAdminRights>::deserialize_depth(input, depth)?) } else { None };
+        let bot_admin_rights = if flags & (1u32 << 2) != 0 { Some(<crate::generated::types::ChatAdminRights>::deserialize_depth(input, depth)?) } else { None };
+        Ok(Self { creator, has_username, user_admin_rights, bot_admin_rights })
+    }
+}
+/// `requestPeerTypeCreateBot` combinator.
+#[derive(Clone, PartialEq)]
+pub struct RequestPeerTypeCreateBotConstructor {
+    /// Field `bot_managed`.
+    pub bot_managed: bool,
+    /// Field `suggested_name`.
+    pub suggested_name: Option<crate::ByteString>,
+    /// Field `suggested_username`.
+    pub suggested_username: Option<crate::ByteString>,
+}
+impl std::fmt::Debug for RequestPeerTypeCreateBotConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RequestPeerTypeCreateBotConstructor")
+            .field("bot_managed", &self.bot_managed)
+            .field("suggested_name", &self.suggested_name)
+            .field("suggested_username", &self.suggested_username)
+            .finish()
+    }
+}
+impl RequestPeerTypeCreateBotConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x3e81e078;
+}
+impl crate::Serialize for RequestPeerTypeCreateBotConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.bot_managed { 1u32 << 0 } else { 0 } | if self.suggested_name.is_some() { 1u32 << 1 } else { 0 } | if self.suggested_username.is_some() { 1u32 << 2 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        if let Some(v) = &self.suggested_name {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.suggested_username {
+            v.serialize(out);
+        }
+    }
+}
+impl crate::Deserialize for RequestPeerTypeCreateBotConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000007 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000007)); }
+        let bot_managed = flags & (1u32 << 0) != 0;
+        let suggested_name = if flags & (1u32 << 1) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
+        let suggested_username = if flags & (1u32 << 2) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
+        Ok(Self { bot_managed, suggested_name, suggested_username })
+    }
+}
+/// `emojiListNotModified` combinator.
+#[derive(Clone, PartialEq)]
+pub struct EmojiListNotModifiedConstructor {
+}
+impl std::fmt::Debug for EmojiListNotModifiedConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EmojiListNotModifiedConstructor")
+            .finish()
+    }
+}
+impl EmojiListNotModifiedConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x481eadfa;
+}
+impl crate::Serialize for EmojiListNotModifiedConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+    }
+}
+impl crate::Deserialize for EmojiListNotModifiedConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        Ok(Self {  })
+    }
+}
+/// `emojiList` combinator.
+#[derive(Clone, PartialEq)]
+pub struct EmojiListConstructor {
+    /// Field `hash`.
+    pub hash: i64,
+    /// Field `document_id`.
+    pub document_id: Vec<i64>,
+}
+impl std::fmt::Debug for EmojiListConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EmojiListConstructor")
+            .field("hash", &format_args!("<redacted>"))
+            .field("document_id", &self.document_id)
+            .finish()
+    }
+}
+impl EmojiListConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x7a1e11d1;
+}
+impl crate::Serialize for EmojiListConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.hash.serialize(out);
+        self.document_id.serialize(out);
+    }
+}
+impl crate::Deserialize for EmojiListConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let hash = <i64>::deserialize_depth(input, depth)?;
+        let document_id = <Vec<i64>>::deserialize_depth(input, depth)?;
+        Ok(Self { hash, document_id })
+    }
+}
+/// `emojiGroup` combinator.
+#[derive(Clone, PartialEq)]
+pub struct EmojiGroupConstructor {
+    /// Field `title`.
+    pub title: crate::ByteString,
+    /// Field `icon_emoji_id`.
+    pub icon_emoji_id: i64,
+    /// Field `emoticons`.
+    pub emoticons: Vec<crate::ByteString>,
+}
+impl std::fmt::Debug for EmojiGroupConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EmojiGroupConstructor")
+            .field("title", &self.title)
+            .field("icon_emoji_id", &self.icon_emoji_id)
+            .field("emoticons", &self.emoticons)
+            .finish()
+    }
+}
+impl EmojiGroupConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x7a9abda9;
+}
+impl crate::Serialize for EmojiGroupConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.title.serialize(out);
+        self.icon_emoji_id.serialize(out);
+        self.emoticons.serialize(out);
+    }
+}
+impl crate::Deserialize for EmojiGroupConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let title = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let icon_emoji_id = <i64>::deserialize_depth(input, depth)?;
+        let emoticons = <Vec<crate::ByteString>>::deserialize_depth(input, depth)?;
+        Ok(Self { title, icon_emoji_id, emoticons })
+    }
+}
+/// `emojiGroupGreeting` combinator.
+#[derive(Clone, PartialEq)]
+pub struct EmojiGroupGreetingConstructor {
+    /// Field `title`.
+    pub title: crate::ByteString,
+    /// Field `icon_emoji_id`.
+    pub icon_emoji_id: i64,
+    /// Field `emoticons`.
+    pub emoticons: Vec<crate::ByteString>,
+}
+impl std::fmt::Debug for EmojiGroupGreetingConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EmojiGroupGreetingConstructor")
+            .field("title", &self.title)
+            .field("icon_emoji_id", &self.icon_emoji_id)
+            .field("emoticons", &self.emoticons)
+            .finish()
+    }
+}
+impl EmojiGroupGreetingConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x80d26cc7;
+}
+impl crate::Serialize for EmojiGroupGreetingConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.title.serialize(out);
+        self.icon_emoji_id.serialize(out);
+        self.emoticons.serialize(out);
+    }
+}
+impl crate::Deserialize for EmojiGroupGreetingConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let title = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let icon_emoji_id = <i64>::deserialize_depth(input, depth)?;
+        let emoticons = <Vec<crate::ByteString>>::deserialize_depth(input, depth)?;
+        Ok(Self { title, icon_emoji_id, emoticons })
+    }
+}
+/// `emojiGroupPremium` combinator.
+#[derive(Clone, PartialEq)]
+pub struct EmojiGroupPremiumConstructor {
+    /// Field `title`.
+    pub title: crate::ByteString,
+    /// Field `icon_emoji_id`.
+    pub icon_emoji_id: i64,
+}
+impl std::fmt::Debug for EmojiGroupPremiumConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EmojiGroupPremiumConstructor")
+            .field("title", &self.title)
+            .field("icon_emoji_id", &self.icon_emoji_id)
+            .finish()
+    }
+}
+impl EmojiGroupPremiumConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x093bcf34;
+}
+impl crate::Serialize for EmojiGroupPremiumConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.title.serialize(out);
+        self.icon_emoji_id.serialize(out);
+    }
+}
+impl crate::Deserialize for EmojiGroupPremiumConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let title = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let icon_emoji_id = <i64>::deserialize_depth(input, depth)?;
+        Ok(Self { title, icon_emoji_id })
+    }
+}
+/// `textWithEntities` combinator.
+#[derive(Clone, PartialEq)]
+pub struct TextWithEntitiesConstructor {
+    /// Field `text`.
+    pub text: crate::ByteString,
+    /// Field `entities`.
+    pub entities: Vec<crate::generated::types::MessageEntity>,
+}
+impl std::fmt::Debug for TextWithEntitiesConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("TextWithEntitiesConstructor")
+            .field("text", &self.text)
+            .field("entities", &self.entities)
+            .finish()
+    }
+}
+impl TextWithEntitiesConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x751f3146;
+}
+impl crate::Serialize for TextWithEntitiesConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.text.serialize(out);
+        self.entities.serialize(out);
+    }
+}
+impl crate::Deserialize for TextWithEntitiesConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let text = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let entities = <Vec<crate::generated::types::MessageEntity>>::deserialize_depth(input, depth)?;
+        Ok(Self { text, entities })
+    }
+}
+/// `autoSaveSettings` combinator.
+#[derive(Clone, PartialEq)]
+pub struct AutoSaveSettingsConstructor {
+    /// Field `photos`.
+    pub photos: bool,
+    /// Field `videos`.
+    pub videos: bool,
+    /// Field `video_max_size`.
+    pub video_max_size: Option<i64>,
+}
+impl std::fmt::Debug for AutoSaveSettingsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AutoSaveSettingsConstructor")
+            .field("photos", &self.photos)
+            .field("videos", &self.videos)
+            .field("video_max_size", &self.video_max_size)
+            .finish()
+    }
+}
+impl AutoSaveSettingsConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xc84834ce;
+}
+impl crate::Serialize for AutoSaveSettingsConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.photos { 1u32 << 0 } else { 0 } | if self.videos { 1u32 << 1 } else { 0 } | if self.video_max_size.is_some() { 1u32 << 2 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        if let Some(v) = &self.video_max_size {
+            v.serialize(out);
+        }
+    }
+}
+impl crate::Deserialize for AutoSaveSettingsConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000007 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000007)); }
+        let photos = flags & (1u32 << 0) != 0;
+        let videos = flags & (1u32 << 1) != 0;
+        let video_max_size = if flags & (1u32 << 2) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
+        Ok(Self { photos, videos, video_max_size })
+    }
+}
+/// `autoSaveException` combinator.
+#[derive(Clone, PartialEq)]
+pub struct AutoSaveExceptionConstructor {
+    /// Field `peer`.
+    pub peer: crate::generated::types::Peer,
+    /// Field `settings`.
+    pub settings: crate::generated::types::AutoSaveSettings,
+}
+impl std::fmt::Debug for AutoSaveExceptionConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AutoSaveExceptionConstructor")
+            .field("peer", &self.peer)
+            .field("settings", &self.settings)
+            .finish()
+    }
+}
+impl AutoSaveExceptionConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x81602d47;
+}
+impl crate::Serialize for AutoSaveExceptionConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.peer.serialize(out);
+        self.settings.serialize(out);
+    }
+}
+impl crate::Deserialize for AutoSaveExceptionConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let peer = <crate::generated::types::Peer>::deserialize_depth(input, depth)?;
+        let settings = <crate::generated::types::AutoSaveSettings>::deserialize_depth(input, depth)?;
+        Ok(Self { peer, settings })
+    }
+}
+/// `inputBotAppID` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InputBotAppIDConstructor {
+    /// Field `id`.
+    pub id: i64,
+    /// Field `access_hash`.
+    pub access_hash: i64,
+}
+impl std::fmt::Debug for InputBotAppIDConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputBotAppIDConstructor")
+            .field("id", &self.id)
+            .field("access_hash", &format_args!("<redacted>"))
+            .finish()
+    }
+}
+impl InputBotAppIDConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xa920bd7a;
+}
+impl crate::Serialize for InputBotAppIDConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.id.serialize(out);
+        self.access_hash.serialize(out);
+    }
+}
+impl crate::Deserialize for InputBotAppIDConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let id = <i64>::deserialize_depth(input, depth)?;
+        let access_hash = <i64>::deserialize_depth(input, depth)?;
+        Ok(Self { id, access_hash })
+    }
+}
+/// `inputBotAppShortName` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InputBotAppShortNameConstructor {
+    /// Field `bot_id`.
+    pub bot_id: crate::generated::types::InputUser,
+    /// Field `short_name`.
+    pub short_name: crate::ByteString,
+}
+impl std::fmt::Debug for InputBotAppShortNameConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputBotAppShortNameConstructor")
+            .field("bot_id", &self.bot_id)
+            .field("short_name", &self.short_name)
+            .finish()
+    }
+}
+impl InputBotAppShortNameConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x908c0407;
+}
+impl crate::Serialize for InputBotAppShortNameConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.bot_id.serialize(out);
+        self.short_name.serialize(out);
+    }
+}
+impl crate::Deserialize for InputBotAppShortNameConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let bot_id = <crate::generated::types::InputUser>::deserialize_depth(input, depth)?;
+        let short_name = <crate::ByteString>::deserialize_depth(input, depth)?;
+        Ok(Self { bot_id, short_name })
+    }
+}
+/// `botAppNotModified` combinator.
+#[derive(Clone, PartialEq)]
+pub struct BotAppNotModifiedConstructor {
+}
+impl std::fmt::Debug for BotAppNotModifiedConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("BotAppNotModifiedConstructor")
+            .finish()
+    }
+}
+impl BotAppNotModifiedConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x5da674b7;
+}
+impl crate::Serialize for BotAppNotModifiedConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+    }
+}
+impl crate::Deserialize for BotAppNotModifiedConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        Ok(Self {  })
+    }
+}
+/// `botApp` combinator.
+#[derive(Clone, PartialEq)]
+pub struct BotAppConstructor {
+    /// Field `id`.
+    pub id: i64,
+    /// Field `access_hash`.
+    pub access_hash: i64,
+    /// Field `short_name`.
+    pub short_name: crate::ByteString,
+    /// Field `title`.
+    pub title: crate::ByteString,
+    /// Field `description`.
+    pub description: crate::ByteString,
+    /// Field `photo`.
+    pub photo: crate::generated::types::Photo,
+    /// Field `document`.
+    pub document: Option<crate::generated::types::Document>,
+    /// Field `hash`.
+    pub hash: i64,
+}
+impl std::fmt::Debug for BotAppConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("BotAppConstructor")
+            .field("id", &self.id)
+            .field("access_hash", &format_args!("<redacted>"))
+            .field("short_name", &self.short_name)
+            .field("title", &self.title)
+            .field("description", &self.description)
+            .field("photo", &self.photo)
+            .field("document", &self.document)
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
+}
+impl BotAppConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x95fcd1d6;
+}
+impl crate::Serialize for BotAppConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.document.is_some() { 1u32 << 0 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.id.serialize(out);
+        self.access_hash.serialize(out);
+        self.short_name.serialize(out);
+        self.title.serialize(out);
+        self.description.serialize(out);
+        self.photo.serialize(out);
+        if let Some(v) = &self.document {
+            v.serialize(out);
+        }
+        self.hash.serialize(out);
+    }
+}
+impl crate::Deserialize for BotAppConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
+        let id = <i64>::deserialize_depth(input, depth)?;
+        let access_hash = <i64>::deserialize_depth(input, depth)?;
+        let short_name = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let title = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let description = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let photo = <crate::generated::types::Photo>::deserialize_depth(input, depth)?;
+        let document = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::Document>::deserialize_depth(input, depth)?) } else { None };
+        let hash = <i64>::deserialize_depth(input, depth)?;
+        Ok(Self { id, access_hash, short_name, title, description, photo, document, hash })
+    }
+}
+/// `inlineBotWebView` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InlineBotWebViewConstructor {
+    /// Field `text`.
+    pub text: crate::ByteString,
+    /// Field `url`.
+    pub url: crate::ByteString,
+}
+impl std::fmt::Debug for InlineBotWebViewConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InlineBotWebViewConstructor")
+            .field("text", &self.text)
+            .field("url", &self.url)
+            .finish()
+    }
+}
+impl InlineBotWebViewConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xb57295d5;
+}
+impl crate::Serialize for InlineBotWebViewConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.text.serialize(out);
+        self.url.serialize(out);
+    }
+}
+impl crate::Deserialize for InlineBotWebViewConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let text = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let url = <crate::ByteString>::deserialize_depth(input, depth)?;
+        Ok(Self { text, url })
+    }
+}
+/// `readParticipantDate` combinator.
+#[derive(Clone, PartialEq)]
+pub struct ReadParticipantDateConstructor {
+    /// Field `user_id`.
+    pub user_id: i64,
+    /// Field `date`.
+    pub date: i32,
+}
+impl std::fmt::Debug for ReadParticipantDateConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReadParticipantDateConstructor")
+            .field("user_id", &self.user_id)
+            .field("date", &self.date)
+            .finish()
+    }
+}
+impl ReadParticipantDateConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x4a4ff172;
+}
+impl crate::Serialize for ReadParticipantDateConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.user_id.serialize(out);
+        self.date.serialize(out);
+    }
+}
+impl crate::Deserialize for ReadParticipantDateConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let user_id = <i64>::deserialize_depth(input, depth)?;
+        let date = <i32>::deserialize_depth(input, depth)?;
+        Ok(Self { user_id, date })
+    }
+}
+/// `inputChatlistDialogFilter` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InputChatlistDialogFilterConstructor {
+    /// Field `filter_id`.
+    pub filter_id: i32,
+}
+impl std::fmt::Debug for InputChatlistDialogFilterConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputChatlistDialogFilterConstructor")
+            .field("filter_id", &self.filter_id)
+            .finish()
+    }
+}
+impl InputChatlistDialogFilterConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xf3e0da33;
+}
+impl crate::Serialize for InputChatlistDialogFilterConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.filter_id.serialize(out);
+    }
+}
+impl crate::Deserialize for InputChatlistDialogFilterConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let filter_id = <i32>::deserialize_depth(input, depth)?;
+        Ok(Self { filter_id })
+    }
+}
+/// `exportedChatlistInvite` combinator.
+#[derive(Clone, PartialEq)]
+pub struct ExportedChatlistInviteConstructor {
+    /// Field `title`.
+    pub title: crate::ByteString,
+    /// Field `url`.
+    pub url: crate::ByteString,
+    /// Field `peers`.
+    pub peers: Vec<crate::generated::types::Peer>,
+}
+impl std::fmt::Debug for ExportedChatlistInviteConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ExportedChatlistInviteConstructor")
+            .field("title", &self.title)
+            .field("url", &self.url)
+            .field("peers", &self.peers)
+            .finish()
+    }
+}
+impl ExportedChatlistInviteConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x0c5181ac;
+}
+impl crate::Serialize for ExportedChatlistInviteConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = 0;
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.title.serialize(out);
+        self.url.serialize(out);
+        self.peers.serialize(out);
+    }
+}
+impl crate::Deserialize for ExportedChatlistInviteConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000000 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000000)); }
+        let title = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let url = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let peers = <Vec<crate::generated::types::Peer>>::deserialize_depth(input, depth)?;
+        Ok(Self { title, url, peers })
+    }
+}
+/// `messagePeerVote` combinator.
+#[derive(Clone, PartialEq)]
+pub struct MessagePeerVoteConstructor {
+    /// Field `peer`.
+    pub peer: crate::generated::types::Peer,
+    /// Field `option`.
+    pub option: crate::Bytes,
+    /// Field `date`.
+    pub date: i32,
+}
+impl std::fmt::Debug for MessagePeerVoteConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("MessagePeerVoteConstructor")
+            .field("peer", &self.peer)
+            .field("option", &format_args!("<redacted>"))
+            .field("date", &self.date)
+            .finish()
+    }
+}
+impl MessagePeerVoteConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xb6cc2d5c;
+}
+impl crate::Serialize for MessagePeerVoteConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.peer.serialize(out);
+        self.option.serialize(out);
+        self.date.serialize(out);
+    }
+}
+impl crate::Deserialize for MessagePeerVoteConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let peer = <crate::generated::types::Peer>::deserialize_depth(input, depth)?;
+        let option = <crate::Bytes>::deserialize_depth(input, depth)?;
+        let date = <i32>::deserialize_depth(input, depth)?;
+        Ok(Self { peer, option, date })
+    }
+}
+/// `messagePeerVoteInputOption` combinator.
+#[derive(Clone, PartialEq)]
+pub struct MessagePeerVoteInputOptionConstructor {
+    /// Field `peer`.
+    pub peer: crate::generated::types::Peer,
+    /// Field `date`.
+    pub date: i32,
+}
+impl std::fmt::Debug for MessagePeerVoteInputOptionConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("MessagePeerVoteInputOptionConstructor")
+            .field("peer", &self.peer)
+            .field("date", &self.date)
+            .finish()
+    }
+}
+impl MessagePeerVoteInputOptionConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x74cda504;
+}
+impl crate::Serialize for MessagePeerVoteInputOptionConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.peer.serialize(out);
+        self.date.serialize(out);
+    }
+}
+impl crate::Deserialize for MessagePeerVoteInputOptionConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let peer = <crate::generated::types::Peer>::deserialize_depth(input, depth)?;
+        let date = <i32>::deserialize_depth(input, depth)?;
+        Ok(Self { peer, date })
+    }
+}
+/// `messagePeerVoteMultiple` combinator.
+#[derive(Clone, PartialEq)]
+pub struct MessagePeerVoteMultipleConstructor {
+    /// Field `peer`.
+    pub peer: crate::generated::types::Peer,
+    /// Field `options`.
+    pub options: Vec<crate::Bytes>,
+    /// Field `date`.
+    pub date: i32,
+}
+impl std::fmt::Debug for MessagePeerVoteMultipleConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("MessagePeerVoteMultipleConstructor")
+            .field("peer", &self.peer)
+            .field("options", &format_args!("<redacted>"))
+            .field("date", &self.date)
+            .finish()
+    }
+}
+impl MessagePeerVoteMultipleConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x4628f6e6;
+}
+impl crate::Serialize for MessagePeerVoteMultipleConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.peer.serialize(out);
+        self.options.serialize(out);
+        self.date.serialize(out);
+    }
+}
+impl crate::Deserialize for MessagePeerVoteMultipleConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let peer = <crate::generated::types::Peer>::deserialize_depth(input, depth)?;
+        let options = <Vec<crate::Bytes>>::deserialize_depth(input, depth)?;
+        let date = <i32>::deserialize_depth(input, depth)?;
+        Ok(Self { peer, options, date })
+    }
+}
+/// `storyViews` combinator.
+#[derive(Clone, PartialEq)]
+pub struct StoryViewsConstructor {
+    /// Field `has_viewers`.
+    pub has_viewers: bool,
+    /// Field `views_count`.
+    pub views_count: i32,
+    /// Field `forwards_count`.
+    pub forwards_count: Option<i32>,
+    /// Field `reactions`.
+    pub reactions: Option<Vec<crate::generated::types::ReactionCount>>,
+    /// Field `reactions_count`.
+    pub reactions_count: Option<i32>,
+    /// Field `recent_viewers`.
+    pub recent_viewers: Option<Vec<i64>>,
+}
+impl std::fmt::Debug for StoryViewsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("StoryViewsConstructor")
+            .field("has_viewers", &self.has_viewers)
+            .field("views_count", &self.views_count)
+            .field("forwards_count", &self.forwards_count)
+            .field("reactions", &self.reactions)
+            .field("reactions_count", &self.reactions_count)
+            .field("recent_viewers", &self.recent_viewers)
+            .finish()
+    }
+}
+impl StoryViewsConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x8d595cd6;
+}
+impl crate::Serialize for StoryViewsConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.has_viewers { 1u32 << 1 } else { 0 } | if self.forwards_count.is_some() { 1u32 << 2 } else { 0 } | if self.reactions.is_some() { 1u32 << 3 } else { 0 } | if self.reactions_count.is_some() { 1u32 << 4 } else { 0 } | if self.recent_viewers.is_some() { 1u32 << 0 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.views_count.serialize(out);
+        if let Some(v) = &self.forwards_count {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.reactions {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.reactions_count {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.recent_viewers {
+            v.serialize(out);
+        }
+    }
+}
+impl crate::Deserialize for StoryViewsConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x0000001f != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000001f)); }
+        let has_viewers = flags & (1u32 << 1) != 0;
+        let views_count = <i32>::deserialize_depth(input, depth)?;
+        let forwards_count = if flags & (1u32 << 2) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
+        let reactions = if flags & (1u32 << 3) != 0 { Some(<Vec<crate::generated::types::ReactionCount>>::deserialize_depth(input, depth)?) } else { None };
+        let reactions_count = if flags & (1u32 << 4) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
+        let recent_viewers = if flags & (1u32 << 0) != 0 { Some(<Vec<i64>>::deserialize_depth(input, depth)?) } else { None };
+        Ok(Self { has_viewers, views_count, forwards_count, reactions, reactions_count, recent_viewers })
+    }
+}
+/// `storyItemDeleted` combinator.
+#[derive(Clone, PartialEq)]
+pub struct StoryItemDeletedConstructor {
+    /// Field `id`.
+    pub id: i32,
+}
+impl std::fmt::Debug for StoryItemDeletedConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("StoryItemDeletedConstructor")
+            .field("id", &self.id)
+            .finish()
+    }
+}
+impl StoryItemDeletedConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x51e6ee4f;
+}
+impl crate::Serialize for StoryItemDeletedConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.id.serialize(out);
+    }
+}
+impl crate::Deserialize for StoryItemDeletedConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let id = <i32>::deserialize_depth(input, depth)?;
+        Ok(Self { id })
+    }
+}
+/// `storyItemSkipped` combinator.
+#[derive(Clone, PartialEq)]
+pub struct StoryItemSkippedConstructor {
+    /// Field `close_friends`.
+    pub close_friends: bool,
+    /// Field `live`.
+    pub live: bool,
+    /// Field `id`.
+    pub id: i32,
+    /// Field `date`.
+    pub date: i32,
+    /// Field `expire_date`.
+    pub expire_date: i32,
+}
+impl std::fmt::Debug for StoryItemSkippedConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("StoryItemSkippedConstructor")
+            .field("close_friends", &self.close_friends)
+            .field("live", &self.live)
+            .field("id", &self.id)
+            .field("date", &self.date)
+            .field("expire_date", &self.expire_date)
+            .finish()
+    }
+}
+impl StoryItemSkippedConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xffadc913;
+}
+impl crate::Serialize for StoryItemSkippedConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.close_friends { 1u32 << 8 } else { 0 } | if self.live { 1u32 << 9 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.id.serialize(out);
+        self.date.serialize(out);
+        self.expire_date.serialize(out);
+    }
+}
+impl crate::Deserialize for StoryItemSkippedConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000300 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000300)); }
+        let close_friends = flags & (1u32 << 8) != 0;
+        let live = flags & (1u32 << 9) != 0;
+        let id = <i32>::deserialize_depth(input, depth)?;
+        let date = <i32>::deserialize_depth(input, depth)?;
+        let expire_date = <i32>::deserialize_depth(input, depth)?;
+        Ok(Self { close_friends, live, id, date, expire_date })
+    }
+}
+/// `storyItem` combinator.
+#[derive(Clone, PartialEq)]
+pub struct StoryItemConstructor {
+    /// Field `pinned`.
+    pub pinned: bool,
+    /// Field `public`.
+    pub public: bool,
+    /// Field `close_friends`.
+    pub close_friends: bool,
+    /// Field `min`.
+    pub min: bool,
+    /// Field `noforwards`.
+    pub noforwards: bool,
+    /// Field `edited`.
+    pub edited: bool,
+    /// Field `contacts`.
+    pub contacts: bool,
+    /// Field `selected_contacts`.
+    pub selected_contacts: bool,
+    /// Field `out`.
+    pub out: bool,
+    /// Field `id`.
+    pub id: i32,
+    /// Field `date`.
+    pub date: i32,
+    /// Field `from_id`.
+    pub from_id: Option<crate::generated::types::Peer>,
+    /// Field `fwd_from`.
+    pub fwd_from: Option<crate::generated::types::StoryFwdHeader>,
+    /// Field `expire_date`.
+    pub expire_date: i32,
+    /// Field `caption`.
+    pub caption: Option<crate::ByteString>,
+    /// Field `entities`.
+    pub entities: Option<Vec<crate::generated::types::MessageEntity>>,
+    /// Field `media`.
+    pub media: crate::generated::types::MessageMedia,
+    /// Field `media_areas`.
+    pub media_areas: Option<Vec<crate::generated::types::MediaArea>>,
+    /// Field `privacy`.
+    pub privacy: Option<Vec<crate::generated::types::PrivacyRule>>,
+    /// Field `views`.
+    pub views: Option<crate::generated::types::StoryViews>,
+    /// Field `sent_reaction`.
+    pub sent_reaction: Option<crate::generated::types::Reaction>,
+    /// Field `albums`.
+    pub albums: Option<Vec<i32>>,
+    /// Field `music`.
+    pub music: Option<crate::generated::types::Document>,
+}
+impl std::fmt::Debug for StoryItemConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("StoryItemConstructor")
+            .field("pinned", &self.pinned)
+            .field("public", &self.public)
+            .field("close_friends", &self.close_friends)
+            .field("min", &self.min)
+            .field("noforwards", &self.noforwards)
+            .field("edited", &self.edited)
+            .field("contacts", &self.contacts)
+            .field("selected_contacts", &self.selected_contacts)
+            .field("out", &self.out)
+            .field("id", &self.id)
+            .field("date", &self.date)
+            .field("from_id", &self.from_id)
+            .field("fwd_from", &self.fwd_from)
+            .field("expire_date", &self.expire_date)
+            .field("caption", &self.caption)
+            .field("entities", &self.entities)
+            .field("media", &self.media)
+            .field("media_areas", &self.media_areas)
+            .field("privacy", &self.privacy)
+            .field("views", &self.views)
+            .field("sent_reaction", &self.sent_reaction)
+            .field("albums", &self.albums)
+            .field("music", &self.music)
+            .finish()
+    }
+}
+impl StoryItemConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x16a4b93c;
+}
+impl crate::Serialize for StoryItemConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.pinned { 1u32 << 5 } else { 0 } | if self.public { 1u32 << 7 } else { 0 } | if self.close_friends { 1u32 << 8 } else { 0 } | if self.min { 1u32 << 9 } else { 0 } | if self.noforwards { 1u32 << 10 } else { 0 } | if self.edited { 1u32 << 11 } else { 0 } | if self.contacts { 1u32 << 12 } else { 0 } | if self.selected_contacts { 1u32 << 13 } else { 0 } | if self.out { 1u32 << 16 } else { 0 } | if self.from_id.is_some() { 1u32 << 18 } else { 0 } | if self.fwd_from.is_some() { 1u32 << 17 } else { 0 } | if self.caption.is_some() { 1u32 << 0 } else { 0 } | if self.entities.is_some() { 1u32 << 1 } else { 0 } | if self.media_areas.is_some() { 1u32 << 14 } else { 0 } | if self.privacy.is_some() { 1u32 << 2 } else { 0 } | if self.views.is_some() { 1u32 << 3 } else { 0 } | if self.sent_reaction.is_some() { 1u32 << 15 } else { 0 } | if self.albums.is_some() { 1u32 << 19 } else { 0 } | if self.music.is_some() { 1u32 << 20 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.id.serialize(out);
+        self.date.serialize(out);
+        if let Some(v) = &self.from_id {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.fwd_from {
+            v.serialize(out);
+        }
+        self.expire_date.serialize(out);
+        if let Some(v) = &self.caption {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.entities {
+            v.serialize(out);
+        }
+        self.media.serialize(out);
+        if let Some(v) = &self.media_areas {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.privacy {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.views {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.sent_reaction {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.albums {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.music {
+            v.serialize(out);
+        }
+    }
+}
+impl crate::Deserialize for StoryItemConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x001fffaf != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x001fffaf)); }
+        let pinned = flags & (1u32 << 5) != 0;
+        let public = flags & (1u32 << 7) != 0;
+        let close_friends = flags & (1u32 << 8) != 0;
+        let min = flags & (1u32 << 9) != 0;
+        let noforwards = flags & (1u32 << 10) != 0;
+        let edited = flags & (1u32 << 11) != 0;
+        let contacts = flags & (1u32 << 12) != 0;
+        let selected_contacts = flags & (1u32 << 13) != 0;
+        let out = flags & (1u32 << 16) != 0;
+        let id = <i32>::deserialize_depth(input, depth)?;
+        let date = <i32>::deserialize_depth(input, depth)?;
+        let from_id = if flags & (1u32 << 18) != 0 { Some(<crate::generated::types::Peer>::deserialize_depth(input, depth)?) } else { None };
+        let fwd_from = if flags & (1u32 << 17) != 0 { Some(<crate::generated::types::StoryFwdHeader>::deserialize_depth(input, depth)?) } else { None };
+        let expire_date = <i32>::deserialize_depth(input, depth)?;
+        let caption = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
+        let entities = if flags & (1u32 << 1) != 0 { Some(<Vec<crate::generated::types::MessageEntity>>::deserialize_depth(input, depth)?) } else { None };
+        let media = <crate::generated::types::MessageMedia>::deserialize_depth(input, depth)?;
+        let media_areas = if flags & (1u32 << 14) != 0 { Some(<Vec<crate::generated::types::MediaArea>>::deserialize_depth(input, depth)?) } else { None };
+        let privacy = if flags & (1u32 << 2) != 0 { Some(<Vec<crate::generated::types::PrivacyRule>>::deserialize_depth(input, depth)?) } else { None };
+        let views = if flags & (1u32 << 3) != 0 { Some(<crate::generated::types::StoryViews>::deserialize_depth(input, depth)?) } else { None };
+        let sent_reaction = if flags & (1u32 << 15) != 0 { Some(<crate::generated::types::Reaction>::deserialize_depth(input, depth)?) } else { None };
+        let albums = if flags & (1u32 << 19) != 0 { Some(<Vec<i32>>::deserialize_depth(input, depth)?) } else { None };
+        let music = if flags & (1u32 << 20) != 0 { Some(<crate::generated::types::Document>::deserialize_depth(input, depth)?) } else { None };
+        Ok(Self { pinned, public, close_friends, min, noforwards, edited, contacts, selected_contacts, out, id, date, from_id, fwd_from, expire_date, caption, entities, media, media_areas, privacy, views, sent_reaction, albums, music })
+    }
+}
+/// `storyView` combinator.
+#[derive(Clone, PartialEq)]
+pub struct StoryViewConstructor {
+    /// Field `blocked`.
+    pub blocked: bool,
+    /// Field `blocked_my_stories_from`.
+    pub blocked_my_stories_from: bool,
+    /// Field `user_id`.
+    pub user_id: i64,
+    /// Field `date`.
+    pub date: i32,
+    /// Field `reaction`.
+    pub reaction: Option<crate::generated::types::Reaction>,
+}
+impl std::fmt::Debug for StoryViewConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("StoryViewConstructor")
+            .field("blocked", &self.blocked)
+            .field("blocked_my_stories_from", &self.blocked_my_stories_from)
+            .field("user_id", &self.user_id)
+            .field("date", &self.date)
+            .field("reaction", &self.reaction)
+            .finish()
+    }
+}
+impl StoryViewConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xb0bdeac5;
+}
+impl crate::Serialize for StoryViewConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.blocked { 1u32 << 0 } else { 0 } | if self.blocked_my_stories_from { 1u32 << 1 } else { 0 } | if self.reaction.is_some() { 1u32 << 2 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.user_id.serialize(out);
+        self.date.serialize(out);
+        if let Some(v) = &self.reaction {
+            v.serialize(out);
+        }
+    }
+}
+impl crate::Deserialize for StoryViewConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000007 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000007)); }
+        let blocked = flags & (1u32 << 0) != 0;
+        let blocked_my_stories_from = flags & (1u32 << 1) != 0;
+        let user_id = <i64>::deserialize_depth(input, depth)?;
+        let date = <i32>::deserialize_depth(input, depth)?;
+        let reaction = if flags & (1u32 << 2) != 0 { Some(<crate::generated::types::Reaction>::deserialize_depth(input, depth)?) } else { None };
+        Ok(Self { blocked, blocked_my_stories_from, user_id, date, reaction })
+    }
+}
+/// `storyViewPublicForward` combinator.
+#[derive(Clone, PartialEq)]
+pub struct StoryViewPublicForwardConstructor {
+    /// Field `blocked`.
+    pub blocked: bool,
+    /// Field `blocked_my_stories_from`.
+    pub blocked_my_stories_from: bool,
+    /// Field `message`.
+    pub message: crate::generated::types::Message,
+}
+impl std::fmt::Debug for StoryViewPublicForwardConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("StoryViewPublicForwardConstructor")
+            .field("blocked", &self.blocked)
+            .field("blocked_my_stories_from", &self.blocked_my_stories_from)
+            .field("message", &self.message)
+            .finish()
+    }
+}
+impl StoryViewPublicForwardConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x9083670b;
+}
+impl crate::Serialize for StoryViewPublicForwardConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.blocked { 1u32 << 0 } else { 0 } | if self.blocked_my_stories_from { 1u32 << 1 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.message.serialize(out);
+    }
+}
+impl crate::Deserialize for StoryViewPublicForwardConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
+        let blocked = flags & (1u32 << 0) != 0;
+        let blocked_my_stories_from = flags & (1u32 << 1) != 0;
+        let message = <crate::generated::types::Message>::deserialize_depth(input, depth)?;
+        Ok(Self { blocked, blocked_my_stories_from, message })
+    }
+}
+/// `storyViewPublicRepost` combinator.
+#[derive(Clone, PartialEq)]
+pub struct StoryViewPublicRepostConstructor {
+    /// Field `blocked`.
+    pub blocked: bool,
+    /// Field `blocked_my_stories_from`.
+    pub blocked_my_stories_from: bool,
+    /// Field `peer_id`.
+    pub peer_id: crate::generated::types::Peer,
+    /// Field `story`.
+    pub story: crate::generated::types::StoryItem,
+}
+impl std::fmt::Debug for StoryViewPublicRepostConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("StoryViewPublicRepostConstructor")
+            .field("blocked", &self.blocked)
+            .field("blocked_my_stories_from", &self.blocked_my_stories_from)
+            .field("peer_id", &self.peer_id)
+            .field("story", &self.story)
+            .finish()
+    }
+}
+impl StoryViewPublicRepostConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xbd74cf49;
+}
+impl crate::Serialize for StoryViewPublicRepostConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.blocked { 1u32 << 0 } else { 0 } | if self.blocked_my_stories_from { 1u32 << 1 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.peer_id.serialize(out);
+        self.story.serialize(out);
+    }
+}
+impl crate::Deserialize for StoryViewPublicRepostConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
+        let blocked = flags & (1u32 << 0) != 0;
+        let blocked_my_stories_from = flags & (1u32 << 1) != 0;
+        let peer_id = <crate::generated::types::Peer>::deserialize_depth(input, depth)?;
+        let story = <crate::generated::types::StoryItem>::deserialize_depth(input, depth)?;
+        Ok(Self { blocked, blocked_my_stories_from, peer_id, story })
+    }
+}
+/// `inputReplyToMessage` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InputReplyToMessageConstructor {
+    /// Field `reply_to_msg_id`.
+    pub reply_to_msg_id: i32,
+    /// Field `top_msg_id`.
+    pub top_msg_id: Option<i32>,
+    /// Field `reply_to_peer_id`.
+    pub reply_to_peer_id: Option<crate::generated::types::InputPeer>,
+    /// Field `quote_text`.
+    pub quote_text: Option<crate::ByteString>,
+    /// Field `quote_entities`.
+    pub quote_entities: Option<Vec<crate::generated::types::MessageEntity>>,
+    /// Field `quote_offset`.
+    pub quote_offset: Option<i32>,
+    /// Field `monoforum_peer_id`.
+    pub monoforum_peer_id: Option<crate::generated::types::InputPeer>,
+    /// Field `todo_item_id`.
+    pub todo_item_id: Option<i32>,
+    /// Field `poll_option`.
+    pub poll_option: Option<crate::Bytes>,
+}
+impl std::fmt::Debug for InputReplyToMessageConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputReplyToMessageConstructor")
+            .field("reply_to_msg_id", &self.reply_to_msg_id)
+            .field("top_msg_id", &self.top_msg_id)
+            .field("reply_to_peer_id", &self.reply_to_peer_id)
+            .field("quote_text", &self.quote_text)
+            .field("quote_entities", &self.quote_entities)
+            .field("quote_offset", &self.quote_offset)
+            .field("monoforum_peer_id", &self.monoforum_peer_id)
+            .field("todo_item_id", &self.todo_item_id)
+            .field("poll_option", &format_args!("<redacted>"))
+            .finish()
+    }
+}
+impl InputReplyToMessageConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x3bd4b7c2;
+}
+impl crate::Serialize for InputReplyToMessageConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.top_msg_id.is_some() { 1u32 << 0 } else { 0 } | if self.reply_to_peer_id.is_some() { 1u32 << 1 } else { 0 } | if self.quote_text.is_some() { 1u32 << 2 } else { 0 } | if self.quote_entities.is_some() { 1u32 << 3 } else { 0 } | if self.quote_offset.is_some() { 1u32 << 4 } else { 0 } | if self.monoforum_peer_id.is_some() { 1u32 << 5 } else { 0 } | if self.todo_item_id.is_some() { 1u32 << 6 } else { 0 } | if self.poll_option.is_some() { 1u32 << 7 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.reply_to_msg_id.serialize(out);
+        if let Some(v) = &self.top_msg_id {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.reply_to_peer_id {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.quote_text {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.quote_entities {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.quote_offset {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.monoforum_peer_id {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.todo_item_id {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.poll_option {
+            v.serialize(out);
+        }
+    }
+}
+impl crate::Deserialize for InputReplyToMessageConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x000000ff != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x000000ff)); }
+        let reply_to_msg_id = <i32>::deserialize_depth(input, depth)?;
+        let top_msg_id = if flags & (1u32 << 0) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
+        let reply_to_peer_id = if flags & (1u32 << 1) != 0 { Some(<crate::generated::types::InputPeer>::deserialize_depth(input, depth)?) } else { None };
+        let quote_text = if flags & (1u32 << 2) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
+        let quote_entities = if flags & (1u32 << 3) != 0 { Some(<Vec<crate::generated::types::MessageEntity>>::deserialize_depth(input, depth)?) } else { None };
+        let quote_offset = if flags & (1u32 << 4) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
+        let monoforum_peer_id = if flags & (1u32 << 5) != 0 { Some(<crate::generated::types::InputPeer>::deserialize_depth(input, depth)?) } else { None };
+        let todo_item_id = if flags & (1u32 << 6) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
+        let poll_option = if flags & (1u32 << 7) != 0 { Some(<crate::Bytes>::deserialize_depth(input, depth)?) } else { None };
+        Ok(Self { reply_to_msg_id, top_msg_id, reply_to_peer_id, quote_text, quote_entities, quote_offset, monoforum_peer_id, todo_item_id, poll_option })
+    }
+}
+/// `inputReplyToStory` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InputReplyToStoryConstructor {
+    /// Field `peer`.
+    pub peer: crate::generated::types::InputPeer,
+    /// Field `story_id`.
+    pub story_id: i32,
+}
+impl std::fmt::Debug for InputReplyToStoryConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputReplyToStoryConstructor")
+            .field("peer", &self.peer)
+            .field("story_id", &self.story_id)
+            .finish()
+    }
+}
+impl InputReplyToStoryConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x5881323a;
+}
+impl crate::Serialize for InputReplyToStoryConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.peer.serialize(out);
+        self.story_id.serialize(out);
+    }
+}
+impl crate::Deserialize for InputReplyToStoryConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
+        let story_id = <i32>::deserialize_depth(input, depth)?;
+        Ok(Self { peer, story_id })
+    }
+}
+/// `inputReplyToMonoForum` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InputReplyToMonoForumConstructor {
+    /// Field `monoforum_peer_id`.
+    pub monoforum_peer_id: crate::generated::types::InputPeer,
+}
+impl std::fmt::Debug for InputReplyToMonoForumConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputReplyToMonoForumConstructor")
+            .field("monoforum_peer_id", &self.monoforum_peer_id)
+            .finish()
+    }
+}
+impl InputReplyToMonoForumConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x69d66c45;
+}
+impl crate::Serialize for InputReplyToMonoForumConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.monoforum_peer_id.serialize(out);
+    }
+}
+impl crate::Deserialize for InputReplyToMonoForumConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let monoforum_peer_id = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
+        Ok(Self { monoforum_peer_id })
+    }
+}
+/// `exportedStoryLink` combinator.
+#[derive(Clone, PartialEq)]
+pub struct ExportedStoryLinkConstructor {
+    /// Field `link`.
+    pub link: crate::ByteString,
+}
+impl std::fmt::Debug for ExportedStoryLinkConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ExportedStoryLinkConstructor")
+            .field("link", &self.link)
+            .finish()
+    }
+}
+impl ExportedStoryLinkConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x3fc9053b;
+}
+impl crate::Serialize for ExportedStoryLinkConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.link.serialize(out);
+    }
+}
+impl crate::Deserialize for ExportedStoryLinkConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let link = <crate::ByteString>::deserialize_depth(input, depth)?;
+        Ok(Self { link })
+    }
+}
+/// `storiesStealthMode` combinator.
+#[derive(Clone, PartialEq)]
+pub struct StoriesStealthModeConstructor {
+    /// Field `active_until_date`.
+    pub active_until_date: Option<i32>,
+    /// Field `cooldown_until_date`.
+    pub cooldown_until_date: Option<i32>,
+}
+impl std::fmt::Debug for StoriesStealthModeConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("StoriesStealthModeConstructor")
+            .field("active_until_date", &self.active_until_date)
+            .field("cooldown_until_date", &self.cooldown_until_date)
+            .finish()
+    }
+}
+impl StoriesStealthModeConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x712e27fd;
+}
+impl crate::Serialize for StoriesStealthModeConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.active_until_date.is_some() { 1u32 << 0 } else { 0 } | if self.cooldown_until_date.is_some() { 1u32 << 1 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        if let Some(v) = &self.active_until_date {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.cooldown_until_date {
+            v.serialize(out);
+        }
+    }
+}
+impl crate::Deserialize for StoriesStealthModeConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
+        let active_until_date = if flags & (1u32 << 0) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
+        let cooldown_until_date = if flags & (1u32 << 1) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
+        Ok(Self { active_until_date, cooldown_until_date })
+    }
+}
+/// `mediaAreaCoordinates` combinator.
+#[derive(Clone, PartialEq)]
+pub struct MediaAreaCoordinatesConstructor {
+    /// Field `x`.
+    pub x: f64,
+    /// Field `y`.
+    pub y: f64,
+    /// Field `w`.
+    pub w: f64,
+    /// Field `h`.
+    pub h: f64,
+    /// Field `rotation`.
+    pub rotation: f64,
+    /// Field `radius`.
+    pub radius: Option<f64>,
+}
+impl std::fmt::Debug for MediaAreaCoordinatesConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("MediaAreaCoordinatesConstructor")
+            .field("x", &self.x)
+            .field("y", &self.y)
+            .field("w", &self.w)
+            .field("h", &self.h)
+            .field("rotation", &self.rotation)
+            .field("radius", &self.radius)
+            .finish()
+    }
+}
+impl MediaAreaCoordinatesConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xcfc9e002;
+}
+impl crate::Serialize for MediaAreaCoordinatesConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.radius.is_some() { 1u32 << 0 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.x.serialize(out);
+        self.y.serialize(out);
+        self.w.serialize(out);
+        self.h.serialize(out);
+        self.rotation.serialize(out);
+        if let Some(v) = &self.radius {
+            v.serialize(out);
+        }
+    }
+}
+impl crate::Deserialize for MediaAreaCoordinatesConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
+        let x = <f64>::deserialize_depth(input, depth)?;
+        let y = <f64>::deserialize_depth(input, depth)?;
+        let w = <f64>::deserialize_depth(input, depth)?;
+        let h = <f64>::deserialize_depth(input, depth)?;
+        let rotation = <f64>::deserialize_depth(input, depth)?;
+        let radius = if flags & (1u32 << 0) != 0 { Some(<f64>::deserialize_depth(input, depth)?) } else { None };
+        Ok(Self { x, y, w, h, rotation, radius })
+    }
+}
+/// `mediaAreaVenue` combinator.
+#[derive(Clone, PartialEq)]
+pub struct MediaAreaVenueConstructor {
+    /// Field `coordinates`.
+    pub coordinates: crate::generated::types::MediaAreaCoordinates,
+    /// Field `geo`.
+    pub geo: crate::generated::types::GeoPoint,
+    /// Field `title`.
+    pub title: crate::ByteString,
+    /// Field `address`.
+    pub address: crate::ByteString,
+    /// Field `provider`.
+    pub provider: crate::ByteString,
+    /// Field `venue_id`.
+    pub venue_id: crate::ByteString,
+    /// Field `venue_type`.
+    pub venue_type: crate::ByteString,
+}
+impl std::fmt::Debug for MediaAreaVenueConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("MediaAreaVenueConstructor")
+            .field("coordinates", &self.coordinates)
+            .field("geo", &self.geo)
+            .field("title", &self.title)
+            .field("address", &self.address)
+            .field("provider", &self.provider)
+            .field("venue_id", &self.venue_id)
+            .field("venue_type", &self.venue_type)
+            .finish()
+    }
+}
+impl MediaAreaVenueConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xbe82db9c;
+}
+impl crate::Serialize for MediaAreaVenueConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.coordinates.serialize(out);
+        self.geo.serialize(out);
+        self.title.serialize(out);
+        self.address.serialize(out);
+        self.provider.serialize(out);
+        self.venue_id.serialize(out);
+        self.venue_type.serialize(out);
+    }
+}
+impl crate::Deserialize for MediaAreaVenueConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let coordinates = <crate::generated::types::MediaAreaCoordinates>::deserialize_depth(input, depth)?;
+        let geo = <crate::generated::types::GeoPoint>::deserialize_depth(input, depth)?;
+        let title = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let address = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let provider = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let venue_id = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let venue_type = <crate::ByteString>::deserialize_depth(input, depth)?;
+        Ok(Self { coordinates, geo, title, address, provider, venue_id, venue_type })
+    }
+}
+/// `inputMediaAreaVenue` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InputMediaAreaVenueConstructor {
+    /// Field `coordinates`.
+    pub coordinates: crate::generated::types::MediaAreaCoordinates,
+    /// Field `query_id`.
+    pub query_id: i64,
+    /// Field `result_id`.
+    pub result_id: crate::ByteString,
+}
+impl std::fmt::Debug for InputMediaAreaVenueConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputMediaAreaVenueConstructor")
+            .field("coordinates", &self.coordinates)
+            .field("query_id", &self.query_id)
+            .field("result_id", &self.result_id)
+            .finish()
+    }
+}
+impl InputMediaAreaVenueConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xb282217f;
+}
+impl crate::Serialize for InputMediaAreaVenueConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.coordinates.serialize(out);
+        self.query_id.serialize(out);
+        self.result_id.serialize(out);
+    }
+}
+impl crate::Deserialize for InputMediaAreaVenueConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let coordinates = <crate::generated::types::MediaAreaCoordinates>::deserialize_depth(input, depth)?;
+        let query_id = <i64>::deserialize_depth(input, depth)?;
+        let result_id = <crate::ByteString>::deserialize_depth(input, depth)?;
+        Ok(Self { coordinates, query_id, result_id })
+    }
+}
+/// `mediaAreaGeoPoint` combinator.
+#[derive(Clone, PartialEq)]
+pub struct MediaAreaGeoPointConstructor {
+    /// Field `coordinates`.
+    pub coordinates: crate::generated::types::MediaAreaCoordinates,
+    /// Field `geo`.
+    pub geo: crate::generated::types::GeoPoint,
+    /// Field `address`.
+    pub address: Option<crate::generated::types::GeoPointAddress>,
+}
+impl std::fmt::Debug for MediaAreaGeoPointConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("MediaAreaGeoPointConstructor")
+            .field("coordinates", &self.coordinates)
+            .field("geo", &self.geo)
+            .field("address", &self.address)
+            .finish()
+    }
+}
+impl MediaAreaGeoPointConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xcad5452d;
+}
+impl crate::Serialize for MediaAreaGeoPointConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.address.is_some() { 1u32 << 0 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.coordinates.serialize(out);
+        self.geo.serialize(out);
+        if let Some(v) = &self.address {
+            v.serialize(out);
+        }
+    }
+}
+impl crate::Deserialize for MediaAreaGeoPointConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
+        let coordinates = <crate::generated::types::MediaAreaCoordinates>::deserialize_depth(input, depth)?;
+        let geo = <crate::generated::types::GeoPoint>::deserialize_depth(input, depth)?;
+        let address = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::GeoPointAddress>::deserialize_depth(input, depth)?) } else { None };
+        Ok(Self { coordinates, geo, address })
+    }
+}
+/// `mediaAreaSuggestedReaction` combinator.
+#[derive(Clone, PartialEq)]
+pub struct MediaAreaSuggestedReactionConstructor {
+    /// Field `dark`.
+    pub dark: bool,
+    /// Field `flipped`.
+    pub flipped: bool,
+    /// Field `coordinates`.
+    pub coordinates: crate::generated::types::MediaAreaCoordinates,
+    /// Field `reaction`.
+    pub reaction: crate::generated::types::Reaction,
+}
+impl std::fmt::Debug for MediaAreaSuggestedReactionConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("MediaAreaSuggestedReactionConstructor")
+            .field("dark", &self.dark)
+            .field("flipped", &self.flipped)
+            .field("coordinates", &self.coordinates)
+            .field("reaction", &self.reaction)
+            .finish()
+    }
+}
+impl MediaAreaSuggestedReactionConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x14455871;
+}
+impl crate::Serialize for MediaAreaSuggestedReactionConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.dark { 1u32 << 0 } else { 0 } | if self.flipped { 1u32 << 1 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.coordinates.serialize(out);
+        self.reaction.serialize(out);
+    }
+}
+impl crate::Deserialize for MediaAreaSuggestedReactionConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
+        let dark = flags & (1u32 << 0) != 0;
+        let flipped = flags & (1u32 << 1) != 0;
+        let coordinates = <crate::generated::types::MediaAreaCoordinates>::deserialize_depth(input, depth)?;
+        let reaction = <crate::generated::types::Reaction>::deserialize_depth(input, depth)?;
+        Ok(Self { dark, flipped, coordinates, reaction })
+    }
+}
+/// `mediaAreaChannelPost` combinator.
+#[derive(Clone, PartialEq)]
+pub struct MediaAreaChannelPostConstructor {
+    /// Field `coordinates`.
+    pub coordinates: crate::generated::types::MediaAreaCoordinates,
+    /// Field `channel_id`.
+    pub channel_id: i64,
+    /// Field `msg_id`.
+    pub msg_id: i32,
+}
+impl std::fmt::Debug for MediaAreaChannelPostConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("MediaAreaChannelPostConstructor")
+            .field("coordinates", &self.coordinates)
+            .field("channel_id", &self.channel_id)
+            .field("msg_id", &self.msg_id)
+            .finish()
+    }
+}
+impl MediaAreaChannelPostConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x770416af;
+}
+impl crate::Serialize for MediaAreaChannelPostConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.coordinates.serialize(out);
+        self.channel_id.serialize(out);
+        self.msg_id.serialize(out);
+    }
+}
+impl crate::Deserialize for MediaAreaChannelPostConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let coordinates = <crate::generated::types::MediaAreaCoordinates>::deserialize_depth(input, depth)?;
+        let channel_id = <i64>::deserialize_depth(input, depth)?;
+        let msg_id = <i32>::deserialize_depth(input, depth)?;
+        Ok(Self { coordinates, channel_id, msg_id })
+    }
+}
+/// `inputMediaAreaChannelPost` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InputMediaAreaChannelPostConstructor {
+    /// Field `coordinates`.
+    pub coordinates: crate::generated::types::MediaAreaCoordinates,
+    /// Field `channel`.
+    pub channel: crate::generated::types::InputChannel,
+    /// Field `msg_id`.
+    pub msg_id: i32,
+}
+impl std::fmt::Debug for InputMediaAreaChannelPostConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputMediaAreaChannelPostConstructor")
+            .field("coordinates", &self.coordinates)
+            .field("channel", &self.channel)
+            .field("msg_id", &self.msg_id)
+            .finish()
+    }
+}
+impl InputMediaAreaChannelPostConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x2271f2bf;
+}
+impl crate::Serialize for InputMediaAreaChannelPostConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.coordinates.serialize(out);
+        self.channel.serialize(out);
+        self.msg_id.serialize(out);
+    }
+}
+impl crate::Deserialize for InputMediaAreaChannelPostConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let coordinates = <crate::generated::types::MediaAreaCoordinates>::deserialize_depth(input, depth)?;
+        let channel = <crate::generated::types::InputChannel>::deserialize_depth(input, depth)?;
+        let msg_id = <i32>::deserialize_depth(input, depth)?;
+        Ok(Self { coordinates, channel, msg_id })
+    }
+}
+/// `mediaAreaUrl` combinator.
+#[derive(Clone, PartialEq)]
+pub struct MediaAreaUrlConstructor {
+    /// Field `coordinates`.
+    pub coordinates: crate::generated::types::MediaAreaCoordinates,
+    /// Field `url`.
+    pub url: crate::ByteString,
+}
+impl std::fmt::Debug for MediaAreaUrlConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("MediaAreaUrlConstructor")
+            .field("coordinates", &self.coordinates)
+            .field("url", &self.url)
+            .finish()
+    }
+}
+impl MediaAreaUrlConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x37381085;
+}
+impl crate::Serialize for MediaAreaUrlConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.coordinates.serialize(out);
+        self.url.serialize(out);
+    }
+}
+impl crate::Deserialize for MediaAreaUrlConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let coordinates = <crate::generated::types::MediaAreaCoordinates>::deserialize_depth(input, depth)?;
+        let url = <crate::ByteString>::deserialize_depth(input, depth)?;
+        Ok(Self { coordinates, url })
+    }
+}
+/// `mediaAreaWeather` combinator.
+#[derive(Clone, PartialEq)]
+pub struct MediaAreaWeatherConstructor {
+    /// Field `coordinates`.
+    pub coordinates: crate::generated::types::MediaAreaCoordinates,
+    /// Field `emoji`.
+    pub emoji: crate::ByteString,
+    /// Field `temperature_c`.
+    pub temperature_c: f64,
+    /// Field `color`.
+    pub color: i32,
+}
+impl std::fmt::Debug for MediaAreaWeatherConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("MediaAreaWeatherConstructor")
+            .field("coordinates", &self.coordinates)
+            .field("emoji", &self.emoji)
+            .field("temperature_c", &self.temperature_c)
+            .field("color", &self.color)
+            .finish()
+    }
+}
+impl MediaAreaWeatherConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x49a6549c;
+}
+impl crate::Serialize for MediaAreaWeatherConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.coordinates.serialize(out);
+        self.emoji.serialize(out);
+        self.temperature_c.serialize(out);
+        self.color.serialize(out);
+    }
+}
+impl crate::Deserialize for MediaAreaWeatherConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let coordinates = <crate::generated::types::MediaAreaCoordinates>::deserialize_depth(input, depth)?;
+        let emoji = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let temperature_c = <f64>::deserialize_depth(input, depth)?;
+        let color = <i32>::deserialize_depth(input, depth)?;
+        Ok(Self { coordinates, emoji, temperature_c, color })
+    }
+}
+/// `mediaAreaStarGift` combinator.
+#[derive(Clone, PartialEq)]
+pub struct MediaAreaStarGiftConstructor {
+    /// Field `coordinates`.
+    pub coordinates: crate::generated::types::MediaAreaCoordinates,
+    /// Field `slug`.
+    pub slug: crate::ByteString,
+}
+impl std::fmt::Debug for MediaAreaStarGiftConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("MediaAreaStarGiftConstructor")
+            .field("coordinates", &self.coordinates)
+            .field("slug", &self.slug)
+            .finish()
+    }
+}
+impl MediaAreaStarGiftConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x5787686d;
+}
+impl crate::Serialize for MediaAreaStarGiftConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.coordinates.serialize(out);
+        self.slug.serialize(out);
+    }
+}
+impl crate::Deserialize for MediaAreaStarGiftConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let coordinates = <crate::generated::types::MediaAreaCoordinates>::deserialize_depth(input, depth)?;
+        let slug = <crate::ByteString>::deserialize_depth(input, depth)?;
+        Ok(Self { coordinates, slug })
+    }
+}
+/// `peerStories` combinator.
+#[derive(Clone, PartialEq)]
+pub struct PeerStoriesConstructor {
+    /// Field `peer`.
+    pub peer: crate::generated::types::Peer,
+    /// Field `max_read_id`.
+    pub max_read_id: Option<i32>,
+    /// Field `stories`.
+    pub stories: Vec<crate::generated::types::StoryItem>,
+}
+impl std::fmt::Debug for PeerStoriesConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PeerStoriesConstructor")
+            .field("peer", &self.peer)
+            .field("max_read_id", &self.max_read_id)
+            .field("stories", &self.stories)
+            .finish()
+    }
+}
+impl PeerStoriesConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x9a35e999;
+}
+impl crate::Serialize for PeerStoriesConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.max_read_id.is_some() { 1u32 << 0 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.peer.serialize(out);
+        if let Some(v) = &self.max_read_id {
+            v.serialize(out);
+        }
+        self.stories.serialize(out);
+    }
+}
+impl crate::Deserialize for PeerStoriesConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
+        let peer = <crate::generated::types::Peer>::deserialize_depth(input, depth)?;
+        let max_read_id = if flags & (1u32 << 0) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
+        let stories = <Vec<crate::generated::types::StoryItem>>::deserialize_depth(input, depth)?;
+        Ok(Self { peer, max_read_id, stories })
+    }
+}
+/// `premiumGiftCodeOption` combinator.
+#[derive(Clone, PartialEq)]
+pub struct PremiumGiftCodeOptionConstructor {
+    /// Field `users`.
+    pub users: i32,
+    /// Field `months`.
+    pub months: i32,
+    /// Field `store_product`.
+    pub store_product: Option<crate::ByteString>,
+    /// Field `store_quantity`.
+    pub store_quantity: Option<i32>,
+    /// Field `currency`.
+    pub currency: crate::ByteString,
+    /// Field `amount`.
+    pub amount: i64,
+}
+impl std::fmt::Debug for PremiumGiftCodeOptionConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PremiumGiftCodeOptionConstructor")
+            .field("users", &self.users)
+            .field("months", &self.months)
+            .field("store_product", &self.store_product)
+            .field("store_quantity", &self.store_quantity)
+            .field("currency", &self.currency)
+            .field("amount", &self.amount)
+            .finish()
+    }
+}
+impl PremiumGiftCodeOptionConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x257e962b;
+}
+impl crate::Serialize for PremiumGiftCodeOptionConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.store_product.is_some() { 1u32 << 0 } else { 0 } | if self.store_quantity.is_some() { 1u32 << 1 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.users.serialize(out);
+        self.months.serialize(out);
+        if let Some(v) = &self.store_product {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.store_quantity {
+            v.serialize(out);
+        }
+        self.currency.serialize(out);
+        self.amount.serialize(out);
+    }
+}
+impl crate::Deserialize for PremiumGiftCodeOptionConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
+        let users = <i32>::deserialize_depth(input, depth)?;
+        let months = <i32>::deserialize_depth(input, depth)?;
+        let store_product = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
+        let store_quantity = if flags & (1u32 << 1) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
+        let currency = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let amount = <i64>::deserialize_depth(input, depth)?;
+        Ok(Self { users, months, store_product, store_quantity, currency, amount })
+    }
+}
+/// `prepaidGiveaway` combinator.
+#[derive(Clone, PartialEq)]
+pub struct PrepaidGiveawayConstructor {
+    /// Field `id`.
+    pub id: i64,
+    /// Field `months`.
+    pub months: i32,
+    /// Field `quantity`.
+    pub quantity: i32,
+    /// Field `date`.
+    pub date: i32,
+}
+impl std::fmt::Debug for PrepaidGiveawayConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PrepaidGiveawayConstructor")
+            .field("id", &self.id)
+            .field("months", &self.months)
+            .field("quantity", &self.quantity)
+            .field("date", &self.date)
+            .finish()
+    }
+}
+impl PrepaidGiveawayConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xb2539d54;
+}
+impl crate::Serialize for PrepaidGiveawayConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.id.serialize(out);
+        self.months.serialize(out);
+        self.quantity.serialize(out);
+        self.date.serialize(out);
+    }
+}
+impl crate::Deserialize for PrepaidGiveawayConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let id = <i64>::deserialize_depth(input, depth)?;
+        let months = <i32>::deserialize_depth(input, depth)?;
+        let quantity = <i32>::deserialize_depth(input, depth)?;
+        let date = <i32>::deserialize_depth(input, depth)?;
+        Ok(Self { id, months, quantity, date })
+    }
+}
+/// `prepaidStarsGiveaway` combinator.
+#[derive(Clone, PartialEq)]
+pub struct PrepaidStarsGiveawayConstructor {
+    /// Field `id`.
+    pub id: i64,
+    /// Field `stars`.
+    pub stars: i64,
+    /// Field `quantity`.
+    pub quantity: i32,
+    /// Field `boosts`.
+    pub boosts: i32,
+    /// Field `date`.
+    pub date: i32,
+}
+impl std::fmt::Debug for PrepaidStarsGiveawayConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PrepaidStarsGiveawayConstructor")
+            .field("id", &self.id)
+            .field("stars", &self.stars)
+            .field("quantity", &self.quantity)
+            .field("boosts", &self.boosts)
+            .field("date", &self.date)
+            .finish()
+    }
+}
+impl PrepaidStarsGiveawayConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x9a9d77e0;
+}
+impl crate::Serialize for PrepaidStarsGiveawayConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.id.serialize(out);
+        self.stars.serialize(out);
+        self.quantity.serialize(out);
+        self.boosts.serialize(out);
+        self.date.serialize(out);
+    }
+}
+impl crate::Deserialize for PrepaidStarsGiveawayConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let id = <i64>::deserialize_depth(input, depth)?;
+        let stars = <i64>::deserialize_depth(input, depth)?;
+        let quantity = <i32>::deserialize_depth(input, depth)?;
+        let boosts = <i32>::deserialize_depth(input, depth)?;
+        let date = <i32>::deserialize_depth(input, depth)?;
+        Ok(Self { id, stars, quantity, boosts, date })
+    }
+}
+/// Fields sharing bit 2 of `flags` in `boost`; presence of the group is the bit.
+#[derive(Clone, PartialEq)]
+pub struct BoostConstructorFlags2 {
+    /// Field `giveaway_msg_id`.
+    pub giveaway_msg_id: i32,
+}
+impl std::fmt::Debug for BoostConstructorFlags2 {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("BoostConstructorFlags2")
+            .field("giveaway_msg_id", &self.giveaway_msg_id)
+            .finish()
+    }
+}
+/// `boost` combinator.
+#[derive(Clone, PartialEq)]
+pub struct BoostConstructor {
+    /// Field `gift`.
+    pub gift: bool,
+    /// Shared-bit group for bit 2 of `flags`.
+    pub giveaway: Option<BoostConstructorFlags2>,
+    /// Field `unclaimed`.
+    pub unclaimed: bool,
+    /// Field `id`.
+    pub id: crate::ByteString,
+    /// Field `user_id`.
+    pub user_id: Option<i64>,
+    /// Field `date`.
+    pub date: i32,
+    /// Field `expires`.
+    pub expires: i32,
+    /// Field `used_gift_slug`.
+    pub used_gift_slug: Option<crate::ByteString>,
+    /// Field `multiplier`.
+    pub multiplier: Option<i32>,
+    /// Field `stars`.
+    pub stars: Option<i64>,
+}
+impl std::fmt::Debug for BoostConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("BoostConstructor")
+            .field("gift", &self.gift)
+            .field("giveaway", &self.giveaway)
+            .field("unclaimed", &self.unclaimed)
+            .field("id", &self.id)
+            .field("user_id", &self.user_id)
+            .field("date", &self.date)
+            .field("expires", &self.expires)
+            .field("used_gift_slug", &self.used_gift_slug)
+            .field("multiplier", &self.multiplier)
+            .field("stars", &self.stars)
+            .finish()
+    }
+}
+impl BoostConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x4b3e14d6;
+}
+impl crate::Serialize for BoostConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.gift { 1u32 << 1 } else { 0 } | if self.giveaway.is_some() { 1u32 << 2 } else { 0 } | if self.unclaimed { 1u32 << 3 } else { 0 } | if self.user_id.is_some() { 1u32 << 0 } else { 0 } | if self.used_gift_slug.is_some() { 1u32 << 4 } else { 0 } | if self.multiplier.is_some() { 1u32 << 5 } else { 0 } | if self.stars.is_some() { 1u32 << 6 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.id.serialize(out);
+        if let Some(v) = &self.user_id {
+            v.serialize(out);
+        }
+        if let Some(g) = &self.giveaway {
+            g.giveaway_msg_id.serialize(out);
+        }
+        self.date.serialize(out);
+        self.expires.serialize(out);
+        if let Some(v) = &self.used_gift_slug {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.multiplier {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.stars {
+            v.serialize(out);
+        }
+    }
+}
+impl crate::Deserialize for BoostConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x0000007f != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000007f)); }
+        let gift = flags & (1u32 << 1) != 0;
+        let unclaimed = flags & (1u32 << 3) != 0;
+        let id = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let user_id = if flags & (1u32 << 0) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
+        let giveaway_msg_id = if flags & (1u32 << 2) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
+        let date = <i32>::deserialize_depth(input, depth)?;
+        let expires = <i32>::deserialize_depth(input, depth)?;
+        let used_gift_slug = if flags & (1u32 << 4) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
+        let multiplier = if flags & (1u32 << 5) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
+        let stars = if flags & (1u32 << 6) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
+        Ok(Self { gift, giveaway: giveaway_msg_id.map(|giveaway_msg_id| BoostConstructorFlags2 { giveaway_msg_id }), unclaimed, id, user_id, date, expires, used_gift_slug, multiplier, stars })
+    }
+}
+/// `myBoost` combinator.
+#[derive(Clone, PartialEq)]
+pub struct MyBoostConstructor {
+    /// Field `slot`.
+    pub slot: i32,
+    /// Field `peer`.
+    pub peer: Option<crate::generated::types::Peer>,
+    /// Field `date`.
+    pub date: i32,
+    /// Field `expires`.
+    pub expires: i32,
+    /// Field `cooldown_until_date`.
+    pub cooldown_until_date: Option<i32>,
+}
+impl std::fmt::Debug for MyBoostConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("MyBoostConstructor")
+            .field("slot", &self.slot)
+            .field("peer", &self.peer)
+            .field("date", &self.date)
+            .field("expires", &self.expires)
+            .field("cooldown_until_date", &self.cooldown_until_date)
+            .finish()
+    }
+}
+impl MyBoostConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xc448415c;
+}
+impl crate::Serialize for MyBoostConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.peer.is_some() { 1u32 << 0 } else { 0 } | if self.cooldown_until_date.is_some() { 1u32 << 1 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.slot.serialize(out);
+        if let Some(v) = &self.peer {
+            v.serialize(out);
+        }
+        self.date.serialize(out);
+        self.expires.serialize(out);
+        if let Some(v) = &self.cooldown_until_date {
+            v.serialize(out);
+        }
+    }
+}
+impl crate::Deserialize for MyBoostConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
+        let slot = <i32>::deserialize_depth(input, depth)?;
+        let peer = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::Peer>::deserialize_depth(input, depth)?) } else { None };
+        let date = <i32>::deserialize_depth(input, depth)?;
+        let expires = <i32>::deserialize_depth(input, depth)?;
+        let cooldown_until_date = if flags & (1u32 << 1) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
+        Ok(Self { slot, peer, date, expires, cooldown_until_date })
+    }
+}
+/// `storyFwdHeader` combinator.
+#[derive(Clone, PartialEq)]
+pub struct StoryFwdHeaderConstructor {
+    /// Field `modified`.
+    pub modified: bool,
+    /// Field `from`.
+    pub from: Option<crate::generated::types::Peer>,
+    /// Field `from_name`.
+    pub from_name: Option<crate::ByteString>,
+    /// Field `story_id`.
+    pub story_id: Option<i32>,
+}
+impl std::fmt::Debug for StoryFwdHeaderConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("StoryFwdHeaderConstructor")
+            .field("modified", &self.modified)
+            .field("from", &self.from)
+            .field("from_name", &self.from_name)
+            .field("story_id", &self.story_id)
+            .finish()
+    }
+}
+impl StoryFwdHeaderConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xb826e150;
+}
+impl crate::Serialize for StoryFwdHeaderConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.modified { 1u32 << 3 } else { 0 } | if self.from.is_some() { 1u32 << 0 } else { 0 } | if self.from_name.is_some() { 1u32 << 1 } else { 0 } | if self.story_id.is_some() { 1u32 << 2 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        if let Some(v) = &self.from {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.from_name {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.story_id {
+            v.serialize(out);
+        }
+    }
+}
+impl crate::Deserialize for StoryFwdHeaderConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x0000000f != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000000f)); }
+        let modified = flags & (1u32 << 3) != 0;
+        let from = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::Peer>::deserialize_depth(input, depth)?) } else { None };
+        let from_name = if flags & (1u32 << 1) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
+        let story_id = if flags & (1u32 << 2) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
+        Ok(Self { modified, from, from_name, story_id })
+    }
+}
+/// `postInteractionCountersMessage` combinator.
+#[derive(Clone, PartialEq)]
+pub struct PostInteractionCountersMessageConstructor {
+    /// Field `msg_id`.
+    pub msg_id: i32,
+    /// Field `views`.
+    pub views: i32,
+    /// Field `forwards`.
+    pub forwards: i32,
+    /// Field `reactions`.
+    pub reactions: i32,
+}
+impl std::fmt::Debug for PostInteractionCountersMessageConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PostInteractionCountersMessageConstructor")
+            .field("msg_id", &self.msg_id)
+            .field("views", &self.views)
+            .field("forwards", &self.forwards)
+            .field("reactions", &self.reactions)
+            .finish()
+    }
+}
+impl PostInteractionCountersMessageConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xe7058e7f;
+}
+impl crate::Serialize for PostInteractionCountersMessageConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.msg_id.serialize(out);
+        self.views.serialize(out);
+        self.forwards.serialize(out);
+        self.reactions.serialize(out);
+    }
+}
+impl crate::Deserialize for PostInteractionCountersMessageConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let msg_id = <i32>::deserialize_depth(input, depth)?;
+        let views = <i32>::deserialize_depth(input, depth)?;
+        let forwards = <i32>::deserialize_depth(input, depth)?;
+        let reactions = <i32>::deserialize_depth(input, depth)?;
+        Ok(Self { msg_id, views, forwards, reactions })
+    }
+}
+/// `postInteractionCountersStory` combinator.
+#[derive(Clone, PartialEq)]
+pub struct PostInteractionCountersStoryConstructor {
+    /// Field `story_id`.
+    pub story_id: i32,
+    /// Field `views`.
+    pub views: i32,
+    /// Field `forwards`.
+    pub forwards: i32,
+    /// Field `reactions`.
+    pub reactions: i32,
+}
+impl std::fmt::Debug for PostInteractionCountersStoryConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PostInteractionCountersStoryConstructor")
+            .field("story_id", &self.story_id)
+            .field("views", &self.views)
+            .field("forwards", &self.forwards)
+            .field("reactions", &self.reactions)
+            .finish()
+    }
+}
+impl PostInteractionCountersStoryConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x8a480e27;
+}
+impl crate::Serialize for PostInteractionCountersStoryConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.story_id.serialize(out);
+        self.views.serialize(out);
+        self.forwards.serialize(out);
+        self.reactions.serialize(out);
+    }
+}
+impl crate::Deserialize for PostInteractionCountersStoryConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let story_id = <i32>::deserialize_depth(input, depth)?;
+        let views = <i32>::deserialize_depth(input, depth)?;
+        let forwards = <i32>::deserialize_depth(input, depth)?;
+        let reactions = <i32>::deserialize_depth(input, depth)?;
+        Ok(Self { story_id, views, forwards, reactions })
+    }
+}
+/// `publicForwardMessage` combinator.
+#[derive(Clone, PartialEq)]
+pub struct PublicForwardMessageConstructor {
+    /// Field `message`.
+    pub message: crate::generated::types::Message,
+}
+impl std::fmt::Debug for PublicForwardMessageConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PublicForwardMessageConstructor")
+            .field("message", &self.message)
+            .finish()
+    }
+}
+impl PublicForwardMessageConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x01f2bf4a;
+}
+impl crate::Serialize for PublicForwardMessageConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.message.serialize(out);
+    }
+}
+impl crate::Deserialize for PublicForwardMessageConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let message = <crate::generated::types::Message>::deserialize_depth(input, depth)?;
+        Ok(Self { message })
+    }
+}
+/// `publicForwardStory` combinator.
+#[derive(Clone, PartialEq)]
+pub struct PublicForwardStoryConstructor {
+    /// Field `peer`.
+    pub peer: crate::generated::types::Peer,
+    /// Field `story`.
+    pub story: crate::generated::types::StoryItem,
+}
+impl std::fmt::Debug for PublicForwardStoryConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PublicForwardStoryConstructor")
+            .field("peer", &self.peer)
+            .field("story", &self.story)
+            .finish()
+    }
+}
+impl PublicForwardStoryConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xedf3add0;
+}
+impl crate::Serialize for PublicForwardStoryConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.peer.serialize(out);
+        self.story.serialize(out);
+    }
+}
+impl crate::Deserialize for PublicForwardStoryConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let peer = <crate::generated::types::Peer>::deserialize_depth(input, depth)?;
+        let story = <crate::generated::types::StoryItem>::deserialize_depth(input, depth)?;
+        Ok(Self { peer, story })
+    }
+}
+/// `peerColor` combinator.
+#[derive(Clone, PartialEq)]
+pub struct PeerColorConstructor {
+    /// Field `color`.
+    pub color: Option<i32>,
+    /// Field `background_emoji_id`.
+    pub background_emoji_id: Option<i64>,
+}
+impl std::fmt::Debug for PeerColorConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PeerColorConstructor")
+            .field("color", &self.color)
+            .field("background_emoji_id", &self.background_emoji_id)
+            .finish()
+    }
+}
+impl PeerColorConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xb54b5acf;
+}
+impl crate::Serialize for PeerColorConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.color.is_some() { 1u32 << 0 } else { 0 } | if self.background_emoji_id.is_some() { 1u32 << 1 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        if let Some(v) = &self.color {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.background_emoji_id {
+            v.serialize(out);
+        }
+    }
+}
+impl crate::Deserialize for PeerColorConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
+        let color = if flags & (1u32 << 0) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
+        let background_emoji_id = if flags & (1u32 << 1) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
+        Ok(Self { color, background_emoji_id })
+    }
+}
+/// `peerColorCollectible` combinator.
+#[derive(Clone, PartialEq)]
+pub struct PeerColorCollectibleConstructor {
+    /// Field `collectible_id`.
+    pub collectible_id: i64,
+    /// Field `gift_emoji_id`.
+    pub gift_emoji_id: i64,
+    /// Field `background_emoji_id`.
+    pub background_emoji_id: i64,
+    /// Field `accent_color`.
+    pub accent_color: i32,
+    /// Field `colors`.
+    pub colors: Vec<i32>,
+    /// Field `dark_accent_color`.
+    pub dark_accent_color: Option<i32>,
+    /// Field `dark_colors`.
+    pub dark_colors: Option<Vec<i32>>,
+}
+impl std::fmt::Debug for PeerColorCollectibleConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PeerColorCollectibleConstructor")
+            .field("collectible_id", &self.collectible_id)
+            .field("gift_emoji_id", &self.gift_emoji_id)
+            .field("background_emoji_id", &self.background_emoji_id)
+            .field("accent_color", &self.accent_color)
+            .field("colors", &self.colors)
+            .field("dark_accent_color", &self.dark_accent_color)
+            .field("dark_colors", &self.dark_colors)
+            .finish()
+    }
+}
+impl PeerColorCollectibleConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xb9c0639a;
+}
+impl crate::Serialize for PeerColorCollectibleConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.dark_accent_color.is_some() { 1u32 << 0 } else { 0 } | if self.dark_colors.is_some() { 1u32 << 1 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.collectible_id.serialize(out);
+        self.gift_emoji_id.serialize(out);
+        self.background_emoji_id.serialize(out);
+        self.accent_color.serialize(out);
+        self.colors.serialize(out);
+        if let Some(v) = &self.dark_accent_color {
+            v.serialize(out);
+        }
+        if let Some(v) = &self.dark_colors {
+            v.serialize(out);
+        }
+    }
+}
+impl crate::Deserialize for PeerColorCollectibleConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
+        let collectible_id = <i64>::deserialize_depth(input, depth)?;
+        let gift_emoji_id = <i64>::deserialize_depth(input, depth)?;
+        let background_emoji_id = <i64>::deserialize_depth(input, depth)?;
+        let accent_color = <i32>::deserialize_depth(input, depth)?;
+        let colors = <Vec<i32>>::deserialize_depth(input, depth)?;
+        let dark_accent_color = if flags & (1u32 << 0) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
+        let dark_colors = if flags & (1u32 << 1) != 0 { Some(<Vec<i32>>::deserialize_depth(input, depth)?) } else { None };
+        Ok(Self { collectible_id, gift_emoji_id, background_emoji_id, accent_color, colors, dark_accent_color, dark_colors })
+    }
+}
+/// `inputPeerColorCollectible` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InputPeerColorCollectibleConstructor {
+    /// Field `collectible_id`.
+    pub collectible_id: i64,
+}
+impl std::fmt::Debug for InputPeerColorCollectibleConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputPeerColorCollectibleConstructor")
+            .field("collectible_id", &self.collectible_id)
+            .finish()
+    }
+}
+impl InputPeerColorCollectibleConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xb8ea86a9;
+}
+impl crate::Serialize for InputPeerColorCollectibleConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.collectible_id.serialize(out);
+    }
+}
+impl crate::Deserialize for InputPeerColorCollectibleConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let collectible_id = <i64>::deserialize_depth(input, depth)?;
+        Ok(Self { collectible_id })
+    }
+}
+/// `storyReaction` combinator.
+#[derive(Clone, PartialEq)]
+pub struct StoryReactionConstructor {
+    /// Field `peer_id`.
+    pub peer_id: crate::generated::types::Peer,
+    /// Field `date`.
+    pub date: i32,
+    /// Field `reaction`.
+    pub reaction: crate::generated::types::Reaction,
+}
+impl std::fmt::Debug for StoryReactionConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("StoryReactionConstructor")
+            .field("peer_id", &self.peer_id)
+            .field("date", &self.date)
+            .field("reaction", &self.reaction)
+            .finish()
+    }
+}
+impl StoryReactionConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x6090d6d5;
+}
+impl crate::Serialize for StoryReactionConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.peer_id.serialize(out);
+        self.date.serialize(out);
+        self.reaction.serialize(out);
+    }
+}
+impl crate::Deserialize for StoryReactionConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let peer_id = <crate::generated::types::Peer>::deserialize_depth(input, depth)?;
+        let date = <i32>::deserialize_depth(input, depth)?;
+        let reaction = <crate::generated::types::Reaction>::deserialize_depth(input, depth)?;
+        Ok(Self { peer_id, date, reaction })
+    }
+}
+/// `storyReactionPublicForward` combinator.
+#[derive(Clone, PartialEq)]
+pub struct StoryReactionPublicForwardConstructor {
+    /// Field `message`.
+    pub message: crate::generated::types::Message,
+}
+impl std::fmt::Debug for StoryReactionPublicForwardConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("StoryReactionPublicForwardConstructor")
+            .field("message", &self.message)
+            .finish()
+    }
+}
+impl StoryReactionPublicForwardConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xbbab2643;
+}
+impl crate::Serialize for StoryReactionPublicForwardConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.message.serialize(out);
+    }
+}
+impl crate::Deserialize for StoryReactionPublicForwardConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let message = <crate::generated::types::Message>::deserialize_depth(input, depth)?;
+        Ok(Self { message })
+    }
+}
+/// `storyReactionPublicRepost` combinator.
+#[derive(Clone, PartialEq)]
+pub struct StoryReactionPublicRepostConstructor {
+    /// Field `peer_id`.
+    pub peer_id: crate::generated::types::Peer,
+    /// Field `story`.
+    pub story: crate::generated::types::StoryItem,
+}
+impl std::fmt::Debug for StoryReactionPublicRepostConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("StoryReactionPublicRepostConstructor")
+            .field("peer_id", &self.peer_id)
+            .field("story", &self.story)
+            .finish()
+    }
+}
+impl StoryReactionPublicRepostConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xcfcd0f13;
+}
+impl crate::Serialize for StoryReactionPublicRepostConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.peer_id.serialize(out);
+        self.story.serialize(out);
+    }
+}
+impl crate::Deserialize for StoryReactionPublicRepostConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let peer_id = <crate::generated::types::Peer>::deserialize_depth(input, depth)?;
+        let story = <crate::generated::types::StoryItem>::deserialize_depth(input, depth)?;
+        Ok(Self { peer_id, story })
+    }
+}
+/// `savedDialog` combinator.
+#[derive(Clone, PartialEq)]
+pub struct SavedDialogConstructor {
+    /// Field `pinned`.
+    pub pinned: bool,
+    /// Field `peer`.
+    pub peer: crate::generated::types::Peer,
+    /// Field `top_message`.
+    pub top_message: i32,
+}
+impl std::fmt::Debug for SavedDialogConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SavedDialogConstructor")
+            .field("pinned", &self.pinned)
+            .field("peer", &self.peer)
+            .field("top_message", &self.top_message)
+            .finish()
+    }
+}
+impl SavedDialogConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xbd87cb6c;
+}
+impl crate::Serialize for SavedDialogConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.pinned { 1u32 << 2 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.peer.serialize(out);
+        self.top_message.serialize(out);
+    }
+}
+impl crate::Deserialize for SavedDialogConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000004 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000004)); }
+        let pinned = flags & (1u32 << 2) != 0;
+        let peer = <crate::generated::types::Peer>::deserialize_depth(input, depth)?;
+        let top_message = <i32>::deserialize_depth(input, depth)?;
+        Ok(Self { pinned, peer, top_message })
+    }
+}
+/// `monoForumDialog` combinator.
+#[derive(Clone, PartialEq)]
+pub struct MonoForumDialogConstructor {
+    /// Field `unread_mark`.
+    pub unread_mark: bool,
+    /// Field `nopaid_messages_exception`.
+    pub nopaid_messages_exception: bool,
+    /// Field `peer`.
+    pub peer: crate::generated::types::Peer,
+    /// Field `top_message`.
+    pub top_message: i32,
+    /// Field `read_inbox_max_id`.
+    pub read_inbox_max_id: i32,
+    /// Field `read_outbox_max_id`.
+    pub read_outbox_max_id: i32,
+    /// Field `unread_count`.
+    pub unread_count: i32,
+    /// Field `unread_reactions_count`.
+    pub unread_reactions_count: i32,
+    /// Field `draft`.
+    pub draft: Option<crate::generated::types::DraftMessage>,
+}
+impl std::fmt::Debug for MonoForumDialogConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("MonoForumDialogConstructor")
+            .field("unread_mark", &self.unread_mark)
+            .field("nopaid_messages_exception", &self.nopaid_messages_exception)
+            .field("peer", &self.peer)
+            .field("top_message", &self.top_message)
+            .field("read_inbox_max_id", &self.read_inbox_max_id)
+            .field("read_outbox_max_id", &self.read_outbox_max_id)
+            .field("unread_count", &self.unread_count)
+            .field("unread_reactions_count", &self.unread_reactions_count)
+            .field("draft", &self.draft)
+            .finish()
+    }
+}
+impl MonoForumDialogConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x64407ea7;
+}
+impl crate::Serialize for MonoForumDialogConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.unread_mark { 1u32 << 3 } else { 0 } | if self.nopaid_messages_exception { 1u32 << 4 } else { 0 } | if self.draft.is_some() { 1u32 << 1 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.peer.serialize(out);
+        self.top_message.serialize(out);
+        self.read_inbox_max_id.serialize(out);
+        self.read_outbox_max_id.serialize(out);
+        self.unread_count.serialize(out);
+        self.unread_reactions_count.serialize(out);
+        if let Some(v) = &self.draft {
+            v.serialize(out);
+        }
+    }
+}
+impl crate::Deserialize for MonoForumDialogConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x0000001a != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000001a)); }
+        let unread_mark = flags & (1u32 << 3) != 0;
+        let nopaid_messages_exception = flags & (1u32 << 4) != 0;
+        let peer = <crate::generated::types::Peer>::deserialize_depth(input, depth)?;
+        let top_message = <i32>::deserialize_depth(input, depth)?;
+        let read_inbox_max_id = <i32>::deserialize_depth(input, depth)?;
+        let read_outbox_max_id = <i32>::deserialize_depth(input, depth)?;
+        let unread_count = <i32>::deserialize_depth(input, depth)?;
+        let unread_reactions_count = <i32>::deserialize_depth(input, depth)?;
+        let draft = if flags & (1u32 << 1) != 0 { Some(<crate::generated::types::DraftMessage>::deserialize_depth(input, depth)?) } else { None };
+        Ok(Self { unread_mark, nopaid_messages_exception, peer, top_message, read_inbox_max_id, read_outbox_max_id, unread_count, unread_reactions_count, draft })
+    }
+}
+/// `savedReactionTag` combinator.
+#[derive(Clone, PartialEq)]
+pub struct SavedReactionTagConstructor {
+    /// Field `reaction`.
+    pub reaction: crate::generated::types::Reaction,
+    /// Field `title`.
+    pub title: Option<crate::ByteString>,
+    /// Field `count`.
+    pub count: i32,
+}
+impl std::fmt::Debug for SavedReactionTagConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SavedReactionTagConstructor")
+            .field("reaction", &self.reaction)
+            .field("title", &self.title)
+            .field("count", &self.count)
+            .finish()
+    }
+}
+impl SavedReactionTagConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xcb6ff828;
+}
+impl crate::Serialize for SavedReactionTagConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.title.is_some() { 1u32 << 0 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.reaction.serialize(out);
+        if let Some(v) = &self.title {
+            v.serialize(out);
+        }
+        self.count.serialize(out);
+    }
+}
+impl crate::Deserialize for SavedReactionTagConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
+        let reaction = <crate::generated::types::Reaction>::deserialize_depth(input, depth)?;
+        let title = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
+        let count = <i32>::deserialize_depth(input, depth)?;
+        Ok(Self { reaction, title, count })
+    }
+}
+/// `outboxReadDate` combinator.
+#[derive(Clone, PartialEq)]
+pub struct OutboxReadDateConstructor {
+    /// Field `date`.
+    pub date: i32,
+}
+impl std::fmt::Debug for OutboxReadDateConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("OutboxReadDateConstructor")
+            .field("date", &self.date)
+            .finish()
+    }
+}
+impl OutboxReadDateConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x3bb842ac;
+}
+impl crate::Serialize for OutboxReadDateConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.date.serialize(out);
+    }
+}
+impl crate::Deserialize for OutboxReadDateConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let date = <i32>::deserialize_depth(input, depth)?;
+        Ok(Self { date })
+    }
+}
+/// `smsJob` combinator.
+#[derive(Clone, PartialEq)]
+pub struct SmsJobConstructor {
+    /// Field `job_id`.
+    pub job_id: crate::ByteString,
+    /// Field `phone_number`.
+    pub phone_number: crate::ByteString,
+    /// Field `text`.
+    pub text: crate::ByteString,
+}
+impl std::fmt::Debug for SmsJobConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SmsJobConstructor")
+            .field("job_id", &self.job_id)
+            .field("phone_number", &self.phone_number)
+            .field("text", &self.text)
+            .finish()
+    }
+}
+impl SmsJobConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xe6a1eeb8;
+}
+impl crate::Serialize for SmsJobConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.job_id.serialize(out);
+        self.phone_number.serialize(out);
+        self.text.serialize(out);
+    }
+}
+impl crate::Deserialize for SmsJobConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let job_id = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let phone_number = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let text = <crate::ByteString>::deserialize_depth(input, depth)?;
+        Ok(Self { job_id, phone_number, text })
+    }
+}
+/// `businessWeeklyOpen` combinator.
+#[derive(Clone, PartialEq)]
+pub struct BusinessWeeklyOpenConstructor {
+    /// Field `start_minute`.
+    pub start_minute: i32,
+    /// Field `end_minute`.
+    pub end_minute: i32,
+}
+impl std::fmt::Debug for BusinessWeeklyOpenConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("BusinessWeeklyOpenConstructor")
+            .field("start_minute", &self.start_minute)
+            .field("end_minute", &self.end_minute)
+            .finish()
+    }
+}
+impl BusinessWeeklyOpenConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x120b1ab9;
+}
+impl crate::Serialize for BusinessWeeklyOpenConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.start_minute.serialize(out);
+        self.end_minute.serialize(out);
+    }
+}
+impl crate::Deserialize for BusinessWeeklyOpenConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let start_minute = <i32>::deserialize_depth(input, depth)?;
+        let end_minute = <i32>::deserialize_depth(input, depth)?;
+        Ok(Self { start_minute, end_minute })
+    }
+}
+/// `businessWorkHours` combinator.
+#[derive(Clone, PartialEq)]
+pub struct BusinessWorkHoursConstructor {
+    /// Field `open_now`.
+    pub open_now: bool,
+    /// Field `timezone_id`.
+    pub timezone_id: crate::ByteString,
+    /// Field `weekly_open`.
+    pub weekly_open: Vec<crate::generated::types::BusinessWeeklyOpen>,
+}
+impl std::fmt::Debug for BusinessWorkHoursConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("BusinessWorkHoursConstructor")
+            .field("open_now", &self.open_now)
+            .field("timezone_id", &self.timezone_id)
+            .field("weekly_open", &self.weekly_open)
+            .finish()
+    }
+}
+impl BusinessWorkHoursConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x8c92b098;
+}
+impl crate::Serialize for BusinessWorkHoursConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.open_now { 1u32 << 0 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.timezone_id.serialize(out);
+        self.weekly_open.serialize(out);
+    }
+}
+impl crate::Deserialize for BusinessWorkHoursConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
+        let open_now = flags & (1u32 << 0) != 0;
+        let timezone_id = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let weekly_open = <Vec<crate::generated::types::BusinessWeeklyOpen>>::deserialize_depth(input, depth)?;
+        Ok(Self { open_now, timezone_id, weekly_open })
+    }
+}
+/// `businessLocation` combinator.
+#[derive(Clone, PartialEq)]
+pub struct BusinessLocationConstructor {
+    /// Field `geo_point`.
+    pub geo_point: Option<crate::generated::types::GeoPoint>,
+    /// Field `address`.
+    pub address: crate::ByteString,
+}
+impl std::fmt::Debug for BusinessLocationConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("BusinessLocationConstructor")
+            .field("geo_point", &self.geo_point)
+            .field("address", &self.address)
+            .finish()
+    }
+}
+impl BusinessLocationConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xac5c1af7;
+}
+impl crate::Serialize for BusinessLocationConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.geo_point.is_some() { 1u32 << 0 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        if let Some(v) = &self.geo_point {
+            v.serialize(out);
+        }
+        self.address.serialize(out);
+    }
+}
+impl crate::Deserialize for BusinessLocationConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
+        let geo_point = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::GeoPoint>::deserialize_depth(input, depth)?) } else { None };
+        let address = <crate::ByteString>::deserialize_depth(input, depth)?;
+        Ok(Self { geo_point, address })
+    }
+}
+/// `inputBusinessRecipients` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InputBusinessRecipientsConstructor {
+    /// Field `existing_chats`.
+    pub existing_chats: bool,
+    /// Field `new_chats`.
+    pub new_chats: bool,
+    /// Field `contacts`.
+    pub contacts: bool,
+    /// Field `non_contacts`.
+    pub non_contacts: bool,
+    /// Field `exclude_selected`.
+    pub exclude_selected: bool,
+    /// Field `users`.
+    pub users: Option<Vec<crate::generated::types::InputUser>>,
+}
+impl std::fmt::Debug for InputBusinessRecipientsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputBusinessRecipientsConstructor")
+            .field("existing_chats", &self.existing_chats)
+            .field("new_chats", &self.new_chats)
+            .field("contacts", &self.contacts)
+            .field("non_contacts", &self.non_contacts)
+            .field("exclude_selected", &self.exclude_selected)
+            .field("users", &self.users)
+            .finish()
+    }
+}
+impl InputBusinessRecipientsConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x6f8b32aa;
+}
+impl crate::Serialize for InputBusinessRecipientsConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.existing_chats { 1u32 << 0 } else { 0 } | if self.new_chats { 1u32 << 1 } else { 0 } | if self.contacts { 1u32 << 2 } else { 0 } | if self.non_contacts { 1u32 << 3 } else { 0 } | if self.exclude_selected { 1u32 << 5 } else { 0 } | if self.users.is_some() { 1u32 << 4 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        if let Some(v) = &self.users {
+            v.serialize(out);
+        }
+    }
+}
+impl crate::Deserialize for InputBusinessRecipientsConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x0000003f != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000003f)); }
+        let existing_chats = flags & (1u32 << 0) != 0;
+        let new_chats = flags & (1u32 << 1) != 0;
+        let contacts = flags & (1u32 << 2) != 0;
+        let non_contacts = flags & (1u32 << 3) != 0;
+        let exclude_selected = flags & (1u32 << 5) != 0;
+        let users = if flags & (1u32 << 4) != 0 { Some(<Vec<crate::generated::types::InputUser>>::deserialize_depth(input, depth)?) } else { None };
+        Ok(Self { existing_chats, new_chats, contacts, non_contacts, exclude_selected, users })
+    }
+}
+/// `businessRecipients` combinator.
+#[derive(Clone, PartialEq)]
+pub struct BusinessRecipientsConstructor {
+    /// Field `existing_chats`.
+    pub existing_chats: bool,
+    /// Field `new_chats`.
+    pub new_chats: bool,
+    /// Field `contacts`.
+    pub contacts: bool,
+    /// Field `non_contacts`.
+    pub non_contacts: bool,
+    /// Field `exclude_selected`.
+    pub exclude_selected: bool,
+    /// Field `users`.
+    pub users: Option<Vec<i64>>,
+}
+impl std::fmt::Debug for BusinessRecipientsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("BusinessRecipientsConstructor")
+            .field("existing_chats", &self.existing_chats)
+            .field("new_chats", &self.new_chats)
+            .field("contacts", &self.contacts)
+            .field("non_contacts", &self.non_contacts)
+            .field("exclude_selected", &self.exclude_selected)
+            .field("users", &self.users)
+            .finish()
+    }
+}
+impl BusinessRecipientsConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x21108ff7;
+}
+impl crate::Serialize for BusinessRecipientsConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.existing_chats { 1u32 << 0 } else { 0 } | if self.new_chats { 1u32 << 1 } else { 0 } | if self.contacts { 1u32 << 2 } else { 0 } | if self.non_contacts { 1u32 << 3 } else { 0 } | if self.exclude_selected { 1u32 << 5 } else { 0 } | if self.users.is_some() { 1u32 << 4 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        if let Some(v) = &self.users {
+            v.serialize(out);
+        }
+    }
+}
+impl crate::Deserialize for BusinessRecipientsConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x0000003f != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000003f)); }
+        let existing_chats = flags & (1u32 << 0) != 0;
+        let new_chats = flags & (1u32 << 1) != 0;
+        let contacts = flags & (1u32 << 2) != 0;
+        let non_contacts = flags & (1u32 << 3) != 0;
+        let exclude_selected = flags & (1u32 << 5) != 0;
+        let users = if flags & (1u32 << 4) != 0 { Some(<Vec<i64>>::deserialize_depth(input, depth)?) } else { None };
+        Ok(Self { existing_chats, new_chats, contacts, non_contacts, exclude_selected, users })
+    }
+}
+/// `businessAwayMessageScheduleAlways` combinator.
+#[derive(Clone, PartialEq)]
+pub struct BusinessAwayMessageScheduleAlwaysConstructor {
+}
+impl std::fmt::Debug for BusinessAwayMessageScheduleAlwaysConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("BusinessAwayMessageScheduleAlwaysConstructor")
+            .finish()
+    }
+}
+impl BusinessAwayMessageScheduleAlwaysConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xc9b9e2b9;
+}
+impl crate::Serialize for BusinessAwayMessageScheduleAlwaysConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+    }
+}
+impl crate::Deserialize for BusinessAwayMessageScheduleAlwaysConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        Ok(Self {  })
+    }
+}
+/// `businessAwayMessageScheduleOutsideWorkHours` combinator.
+#[derive(Clone, PartialEq)]
+pub struct BusinessAwayMessageScheduleOutsideWorkHoursConstructor {
+}
+impl std::fmt::Debug for BusinessAwayMessageScheduleOutsideWorkHoursConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("BusinessAwayMessageScheduleOutsideWorkHoursConstructor")
+            .finish()
+    }
+}
+impl BusinessAwayMessageScheduleOutsideWorkHoursConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xc3f2f501;
+}
+impl crate::Serialize for BusinessAwayMessageScheduleOutsideWorkHoursConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+    }
+}
+impl crate::Deserialize for BusinessAwayMessageScheduleOutsideWorkHoursConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        Ok(Self {  })
+    }
+}
+/// `businessAwayMessageScheduleCustom` combinator.
+#[derive(Clone, PartialEq)]
+pub struct BusinessAwayMessageScheduleCustomConstructor {
+    /// Field `start_date`.
+    pub start_date: i32,
+    /// Field `end_date`.
+    pub end_date: i32,
+}
+impl std::fmt::Debug for BusinessAwayMessageScheduleCustomConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("BusinessAwayMessageScheduleCustomConstructor")
+            .field("start_date", &self.start_date)
+            .field("end_date", &self.end_date)
+            .finish()
+    }
+}
+impl BusinessAwayMessageScheduleCustomConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xcc4d9ecc;
+}
+impl crate::Serialize for BusinessAwayMessageScheduleCustomConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.start_date.serialize(out);
+        self.end_date.serialize(out);
+    }
+}
+impl crate::Deserialize for BusinessAwayMessageScheduleCustomConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let start_date = <i32>::deserialize_depth(input, depth)?;
+        let end_date = <i32>::deserialize_depth(input, depth)?;
+        Ok(Self { start_date, end_date })
+    }
+}
+/// `inputBusinessGreetingMessage` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InputBusinessGreetingMessageConstructor {
+    /// Field `shortcut_id`.
+    pub shortcut_id: i32,
+    /// Field `recipients`.
+    pub recipients: crate::generated::types::InputBusinessRecipients,
+    /// Field `no_activity_days`.
+    pub no_activity_days: i32,
+}
+impl std::fmt::Debug for InputBusinessGreetingMessageConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputBusinessGreetingMessageConstructor")
+            .field("shortcut_id", &self.shortcut_id)
+            .field("recipients", &self.recipients)
+            .field("no_activity_days", &self.no_activity_days)
+            .finish()
+    }
+}
+impl InputBusinessGreetingMessageConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x0194cb3b;
+}
+impl crate::Serialize for InputBusinessGreetingMessageConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.shortcut_id.serialize(out);
+        self.recipients.serialize(out);
+        self.no_activity_days.serialize(out);
+    }
+}
+impl crate::Deserialize for InputBusinessGreetingMessageConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let shortcut_id = <i32>::deserialize_depth(input, depth)?;
+        let recipients = <crate::generated::types::InputBusinessRecipients>::deserialize_depth(input, depth)?;
+        let no_activity_days = <i32>::deserialize_depth(input, depth)?;
+        Ok(Self { shortcut_id, recipients, no_activity_days })
+    }
+}
+/// `businessGreetingMessage` combinator.
+#[derive(Clone, PartialEq)]
+pub struct BusinessGreetingMessageConstructor {
+    /// Field `shortcut_id`.
+    pub shortcut_id: i32,
+    /// Field `recipients`.
+    pub recipients: crate::generated::types::BusinessRecipients,
+    /// Field `no_activity_days`.
+    pub no_activity_days: i32,
+}
+impl std::fmt::Debug for BusinessGreetingMessageConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("BusinessGreetingMessageConstructor")
+            .field("shortcut_id", &self.shortcut_id)
+            .field("recipients", &self.recipients)
+            .field("no_activity_days", &self.no_activity_days)
+            .finish()
+    }
+}
+impl BusinessGreetingMessageConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xe519abab;
+}
+impl crate::Serialize for BusinessGreetingMessageConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.shortcut_id.serialize(out);
+        self.recipients.serialize(out);
+        self.no_activity_days.serialize(out);
+    }
+}
+impl crate::Deserialize for BusinessGreetingMessageConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let shortcut_id = <i32>::deserialize_depth(input, depth)?;
+        let recipients = <crate::generated::types::BusinessRecipients>::deserialize_depth(input, depth)?;
+        let no_activity_days = <i32>::deserialize_depth(input, depth)?;
+        Ok(Self { shortcut_id, recipients, no_activity_days })
+    }
+}
+/// `inputBusinessAwayMessage` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InputBusinessAwayMessageConstructor {
+    /// Field `offline_only`.
+    pub offline_only: bool,
+    /// Field `shortcut_id`.
+    pub shortcut_id: i32,
+    /// Field `schedule`.
+    pub schedule: crate::generated::types::BusinessAwayMessageSchedule,
+    /// Field `recipients`.
+    pub recipients: crate::generated::types::InputBusinessRecipients,
+}
+impl std::fmt::Debug for InputBusinessAwayMessageConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputBusinessAwayMessageConstructor")
+            .field("offline_only", &self.offline_only)
+            .field("shortcut_id", &self.shortcut_id)
+            .field("schedule", &self.schedule)
+            .field("recipients", &self.recipients)
+            .finish()
+    }
+}
+impl InputBusinessAwayMessageConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x832175e0;
+}
+impl crate::Serialize for InputBusinessAwayMessageConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.offline_only { 1u32 << 0 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.shortcut_id.serialize(out);
+        self.schedule.serialize(out);
+        self.recipients.serialize(out);
+    }
+}
+impl crate::Deserialize for InputBusinessAwayMessageConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
+        let offline_only = flags & (1u32 << 0) != 0;
+        let shortcut_id = <i32>::deserialize_depth(input, depth)?;
+        let schedule = <crate::generated::types::BusinessAwayMessageSchedule>::deserialize_depth(input, depth)?;
+        let recipients = <crate::generated::types::InputBusinessRecipients>::deserialize_depth(input, depth)?;
+        Ok(Self { offline_only, shortcut_id, schedule, recipients })
+    }
+}
+/// `businessAwayMessage` combinator.
+#[derive(Clone, PartialEq)]
+pub struct BusinessAwayMessageConstructor {
+    /// Field `offline_only`.
+    pub offline_only: bool,
+    /// Field `shortcut_id`.
+    pub shortcut_id: i32,
+    /// Field `schedule`.
+    pub schedule: crate::generated::types::BusinessAwayMessageSchedule,
+    /// Field `recipients`.
+    pub recipients: crate::generated::types::BusinessRecipients,
+}
+impl std::fmt::Debug for BusinessAwayMessageConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("BusinessAwayMessageConstructor")
+            .field("offline_only", &self.offline_only)
+            .field("shortcut_id", &self.shortcut_id)
+            .field("schedule", &self.schedule)
+            .field("recipients", &self.recipients)
+            .finish()
+    }
+}
+impl BusinessAwayMessageConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xef156a5c;
+}
+impl crate::Serialize for BusinessAwayMessageConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.offline_only { 1u32 << 0 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.shortcut_id.serialize(out);
+        self.schedule.serialize(out);
+        self.recipients.serialize(out);
+    }
+}
+impl crate::Deserialize for BusinessAwayMessageConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
+        let offline_only = flags & (1u32 << 0) != 0;
+        let shortcut_id = <i32>::deserialize_depth(input, depth)?;
+        let schedule = <crate::generated::types::BusinessAwayMessageSchedule>::deserialize_depth(input, depth)?;
+        let recipients = <crate::generated::types::BusinessRecipients>::deserialize_depth(input, depth)?;
+        Ok(Self { offline_only, shortcut_id, schedule, recipients })
+    }
+}
+/// `timezone` combinator.
+#[derive(Clone, PartialEq)]
+pub struct TimezoneConstructor {
+    /// Field `id`.
+    pub id: crate::ByteString,
+    /// Field `name`.
+    pub name: crate::ByteString,
+    /// Field `utc_offset`.
+    pub utc_offset: i32,
+}
+impl std::fmt::Debug for TimezoneConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("TimezoneConstructor")
+            .field("id", &self.id)
+            .field("name", &self.name)
+            .field("utc_offset", &self.utc_offset)
+            .finish()
+    }
+}
+impl TimezoneConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xff9289f5;
+}
+impl crate::Serialize for TimezoneConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.id.serialize(out);
+        self.name.serialize(out);
+        self.utc_offset.serialize(out);
+    }
+}
+impl crate::Deserialize for TimezoneConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let id = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let name = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let utc_offset = <i32>::deserialize_depth(input, depth)?;
+        Ok(Self { id, name, utc_offset })
+    }
+}
+/// `quickReply` combinator.
+#[derive(Clone, PartialEq)]
+pub struct QuickReplyConstructor {
+    /// Field `shortcut_id`.
+    pub shortcut_id: i32,
+    /// Field `shortcut`.
+    pub shortcut: crate::ByteString,
+    /// Field `top_message`.
+    pub top_message: i32,
+    /// Field `count`.
+    pub count: i32,
+}
+impl std::fmt::Debug for QuickReplyConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("QuickReplyConstructor")
+            .field("shortcut_id", &self.shortcut_id)
+            .field("shortcut", &self.shortcut)
+            .field("top_message", &self.top_message)
+            .field("count", &self.count)
+            .finish()
+    }
+}
+impl QuickReplyConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x0697102b;
+}
+impl crate::Serialize for QuickReplyConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.shortcut_id.serialize(out);
+        self.shortcut.serialize(out);
+        self.top_message.serialize(out);
+        self.count.serialize(out);
+    }
+}
+impl crate::Deserialize for QuickReplyConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let shortcut_id = <i32>::deserialize_depth(input, depth)?;
+        let shortcut = <crate::ByteString>::deserialize_depth(input, depth)?;
+        let top_message = <i32>::deserialize_depth(input, depth)?;
+        let count = <i32>::deserialize_depth(input, depth)?;
+        Ok(Self { shortcut_id, shortcut, top_message, count })
+    }
+}
+/// `inputQuickReplyShortcut` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InputQuickReplyShortcutConstructor {
+    /// Field `shortcut`.
+    pub shortcut: crate::ByteString,
+}
+impl std::fmt::Debug for InputQuickReplyShortcutConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputQuickReplyShortcutConstructor")
+            .field("shortcut", &self.shortcut)
+            .finish()
+    }
+}
+impl InputQuickReplyShortcutConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x24596d41;
+}
+impl crate::Serialize for InputQuickReplyShortcutConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.shortcut.serialize(out);
+    }
+}
+impl crate::Deserialize for InputQuickReplyShortcutConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let shortcut = <crate::ByteString>::deserialize_depth(input, depth)?;
+        Ok(Self { shortcut })
+    }
+}
+/// `inputQuickReplyShortcutId` combinator.
+#[derive(Clone, PartialEq)]
+pub struct InputQuickReplyShortcutIdConstructor {
+    /// Field `shortcut_id`.
+    pub shortcut_id: i32,
+}
+impl std::fmt::Debug for InputQuickReplyShortcutIdConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputQuickReplyShortcutIdConstructor")
+            .field("shortcut_id", &self.shortcut_id)
+            .finish()
+    }
+}
+impl InputQuickReplyShortcutIdConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x01190cf1;
+}
+impl crate::Serialize for InputQuickReplyShortcutIdConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        self.shortcut_id.serialize(out);
+    }
+}
+impl crate::Deserialize for InputQuickReplyShortcutIdConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let shortcut_id = <i32>::deserialize_depth(input, depth)?;
+        Ok(Self { shortcut_id })
+    }
+}
+/// `connectedBot` combinator.
+#[derive(Clone, PartialEq)]
+pub struct ConnectedBotConstructor {
+    /// Field `bot_id`.
+    pub bot_id: i64,
+    /// Field `recipients`.
+    pub recipients: crate::generated::types::BusinessBotRecipients,
+    /// Field `rights`.
+    pub rights: crate::generated::types::BusinessBotRights,
+}
+impl std::fmt::Debug for ConnectedBotConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ConnectedBotConstructor")
+            .field("bot_id", &self.bot_id)
+            .field("recipients", &self.recipients)
+            .field("rights", &self.rights)
+            .finish()
+    }
+}
+impl ConnectedBotConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0xcd64636c;
+}
+impl crate::Serialize for ConnectedBotConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = 0;
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.bot_id.serialize(out);
+        self.recipients.serialize(out);
+        self.rights.serialize(out);
+    }
+}
+impl crate::Deserialize for ConnectedBotConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000000 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000000)); }
+        let bot_id = <i64>::deserialize_depth(input, depth)?;
+        let recipients = <crate::generated::types::BusinessBotRecipients>::deserialize_depth(input, depth)?;
+        let rights = <crate::generated::types::BusinessBotRights>::deserialize_depth(input, depth)?;
+        Ok(Self { bot_id, recipients, rights })
+    }
+}
+/// `birthday` combinator.
+#[derive(Clone, PartialEq)]
+pub struct BirthdayConstructor {
+    /// Field `day`.
+    pub day: i32,
+    /// Field `month`.
+    pub month: i32,
+    /// Field `year`.
+    pub year: Option<i32>,
+}
+impl std::fmt::Debug for BirthdayConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("BirthdayConstructor")
+            .field("day", &self.day)
+            .field("month", &self.month)
+            .field("year", &self.year)
+            .finish()
+    }
+}
+impl BirthdayConstructor {
+    /// Combinator number.
+    pub const ID: u32 = 0x6c8e1e06;
+}
+impl crate::Serialize for BirthdayConstructor {
+    fn serialize(&self, out: &mut crate::BytesMut) {
+        out.extend_from_slice(&Self::ID.to_le_bytes());
+        self.serialize_bare(out);
+    }
+    fn serialize_bare(&self, out: &mut crate::BytesMut) {
+        let flags_out: u32 = if self.year.is_some() { 1u32 << 0 } else { 0 };
+        out.extend_from_slice(&flags_out.to_le_bytes());
+        self.day.serialize(out);
+        self.month.serialize(out);
+        if let Some(v) = &self.year {
+            v.serialize(out);
+        }
+    }
+}
+impl crate::Deserialize for BirthdayConstructor {
+    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let id = crate::read_id(input)?;
+        if id != Self::ID {
+            return Err(crate::Error::UnknownConstructor(id));
+        }
+        Self::deserialize_bare(input, depth)
+    }
+    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
+        let depth = crate::check_depth(depth)?;
+        let flags = u32::deserialize_depth(input, depth)?;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
+        let day = <i32>::deserialize_depth(input, depth)?;
+        let month = <i32>::deserialize_depth(input, depth)?;
+        let year = if flags & (1u32 << 0) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
+        Ok(Self { day, month, year })
+    }
+}
 /// `botBusinessConnection` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct BotBusinessConnectionConstructor {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `disabled`.
     pub disabled: bool,
     /// Field `connection_id`.
@@ -16,6 +10844,18 @@ pub struct BotBusinessConnectionConstructor {
     /// Field `rights`.
     pub rights: Option<crate::generated::types::BusinessBotRights>,
 }
+impl std::fmt::Debug for BotBusinessConnectionConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("BotBusinessConnectionConstructor")
+            .field("disabled", &self.disabled)
+            .field("connection_id", &self.connection_id)
+            .field("user_id", &self.user_id)
+            .field("dc_id", &self.dc_id)
+            .field("date", &self.date)
+            .field("rights", &self.rights)
+            .finish()
+    }
+}
 impl BotBusinessConnectionConstructor {
     /// Combinator number.
     pub const ID: u32 = 0x8f34b2f5;
@@ -26,7 +10866,7 @@ impl crate::Serialize for BotBusinessConnectionConstructor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000006) | if self.disabled { 1u32 << 1 } else { 0 } | if self.rights.is_some() { 1u32 << 2 } else { 0 };
+        let flags_out: u32 = if self.disabled { 1u32 << 1 } else { 0 } | if self.rights.is_some() { 1u32 << 2 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.connection_id.serialize(out);
         self.user_id.serialize(out);
@@ -48,27 +10888,34 @@ impl crate::Deserialize for BotBusinessConnectionConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000006 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000006)); }
         let disabled = flags & (1u32 << 1) != 0;
         let connection_id = <crate::ByteString>::deserialize_depth(input, depth)?;
         let user_id = <i64>::deserialize_depth(input, depth)?;
         let dc_id = <i32>::deserialize_depth(input, depth)?;
         let date = <i32>::deserialize_depth(input, depth)?;
         let rights = if flags & (1u32 << 2) != 0 { Some(<crate::generated::types::BusinessBotRights>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, disabled, connection_id, user_id, dc_id, date, rights })
+        Ok(Self { disabled, connection_id, user_id, dc_id, date, rights })
     }
 }
 /// `inputBusinessIntro` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct InputBusinessIntroConstructor {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `title`.
     pub title: crate::ByteString,
     /// Field `description`.
     pub description: crate::ByteString,
     /// Field `sticker`.
     pub sticker: Option<crate::generated::types::InputDocument>,
+}
+impl std::fmt::Debug for InputBusinessIntroConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputBusinessIntroConstructor")
+            .field("title", &self.title)
+            .field("description", &self.description)
+            .field("sticker", &self.sticker)
+            .finish()
+    }
 }
 impl InputBusinessIntroConstructor {
     /// Combinator number.
@@ -80,7 +10927,7 @@ impl crate::Serialize for InputBusinessIntroConstructor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.sticker.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.sticker.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.title.serialize(out);
         self.description.serialize(out);
@@ -100,24 +10947,31 @@ impl crate::Deserialize for InputBusinessIntroConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let title = <crate::ByteString>::deserialize_depth(input, depth)?;
         let description = <crate::ByteString>::deserialize_depth(input, depth)?;
         let sticker = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::InputDocument>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, title, description, sticker })
+        Ok(Self { title, description, sticker })
     }
 }
 /// `businessIntro` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct BusinessIntroConstructor {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `title`.
     pub title: crate::ByteString,
     /// Field `description`.
     pub description: crate::ByteString,
     /// Field `sticker`.
     pub sticker: Option<crate::generated::types::Document>,
+}
+impl std::fmt::Debug for BusinessIntroConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("BusinessIntroConstructor")
+            .field("title", &self.title)
+            .field("description", &self.description)
+            .field("sticker", &self.sticker)
+            .finish()
+    }
 }
 impl BusinessIntroConstructor {
     /// Combinator number.
@@ -129,7 +10983,7 @@ impl crate::Serialize for BusinessIntroConstructor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.sticker.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.sticker.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.title.serialize(out);
         self.description.serialize(out);
@@ -149,18 +11003,25 @@ impl crate::Deserialize for BusinessIntroConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let title = <crate::ByteString>::deserialize_depth(input, depth)?;
         let description = <crate::ByteString>::deserialize_depth(input, depth)?;
         let sticker = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::Document>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, title, description, sticker })
+        Ok(Self { title, description, sticker })
     }
 }
 /// `inputCollectibleUsername` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct InputCollectibleUsernameConstructor {
     /// Field `username`.
     pub username: crate::ByteString,
+}
+impl std::fmt::Debug for InputCollectibleUsernameConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputCollectibleUsernameConstructor")
+            .field("username", &self.username)
+            .finish()
+    }
 }
 impl InputCollectibleUsernameConstructor {
     /// Combinator number.
@@ -190,10 +11051,17 @@ impl crate::Deserialize for InputCollectibleUsernameConstructor {
     }
 }
 /// `inputCollectiblePhone` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct InputCollectiblePhoneConstructor {
     /// Field `phone`.
     pub phone: crate::ByteString,
+}
+impl std::fmt::Debug for InputCollectiblePhoneConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputCollectiblePhoneConstructor")
+            .field("phone", &self.phone)
+            .finish()
+    }
 }
 impl InputCollectiblePhoneConstructor {
     /// Combinator number.
@@ -223,10 +11091,8 @@ impl crate::Deserialize for InputCollectiblePhoneConstructor {
     }
 }
 /// `inputBusinessBotRecipients` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct InputBusinessBotRecipientsConstructor {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `existing_chats`.
     pub existing_chats: bool,
     /// Field `new_chats`.
@@ -242,6 +11108,19 @@ pub struct InputBusinessBotRecipientsConstructor {
     /// Field `exclude_users`.
     pub exclude_users: Option<Vec<crate::generated::types::InputUser>>,
 }
+impl std::fmt::Debug for InputBusinessBotRecipientsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputBusinessBotRecipientsConstructor")
+            .field("existing_chats", &self.existing_chats)
+            .field("new_chats", &self.new_chats)
+            .field("contacts", &self.contacts)
+            .field("non_contacts", &self.non_contacts)
+            .field("exclude_selected", &self.exclude_selected)
+            .field("users", &self.users)
+            .field("exclude_users", &self.exclude_users)
+            .finish()
+    }
+}
 impl InputBusinessBotRecipientsConstructor {
     /// Combinator number.
     pub const ID: u32 = 0xc4e5921e;
@@ -252,7 +11131,7 @@ impl crate::Serialize for InputBusinessBotRecipientsConstructor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x0000007f) | if self.existing_chats { 1u32 << 0 } else { 0 } | if self.new_chats { 1u32 << 1 } else { 0 } | if self.contacts { 1u32 << 2 } else { 0 } | if self.non_contacts { 1u32 << 3 } else { 0 } | if self.exclude_selected { 1u32 << 5 } else { 0 } | if self.users.is_some() { 1u32 << 4 } else { 0 } | if self.exclude_users.is_some() { 1u32 << 6 } else { 0 };
+        let flags_out: u32 = if self.existing_chats { 1u32 << 0 } else { 0 } | if self.new_chats { 1u32 << 1 } else { 0 } | if self.contacts { 1u32 << 2 } else { 0 } | if self.non_contacts { 1u32 << 3 } else { 0 } | if self.exclude_selected { 1u32 << 5 } else { 0 } | if self.users.is_some() { 1u32 << 4 } else { 0 } | if self.exclude_users.is_some() { 1u32 << 6 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         if let Some(v) = &self.users {
             v.serialize(out);
@@ -273,7 +11152,7 @@ impl crate::Deserialize for InputBusinessBotRecipientsConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x0000007f != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000007f)); }
         let existing_chats = flags & (1u32 << 0) != 0;
         let new_chats = flags & (1u32 << 1) != 0;
         let contacts = flags & (1u32 << 2) != 0;
@@ -281,14 +11160,12 @@ impl crate::Deserialize for InputBusinessBotRecipientsConstructor {
         let exclude_selected = flags & (1u32 << 5) != 0;
         let users = if flags & (1u32 << 4) != 0 { Some(<Vec<crate::generated::types::InputUser>>::deserialize_depth(input, depth)?) } else { None };
         let exclude_users = if flags & (1u32 << 6) != 0 { Some(<Vec<crate::generated::types::InputUser>>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, existing_chats, new_chats, contacts, non_contacts, exclude_selected, users, exclude_users })
+        Ok(Self { existing_chats, new_chats, contacts, non_contacts, exclude_selected, users, exclude_users })
     }
 }
 /// `businessBotRecipients` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct BusinessBotRecipientsConstructor {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `existing_chats`.
     pub existing_chats: bool,
     /// Field `new_chats`.
@@ -304,6 +11181,19 @@ pub struct BusinessBotRecipientsConstructor {
     /// Field `exclude_users`.
     pub exclude_users: Option<Vec<i64>>,
 }
+impl std::fmt::Debug for BusinessBotRecipientsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("BusinessBotRecipientsConstructor")
+            .field("existing_chats", &self.existing_chats)
+            .field("new_chats", &self.new_chats)
+            .field("contacts", &self.contacts)
+            .field("non_contacts", &self.non_contacts)
+            .field("exclude_selected", &self.exclude_selected)
+            .field("users", &self.users)
+            .field("exclude_users", &self.exclude_users)
+            .finish()
+    }
+}
 impl BusinessBotRecipientsConstructor {
     /// Combinator number.
     pub const ID: u32 = 0xb88cf373;
@@ -314,7 +11204,7 @@ impl crate::Serialize for BusinessBotRecipientsConstructor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x0000007f) | if self.existing_chats { 1u32 << 0 } else { 0 } | if self.new_chats { 1u32 << 1 } else { 0 } | if self.contacts { 1u32 << 2 } else { 0 } | if self.non_contacts { 1u32 << 3 } else { 0 } | if self.exclude_selected { 1u32 << 5 } else { 0 } | if self.users.is_some() { 1u32 << 4 } else { 0 } | if self.exclude_users.is_some() { 1u32 << 6 } else { 0 };
+        let flags_out: u32 = if self.existing_chats { 1u32 << 0 } else { 0 } | if self.new_chats { 1u32 << 1 } else { 0 } | if self.contacts { 1u32 << 2 } else { 0 } | if self.non_contacts { 1u32 << 3 } else { 0 } | if self.exclude_selected { 1u32 << 5 } else { 0 } | if self.users.is_some() { 1u32 << 4 } else { 0 } | if self.exclude_users.is_some() { 1u32 << 6 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         if let Some(v) = &self.users {
             v.serialize(out);
@@ -335,7 +11225,7 @@ impl crate::Deserialize for BusinessBotRecipientsConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x0000007f != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000007f)); }
         let existing_chats = flags & (1u32 << 0) != 0;
         let new_chats = flags & (1u32 << 1) != 0;
         let contacts = flags & (1u32 << 2) != 0;
@@ -343,16 +11233,24 @@ impl crate::Deserialize for BusinessBotRecipientsConstructor {
         let exclude_selected = flags & (1u32 << 5) != 0;
         let users = if flags & (1u32 << 4) != 0 { Some(<Vec<i64>>::deserialize_depth(input, depth)?) } else { None };
         let exclude_users = if flags & (1u32 << 6) != 0 { Some(<Vec<i64>>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, existing_chats, new_chats, contacts, non_contacts, exclude_selected, users, exclude_users })
+        Ok(Self { existing_chats, new_chats, contacts, non_contacts, exclude_selected, users, exclude_users })
     }
 }
 /// `contactBirthday` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ContactBirthdayConstructor {
     /// Field `contact_id`.
     pub contact_id: i64,
     /// Field `birthday`.
     pub birthday: crate::generated::types::Birthday,
+}
+impl std::fmt::Debug for ContactBirthdayConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ContactBirthdayConstructor")
+            .field("contact_id", &self.contact_id)
+            .field("birthday", &self.birthday)
+            .finish()
+    }
 }
 impl ContactBirthdayConstructor {
     /// Combinator number.
@@ -384,16 +11282,23 @@ impl crate::Deserialize for ContactBirthdayConstructor {
     }
 }
 /// `missingInvitee` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct MissingInviteeConstructor {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `premium_would_allow_invite`.
     pub premium_would_allow_invite: bool,
     /// Field `premium_required_for_pm`.
     pub premium_required_for_pm: bool,
     /// Field `user_id`.
     pub user_id: i64,
+}
+impl std::fmt::Debug for MissingInviteeConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("MissingInviteeConstructor")
+            .field("premium_would_allow_invite", &self.premium_would_allow_invite)
+            .field("premium_required_for_pm", &self.premium_required_for_pm)
+            .field("user_id", &self.user_id)
+            .finish()
+    }
 }
 impl MissingInviteeConstructor {
     /// Combinator number.
@@ -405,7 +11310,7 @@ impl crate::Serialize for MissingInviteeConstructor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.premium_would_allow_invite { 1u32 << 0 } else { 0 } | if self.premium_required_for_pm { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.premium_would_allow_invite { 1u32 << 0 } else { 0 } | if self.premium_required_for_pm { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.user_id.serialize(out);
     }
@@ -421,24 +11326,31 @@ impl crate::Deserialize for MissingInviteeConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let premium_would_allow_invite = flags & (1u32 << 0) != 0;
         let premium_required_for_pm = flags & (1u32 << 1) != 0;
         let user_id = <i64>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, premium_would_allow_invite, premium_required_for_pm, user_id })
+        Ok(Self { premium_would_allow_invite, premium_required_for_pm, user_id })
     }
 }
 /// `inputBusinessChatLink` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct InputBusinessChatLinkConstructor {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `message`.
     pub message: crate::ByteString,
     /// Field `entities`.
     pub entities: Option<Vec<crate::generated::types::MessageEntity>>,
     /// Field `title`.
     pub title: Option<crate::ByteString>,
+}
+impl std::fmt::Debug for InputBusinessChatLinkConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InputBusinessChatLinkConstructor")
+            .field("message", &self.message)
+            .field("entities", &self.entities)
+            .field("title", &self.title)
+            .finish()
+    }
 }
 impl InputBusinessChatLinkConstructor {
     /// Combinator number.
@@ -450,7 +11362,7 @@ impl crate::Serialize for InputBusinessChatLinkConstructor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.entities.is_some() { 1u32 << 0 } else { 0 } | if self.title.is_some() { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.entities.is_some() { 1u32 << 0 } else { 0 } | if self.title.is_some() { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.message.serialize(out);
         if let Some(v) = &self.entities {
@@ -472,18 +11384,16 @@ impl crate::Deserialize for InputBusinessChatLinkConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let message = <crate::ByteString>::deserialize_depth(input, depth)?;
         let entities = if flags & (1u32 << 0) != 0 { Some(<Vec<crate::generated::types::MessageEntity>>::deserialize_depth(input, depth)?) } else { None };
         let title = if flags & (1u32 << 1) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, message, entities, title })
+        Ok(Self { message, entities, title })
     }
 }
 /// `businessChatLink` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct BusinessChatLinkConstructor {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `link`.
     pub link: crate::ByteString,
     /// Field `message`.
@@ -495,6 +11405,17 @@ pub struct BusinessChatLinkConstructor {
     /// Field `views`.
     pub views: i32,
 }
+impl std::fmt::Debug for BusinessChatLinkConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("BusinessChatLinkConstructor")
+            .field("link", &self.link)
+            .field("message", &self.message)
+            .field("entities", &self.entities)
+            .field("title", &self.title)
+            .field("views", &self.views)
+            .finish()
+    }
+}
 impl BusinessChatLinkConstructor {
     /// Combinator number.
     pub const ID: u32 = 0xb4ae666f;
@@ -505,7 +11426,7 @@ impl crate::Serialize for BusinessChatLinkConstructor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.entities.is_some() { 1u32 << 0 } else { 0 } | if self.title.is_some() { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.entities.is_some() { 1u32 << 0 } else { 0 } | if self.title.is_some() { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.link.serialize(out);
         self.message.serialize(out);
@@ -529,30 +11450,52 @@ impl crate::Deserialize for BusinessChatLinkConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let link = <crate::ByteString>::deserialize_depth(input, depth)?;
         let message = <crate::ByteString>::deserialize_depth(input, depth)?;
         let entities = if flags & (1u32 << 0) != 0 { Some(<Vec<crate::generated::types::MessageEntity>>::deserialize_depth(input, depth)?) } else { None };
         let title = if flags & (1u32 << 1) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let views = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, link, message, entities, title, views })
+        Ok(Self { link, message, entities, title, views })
+    }
+}
+/// Fields sharing bit 0 of `flags` in `requestedPeerUser`; presence of the group is the bit.
+#[derive(Clone, PartialEq)]
+pub struct RequestedPeerUserConstructorFlags0 {
+    /// Field `first_name`.
+    pub first_name: crate::ByteString,
+    /// Field `last_name`.
+    pub last_name: crate::ByteString,
+}
+impl std::fmt::Debug for RequestedPeerUserConstructorFlags0 {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RequestedPeerUserConstructorFlags0")
+            .field("first_name", &self.first_name)
+            .field("last_name", &self.last_name)
+            .finish()
     }
 }
 /// `requestedPeerUser` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct RequestedPeerUserConstructor {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `user_id`.
     pub user_id: i64,
-    /// Field `first_name`.
-    pub first_name: Option<crate::ByteString>,
-    /// Field `last_name`.
-    pub last_name: Option<crate::ByteString>,
+    /// Shared-bit group for bit 0 of `flags`.
+    pub flags_bit0: Option<RequestedPeerUserConstructorFlags0>,
     /// Field `username`.
     pub username: Option<crate::ByteString>,
     /// Field `photo`.
     pub photo: Option<crate::generated::types::Photo>,
+}
+impl std::fmt::Debug for RequestedPeerUserConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RequestedPeerUserConstructor")
+            .field("user_id", &self.user_id)
+            .field("flags_bit0", &self.flags_bit0)
+            .field("username", &self.username)
+            .field("photo", &self.photo)
+            .finish()
+    }
 }
 impl RequestedPeerUserConstructor {
     /// Combinator number.
@@ -564,14 +11507,14 @@ impl crate::Serialize for RequestedPeerUserConstructor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000007) | if self.first_name.is_some() { 1u32 << 0 } else { 0 } | if self.last_name.is_some() { 1u32 << 0 } else { 0 } | if self.username.is_some() { 1u32 << 1 } else { 0 } | if self.photo.is_some() { 1u32 << 2 } else { 0 };
+        let flags_out: u32 = if self.flags_bit0.is_some() { 1u32 << 0 } else { 0 } | if self.username.is_some() { 1u32 << 1 } else { 0 } | if self.photo.is_some() { 1u32 << 2 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.user_id.serialize(out);
-        if let Some(v) = &self.first_name {
-            v.serialize(out);
+        if let Some(g) = &self.flags_bit0 {
+            g.first_name.serialize(out);
         }
-        if let Some(v) = &self.last_name {
-            v.serialize(out);
+        if let Some(g) = &self.flags_bit0 {
+            g.last_name.serialize(out);
         }
         if let Some(v) = &self.username {
             v.serialize(out);
@@ -592,26 +11535,33 @@ impl crate::Deserialize for RequestedPeerUserConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000007 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000007)); }
         let user_id = <i64>::deserialize_depth(input, depth)?;
         let first_name = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let last_name = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let username = if flags & (1u32 << 1) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let photo = if flags & (1u32 << 2) != 0 { Some(<crate::generated::types::Photo>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, user_id, first_name, last_name, username, photo })
+        Ok(Self { user_id, flags_bit0: match (first_name, last_name) { (Some(first_name), Some(last_name)) => Some(RequestedPeerUserConstructorFlags0 { first_name, last_name }), _ => None }, username, photo })
     }
 }
 /// `requestedPeerChat` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct RequestedPeerChatConstructor {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `chat_id`.
     pub chat_id: i64,
     /// Field `title`.
     pub title: Option<crate::ByteString>,
     /// Field `photo`.
     pub photo: Option<crate::generated::types::Photo>,
+}
+impl std::fmt::Debug for RequestedPeerChatConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RequestedPeerChatConstructor")
+            .field("chat_id", &self.chat_id)
+            .field("title", &self.title)
+            .field("photo", &self.photo)
+            .finish()
+    }
 }
 impl RequestedPeerChatConstructor {
     /// Combinator number.
@@ -623,7 +11573,7 @@ impl crate::Serialize for RequestedPeerChatConstructor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000005) | if self.title.is_some() { 1u32 << 0 } else { 0 } | if self.photo.is_some() { 1u32 << 2 } else { 0 };
+        let flags_out: u32 = if self.title.is_some() { 1u32 << 0 } else { 0 } | if self.photo.is_some() { 1u32 << 2 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.chat_id.serialize(out);
         if let Some(v) = &self.title {
@@ -645,18 +11595,16 @@ impl crate::Deserialize for RequestedPeerChatConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000005 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000005)); }
         let chat_id = <i64>::deserialize_depth(input, depth)?;
         let title = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let photo = if flags & (1u32 << 2) != 0 { Some(<crate::generated::types::Photo>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, chat_id, title, photo })
+        Ok(Self { chat_id, title, photo })
     }
 }
 /// `requestedPeerChannel` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct RequestedPeerChannelConstructor {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `channel_id`.
     pub channel_id: i64,
     /// Field `title`.
@@ -665,6 +11613,16 @@ pub struct RequestedPeerChannelConstructor {
     pub username: Option<crate::ByteString>,
     /// Field `photo`.
     pub photo: Option<crate::generated::types::Photo>,
+}
+impl std::fmt::Debug for RequestedPeerChannelConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RequestedPeerChannelConstructor")
+            .field("channel_id", &self.channel_id)
+            .field("title", &self.title)
+            .field("username", &self.username)
+            .field("photo", &self.photo)
+            .finish()
+    }
 }
 impl RequestedPeerChannelConstructor {
     /// Combinator number.
@@ -676,7 +11634,7 @@ impl crate::Serialize for RequestedPeerChannelConstructor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000007) | if self.title.is_some() { 1u32 << 0 } else { 0 } | if self.username.is_some() { 1u32 << 1 } else { 0 } | if self.photo.is_some() { 1u32 << 2 } else { 0 };
+        let flags_out: u32 = if self.title.is_some() { 1u32 << 0 } else { 0 } | if self.username.is_some() { 1u32 << 1 } else { 0 } | if self.photo.is_some() { 1u32 << 2 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.channel_id.serialize(out);
         if let Some(v) = &self.title {
@@ -701,21 +11659,29 @@ impl crate::Deserialize for RequestedPeerChannelConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000007 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000007)); }
         let channel_id = <i64>::deserialize_depth(input, depth)?;
         let title = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let username = if flags & (1u32 << 1) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let photo = if flags & (1u32 << 2) != 0 { Some(<crate::generated::types::Photo>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, channel_id, title, username, photo })
+        Ok(Self { channel_id, title, username, photo })
     }
 }
 /// `sponsoredMessageReportOption` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SponsoredMessageReportOptionConstructor {
     /// Field `text`.
     pub text: crate::ByteString,
     /// Field `option`.
     pub option: crate::Bytes,
+}
+impl std::fmt::Debug for SponsoredMessageReportOptionConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SponsoredMessageReportOptionConstructor")
+            .field("text", &self.text)
+            .field("option", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl SponsoredMessageReportOptionConstructor {
     /// Combinator number.
@@ -747,8 +11713,14 @@ impl crate::Deserialize for SponsoredMessageReportOptionConstructor {
     }
 }
 /// `reactionNotificationsFromContacts` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ReactionNotificationsFromContactsConstructor {
+}
+impl std::fmt::Debug for ReactionNotificationsFromContactsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReactionNotificationsFromContactsConstructor")
+            .finish()
+    }
 }
 impl ReactionNotificationsFromContactsConstructor {
     /// Combinator number.
@@ -776,8 +11748,14 @@ impl crate::Deserialize for ReactionNotificationsFromContactsConstructor {
     }
 }
 /// `reactionNotificationsFromAll` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ReactionNotificationsFromAllConstructor {
+}
+impl std::fmt::Debug for ReactionNotificationsFromAllConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReactionNotificationsFromAllConstructor")
+            .finish()
+    }
 }
 impl ReactionNotificationsFromAllConstructor {
     /// Combinator number.
@@ -805,10 +11783,8 @@ impl crate::Deserialize for ReactionNotificationsFromAllConstructor {
     }
 }
 /// `reactionsNotifySettings` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ReactionsNotifySettingsConstructor {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `messages_notify_from`.
     pub messages_notify_from: Option<crate::generated::types::ReactionNotificationsFrom>,
     /// Field `stories_notify_from`.
@@ -820,6 +11796,17 @@ pub struct ReactionsNotifySettingsConstructor {
     /// Field `show_previews`.
     pub show_previews: crate::generated::types::Bool,
 }
+impl std::fmt::Debug for ReactionsNotifySettingsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReactionsNotifySettingsConstructor")
+            .field("messages_notify_from", &self.messages_notify_from)
+            .field("stories_notify_from", &self.stories_notify_from)
+            .field("poll_votes_notify_from", &self.poll_votes_notify_from)
+            .field("sound", &self.sound)
+            .field("show_previews", &self.show_previews)
+            .finish()
+    }
+}
 impl ReactionsNotifySettingsConstructor {
     /// Combinator number.
     pub const ID: u32 = 0x71e4ea58;
@@ -830,7 +11817,7 @@ impl crate::Serialize for ReactionsNotifySettingsConstructor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000007) | if self.messages_notify_from.is_some() { 1u32 << 0 } else { 0 } | if self.stories_notify_from.is_some() { 1u32 << 1 } else { 0 } | if self.poll_votes_notify_from.is_some() { 1u32 << 2 } else { 0 };
+        let flags_out: u32 = if self.messages_notify_from.is_some() { 1u32 << 0 } else { 0 } | if self.stories_notify_from.is_some() { 1u32 << 1 } else { 0 } | if self.poll_votes_notify_from.is_some() { 1u32 << 2 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         if let Some(v) = &self.messages_notify_from {
             v.serialize(out);
@@ -856,20 +11843,18 @@ impl crate::Deserialize for ReactionsNotifySettingsConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000007 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000007)); }
         let messages_notify_from = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::ReactionNotificationsFrom>::deserialize_depth(input, depth)?) } else { None };
         let stories_notify_from = if flags & (1u32 << 1) != 0 { Some(<crate::generated::types::ReactionNotificationsFrom>::deserialize_depth(input, depth)?) } else { None };
         let poll_votes_notify_from = if flags & (1u32 << 2) != 0 { Some(<crate::generated::types::ReactionNotificationsFrom>::deserialize_depth(input, depth)?) } else { None };
         let sound = <crate::generated::types::NotificationSound>::deserialize_depth(input, depth)?;
         let show_previews = <crate::generated::types::Bool>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, messages_notify_from, stories_notify_from, poll_votes_notify_from, sound, show_previews })
+        Ok(Self { messages_notify_from, stories_notify_from, poll_votes_notify_from, sound, show_previews })
     }
 }
 /// `availableEffect` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct AvailableEffectConstructor {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `premium_required`.
     pub premium_required: bool,
     /// Field `id`.
@@ -883,6 +11868,18 @@ pub struct AvailableEffectConstructor {
     /// Field `effect_animation_id`.
     pub effect_animation_id: Option<i64>,
 }
+impl std::fmt::Debug for AvailableEffectConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AvailableEffectConstructor")
+            .field("premium_required", &self.premium_required)
+            .field("id", &self.id)
+            .field("emoticon", &self.emoticon)
+            .field("static_icon_id", &self.static_icon_id)
+            .field("effect_sticker_id", &self.effect_sticker_id)
+            .field("effect_animation_id", &self.effect_animation_id)
+            .finish()
+    }
+}
 impl AvailableEffectConstructor {
     /// Combinator number.
     pub const ID: u32 = 0x93c3e27e;
@@ -893,7 +11890,7 @@ impl crate::Serialize for AvailableEffectConstructor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000007) | if self.premium_required { 1u32 << 2 } else { 0 } | if self.static_icon_id.is_some() { 1u32 << 0 } else { 0 } | if self.effect_animation_id.is_some() { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.premium_required { 1u32 << 2 } else { 0 } | if self.static_icon_id.is_some() { 1u32 << 0 } else { 0 } | if self.effect_animation_id.is_some() { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.id.serialize(out);
         self.emoticon.serialize(out);
@@ -917,29 +11914,50 @@ impl crate::Deserialize for AvailableEffectConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000007 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000007)); }
         let premium_required = flags & (1u32 << 2) != 0;
         let id = <i64>::deserialize_depth(input, depth)?;
         let emoticon = <crate::ByteString>::deserialize_depth(input, depth)?;
         let static_icon_id = if flags & (1u32 << 0) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
         let effect_sticker_id = <i64>::deserialize_depth(input, depth)?;
         let effect_animation_id = if flags & (1u32 << 1) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, premium_required, id, emoticon, static_icon_id, effect_sticker_id, effect_animation_id })
+        Ok(Self { premium_required, id, emoticon, static_icon_id, effect_sticker_id, effect_animation_id })
+    }
+}
+/// Fields sharing bit 1 of `flags` in `factCheck`; presence of the group is the bit.
+#[derive(Clone, PartialEq)]
+pub struct FactCheckConstructorFlags1 {
+    /// Field `country`.
+    pub country: crate::ByteString,
+    /// Field `text`.
+    pub text: crate::generated::types::TextWithEntities,
+}
+impl std::fmt::Debug for FactCheckConstructorFlags1 {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("FactCheckConstructorFlags1")
+            .field("country", &self.country)
+            .field("text", &self.text)
+            .finish()
     }
 }
 /// `factCheck` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct FactCheckConstructor {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `need_check`.
     pub need_check: bool,
-    /// Field `country`.
-    pub country: Option<crate::ByteString>,
-    /// Field `text`.
-    pub text: Option<crate::generated::types::TextWithEntities>,
+    /// Shared-bit group for bit 1 of `flags`.
+    pub flags_bit1: Option<FactCheckConstructorFlags1>,
     /// Field `hash`.
     pub hash: i64,
+}
+impl std::fmt::Debug for FactCheckConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("FactCheckConstructor")
+            .field("need_check", &self.need_check)
+            .field("flags_bit1", &self.flags_bit1)
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl FactCheckConstructor {
     /// Combinator number.
@@ -951,13 +11969,13 @@ impl crate::Serialize for FactCheckConstructor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.need_check { 1u32 << 0 } else { 0 } | if self.country.is_some() { 1u32 << 1 } else { 0 } | if self.text.is_some() { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.need_check { 1u32 << 0 } else { 0 } | if self.flags_bit1.is_some() { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
-        if let Some(v) = &self.country {
-            v.serialize(out);
+        if let Some(g) = &self.flags_bit1 {
+            g.country.serialize(out);
         }
-        if let Some(v) = &self.text {
-            v.serialize(out);
+        if let Some(g) = &self.flags_bit1 {
+            g.text.serialize(out);
         }
         self.hash.serialize(out);
     }
@@ -973,17 +11991,23 @@ impl crate::Deserialize for FactCheckConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let need_check = flags & (1u32 << 0) != 0;
         let country = if flags & (1u32 << 1) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let text = if flags & (1u32 << 1) != 0 { Some(<crate::generated::types::TextWithEntities>::deserialize_depth(input, depth)?) } else { None };
         let hash = <i64>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, need_check, country, text, hash })
+        Ok(Self { need_check, flags_bit1: match (country, text) { (Some(country), Some(text)) => Some(FactCheckConstructorFlags1 { country, text }), _ => None }, hash })
     }
 }
 /// `starsTransactionPeerUnsupported` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct StarsTransactionPeerUnsupportedConstructor {
+}
+impl std::fmt::Debug for StarsTransactionPeerUnsupportedConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("StarsTransactionPeerUnsupportedConstructor")
+            .finish()
+    }
 }
 impl StarsTransactionPeerUnsupportedConstructor {
     /// Combinator number.
@@ -1011,8 +12035,14 @@ impl crate::Deserialize for StarsTransactionPeerUnsupportedConstructor {
     }
 }
 /// `starsTransactionPeerAppStore` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct StarsTransactionPeerAppStoreConstructor {
+}
+impl std::fmt::Debug for StarsTransactionPeerAppStoreConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("StarsTransactionPeerAppStoreConstructor")
+            .finish()
+    }
 }
 impl StarsTransactionPeerAppStoreConstructor {
     /// Combinator number.
@@ -1040,8 +12070,14 @@ impl crate::Deserialize for StarsTransactionPeerAppStoreConstructor {
     }
 }
 /// `starsTransactionPeerPlayMarket` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct StarsTransactionPeerPlayMarketConstructor {
+}
+impl std::fmt::Debug for StarsTransactionPeerPlayMarketConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("StarsTransactionPeerPlayMarketConstructor")
+            .finish()
+    }
 }
 impl StarsTransactionPeerPlayMarketConstructor {
     /// Combinator number.
@@ -1066,9978 +12102,5 @@ impl crate::Deserialize for StarsTransactionPeerPlayMarketConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         Ok(Self {  })
-    }
-}
-/// `starsTransactionPeerPremiumBot` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct StarsTransactionPeerPremiumBotConstructor {
-}
-impl StarsTransactionPeerPremiumBotConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x250dbaf8;
-}
-impl crate::Serialize for StarsTransactionPeerPremiumBotConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-    }
-}
-impl crate::Deserialize for StarsTransactionPeerPremiumBotConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        Ok(Self {  })
-    }
-}
-/// `starsTransactionPeerFragment` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct StarsTransactionPeerFragmentConstructor {
-}
-impl StarsTransactionPeerFragmentConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0xe92fd902;
-}
-impl crate::Serialize for StarsTransactionPeerFragmentConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-    }
-}
-impl crate::Deserialize for StarsTransactionPeerFragmentConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        Ok(Self {  })
-    }
-}
-/// `starsTransactionPeer` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct StarsTransactionPeerConstructor {
-    /// Field `peer`.
-    pub peer: crate::generated::types::Peer,
-}
-impl StarsTransactionPeerConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0xd80da15d;
-}
-impl crate::Serialize for StarsTransactionPeerConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        self.peer.serialize(out);
-    }
-}
-impl crate::Deserialize for StarsTransactionPeerConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let peer = <crate::generated::types::Peer>::deserialize_depth(input, depth)?;
-        Ok(Self { peer })
-    }
-}
-/// `starsTransactionPeerAds` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct StarsTransactionPeerAdsConstructor {
-}
-impl StarsTransactionPeerAdsConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x60682812;
-}
-impl crate::Serialize for StarsTransactionPeerAdsConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-    }
-}
-impl crate::Deserialize for StarsTransactionPeerAdsConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        Ok(Self {  })
-    }
-}
-/// `starsTransactionPeerAPI` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct StarsTransactionPeerAPIConstructor {
-}
-impl StarsTransactionPeerAPIConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0xf9677aad;
-}
-impl crate::Serialize for StarsTransactionPeerAPIConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-    }
-}
-impl crate::Deserialize for StarsTransactionPeerAPIConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        Ok(Self {  })
-    }
-}
-/// `starsTopupOption` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct StarsTopupOptionConstructor {
-    /// Field `flags`.
-    pub flags: u32,
-    /// Field `extended`.
-    pub extended: bool,
-    /// Field `stars`.
-    pub stars: i64,
-    /// Field `store_product`.
-    pub store_product: Option<crate::ByteString>,
-    /// Field `currency`.
-    pub currency: crate::ByteString,
-    /// Field `amount`.
-    pub amount: i64,
-}
-impl StarsTopupOptionConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x0bd915c0;
-}
-impl crate::Serialize for StarsTopupOptionConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.extended { 1u32 << 1 } else { 0 } | if self.store_product.is_some() { 1u32 << 0 } else { 0 };
-        out.extend_from_slice(&flags_out.to_le_bytes());
-        self.stars.serialize(out);
-        if let Some(v) = &self.store_product {
-            v.serialize(out);
-        }
-        self.currency.serialize(out);
-        self.amount.serialize(out);
-    }
-}
-impl crate::Deserialize for StarsTopupOptionConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
-        let extended = flags & (1u32 << 1) != 0;
-        let stars = <i64>::deserialize_depth(input, depth)?;
-        let store_product = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        let currency = <crate::ByteString>::deserialize_depth(input, depth)?;
-        let amount = <i64>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, extended, stars, store_product, currency, amount })
-    }
-}
-/// `starsTransaction` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct StarsTransactionConstructor {
-    /// Field `flags`.
-    pub flags: u32,
-    /// Field `refund`.
-    pub refund: bool,
-    /// Field `pending`.
-    pub pending: bool,
-    /// Field `failed`.
-    pub failed: bool,
-    /// Field `gift`.
-    pub gift: bool,
-    /// Field `reaction`.
-    pub reaction: bool,
-    /// Field `stargift_upgrade`.
-    pub stargift_upgrade: bool,
-    /// Field `business_transfer`.
-    pub business_transfer: bool,
-    /// Field `stargift_resale`.
-    pub stargift_resale: bool,
-    /// Field `posts_search`.
-    pub posts_search: bool,
-    /// Field `stargift_prepaid_upgrade`.
-    pub stargift_prepaid_upgrade: bool,
-    /// Field `stargift_drop_original_details`.
-    pub stargift_drop_original_details: bool,
-    /// Field `phonegroup_message`.
-    pub phonegroup_message: bool,
-    /// Field `stargift_auction_bid`.
-    pub stargift_auction_bid: bool,
-    /// Field `offer`.
-    pub offer: bool,
-    /// Field `id`.
-    pub id: crate::ByteString,
-    /// Field `amount`.
-    pub amount: crate::generated::types::StarsAmount,
-    /// Field `date`.
-    pub date: i32,
-    /// Field `peer`.
-    pub peer: crate::generated::types::StarsTransactionPeer,
-    /// Field `title`.
-    pub title: Option<crate::ByteString>,
-    /// Field `description`.
-    pub description: Option<crate::ByteString>,
-    /// Field `photo`.
-    pub photo: Option<crate::generated::types::WebDocument>,
-    /// Field `transaction_date`.
-    pub transaction_date: Option<i32>,
-    /// Field `transaction_url`.
-    pub transaction_url: Option<crate::ByteString>,
-    /// Field `bot_payload`.
-    pub bot_payload: Option<crate::Bytes>,
-    /// Field `msg_id`.
-    pub msg_id: Option<i32>,
-    /// Field `extended_media`.
-    pub extended_media: Option<Vec<crate::generated::types::MessageMedia>>,
-    /// Field `subscription_period`.
-    pub subscription_period: Option<i32>,
-    /// Field `giveaway_post_id`.
-    pub giveaway_post_id: Option<i32>,
-    /// Field `stargift`.
-    pub stargift: Option<crate::generated::types::StarGift>,
-    /// Field `floodskip_number`.
-    pub floodskip_number: Option<i32>,
-    /// Field `starref_commission_permille`.
-    pub starref_commission_permille: Option<i32>,
-    /// Field `starref_peer`.
-    pub starref_peer: Option<crate::generated::types::Peer>,
-    /// Field `starref_amount`.
-    pub starref_amount: Option<crate::generated::types::StarsAmount>,
-    /// Field `paid_messages`.
-    pub paid_messages: Option<i32>,
-    /// Field `premium_gift_months`.
-    pub premium_gift_months: Option<i32>,
-    /// Field `ads_proceeds_from_date`.
-    pub ads_proceeds_from_date: Option<i32>,
-    /// Field `ads_proceeds_to_date`.
-    pub ads_proceeds_to_date: Option<i32>,
-}
-impl StarsTransactionConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x13659eb0;
-}
-impl crate::Serialize for StarsTransactionConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x3fffffff) | if self.refund { 1u32 << 3 } else { 0 } | if self.pending { 1u32 << 4 } else { 0 } | if self.failed { 1u32 << 6 } else { 0 } | if self.gift { 1u32 << 10 } else { 0 } | if self.reaction { 1u32 << 11 } else { 0 } | if self.stargift_upgrade { 1u32 << 18 } else { 0 } | if self.business_transfer { 1u32 << 21 } else { 0 } | if self.stargift_resale { 1u32 << 22 } else { 0 } | if self.posts_search { 1u32 << 24 } else { 0 } | if self.stargift_prepaid_upgrade { 1u32 << 25 } else { 0 } | if self.stargift_drop_original_details { 1u32 << 26 } else { 0 } | if self.phonegroup_message { 1u32 << 27 } else { 0 } | if self.stargift_auction_bid { 1u32 << 28 } else { 0 } | if self.offer { 1u32 << 29 } else { 0 } | if self.title.is_some() { 1u32 << 0 } else { 0 } | if self.description.is_some() { 1u32 << 1 } else { 0 } | if self.photo.is_some() { 1u32 << 2 } else { 0 } | if self.transaction_date.is_some() { 1u32 << 5 } else { 0 } | if self.transaction_url.is_some() { 1u32 << 5 } else { 0 } | if self.bot_payload.is_some() { 1u32 << 7 } else { 0 } | if self.msg_id.is_some() { 1u32 << 8 } else { 0 } | if self.extended_media.is_some() { 1u32 << 9 } else { 0 } | if self.subscription_period.is_some() { 1u32 << 12 } else { 0 } | if self.giveaway_post_id.is_some() { 1u32 << 13 } else { 0 } | if self.stargift.is_some() { 1u32 << 14 } else { 0 } | if self.floodskip_number.is_some() { 1u32 << 15 } else { 0 } | if self.starref_commission_permille.is_some() { 1u32 << 16 } else { 0 } | if self.starref_peer.is_some() { 1u32 << 17 } else { 0 } | if self.starref_amount.is_some() { 1u32 << 17 } else { 0 } | if self.paid_messages.is_some() { 1u32 << 19 } else { 0 } | if self.premium_gift_months.is_some() { 1u32 << 20 } else { 0 } | if self.ads_proceeds_from_date.is_some() { 1u32 << 23 } else { 0 } | if self.ads_proceeds_to_date.is_some() { 1u32 << 23 } else { 0 };
-        out.extend_from_slice(&flags_out.to_le_bytes());
-        self.id.serialize(out);
-        self.amount.serialize(out);
-        self.date.serialize(out);
-        self.peer.serialize(out);
-        if let Some(v) = &self.title {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.description {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.photo {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.transaction_date {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.transaction_url {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.bot_payload {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.msg_id {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.extended_media {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.subscription_period {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.giveaway_post_id {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.stargift {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.floodskip_number {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.starref_commission_permille {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.starref_peer {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.starref_amount {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.paid_messages {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.premium_gift_months {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.ads_proceeds_from_date {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.ads_proceeds_to_date {
-            v.serialize(out);
-        }
-    }
-}
-impl crate::Deserialize for StarsTransactionConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
-        let refund = flags & (1u32 << 3) != 0;
-        let pending = flags & (1u32 << 4) != 0;
-        let failed = flags & (1u32 << 6) != 0;
-        let gift = flags & (1u32 << 10) != 0;
-        let reaction = flags & (1u32 << 11) != 0;
-        let stargift_upgrade = flags & (1u32 << 18) != 0;
-        let business_transfer = flags & (1u32 << 21) != 0;
-        let stargift_resale = flags & (1u32 << 22) != 0;
-        let posts_search = flags & (1u32 << 24) != 0;
-        let stargift_prepaid_upgrade = flags & (1u32 << 25) != 0;
-        let stargift_drop_original_details = flags & (1u32 << 26) != 0;
-        let phonegroup_message = flags & (1u32 << 27) != 0;
-        let stargift_auction_bid = flags & (1u32 << 28) != 0;
-        let offer = flags & (1u32 << 29) != 0;
-        let id = <crate::ByteString>::deserialize_depth(input, depth)?;
-        let amount = <crate::generated::types::StarsAmount>::deserialize_depth(input, depth)?;
-        let date = <i32>::deserialize_depth(input, depth)?;
-        let peer = <crate::generated::types::StarsTransactionPeer>::deserialize_depth(input, depth)?;
-        let title = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        let description = if flags & (1u32 << 1) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        let photo = if flags & (1u32 << 2) != 0 { Some(<crate::generated::types::WebDocument>::deserialize_depth(input, depth)?) } else { None };
-        let transaction_date = if flags & (1u32 << 5) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        let transaction_url = if flags & (1u32 << 5) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        let bot_payload = if flags & (1u32 << 7) != 0 { Some(<crate::Bytes>::deserialize_depth(input, depth)?) } else { None };
-        let msg_id = if flags & (1u32 << 8) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        let extended_media = if flags & (1u32 << 9) != 0 { Some(<Vec<crate::generated::types::MessageMedia>>::deserialize_depth(input, depth)?) } else { None };
-        let subscription_period = if flags & (1u32 << 12) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        let giveaway_post_id = if flags & (1u32 << 13) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        let stargift = if flags & (1u32 << 14) != 0 { Some(<crate::generated::types::StarGift>::deserialize_depth(input, depth)?) } else { None };
-        let floodskip_number = if flags & (1u32 << 15) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        let starref_commission_permille = if flags & (1u32 << 16) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        let starref_peer = if flags & (1u32 << 17) != 0 { Some(<crate::generated::types::Peer>::deserialize_depth(input, depth)?) } else { None };
-        let starref_amount = if flags & (1u32 << 17) != 0 { Some(<crate::generated::types::StarsAmount>::deserialize_depth(input, depth)?) } else { None };
-        let paid_messages = if flags & (1u32 << 19) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        let premium_gift_months = if flags & (1u32 << 20) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        let ads_proceeds_from_date = if flags & (1u32 << 23) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        let ads_proceeds_to_date = if flags & (1u32 << 23) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, refund, pending, failed, gift, reaction, stargift_upgrade, business_transfer, stargift_resale, posts_search, stargift_prepaid_upgrade, stargift_drop_original_details, phonegroup_message, stargift_auction_bid, offer, id, amount, date, peer, title, description, photo, transaction_date, transaction_url, bot_payload, msg_id, extended_media, subscription_period, giveaway_post_id, stargift, floodskip_number, starref_commission_permille, starref_peer, starref_amount, paid_messages, premium_gift_months, ads_proceeds_from_date, ads_proceeds_to_date })
-    }
-}
-/// `foundStory` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct FoundStoryConstructor {
-    /// Field `peer`.
-    pub peer: crate::generated::types::Peer,
-    /// Field `story`.
-    pub story: crate::generated::types::StoryItem,
-}
-impl FoundStoryConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0xe87acbc0;
-}
-impl crate::Serialize for FoundStoryConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        self.peer.serialize(out);
-        self.story.serialize(out);
-    }
-}
-impl crate::Deserialize for FoundStoryConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let peer = <crate::generated::types::Peer>::deserialize_depth(input, depth)?;
-        let story = <crate::generated::types::StoryItem>::deserialize_depth(input, depth)?;
-        Ok(Self { peer, story })
-    }
-}
-/// `geoPointAddress` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct GeoPointAddressConstructor {
-    /// Field `flags`.
-    pub flags: u32,
-    /// Field `country_iso2`.
-    pub country_iso2: crate::ByteString,
-    /// Field `state`.
-    pub state: Option<crate::ByteString>,
-    /// Field `city`.
-    pub city: Option<crate::ByteString>,
-    /// Field `street`.
-    pub street: Option<crate::ByteString>,
-}
-impl GeoPointAddressConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0xde4c5d93;
-}
-impl crate::Serialize for GeoPointAddressConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000007) | if self.state.is_some() { 1u32 << 0 } else { 0 } | if self.city.is_some() { 1u32 << 1 } else { 0 } | if self.street.is_some() { 1u32 << 2 } else { 0 };
-        out.extend_from_slice(&flags_out.to_le_bytes());
-        self.country_iso2.serialize(out);
-        if let Some(v) = &self.state {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.city {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.street {
-            v.serialize(out);
-        }
-    }
-}
-impl crate::Deserialize for GeoPointAddressConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
-        let country_iso2 = <crate::ByteString>::deserialize_depth(input, depth)?;
-        let state = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        let city = if flags & (1u32 << 1) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        let street = if flags & (1u32 << 2) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, country_iso2, state, city, street })
-    }
-}
-/// `starsRevenueStatus` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct StarsRevenueStatusConstructor {
-    /// Field `flags`.
-    pub flags: u32,
-    /// Field `withdrawal_enabled`.
-    pub withdrawal_enabled: bool,
-    /// Field `current_balance`.
-    pub current_balance: crate::generated::types::StarsAmount,
-    /// Field `available_balance`.
-    pub available_balance: crate::generated::types::StarsAmount,
-    /// Field `overall_revenue`.
-    pub overall_revenue: crate::generated::types::StarsAmount,
-    /// Field `next_withdrawal_at`.
-    pub next_withdrawal_at: Option<i32>,
-}
-impl StarsRevenueStatusConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0xfebe5491;
-}
-impl crate::Serialize for StarsRevenueStatusConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.withdrawal_enabled { 1u32 << 0 } else { 0 } | if self.next_withdrawal_at.is_some() { 1u32 << 1 } else { 0 };
-        out.extend_from_slice(&flags_out.to_le_bytes());
-        self.current_balance.serialize(out);
-        self.available_balance.serialize(out);
-        self.overall_revenue.serialize(out);
-        if let Some(v) = &self.next_withdrawal_at {
-            v.serialize(out);
-        }
-    }
-}
-impl crate::Deserialize for StarsRevenueStatusConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
-        let withdrawal_enabled = flags & (1u32 << 0) != 0;
-        let current_balance = <crate::generated::types::StarsAmount>::deserialize_depth(input, depth)?;
-        let available_balance = <crate::generated::types::StarsAmount>::deserialize_depth(input, depth)?;
-        let overall_revenue = <crate::generated::types::StarsAmount>::deserialize_depth(input, depth)?;
-        let next_withdrawal_at = if flags & (1u32 << 1) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, withdrawal_enabled, current_balance, available_balance, overall_revenue, next_withdrawal_at })
-    }
-}
-/// `inputStarsTransaction` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct InputStarsTransactionConstructor {
-    /// Field `flags`.
-    pub flags: u32,
-    /// Field `refund`.
-    pub refund: bool,
-    /// Field `id`.
-    pub id: crate::ByteString,
-}
-impl InputStarsTransactionConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x206ae6d1;
-}
-impl crate::Serialize for InputStarsTransactionConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.refund { 1u32 << 0 } else { 0 };
-        out.extend_from_slice(&flags_out.to_le_bytes());
-        self.id.serialize(out);
-    }
-}
-impl crate::Deserialize for InputStarsTransactionConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
-        let refund = flags & (1u32 << 0) != 0;
-        let id = <crate::ByteString>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, refund, id })
-    }
-}
-/// `starsGiftOption` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct StarsGiftOptionConstructor {
-    /// Field `flags`.
-    pub flags: u32,
-    /// Field `extended`.
-    pub extended: bool,
-    /// Field `stars`.
-    pub stars: i64,
-    /// Field `store_product`.
-    pub store_product: Option<crate::ByteString>,
-    /// Field `currency`.
-    pub currency: crate::ByteString,
-    /// Field `amount`.
-    pub amount: i64,
-}
-impl StarsGiftOptionConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x5e0589f1;
-}
-impl crate::Serialize for StarsGiftOptionConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.extended { 1u32 << 1 } else { 0 } | if self.store_product.is_some() { 1u32 << 0 } else { 0 };
-        out.extend_from_slice(&flags_out.to_le_bytes());
-        self.stars.serialize(out);
-        if let Some(v) = &self.store_product {
-            v.serialize(out);
-        }
-        self.currency.serialize(out);
-        self.amount.serialize(out);
-    }
-}
-impl crate::Deserialize for StarsGiftOptionConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
-        let extended = flags & (1u32 << 1) != 0;
-        let stars = <i64>::deserialize_depth(input, depth)?;
-        let store_product = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        let currency = <crate::ByteString>::deserialize_depth(input, depth)?;
-        let amount = <i64>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, extended, stars, store_product, currency, amount })
-    }
-}
-/// `botPreviewMedia` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct BotPreviewMediaConstructor {
-    /// Field `date`.
-    pub date: i32,
-    /// Field `media`.
-    pub media: crate::generated::types::MessageMedia,
-}
-impl BotPreviewMediaConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x23e91ba3;
-}
-impl crate::Serialize for BotPreviewMediaConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        self.date.serialize(out);
-        self.media.serialize(out);
-    }
-}
-impl crate::Deserialize for BotPreviewMediaConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let date = <i32>::deserialize_depth(input, depth)?;
-        let media = <crate::generated::types::MessageMedia>::deserialize_depth(input, depth)?;
-        Ok(Self { date, media })
-    }
-}
-/// `starsSubscriptionPricing` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct StarsSubscriptionPricingConstructor {
-    /// Field `period`.
-    pub period: i32,
-    /// Field `amount`.
-    pub amount: i64,
-}
-impl StarsSubscriptionPricingConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x05416d58;
-}
-impl crate::Serialize for StarsSubscriptionPricingConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        self.period.serialize(out);
-        self.amount.serialize(out);
-    }
-}
-impl crate::Deserialize for StarsSubscriptionPricingConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let period = <i32>::deserialize_depth(input, depth)?;
-        let amount = <i64>::deserialize_depth(input, depth)?;
-        Ok(Self { period, amount })
-    }
-}
-/// `starsSubscription` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct StarsSubscriptionConstructor {
-    /// Field `flags`.
-    pub flags: u32,
-    /// Field `canceled`.
-    pub canceled: bool,
-    /// Field `can_refulfill`.
-    pub can_refulfill: bool,
-    /// Field `missing_balance`.
-    pub missing_balance: bool,
-    /// Field `bot_canceled`.
-    pub bot_canceled: bool,
-    /// Field `id`.
-    pub id: crate::ByteString,
-    /// Field `peer`.
-    pub peer: crate::generated::types::Peer,
-    /// Field `until_date`.
-    pub until_date: i32,
-    /// Field `pricing`.
-    pub pricing: crate::generated::types::StarsSubscriptionPricing,
-    /// Field `chat_invite_hash`.
-    pub chat_invite_hash: Option<crate::ByteString>,
-    /// Field `title`.
-    pub title: Option<crate::ByteString>,
-    /// Field `photo`.
-    pub photo: Option<crate::generated::types::WebDocument>,
-    /// Field `invoice_slug`.
-    pub invoice_slug: Option<crate::ByteString>,
-}
-impl StarsSubscriptionConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x2e6eab1a;
-}
-impl crate::Serialize for StarsSubscriptionConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x000000ff) | if self.canceled { 1u32 << 0 } else { 0 } | if self.can_refulfill { 1u32 << 1 } else { 0 } | if self.missing_balance { 1u32 << 2 } else { 0 } | if self.bot_canceled { 1u32 << 7 } else { 0 } | if self.chat_invite_hash.is_some() { 1u32 << 3 } else { 0 } | if self.title.is_some() { 1u32 << 4 } else { 0 } | if self.photo.is_some() { 1u32 << 5 } else { 0 } | if self.invoice_slug.is_some() { 1u32 << 6 } else { 0 };
-        out.extend_from_slice(&flags_out.to_le_bytes());
-        self.id.serialize(out);
-        self.peer.serialize(out);
-        self.until_date.serialize(out);
-        self.pricing.serialize(out);
-        if let Some(v) = &self.chat_invite_hash {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.title {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.photo {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.invoice_slug {
-            v.serialize(out);
-        }
-    }
-}
-impl crate::Deserialize for StarsSubscriptionConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
-        let canceled = flags & (1u32 << 0) != 0;
-        let can_refulfill = flags & (1u32 << 1) != 0;
-        let missing_balance = flags & (1u32 << 2) != 0;
-        let bot_canceled = flags & (1u32 << 7) != 0;
-        let id = <crate::ByteString>::deserialize_depth(input, depth)?;
-        let peer = <crate::generated::types::Peer>::deserialize_depth(input, depth)?;
-        let until_date = <i32>::deserialize_depth(input, depth)?;
-        let pricing = <crate::generated::types::StarsSubscriptionPricing>::deserialize_depth(input, depth)?;
-        let chat_invite_hash = if flags & (1u32 << 3) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        let title = if flags & (1u32 << 4) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        let photo = if flags & (1u32 << 5) != 0 { Some(<crate::generated::types::WebDocument>::deserialize_depth(input, depth)?) } else { None };
-        let invoice_slug = if flags & (1u32 << 6) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, canceled, can_refulfill, missing_balance, bot_canceled, id, peer, until_date, pricing, chat_invite_hash, title, photo, invoice_slug })
-    }
-}
-/// `messageReactor` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct MessageReactorConstructor {
-    /// Field `flags`.
-    pub flags: u32,
-    /// Field `top`.
-    pub top: bool,
-    /// Field `my`.
-    pub my: bool,
-    /// Field `anonymous`.
-    pub anonymous: bool,
-    /// Field `peer_id`.
-    pub peer_id: Option<crate::generated::types::Peer>,
-    /// Field `count`.
-    pub count: i32,
-}
-impl MessageReactorConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x4ba3a95a;
-}
-impl crate::Serialize for MessageReactorConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x0000000f) | if self.top { 1u32 << 0 } else { 0 } | if self.my { 1u32 << 1 } else { 0 } | if self.anonymous { 1u32 << 2 } else { 0 } | if self.peer_id.is_some() { 1u32 << 3 } else { 0 };
-        out.extend_from_slice(&flags_out.to_le_bytes());
-        if let Some(v) = &self.peer_id {
-            v.serialize(out);
-        }
-        self.count.serialize(out);
-    }
-}
-impl crate::Deserialize for MessageReactorConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
-        let top = flags & (1u32 << 0) != 0;
-        let my = flags & (1u32 << 1) != 0;
-        let anonymous = flags & (1u32 << 2) != 0;
-        let peer_id = if flags & (1u32 << 3) != 0 { Some(<crate::generated::types::Peer>::deserialize_depth(input, depth)?) } else { None };
-        let count = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, top, my, anonymous, peer_id, count })
-    }
-}
-/// `starsGiveawayOption` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct StarsGiveawayOptionConstructor {
-    /// Field `flags`.
-    pub flags: u32,
-    /// Field `extended`.
-    pub extended: bool,
-    /// Field `default`.
-    pub default: bool,
-    /// Field `stars`.
-    pub stars: i64,
-    /// Field `yearly_boosts`.
-    pub yearly_boosts: i32,
-    /// Field `store_product`.
-    pub store_product: Option<crate::ByteString>,
-    /// Field `currency`.
-    pub currency: crate::ByteString,
-    /// Field `amount`.
-    pub amount: i64,
-    /// Field `winners`.
-    pub winners: Vec<crate::generated::types::StarsGiveawayWinnersOption>,
-}
-impl StarsGiveawayOptionConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x94ce852a;
-}
-impl crate::Serialize for StarsGiveawayOptionConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000007) | if self.extended { 1u32 << 0 } else { 0 } | if self.default { 1u32 << 1 } else { 0 } | if self.store_product.is_some() { 1u32 << 2 } else { 0 };
-        out.extend_from_slice(&flags_out.to_le_bytes());
-        self.stars.serialize(out);
-        self.yearly_boosts.serialize(out);
-        if let Some(v) = &self.store_product {
-            v.serialize(out);
-        }
-        self.currency.serialize(out);
-        self.amount.serialize(out);
-        self.winners.serialize(out);
-    }
-}
-impl crate::Deserialize for StarsGiveawayOptionConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
-        let extended = flags & (1u32 << 0) != 0;
-        let default = flags & (1u32 << 1) != 0;
-        let stars = <i64>::deserialize_depth(input, depth)?;
-        let yearly_boosts = <i32>::deserialize_depth(input, depth)?;
-        let store_product = if flags & (1u32 << 2) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        let currency = <crate::ByteString>::deserialize_depth(input, depth)?;
-        let amount = <i64>::deserialize_depth(input, depth)?;
-        let winners = <Vec<crate::generated::types::StarsGiveawayWinnersOption>>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, extended, default, stars, yearly_boosts, store_product, currency, amount, winners })
-    }
-}
-/// `starsGiveawayWinnersOption` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct StarsGiveawayWinnersOptionConstructor {
-    /// Field `flags`.
-    pub flags: u32,
-    /// Field `default`.
-    pub default: bool,
-    /// Field `users`.
-    pub users: i32,
-    /// Field `per_user_stars`.
-    pub per_user_stars: i64,
-}
-impl StarsGiveawayWinnersOptionConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x54236209;
-}
-impl crate::Serialize for StarsGiveawayWinnersOptionConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.default { 1u32 << 0 } else { 0 };
-        out.extend_from_slice(&flags_out.to_le_bytes());
-        self.users.serialize(out);
-        self.per_user_stars.serialize(out);
-    }
-}
-impl crate::Deserialize for StarsGiveawayWinnersOptionConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
-        let default = flags & (1u32 << 0) != 0;
-        let users = <i32>::deserialize_depth(input, depth)?;
-        let per_user_stars = <i64>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, default, users, per_user_stars })
-    }
-}
-/// `starGift` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct StarGiftConstructor {
-    /// Field `flags`.
-    pub flags: u32,
-    /// Field `limited`.
-    pub limited: bool,
-    /// Field `sold_out`.
-    pub sold_out: bool,
-    /// Field `birthday`.
-    pub birthday: bool,
-    /// Field `require_premium`.
-    pub require_premium: bool,
-    /// Field `limited_per_user`.
-    pub limited_per_user: bool,
-    /// Field `peer_color_available`.
-    pub peer_color_available: bool,
-    /// Field `auction`.
-    pub auction: bool,
-    /// Field `id`.
-    pub id: i64,
-    /// Field `sticker`.
-    pub sticker: crate::generated::types::Document,
-    /// Field `stars`.
-    pub stars: i64,
-    /// Field `availability_remains`.
-    pub availability_remains: Option<i32>,
-    /// Field `availability_total`.
-    pub availability_total: Option<i32>,
-    /// Field `availability_resale`.
-    pub availability_resale: Option<i64>,
-    /// Field `convert_stars`.
-    pub convert_stars: i64,
-    /// Field `first_sale_date`.
-    pub first_sale_date: Option<i32>,
-    /// Field `last_sale_date`.
-    pub last_sale_date: Option<i32>,
-    /// Field `upgrade_stars`.
-    pub upgrade_stars: Option<i64>,
-    /// Field `resell_min_stars`.
-    pub resell_min_stars: Option<i64>,
-    /// Field `title`.
-    pub title: Option<crate::ByteString>,
-    /// Field `released_by`.
-    pub released_by: Option<crate::generated::types::Peer>,
-    /// Field `per_user_total`.
-    pub per_user_total: Option<i32>,
-    /// Field `per_user_remains`.
-    pub per_user_remains: Option<i32>,
-    /// Field `locked_until_date`.
-    pub locked_until_date: Option<i32>,
-    /// Field `auction_slug`.
-    pub auction_slug: Option<crate::ByteString>,
-    /// Field `gifts_per_round`.
-    pub gifts_per_round: Option<i32>,
-    /// Field `auction_start_date`.
-    pub auction_start_date: Option<i32>,
-    /// Field `upgrade_variants`.
-    pub upgrade_variants: Option<i32>,
-    /// Field `background`.
-    pub background: Option<crate::generated::types::StarGiftBackground>,
-}
-impl StarGiftConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x313a9547;
-}
-impl crate::Serialize for StarGiftConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00003fff) | if self.limited { 1u32 << 0 } else { 0 } | if self.sold_out { 1u32 << 1 } else { 0 } | if self.birthday { 1u32 << 2 } else { 0 } | if self.require_premium { 1u32 << 7 } else { 0 } | if self.limited_per_user { 1u32 << 8 } else { 0 } | if self.peer_color_available { 1u32 << 10 } else { 0 } | if self.auction { 1u32 << 11 } else { 0 } | if self.availability_remains.is_some() { 1u32 << 0 } else { 0 } | if self.availability_total.is_some() { 1u32 << 0 } else { 0 } | if self.availability_resale.is_some() { 1u32 << 4 } else { 0 } | if self.first_sale_date.is_some() { 1u32 << 1 } else { 0 } | if self.last_sale_date.is_some() { 1u32 << 1 } else { 0 } | if self.upgrade_stars.is_some() { 1u32 << 3 } else { 0 } | if self.resell_min_stars.is_some() { 1u32 << 4 } else { 0 } | if self.title.is_some() { 1u32 << 5 } else { 0 } | if self.released_by.is_some() { 1u32 << 6 } else { 0 } | if self.per_user_total.is_some() { 1u32 << 8 } else { 0 } | if self.per_user_remains.is_some() { 1u32 << 8 } else { 0 } | if self.locked_until_date.is_some() { 1u32 << 9 } else { 0 } | if self.auction_slug.is_some() { 1u32 << 11 } else { 0 } | if self.gifts_per_round.is_some() { 1u32 << 11 } else { 0 } | if self.auction_start_date.is_some() { 1u32 << 11 } else { 0 } | if self.upgrade_variants.is_some() { 1u32 << 12 } else { 0 } | if self.background.is_some() { 1u32 << 13 } else { 0 };
-        out.extend_from_slice(&flags_out.to_le_bytes());
-        self.id.serialize(out);
-        self.sticker.serialize(out);
-        self.stars.serialize(out);
-        if let Some(v) = &self.availability_remains {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.availability_total {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.availability_resale {
-            v.serialize(out);
-        }
-        self.convert_stars.serialize(out);
-        if let Some(v) = &self.first_sale_date {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.last_sale_date {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.upgrade_stars {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.resell_min_stars {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.title {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.released_by {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.per_user_total {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.per_user_remains {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.locked_until_date {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.auction_slug {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.gifts_per_round {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.auction_start_date {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.upgrade_variants {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.background {
-            v.serialize(out);
-        }
-    }
-}
-impl crate::Deserialize for StarGiftConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
-        let limited = flags & (1u32 << 0) != 0;
-        let sold_out = flags & (1u32 << 1) != 0;
-        let birthday = flags & (1u32 << 2) != 0;
-        let require_premium = flags & (1u32 << 7) != 0;
-        let limited_per_user = flags & (1u32 << 8) != 0;
-        let peer_color_available = flags & (1u32 << 10) != 0;
-        let auction = flags & (1u32 << 11) != 0;
-        let id = <i64>::deserialize_depth(input, depth)?;
-        let sticker = <crate::generated::types::Document>::deserialize_depth(input, depth)?;
-        let stars = <i64>::deserialize_depth(input, depth)?;
-        let availability_remains = if flags & (1u32 << 0) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        let availability_total = if flags & (1u32 << 0) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        let availability_resale = if flags & (1u32 << 4) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
-        let convert_stars = <i64>::deserialize_depth(input, depth)?;
-        let first_sale_date = if flags & (1u32 << 1) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        let last_sale_date = if flags & (1u32 << 1) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        let upgrade_stars = if flags & (1u32 << 3) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
-        let resell_min_stars = if flags & (1u32 << 4) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
-        let title = if flags & (1u32 << 5) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        let released_by = if flags & (1u32 << 6) != 0 { Some(<crate::generated::types::Peer>::deserialize_depth(input, depth)?) } else { None };
-        let per_user_total = if flags & (1u32 << 8) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        let per_user_remains = if flags & (1u32 << 8) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        let locked_until_date = if flags & (1u32 << 9) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        let auction_slug = if flags & (1u32 << 11) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        let gifts_per_round = if flags & (1u32 << 11) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        let auction_start_date = if flags & (1u32 << 11) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        let upgrade_variants = if flags & (1u32 << 12) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        let background = if flags & (1u32 << 13) != 0 { Some(<crate::generated::types::StarGiftBackground>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, limited, sold_out, birthday, require_premium, limited_per_user, peer_color_available, auction, id, sticker, stars, availability_remains, availability_total, availability_resale, convert_stars, first_sale_date, last_sale_date, upgrade_stars, resell_min_stars, title, released_by, per_user_total, per_user_remains, locked_until_date, auction_slug, gifts_per_round, auction_start_date, upgrade_variants, background })
-    }
-}
-/// `starGiftUnique` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct StarGiftUniqueConstructor {
-    /// Field `flags`.
-    pub flags: u32,
-    /// Field `require_premium`.
-    pub require_premium: bool,
-    /// Field `resale_ton_only`.
-    pub resale_ton_only: bool,
-    /// Field `theme_available`.
-    pub theme_available: bool,
-    /// Field `burned`.
-    pub burned: bool,
-    /// Field `crafted`.
-    pub crafted: bool,
-    /// Field `id`.
-    pub id: i64,
-    /// Field `gift_id`.
-    pub gift_id: i64,
-    /// Field `title`.
-    pub title: crate::ByteString,
-    /// Field `slug`.
-    pub slug: crate::ByteString,
-    /// Field `num`.
-    pub num: i32,
-    /// Field `owner_id`.
-    pub owner_id: Option<crate::generated::types::Peer>,
-    /// Field `owner_name`.
-    pub owner_name: Option<crate::ByteString>,
-    /// Field `owner_address`.
-    pub owner_address: Option<crate::ByteString>,
-    /// Field `attributes`.
-    pub attributes: Vec<crate::generated::types::StarGiftAttribute>,
-    /// Field `availability_issued`.
-    pub availability_issued: i32,
-    /// Field `availability_total`.
-    pub availability_total: i32,
-    /// Field `gift_address`.
-    pub gift_address: Option<crate::ByteString>,
-    /// Field `resell_amount`.
-    pub resell_amount: Option<Vec<crate::generated::types::StarsAmount>>,
-    /// Field `released_by`.
-    pub released_by: Option<crate::generated::types::Peer>,
-    /// Field `value_amount`.
-    pub value_amount: Option<i64>,
-    /// Field `value_currency`.
-    pub value_currency: Option<crate::ByteString>,
-    /// Field `value_usd_amount`.
-    pub value_usd_amount: Option<i64>,
-    /// Field `theme_peer`.
-    pub theme_peer: Option<crate::generated::types::Peer>,
-    /// Field `peer_color`.
-    pub peer_color: Option<crate::generated::types::PeerColor>,
-    /// Field `host_id`.
-    pub host_id: Option<crate::generated::types::Peer>,
-    /// Field `offer_min_stars`.
-    pub offer_min_stars: Option<i32>,
-    /// Field `craft_chance_permille`.
-    pub craft_chance_permille: Option<i32>,
-}
-impl StarGiftUniqueConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x85f0a9cd;
-}
-impl crate::Serialize for StarGiftUniqueConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x0001ffff) | if self.require_premium { 1u32 << 6 } else { 0 } | if self.resale_ton_only { 1u32 << 7 } else { 0 } | if self.theme_available { 1u32 << 9 } else { 0 } | if self.burned { 1u32 << 14 } else { 0 } | if self.crafted { 1u32 << 15 } else { 0 } | if self.owner_id.is_some() { 1u32 << 0 } else { 0 } | if self.owner_name.is_some() { 1u32 << 1 } else { 0 } | if self.owner_address.is_some() { 1u32 << 2 } else { 0 } | if self.gift_address.is_some() { 1u32 << 3 } else { 0 } | if self.resell_amount.is_some() { 1u32 << 4 } else { 0 } | if self.released_by.is_some() { 1u32 << 5 } else { 0 } | if self.value_amount.is_some() { 1u32 << 8 } else { 0 } | if self.value_currency.is_some() { 1u32 << 8 } else { 0 } | if self.value_usd_amount.is_some() { 1u32 << 8 } else { 0 } | if self.theme_peer.is_some() { 1u32 << 10 } else { 0 } | if self.peer_color.is_some() { 1u32 << 11 } else { 0 } | if self.host_id.is_some() { 1u32 << 12 } else { 0 } | if self.offer_min_stars.is_some() { 1u32 << 13 } else { 0 } | if self.craft_chance_permille.is_some() { 1u32 << 16 } else { 0 };
-        out.extend_from_slice(&flags_out.to_le_bytes());
-        self.id.serialize(out);
-        self.gift_id.serialize(out);
-        self.title.serialize(out);
-        self.slug.serialize(out);
-        self.num.serialize(out);
-        if let Some(v) = &self.owner_id {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.owner_name {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.owner_address {
-            v.serialize(out);
-        }
-        self.attributes.serialize(out);
-        self.availability_issued.serialize(out);
-        self.availability_total.serialize(out);
-        if let Some(v) = &self.gift_address {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.resell_amount {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.released_by {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.value_amount {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.value_currency {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.value_usd_amount {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.theme_peer {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.peer_color {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.host_id {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.offer_min_stars {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.craft_chance_permille {
-            v.serialize(out);
-        }
-    }
-}
-impl crate::Deserialize for StarGiftUniqueConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
-        let require_premium = flags & (1u32 << 6) != 0;
-        let resale_ton_only = flags & (1u32 << 7) != 0;
-        let theme_available = flags & (1u32 << 9) != 0;
-        let burned = flags & (1u32 << 14) != 0;
-        let crafted = flags & (1u32 << 15) != 0;
-        let id = <i64>::deserialize_depth(input, depth)?;
-        let gift_id = <i64>::deserialize_depth(input, depth)?;
-        let title = <crate::ByteString>::deserialize_depth(input, depth)?;
-        let slug = <crate::ByteString>::deserialize_depth(input, depth)?;
-        let num = <i32>::deserialize_depth(input, depth)?;
-        let owner_id = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::Peer>::deserialize_depth(input, depth)?) } else { None };
-        let owner_name = if flags & (1u32 << 1) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        let owner_address = if flags & (1u32 << 2) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        let attributes = <Vec<crate::generated::types::StarGiftAttribute>>::deserialize_depth(input, depth)?;
-        let availability_issued = <i32>::deserialize_depth(input, depth)?;
-        let availability_total = <i32>::deserialize_depth(input, depth)?;
-        let gift_address = if flags & (1u32 << 3) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        let resell_amount = if flags & (1u32 << 4) != 0 { Some(<Vec<crate::generated::types::StarsAmount>>::deserialize_depth(input, depth)?) } else { None };
-        let released_by = if flags & (1u32 << 5) != 0 { Some(<crate::generated::types::Peer>::deserialize_depth(input, depth)?) } else { None };
-        let value_amount = if flags & (1u32 << 8) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
-        let value_currency = if flags & (1u32 << 8) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        let value_usd_amount = if flags & (1u32 << 8) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
-        let theme_peer = if flags & (1u32 << 10) != 0 { Some(<crate::generated::types::Peer>::deserialize_depth(input, depth)?) } else { None };
-        let peer_color = if flags & (1u32 << 11) != 0 { Some(<crate::generated::types::PeerColor>::deserialize_depth(input, depth)?) } else { None };
-        let host_id = if flags & (1u32 << 12) != 0 { Some(<crate::generated::types::Peer>::deserialize_depth(input, depth)?) } else { None };
-        let offer_min_stars = if flags & (1u32 << 13) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        let craft_chance_permille = if flags & (1u32 << 16) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, require_premium, resale_ton_only, theme_available, burned, crafted, id, gift_id, title, slug, num, owner_id, owner_name, owner_address, attributes, availability_issued, availability_total, gift_address, resell_amount, released_by, value_amount, value_currency, value_usd_amount, theme_peer, peer_color, host_id, offer_min_stars, craft_chance_permille })
-    }
-}
-/// `messageReportOption` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct MessageReportOptionConstructor {
-    /// Field `text`.
-    pub text: crate::ByteString,
-    /// Field `option`.
-    pub option: crate::Bytes,
-}
-impl MessageReportOptionConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x7903e3d9;
-}
-impl crate::Serialize for MessageReportOptionConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        self.text.serialize(out);
-        self.option.serialize(out);
-    }
-}
-impl crate::Deserialize for MessageReportOptionConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let text = <crate::ByteString>::deserialize_depth(input, depth)?;
-        let option = <crate::Bytes>::deserialize_depth(input, depth)?;
-        Ok(Self { text, option })
-    }
-}
-/// `reportResultChooseOption` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct ReportResultChooseOptionConstructor {
-    /// Field `title`.
-    pub title: crate::ByteString,
-    /// Field `options`.
-    pub options: Vec<crate::generated::types::MessageReportOption>,
-}
-impl ReportResultChooseOptionConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0xf0e4e0b6;
-}
-impl crate::Serialize for ReportResultChooseOptionConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        self.title.serialize(out);
-        self.options.serialize(out);
-    }
-}
-impl crate::Deserialize for ReportResultChooseOptionConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let title = <crate::ByteString>::deserialize_depth(input, depth)?;
-        let options = <Vec<crate::generated::types::MessageReportOption>>::deserialize_depth(input, depth)?;
-        Ok(Self { title, options })
-    }
-}
-/// `reportResultAddComment` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct ReportResultAddCommentConstructor {
-    /// Field `flags`.
-    pub flags: u32,
-    /// Field `optional`.
-    pub optional: bool,
-    /// Field `option`.
-    pub option: crate::Bytes,
-}
-impl ReportResultAddCommentConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x6f09ac31;
-}
-impl crate::Serialize for ReportResultAddCommentConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.optional { 1u32 << 0 } else { 0 };
-        out.extend_from_slice(&flags_out.to_le_bytes());
-        self.option.serialize(out);
-    }
-}
-impl crate::Deserialize for ReportResultAddCommentConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
-        let optional = flags & (1u32 << 0) != 0;
-        let option = <crate::Bytes>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, optional, option })
-    }
-}
-/// `reportResultReported` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct ReportResultReportedConstructor {
-}
-impl ReportResultReportedConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x8db33c4b;
-}
-impl crate::Serialize for ReportResultReportedConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-    }
-}
-impl crate::Deserialize for ReportResultReportedConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        Ok(Self {  })
-    }
-}
-/// `botAppSettings` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct BotAppSettingsConstructor {
-    /// Field `flags`.
-    pub flags: u32,
-    /// Field `placeholder_path`.
-    pub placeholder_path: Option<crate::Bytes>,
-    /// Field `background_color`.
-    pub background_color: Option<i32>,
-    /// Field `background_dark_color`.
-    pub background_dark_color: Option<i32>,
-    /// Field `header_color`.
-    pub header_color: Option<i32>,
-    /// Field `header_dark_color`.
-    pub header_dark_color: Option<i32>,
-}
-impl BotAppSettingsConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0xc99b1950;
-}
-impl crate::Serialize for BotAppSettingsConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x0000001f) | if self.placeholder_path.is_some() { 1u32 << 0 } else { 0 } | if self.background_color.is_some() { 1u32 << 1 } else { 0 } | if self.background_dark_color.is_some() { 1u32 << 2 } else { 0 } | if self.header_color.is_some() { 1u32 << 3 } else { 0 } | if self.header_dark_color.is_some() { 1u32 << 4 } else { 0 };
-        out.extend_from_slice(&flags_out.to_le_bytes());
-        if let Some(v) = &self.placeholder_path {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.background_color {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.background_dark_color {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.header_color {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.header_dark_color {
-            v.serialize(out);
-        }
-    }
-}
-impl crate::Deserialize for BotAppSettingsConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
-        let placeholder_path = if flags & (1u32 << 0) != 0 { Some(<crate::Bytes>::deserialize_depth(input, depth)?) } else { None };
-        let background_color = if flags & (1u32 << 1) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        let background_dark_color = if flags & (1u32 << 2) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        let header_color = if flags & (1u32 << 3) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        let header_dark_color = if flags & (1u32 << 4) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, placeholder_path, background_color, background_dark_color, header_color, header_dark_color })
-    }
-}
-/// `starRefProgram` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct StarRefProgramConstructor {
-    /// Field `flags`.
-    pub flags: u32,
-    /// Field `bot_id`.
-    pub bot_id: i64,
-    /// Field `commission_permille`.
-    pub commission_permille: i32,
-    /// Field `duration_months`.
-    pub duration_months: Option<i32>,
-    /// Field `end_date`.
-    pub end_date: Option<i32>,
-    /// Field `daily_revenue_per_user`.
-    pub daily_revenue_per_user: Option<crate::generated::types::StarsAmount>,
-}
-impl StarRefProgramConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0xdd0c66f2;
-}
-impl crate::Serialize for StarRefProgramConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000007) | if self.duration_months.is_some() { 1u32 << 0 } else { 0 } | if self.end_date.is_some() { 1u32 << 1 } else { 0 } | if self.daily_revenue_per_user.is_some() { 1u32 << 2 } else { 0 };
-        out.extend_from_slice(&flags_out.to_le_bytes());
-        self.bot_id.serialize(out);
-        self.commission_permille.serialize(out);
-        if let Some(v) = &self.duration_months {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.end_date {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.daily_revenue_per_user {
-            v.serialize(out);
-        }
-    }
-}
-impl crate::Deserialize for StarRefProgramConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
-        let bot_id = <i64>::deserialize_depth(input, depth)?;
-        let commission_permille = <i32>::deserialize_depth(input, depth)?;
-        let duration_months = if flags & (1u32 << 0) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        let end_date = if flags & (1u32 << 1) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        let daily_revenue_per_user = if flags & (1u32 << 2) != 0 { Some(<crate::generated::types::StarsAmount>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, bot_id, commission_permille, duration_months, end_date, daily_revenue_per_user })
-    }
-}
-/// `connectedBotStarRef` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct ConnectedBotStarRefConstructor {
-    /// Field `flags`.
-    pub flags: u32,
-    /// Field `revoked`.
-    pub revoked: bool,
-    /// Field `url`.
-    pub url: crate::ByteString,
-    /// Field `date`.
-    pub date: i32,
-    /// Field `bot_id`.
-    pub bot_id: i64,
-    /// Field `commission_permille`.
-    pub commission_permille: i32,
-    /// Field `duration_months`.
-    pub duration_months: Option<i32>,
-    /// Field `participants`.
-    pub participants: i64,
-    /// Field `revenue`.
-    pub revenue: i64,
-}
-impl ConnectedBotStarRefConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x19a13f71;
-}
-impl crate::Serialize for ConnectedBotStarRefConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.revoked { 1u32 << 1 } else { 0 } | if self.duration_months.is_some() { 1u32 << 0 } else { 0 };
-        out.extend_from_slice(&flags_out.to_le_bytes());
-        self.url.serialize(out);
-        self.date.serialize(out);
-        self.bot_id.serialize(out);
-        self.commission_permille.serialize(out);
-        if let Some(v) = &self.duration_months {
-            v.serialize(out);
-        }
-        self.participants.serialize(out);
-        self.revenue.serialize(out);
-    }
-}
-impl crate::Deserialize for ConnectedBotStarRefConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
-        let revoked = flags & (1u32 << 1) != 0;
-        let url = <crate::ByteString>::deserialize_depth(input, depth)?;
-        let date = <i32>::deserialize_depth(input, depth)?;
-        let bot_id = <i64>::deserialize_depth(input, depth)?;
-        let commission_permille = <i32>::deserialize_depth(input, depth)?;
-        let duration_months = if flags & (1u32 << 0) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        let participants = <i64>::deserialize_depth(input, depth)?;
-        let revenue = <i64>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, revoked, url, date, bot_id, commission_permille, duration_months, participants, revenue })
-    }
-}
-/// `starsAmount` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct StarsAmountConstructor {
-    /// Field `amount`.
-    pub amount: i64,
-    /// Field `nanos`.
-    pub nanos: i32,
-}
-impl StarsAmountConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0xbbb6b4a3;
-}
-impl crate::Serialize for StarsAmountConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        self.amount.serialize(out);
-        self.nanos.serialize(out);
-    }
-}
-impl crate::Deserialize for StarsAmountConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let amount = <i64>::deserialize_depth(input, depth)?;
-        let nanos = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { amount, nanos })
-    }
-}
-/// `starsTonAmount` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct StarsTonAmountConstructor {
-    /// Field `amount`.
-    pub amount: i64,
-}
-impl StarsTonAmountConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x74aee3e0;
-}
-impl crate::Serialize for StarsTonAmountConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        self.amount.serialize(out);
-    }
-}
-impl crate::Deserialize for StarsTonAmountConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let amount = <i64>::deserialize_depth(input, depth)?;
-        Ok(Self { amount })
-    }
-}
-/// `botVerifierSettings` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct BotVerifierSettingsConstructor {
-    /// Field `flags`.
-    pub flags: u32,
-    /// Field `can_modify_custom_description`.
-    pub can_modify_custom_description: bool,
-    /// Field `icon`.
-    pub icon: i64,
-    /// Field `company`.
-    pub company: crate::ByteString,
-    /// Field `custom_description`.
-    pub custom_description: Option<crate::ByteString>,
-}
-impl BotVerifierSettingsConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0xb0cd6617;
-}
-impl crate::Serialize for BotVerifierSettingsConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.can_modify_custom_description { 1u32 << 1 } else { 0 } | if self.custom_description.is_some() { 1u32 << 0 } else { 0 };
-        out.extend_from_slice(&flags_out.to_le_bytes());
-        self.icon.serialize(out);
-        self.company.serialize(out);
-        if let Some(v) = &self.custom_description {
-            v.serialize(out);
-        }
-    }
-}
-impl crate::Deserialize for BotVerifierSettingsConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
-        let can_modify_custom_description = flags & (1u32 << 1) != 0;
-        let icon = <i64>::deserialize_depth(input, depth)?;
-        let company = <crate::ByteString>::deserialize_depth(input, depth)?;
-        let custom_description = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, can_modify_custom_description, icon, company, custom_description })
-    }
-}
-/// `botVerification` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct BotVerificationConstructor {
-    /// Field `bot_id`.
-    pub bot_id: i64,
-    /// Field `icon`.
-    pub icon: i64,
-    /// Field `description`.
-    pub description: crate::ByteString,
-}
-impl BotVerificationConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0xf93cd45c;
-}
-impl crate::Serialize for BotVerificationConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        self.bot_id.serialize(out);
-        self.icon.serialize(out);
-        self.description.serialize(out);
-    }
-}
-impl crate::Deserialize for BotVerificationConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let bot_id = <i64>::deserialize_depth(input, depth)?;
-        let icon = <i64>::deserialize_depth(input, depth)?;
-        let description = <crate::ByteString>::deserialize_depth(input, depth)?;
-        Ok(Self { bot_id, icon, description })
-    }
-}
-/// `starGiftAttributeModel` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct StarGiftAttributeModelConstructor {
-    /// Field `flags`.
-    pub flags: u32,
-    /// Field `crafted`.
-    pub crafted: bool,
-    /// Field `name`.
-    pub name: crate::ByteString,
-    /// Field `document`.
-    pub document: crate::generated::types::Document,
-    /// Field `rarity`.
-    pub rarity: crate::generated::types::StarGiftAttributeRarity,
-}
-impl StarGiftAttributeModelConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x565251e2;
-}
-impl crate::Serialize for StarGiftAttributeModelConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.crafted { 1u32 << 0 } else { 0 };
-        out.extend_from_slice(&flags_out.to_le_bytes());
-        self.name.serialize(out);
-        self.document.serialize(out);
-        self.rarity.serialize(out);
-    }
-}
-impl crate::Deserialize for StarGiftAttributeModelConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
-        let crafted = flags & (1u32 << 0) != 0;
-        let name = <crate::ByteString>::deserialize_depth(input, depth)?;
-        let document = <crate::generated::types::Document>::deserialize_depth(input, depth)?;
-        let rarity = <crate::generated::types::StarGiftAttributeRarity>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, crafted, name, document, rarity })
-    }
-}
-/// `starGiftAttributePattern` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct StarGiftAttributePatternConstructor {
-    /// Field `name`.
-    pub name: crate::ByteString,
-    /// Field `document`.
-    pub document: crate::generated::types::Document,
-    /// Field `rarity`.
-    pub rarity: crate::generated::types::StarGiftAttributeRarity,
-}
-impl StarGiftAttributePatternConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x4e7085ea;
-}
-impl crate::Serialize for StarGiftAttributePatternConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        self.name.serialize(out);
-        self.document.serialize(out);
-        self.rarity.serialize(out);
-    }
-}
-impl crate::Deserialize for StarGiftAttributePatternConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let name = <crate::ByteString>::deserialize_depth(input, depth)?;
-        let document = <crate::generated::types::Document>::deserialize_depth(input, depth)?;
-        let rarity = <crate::generated::types::StarGiftAttributeRarity>::deserialize_depth(input, depth)?;
-        Ok(Self { name, document, rarity })
-    }
-}
-/// `starGiftAttributeBackdrop` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct StarGiftAttributeBackdropConstructor {
-    /// Field `name`.
-    pub name: crate::ByteString,
-    /// Field `backdrop_id`.
-    pub backdrop_id: i32,
-    /// Field `center_color`.
-    pub center_color: i32,
-    /// Field `edge_color`.
-    pub edge_color: i32,
-    /// Field `pattern_color`.
-    pub pattern_color: i32,
-    /// Field `text_color`.
-    pub text_color: i32,
-    /// Field `rarity`.
-    pub rarity: crate::generated::types::StarGiftAttributeRarity,
-}
-impl StarGiftAttributeBackdropConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x9f2504e4;
-}
-impl crate::Serialize for StarGiftAttributeBackdropConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        self.name.serialize(out);
-        self.backdrop_id.serialize(out);
-        self.center_color.serialize(out);
-        self.edge_color.serialize(out);
-        self.pattern_color.serialize(out);
-        self.text_color.serialize(out);
-        self.rarity.serialize(out);
-    }
-}
-impl crate::Deserialize for StarGiftAttributeBackdropConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let name = <crate::ByteString>::deserialize_depth(input, depth)?;
-        let backdrop_id = <i32>::deserialize_depth(input, depth)?;
-        let center_color = <i32>::deserialize_depth(input, depth)?;
-        let edge_color = <i32>::deserialize_depth(input, depth)?;
-        let pattern_color = <i32>::deserialize_depth(input, depth)?;
-        let text_color = <i32>::deserialize_depth(input, depth)?;
-        let rarity = <crate::generated::types::StarGiftAttributeRarity>::deserialize_depth(input, depth)?;
-        Ok(Self { name, backdrop_id, center_color, edge_color, pattern_color, text_color, rarity })
-    }
-}
-/// `starGiftAttributeOriginalDetails` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct StarGiftAttributeOriginalDetailsConstructor {
-    /// Field `flags`.
-    pub flags: u32,
-    /// Field `sender_id`.
-    pub sender_id: Option<crate::generated::types::Peer>,
-    /// Field `recipient_id`.
-    pub recipient_id: crate::generated::types::Peer,
-    /// Field `date`.
-    pub date: i32,
-    /// Field `message`.
-    pub message: Option<crate::generated::types::TextWithEntities>,
-}
-impl StarGiftAttributeOriginalDetailsConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0xe0bff26c;
-}
-impl crate::Serialize for StarGiftAttributeOriginalDetailsConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.sender_id.is_some() { 1u32 << 0 } else { 0 } | if self.message.is_some() { 1u32 << 1 } else { 0 };
-        out.extend_from_slice(&flags_out.to_le_bytes());
-        if let Some(v) = &self.sender_id {
-            v.serialize(out);
-        }
-        self.recipient_id.serialize(out);
-        self.date.serialize(out);
-        if let Some(v) = &self.message {
-            v.serialize(out);
-        }
-    }
-}
-impl crate::Deserialize for StarGiftAttributeOriginalDetailsConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
-        let sender_id = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::Peer>::deserialize_depth(input, depth)?) } else { None };
-        let recipient_id = <crate::generated::types::Peer>::deserialize_depth(input, depth)?;
-        let date = <i32>::deserialize_depth(input, depth)?;
-        let message = if flags & (1u32 << 1) != 0 { Some(<crate::generated::types::TextWithEntities>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, sender_id, recipient_id, date, message })
-    }
-}
-/// `savedStarGift` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct SavedStarGiftConstructor {
-    /// Field `flags`.
-    pub flags: u32,
-    /// Field `name_hidden`.
-    pub name_hidden: bool,
-    /// Field `unsaved`.
-    pub unsaved: bool,
-    /// Field `refunded`.
-    pub refunded: bool,
-    /// Field `can_upgrade`.
-    pub can_upgrade: bool,
-    /// Field `pinned_to_top`.
-    pub pinned_to_top: bool,
-    /// Field `upgrade_separate`.
-    pub upgrade_separate: bool,
-    /// Field `from_id`.
-    pub from_id: Option<crate::generated::types::Peer>,
-    /// Field `date`.
-    pub date: i32,
-    /// Field `gift`.
-    pub gift: crate::generated::types::StarGift,
-    /// Field `message`.
-    pub message: Option<crate::generated::types::TextWithEntities>,
-    /// Field `msg_id`.
-    pub msg_id: Option<i32>,
-    /// Field `saved_id`.
-    pub saved_id: Option<i64>,
-    /// Field `convert_stars`.
-    pub convert_stars: Option<i64>,
-    /// Field `upgrade_stars`.
-    pub upgrade_stars: Option<i64>,
-    /// Field `can_export_at`.
-    pub can_export_at: Option<i32>,
-    /// Field `transfer_stars`.
-    pub transfer_stars: Option<i64>,
-    /// Field `can_transfer_at`.
-    pub can_transfer_at: Option<i32>,
-    /// Field `can_resell_at`.
-    pub can_resell_at: Option<i32>,
-    /// Field `collection_id`.
-    pub collection_id: Option<Vec<i32>>,
-    /// Field `prepaid_upgrade_hash`.
-    pub prepaid_upgrade_hash: Option<crate::ByteString>,
-    /// Field `drop_original_details_stars`.
-    pub drop_original_details_stars: Option<i64>,
-    /// Field `gift_num`.
-    pub gift_num: Option<i32>,
-    /// Field `can_craft_at`.
-    pub can_craft_at: Option<i32>,
-}
-impl SavedStarGiftConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x41df43fc;
-}
-impl crate::Serialize for SavedStarGiftConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x001fffff) | if self.name_hidden { 1u32 << 0 } else { 0 } | if self.unsaved { 1u32 << 5 } else { 0 } | if self.refunded { 1u32 << 9 } else { 0 } | if self.can_upgrade { 1u32 << 10 } else { 0 } | if self.pinned_to_top { 1u32 << 12 } else { 0 } | if self.upgrade_separate { 1u32 << 17 } else { 0 } | if self.from_id.is_some() { 1u32 << 1 } else { 0 } | if self.message.is_some() { 1u32 << 2 } else { 0 } | if self.msg_id.is_some() { 1u32 << 3 } else { 0 } | if self.saved_id.is_some() { 1u32 << 11 } else { 0 } | if self.convert_stars.is_some() { 1u32 << 4 } else { 0 } | if self.upgrade_stars.is_some() { 1u32 << 6 } else { 0 } | if self.can_export_at.is_some() { 1u32 << 7 } else { 0 } | if self.transfer_stars.is_some() { 1u32 << 8 } else { 0 } | if self.can_transfer_at.is_some() { 1u32 << 13 } else { 0 } | if self.can_resell_at.is_some() { 1u32 << 14 } else { 0 } | if self.collection_id.is_some() { 1u32 << 15 } else { 0 } | if self.prepaid_upgrade_hash.is_some() { 1u32 << 16 } else { 0 } | if self.drop_original_details_stars.is_some() { 1u32 << 18 } else { 0 } | if self.gift_num.is_some() { 1u32 << 19 } else { 0 } | if self.can_craft_at.is_some() { 1u32 << 20 } else { 0 };
-        out.extend_from_slice(&flags_out.to_le_bytes());
-        if let Some(v) = &self.from_id {
-            v.serialize(out);
-        }
-        self.date.serialize(out);
-        self.gift.serialize(out);
-        if let Some(v) = &self.message {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.msg_id {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.saved_id {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.convert_stars {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.upgrade_stars {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.can_export_at {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.transfer_stars {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.can_transfer_at {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.can_resell_at {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.collection_id {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.prepaid_upgrade_hash {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.drop_original_details_stars {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.gift_num {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.can_craft_at {
-            v.serialize(out);
-        }
-    }
-}
-impl crate::Deserialize for SavedStarGiftConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
-        let name_hidden = flags & (1u32 << 0) != 0;
-        let unsaved = flags & (1u32 << 5) != 0;
-        let refunded = flags & (1u32 << 9) != 0;
-        let can_upgrade = flags & (1u32 << 10) != 0;
-        let pinned_to_top = flags & (1u32 << 12) != 0;
-        let upgrade_separate = flags & (1u32 << 17) != 0;
-        let from_id = if flags & (1u32 << 1) != 0 { Some(<crate::generated::types::Peer>::deserialize_depth(input, depth)?) } else { None };
-        let date = <i32>::deserialize_depth(input, depth)?;
-        let gift = <crate::generated::types::StarGift>::deserialize_depth(input, depth)?;
-        let message = if flags & (1u32 << 2) != 0 { Some(<crate::generated::types::TextWithEntities>::deserialize_depth(input, depth)?) } else { None };
-        let msg_id = if flags & (1u32 << 3) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        let saved_id = if flags & (1u32 << 11) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
-        let convert_stars = if flags & (1u32 << 4) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
-        let upgrade_stars = if flags & (1u32 << 6) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
-        let can_export_at = if flags & (1u32 << 7) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        let transfer_stars = if flags & (1u32 << 8) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
-        let can_transfer_at = if flags & (1u32 << 13) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        let can_resell_at = if flags & (1u32 << 14) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        let collection_id = if flags & (1u32 << 15) != 0 { Some(<Vec<i32>>::deserialize_depth(input, depth)?) } else { None };
-        let prepaid_upgrade_hash = if flags & (1u32 << 16) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        let drop_original_details_stars = if flags & (1u32 << 18) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
-        let gift_num = if flags & (1u32 << 19) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        let can_craft_at = if flags & (1u32 << 20) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, name_hidden, unsaved, refunded, can_upgrade, pinned_to_top, upgrade_separate, from_id, date, gift, message, msg_id, saved_id, convert_stars, upgrade_stars, can_export_at, transfer_stars, can_transfer_at, can_resell_at, collection_id, prepaid_upgrade_hash, drop_original_details_stars, gift_num, can_craft_at })
-    }
-}
-/// `inputSavedStarGiftUser` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct InputSavedStarGiftUserConstructor {
-    /// Field `msg_id`.
-    pub msg_id: i32,
-}
-impl InputSavedStarGiftUserConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x69279795;
-}
-impl crate::Serialize for InputSavedStarGiftUserConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        self.msg_id.serialize(out);
-    }
-}
-impl crate::Deserialize for InputSavedStarGiftUserConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let msg_id = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { msg_id })
-    }
-}
-/// `inputSavedStarGiftChat` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct InputSavedStarGiftChatConstructor {
-    /// Field `peer`.
-    pub peer: crate::generated::types::InputPeer,
-    /// Field `saved_id`.
-    pub saved_id: i64,
-}
-impl InputSavedStarGiftChatConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0xf101aa7f;
-}
-impl crate::Serialize for InputSavedStarGiftChatConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        self.peer.serialize(out);
-        self.saved_id.serialize(out);
-    }
-}
-impl crate::Deserialize for InputSavedStarGiftChatConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
-        let saved_id = <i64>::deserialize_depth(input, depth)?;
-        Ok(Self { peer, saved_id })
-    }
-}
-/// `inputSavedStarGiftSlug` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct InputSavedStarGiftSlugConstructor {
-    /// Field `slug`.
-    pub slug: crate::ByteString,
-}
-impl InputSavedStarGiftSlugConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x2085c238;
-}
-impl crate::Serialize for InputSavedStarGiftSlugConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        self.slug.serialize(out);
-    }
-}
-impl crate::Deserialize for InputSavedStarGiftSlugConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let slug = <crate::ByteString>::deserialize_depth(input, depth)?;
-        Ok(Self { slug })
-    }
-}
-/// `paidReactionPrivacyDefault` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct PaidReactionPrivacyDefaultConstructor {
-}
-impl PaidReactionPrivacyDefaultConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x206ad49e;
-}
-impl crate::Serialize for PaidReactionPrivacyDefaultConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-    }
-}
-impl crate::Deserialize for PaidReactionPrivacyDefaultConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        Ok(Self {  })
-    }
-}
-/// `paidReactionPrivacyAnonymous` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct PaidReactionPrivacyAnonymousConstructor {
-}
-impl PaidReactionPrivacyAnonymousConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x1f0c1ad9;
-}
-impl crate::Serialize for PaidReactionPrivacyAnonymousConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-    }
-}
-impl crate::Deserialize for PaidReactionPrivacyAnonymousConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        Ok(Self {  })
-    }
-}
-/// `paidReactionPrivacyPeer` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct PaidReactionPrivacyPeerConstructor {
-    /// Field `peer`.
-    pub peer: crate::generated::types::InputPeer,
-}
-impl PaidReactionPrivacyPeerConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0xdc6cfcf0;
-}
-impl crate::Serialize for PaidReactionPrivacyPeerConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        self.peer.serialize(out);
-    }
-}
-impl crate::Deserialize for PaidReactionPrivacyPeerConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
-        Ok(Self { peer })
-    }
-}
-/// `requirementToContactEmpty` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct RequirementToContactEmptyConstructor {
-}
-impl RequirementToContactEmptyConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x050a9839;
-}
-impl crate::Serialize for RequirementToContactEmptyConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-    }
-}
-impl crate::Deserialize for RequirementToContactEmptyConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        Ok(Self {  })
-    }
-}
-/// `requirementToContactPremium` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct RequirementToContactPremiumConstructor {
-}
-impl RequirementToContactPremiumConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0xe581e4e9;
-}
-impl crate::Serialize for RequirementToContactPremiumConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-    }
-}
-impl crate::Deserialize for RequirementToContactPremiumConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        Ok(Self {  })
-    }
-}
-/// `requirementToContactPaidMessages` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct RequirementToContactPaidMessagesConstructor {
-    /// Field `stars_amount`.
-    pub stars_amount: i64,
-}
-impl RequirementToContactPaidMessagesConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0xb4f67e93;
-}
-impl crate::Serialize for RequirementToContactPaidMessagesConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        self.stars_amount.serialize(out);
-    }
-}
-impl crate::Deserialize for RequirementToContactPaidMessagesConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let stars_amount = <i64>::deserialize_depth(input, depth)?;
-        Ok(Self { stars_amount })
-    }
-}
-/// `businessBotRights` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct BusinessBotRightsConstructor {
-    /// Field `flags`.
-    pub flags: u32,
-    /// Field `reply`.
-    pub reply: bool,
-    /// Field `read_messages`.
-    pub read_messages: bool,
-    /// Field `delete_sent_messages`.
-    pub delete_sent_messages: bool,
-    /// Field `delete_received_messages`.
-    pub delete_received_messages: bool,
-    /// Field `edit_name`.
-    pub edit_name: bool,
-    /// Field `edit_bio`.
-    pub edit_bio: bool,
-    /// Field `edit_profile_photo`.
-    pub edit_profile_photo: bool,
-    /// Field `edit_username`.
-    pub edit_username: bool,
-    /// Field `view_gifts`.
-    pub view_gifts: bool,
-    /// Field `sell_gifts`.
-    pub sell_gifts: bool,
-    /// Field `change_gift_settings`.
-    pub change_gift_settings: bool,
-    /// Field `transfer_and_upgrade_gifts`.
-    pub transfer_and_upgrade_gifts: bool,
-    /// Field `transfer_stars`.
-    pub transfer_stars: bool,
-    /// Field `manage_stories`.
-    pub manage_stories: bool,
-}
-impl BusinessBotRightsConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0xa0624cf7;
-}
-impl crate::Serialize for BusinessBotRightsConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00003fff) | if self.reply { 1u32 << 0 } else { 0 } | if self.read_messages { 1u32 << 1 } else { 0 } | if self.delete_sent_messages { 1u32 << 2 } else { 0 } | if self.delete_received_messages { 1u32 << 3 } else { 0 } | if self.edit_name { 1u32 << 4 } else { 0 } | if self.edit_bio { 1u32 << 5 } else { 0 } | if self.edit_profile_photo { 1u32 << 6 } else { 0 } | if self.edit_username { 1u32 << 7 } else { 0 } | if self.view_gifts { 1u32 << 8 } else { 0 } | if self.sell_gifts { 1u32 << 9 } else { 0 } | if self.change_gift_settings { 1u32 << 10 } else { 0 } | if self.transfer_and_upgrade_gifts { 1u32 << 11 } else { 0 } | if self.transfer_stars { 1u32 << 12 } else { 0 } | if self.manage_stories { 1u32 << 13 } else { 0 };
-        out.extend_from_slice(&flags_out.to_le_bytes());
-    }
-}
-impl crate::Deserialize for BusinessBotRightsConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
-        let reply = flags & (1u32 << 0) != 0;
-        let read_messages = flags & (1u32 << 1) != 0;
-        let delete_sent_messages = flags & (1u32 << 2) != 0;
-        let delete_received_messages = flags & (1u32 << 3) != 0;
-        let edit_name = flags & (1u32 << 4) != 0;
-        let edit_bio = flags & (1u32 << 5) != 0;
-        let edit_profile_photo = flags & (1u32 << 6) != 0;
-        let edit_username = flags & (1u32 << 7) != 0;
-        let view_gifts = flags & (1u32 << 8) != 0;
-        let sell_gifts = flags & (1u32 << 9) != 0;
-        let change_gift_settings = flags & (1u32 << 10) != 0;
-        let transfer_and_upgrade_gifts = flags & (1u32 << 11) != 0;
-        let transfer_stars = flags & (1u32 << 12) != 0;
-        let manage_stories = flags & (1u32 << 13) != 0;
-        Ok(Self { flags, reply, read_messages, delete_sent_messages, delete_received_messages, edit_name, edit_bio, edit_profile_photo, edit_username, view_gifts, sell_gifts, change_gift_settings, transfer_and_upgrade_gifts, transfer_stars, manage_stories })
-    }
-}
-/// `disallowedGiftsSettings` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct DisallowedGiftsSettingsConstructor {
-    /// Field `flags`.
-    pub flags: u32,
-    /// Field `disallow_unlimited_stargifts`.
-    pub disallow_unlimited_stargifts: bool,
-    /// Field `disallow_limited_stargifts`.
-    pub disallow_limited_stargifts: bool,
-    /// Field `disallow_unique_stargifts`.
-    pub disallow_unique_stargifts: bool,
-    /// Field `disallow_premium_gifts`.
-    pub disallow_premium_gifts: bool,
-    /// Field `disallow_stargifts_from_channels`.
-    pub disallow_stargifts_from_channels: bool,
-}
-impl DisallowedGiftsSettingsConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x71f276c4;
-}
-impl crate::Serialize for DisallowedGiftsSettingsConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x0000001f) | if self.disallow_unlimited_stargifts { 1u32 << 0 } else { 0 } | if self.disallow_limited_stargifts { 1u32 << 1 } else { 0 } | if self.disallow_unique_stargifts { 1u32 << 2 } else { 0 } | if self.disallow_premium_gifts { 1u32 << 3 } else { 0 } | if self.disallow_stargifts_from_channels { 1u32 << 4 } else { 0 };
-        out.extend_from_slice(&flags_out.to_le_bytes());
-    }
-}
-impl crate::Deserialize for DisallowedGiftsSettingsConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
-        let disallow_unlimited_stargifts = flags & (1u32 << 0) != 0;
-        let disallow_limited_stargifts = flags & (1u32 << 1) != 0;
-        let disallow_unique_stargifts = flags & (1u32 << 2) != 0;
-        let disallow_premium_gifts = flags & (1u32 << 3) != 0;
-        let disallow_stargifts_from_channels = flags & (1u32 << 4) != 0;
-        Ok(Self { flags, disallow_unlimited_stargifts, disallow_limited_stargifts, disallow_unique_stargifts, disallow_premium_gifts, disallow_stargifts_from_channels })
-    }
-}
-/// `sponsoredPeer` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct SponsoredPeerConstructor {
-    /// Field `flags`.
-    pub flags: u32,
-    /// Field `random_id`.
-    pub random_id: crate::Bytes,
-    /// Field `peer`.
-    pub peer: crate::generated::types::Peer,
-    /// Field `sponsor_info`.
-    pub sponsor_info: Option<crate::ByteString>,
-    /// Field `additional_info`.
-    pub additional_info: Option<crate::ByteString>,
-}
-impl SponsoredPeerConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0xc69708d3;
-}
-impl crate::Serialize for SponsoredPeerConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.sponsor_info.is_some() { 1u32 << 0 } else { 0 } | if self.additional_info.is_some() { 1u32 << 1 } else { 0 };
-        out.extend_from_slice(&flags_out.to_le_bytes());
-        self.random_id.serialize(out);
-        self.peer.serialize(out);
-        if let Some(v) = &self.sponsor_info {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.additional_info {
-            v.serialize(out);
-        }
-    }
-}
-impl crate::Deserialize for SponsoredPeerConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
-        let random_id = <crate::Bytes>::deserialize_depth(input, depth)?;
-        let peer = <crate::generated::types::Peer>::deserialize_depth(input, depth)?;
-        let sponsor_info = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        let additional_info = if flags & (1u32 << 1) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, random_id, peer, sponsor_info, additional_info })
-    }
-}
-/// `starGiftAttributeIdModel` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct StarGiftAttributeIdModelConstructor {
-    /// Field `document_id`.
-    pub document_id: i64,
-}
-impl StarGiftAttributeIdModelConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x48aaae3c;
-}
-impl crate::Serialize for StarGiftAttributeIdModelConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        self.document_id.serialize(out);
-    }
-}
-impl crate::Deserialize for StarGiftAttributeIdModelConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let document_id = <i64>::deserialize_depth(input, depth)?;
-        Ok(Self { document_id })
-    }
-}
-/// `starGiftAttributeIdPattern` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct StarGiftAttributeIdPatternConstructor {
-    /// Field `document_id`.
-    pub document_id: i64,
-}
-impl StarGiftAttributeIdPatternConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x4a162433;
-}
-impl crate::Serialize for StarGiftAttributeIdPatternConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        self.document_id.serialize(out);
-    }
-}
-impl crate::Deserialize for StarGiftAttributeIdPatternConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let document_id = <i64>::deserialize_depth(input, depth)?;
-        Ok(Self { document_id })
-    }
-}
-/// `starGiftAttributeIdBackdrop` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct StarGiftAttributeIdBackdropConstructor {
-    /// Field `backdrop_id`.
-    pub backdrop_id: i32,
-}
-impl StarGiftAttributeIdBackdropConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x1f01c757;
-}
-impl crate::Serialize for StarGiftAttributeIdBackdropConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        self.backdrop_id.serialize(out);
-    }
-}
-impl crate::Deserialize for StarGiftAttributeIdBackdropConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let backdrop_id = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { backdrop_id })
-    }
-}
-/// `starGiftAttributeCounter` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct StarGiftAttributeCounterConstructor {
-    /// Field `attribute`.
-    pub attribute: crate::generated::types::StarGiftAttributeId,
-    /// Field `count`.
-    pub count: i32,
-}
-impl StarGiftAttributeCounterConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x2eb1b658;
-}
-impl crate::Serialize for StarGiftAttributeCounterConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        self.attribute.serialize(out);
-        self.count.serialize(out);
-    }
-}
-impl crate::Deserialize for StarGiftAttributeCounterConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let attribute = <crate::generated::types::StarGiftAttributeId>::deserialize_depth(input, depth)?;
-        let count = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { attribute, count })
-    }
-}
-/// `pendingSuggestion` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct PendingSuggestionConstructor {
-    /// Field `suggestion`.
-    pub suggestion: crate::ByteString,
-    /// Field `title`.
-    pub title: crate::generated::types::TextWithEntities,
-    /// Field `description`.
-    pub description: crate::generated::types::TextWithEntities,
-    /// Field `url`.
-    pub url: crate::ByteString,
-}
-impl PendingSuggestionConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0xe7e82e12;
-}
-impl crate::Serialize for PendingSuggestionConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        self.suggestion.serialize(out);
-        self.title.serialize(out);
-        self.description.serialize(out);
-        self.url.serialize(out);
-    }
-}
-impl crate::Deserialize for PendingSuggestionConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let suggestion = <crate::ByteString>::deserialize_depth(input, depth)?;
-        let title = <crate::generated::types::TextWithEntities>::deserialize_depth(input, depth)?;
-        let description = <crate::generated::types::TextWithEntities>::deserialize_depth(input, depth)?;
-        let url = <crate::ByteString>::deserialize_depth(input, depth)?;
-        Ok(Self { suggestion, title, description, url })
-    }
-}
-/// `todoItem` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct TodoItemConstructor {
-    /// Field `id`.
-    pub id: i32,
-    /// Field `title`.
-    pub title: crate::generated::types::TextWithEntities,
-}
-impl TodoItemConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0xcba9a52f;
-}
-impl crate::Serialize for TodoItemConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        self.id.serialize(out);
-        self.title.serialize(out);
-    }
-}
-impl crate::Deserialize for TodoItemConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let id = <i32>::deserialize_depth(input, depth)?;
-        let title = <crate::generated::types::TextWithEntities>::deserialize_depth(input, depth)?;
-        Ok(Self { id, title })
-    }
-}
-/// `todoList` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct TodoListConstructor {
-    /// Field `flags`.
-    pub flags: u32,
-    /// Field `others_can_append`.
-    pub others_can_append: bool,
-    /// Field `others_can_complete`.
-    pub others_can_complete: bool,
-    /// Field `title`.
-    pub title: crate::generated::types::TextWithEntities,
-    /// Field `list`.
-    pub list: Vec<crate::generated::types::TodoItem>,
-}
-impl TodoListConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x49b92a26;
-}
-impl crate::Serialize for TodoListConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.others_can_append { 1u32 << 0 } else { 0 } | if self.others_can_complete { 1u32 << 1 } else { 0 };
-        out.extend_from_slice(&flags_out.to_le_bytes());
-        self.title.serialize(out);
-        self.list.serialize(out);
-    }
-}
-impl crate::Deserialize for TodoListConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
-        let others_can_append = flags & (1u32 << 0) != 0;
-        let others_can_complete = flags & (1u32 << 1) != 0;
-        let title = <crate::generated::types::TextWithEntities>::deserialize_depth(input, depth)?;
-        let list = <Vec<crate::generated::types::TodoItem>>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, others_can_append, others_can_complete, title, list })
-    }
-}
-/// `todoCompletion` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct TodoCompletionConstructor {
-    /// Field `id`.
-    pub id: i32,
-    /// Field `completed_by`.
-    pub completed_by: crate::generated::types::Peer,
-    /// Field `date`.
-    pub date: i32,
-}
-impl TodoCompletionConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x221bb5e4;
-}
-impl crate::Serialize for TodoCompletionConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        self.id.serialize(out);
-        self.completed_by.serialize(out);
-        self.date.serialize(out);
-    }
-}
-impl crate::Deserialize for TodoCompletionConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let id = <i32>::deserialize_depth(input, depth)?;
-        let completed_by = <crate::generated::types::Peer>::deserialize_depth(input, depth)?;
-        let date = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { id, completed_by, date })
-    }
-}
-/// `suggestedPost` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct SuggestedPostConstructor {
-    /// Field `flags`.
-    pub flags: u32,
-    /// Field `accepted`.
-    pub accepted: bool,
-    /// Field `rejected`.
-    pub rejected: bool,
-    /// Field `price`.
-    pub price: Option<crate::generated::types::StarsAmount>,
-    /// Field `schedule_date`.
-    pub schedule_date: Option<i32>,
-}
-impl SuggestedPostConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x0e8e37e5;
-}
-impl crate::Serialize for SuggestedPostConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x0000000f) | if self.accepted { 1u32 << 1 } else { 0 } | if self.rejected { 1u32 << 2 } else { 0 } | if self.price.is_some() { 1u32 << 3 } else { 0 } | if self.schedule_date.is_some() { 1u32 << 0 } else { 0 };
-        out.extend_from_slice(&flags_out.to_le_bytes());
-        if let Some(v) = &self.price {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.schedule_date {
-            v.serialize(out);
-        }
-    }
-}
-impl crate::Deserialize for SuggestedPostConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
-        let accepted = flags & (1u32 << 1) != 0;
-        let rejected = flags & (1u32 << 2) != 0;
-        let price = if flags & (1u32 << 3) != 0 { Some(<crate::generated::types::StarsAmount>::deserialize_depth(input, depth)?) } else { None };
-        let schedule_date = if flags & (1u32 << 0) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, accepted, rejected, price, schedule_date })
-    }
-}
-/// `starsRating` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct StarsRatingConstructor {
-    /// Field `flags`.
-    pub flags: u32,
-    /// Field `level`.
-    pub level: i32,
-    /// Field `current_level_stars`.
-    pub current_level_stars: i64,
-    /// Field `stars`.
-    pub stars: i64,
-    /// Field `next_level_stars`.
-    pub next_level_stars: Option<i64>,
-}
-impl StarsRatingConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x1b0e4f07;
-}
-impl crate::Serialize for StarsRatingConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.next_level_stars.is_some() { 1u32 << 0 } else { 0 };
-        out.extend_from_slice(&flags_out.to_le_bytes());
-        self.level.serialize(out);
-        self.current_level_stars.serialize(out);
-        self.stars.serialize(out);
-        if let Some(v) = &self.next_level_stars {
-            v.serialize(out);
-        }
-    }
-}
-impl crate::Deserialize for StarsRatingConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
-        let level = <i32>::deserialize_depth(input, depth)?;
-        let current_level_stars = <i64>::deserialize_depth(input, depth)?;
-        let stars = <i64>::deserialize_depth(input, depth)?;
-        let next_level_stars = if flags & (1u32 << 0) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, level, current_level_stars, stars, next_level_stars })
-    }
-}
-/// `starGiftCollection` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct StarGiftCollectionConstructor {
-    /// Field `flags`.
-    pub flags: u32,
-    /// Field `collection_id`.
-    pub collection_id: i32,
-    /// Field `title`.
-    pub title: crate::ByteString,
-    /// Field `icon`.
-    pub icon: Option<crate::generated::types::Document>,
-    /// Field `gifts_count`.
-    pub gifts_count: i32,
-    /// Field `hash`.
-    pub hash: i64,
-}
-impl StarGiftCollectionConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x9d6b13b0;
-}
-impl crate::Serialize for StarGiftCollectionConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.icon.is_some() { 1u32 << 0 } else { 0 };
-        out.extend_from_slice(&flags_out.to_le_bytes());
-        self.collection_id.serialize(out);
-        self.title.serialize(out);
-        if let Some(v) = &self.icon {
-            v.serialize(out);
-        }
-        self.gifts_count.serialize(out);
-        self.hash.serialize(out);
-    }
-}
-impl crate::Deserialize for StarGiftCollectionConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
-        let collection_id = <i32>::deserialize_depth(input, depth)?;
-        let title = <crate::ByteString>::deserialize_depth(input, depth)?;
-        let icon = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::Document>::deserialize_depth(input, depth)?) } else { None };
-        let gifts_count = <i32>::deserialize_depth(input, depth)?;
-        let hash = <i64>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, collection_id, title, icon, gifts_count, hash })
-    }
-}
-/// `storyAlbum` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct StoryAlbumConstructor {
-    /// Field `flags`.
-    pub flags: u32,
-    /// Field `album_id`.
-    pub album_id: i32,
-    /// Field `title`.
-    pub title: crate::ByteString,
-    /// Field `icon_photo`.
-    pub icon_photo: Option<crate::generated::types::Photo>,
-    /// Field `icon_video`.
-    pub icon_video: Option<crate::generated::types::Document>,
-}
-impl StoryAlbumConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x9325705a;
-}
-impl crate::Serialize for StoryAlbumConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.icon_photo.is_some() { 1u32 << 0 } else { 0 } | if self.icon_video.is_some() { 1u32 << 1 } else { 0 };
-        out.extend_from_slice(&flags_out.to_le_bytes());
-        self.album_id.serialize(out);
-        self.title.serialize(out);
-        if let Some(v) = &self.icon_photo {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.icon_video {
-            v.serialize(out);
-        }
-    }
-}
-impl crate::Deserialize for StoryAlbumConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
-        let album_id = <i32>::deserialize_depth(input, depth)?;
-        let title = <crate::ByteString>::deserialize_depth(input, depth)?;
-        let icon_photo = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::Photo>::deserialize_depth(input, depth)?) } else { None };
-        let icon_video = if flags & (1u32 << 1) != 0 { Some(<crate::generated::types::Document>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, album_id, title, icon_photo, icon_video })
-    }
-}
-/// `searchPostsFlood` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct SearchPostsFloodConstructor {
-    /// Field `flags`.
-    pub flags: u32,
-    /// Field `query_is_free`.
-    pub query_is_free: bool,
-    /// Field `total_daily`.
-    pub total_daily: i32,
-    /// Field `remains`.
-    pub remains: i32,
-    /// Field `wait_till`.
-    pub wait_till: Option<i32>,
-    /// Field `stars_amount`.
-    pub stars_amount: i64,
-}
-impl SearchPostsFloodConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x3e0b5b6a;
-}
-impl crate::Serialize for SearchPostsFloodConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.query_is_free { 1u32 << 0 } else { 0 } | if self.wait_till.is_some() { 1u32 << 1 } else { 0 };
-        out.extend_from_slice(&flags_out.to_le_bytes());
-        self.total_daily.serialize(out);
-        self.remains.serialize(out);
-        if let Some(v) = &self.wait_till {
-            v.serialize(out);
-        }
-        self.stars_amount.serialize(out);
-    }
-}
-impl crate::Deserialize for SearchPostsFloodConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
-        let query_is_free = flags & (1u32 << 0) != 0;
-        let total_daily = <i32>::deserialize_depth(input, depth)?;
-        let remains = <i32>::deserialize_depth(input, depth)?;
-        let wait_till = if flags & (1u32 << 1) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        let stars_amount = <i64>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, query_is_free, total_daily, remains, wait_till, stars_amount })
-    }
-}
-/// `profileTabPosts` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct ProfileTabPostsConstructor {
-}
-impl ProfileTabPostsConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0xb98cd696;
-}
-impl crate::Serialize for ProfileTabPostsConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-    }
-}
-impl crate::Deserialize for ProfileTabPostsConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        Ok(Self {  })
-    }
-}
-/// `profileTabGifts` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct ProfileTabGiftsConstructor {
-}
-impl ProfileTabGiftsConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x4d4bd46a;
-}
-impl crate::Serialize for ProfileTabGiftsConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-    }
-}
-impl crate::Deserialize for ProfileTabGiftsConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        Ok(Self {  })
-    }
-}
-/// `profileTabMedia` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct ProfileTabMediaConstructor {
-}
-impl ProfileTabMediaConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x72c64955;
-}
-impl crate::Serialize for ProfileTabMediaConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-    }
-}
-impl crate::Deserialize for ProfileTabMediaConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        Ok(Self {  })
-    }
-}
-/// `profileTabFiles` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct ProfileTabFilesConstructor {
-}
-impl ProfileTabFilesConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0xab339c00;
-}
-impl crate::Serialize for ProfileTabFilesConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-    }
-}
-impl crate::Deserialize for ProfileTabFilesConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        Ok(Self {  })
-    }
-}
-/// `profileTabMusic` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct ProfileTabMusicConstructor {
-}
-impl ProfileTabMusicConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x9f27d26e;
-}
-impl crate::Serialize for ProfileTabMusicConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-    }
-}
-impl crate::Deserialize for ProfileTabMusicConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        Ok(Self {  })
-    }
-}
-/// `profileTabVoice` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct ProfileTabVoiceConstructor {
-}
-impl ProfileTabVoiceConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0xe477092e;
-}
-impl crate::Serialize for ProfileTabVoiceConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-    }
-}
-impl crate::Deserialize for ProfileTabVoiceConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        Ok(Self {  })
-    }
-}
-/// `profileTabLinks` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct ProfileTabLinksConstructor {
-}
-impl ProfileTabLinksConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0xd3656499;
-}
-impl crate::Serialize for ProfileTabLinksConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-    }
-}
-impl crate::Deserialize for ProfileTabLinksConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        Ok(Self {  })
-    }
-}
-/// `profileTabGifs` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct ProfileTabGifsConstructor {
-}
-impl ProfileTabGifsConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0xa2c0f695;
-}
-impl crate::Serialize for ProfileTabGifsConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-    }
-}
-impl crate::Deserialize for ProfileTabGifsConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        Ok(Self {  })
-    }
-}
-/// `inputChatThemeEmpty` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct InputChatThemeEmptyConstructor {
-}
-impl InputChatThemeEmptyConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x83268483;
-}
-impl crate::Serialize for InputChatThemeEmptyConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-    }
-}
-impl crate::Deserialize for InputChatThemeEmptyConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        Ok(Self {  })
-    }
-}
-/// `inputChatTheme` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct InputChatThemeConstructor {
-    /// Field `emoticon`.
-    pub emoticon: crate::ByteString,
-}
-impl InputChatThemeConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0xc93de95c;
-}
-impl crate::Serialize for InputChatThemeConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        self.emoticon.serialize(out);
-    }
-}
-impl crate::Deserialize for InputChatThemeConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let emoticon = <crate::ByteString>::deserialize_depth(input, depth)?;
-        Ok(Self { emoticon })
-    }
-}
-/// `inputChatThemeUniqueGift` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct InputChatThemeUniqueGiftConstructor {
-    /// Field `slug`.
-    pub slug: crate::ByteString,
-}
-impl InputChatThemeUniqueGiftConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x87e5dfe4;
-}
-impl crate::Serialize for InputChatThemeUniqueGiftConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        self.slug.serialize(out);
-    }
-}
-impl crate::Deserialize for InputChatThemeUniqueGiftConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let slug = <crate::ByteString>::deserialize_depth(input, depth)?;
-        Ok(Self { slug })
-    }
-}
-/// `starGiftUpgradePrice` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct StarGiftUpgradePriceConstructor {
-    /// Field `date`.
-    pub date: i32,
-    /// Field `upgrade_stars`.
-    pub upgrade_stars: i64,
-}
-impl StarGiftUpgradePriceConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x99ea331d;
-}
-impl crate::Serialize for StarGiftUpgradePriceConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        self.date.serialize(out);
-        self.upgrade_stars.serialize(out);
-    }
-}
-impl crate::Deserialize for StarGiftUpgradePriceConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let date = <i32>::deserialize_depth(input, depth)?;
-        let upgrade_stars = <i64>::deserialize_depth(input, depth)?;
-        Ok(Self { date, upgrade_stars })
-    }
-}
-/// `groupCallMessage` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct GroupCallMessageConstructor {
-    /// Field `flags`.
-    pub flags: u32,
-    /// Field `from_admin`.
-    pub from_admin: bool,
-    /// Field `id`.
-    pub id: i32,
-    /// Field `from_id`.
-    pub from_id: crate::generated::types::Peer,
-    /// Field `date`.
-    pub date: i32,
-    /// Field `message`.
-    pub message: crate::generated::types::TextWithEntities,
-    /// Field `paid_message_stars`.
-    pub paid_message_stars: Option<i64>,
-}
-impl GroupCallMessageConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x1a8afc7e;
-}
-impl crate::Serialize for GroupCallMessageConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.from_admin { 1u32 << 1 } else { 0 } | if self.paid_message_stars.is_some() { 1u32 << 0 } else { 0 };
-        out.extend_from_slice(&flags_out.to_le_bytes());
-        self.id.serialize(out);
-        self.from_id.serialize(out);
-        self.date.serialize(out);
-        self.message.serialize(out);
-        if let Some(v) = &self.paid_message_stars {
-            v.serialize(out);
-        }
-    }
-}
-impl crate::Deserialize for GroupCallMessageConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
-        let from_admin = flags & (1u32 << 1) != 0;
-        let id = <i32>::deserialize_depth(input, depth)?;
-        let from_id = <crate::generated::types::Peer>::deserialize_depth(input, depth)?;
-        let date = <i32>::deserialize_depth(input, depth)?;
-        let message = <crate::generated::types::TextWithEntities>::deserialize_depth(input, depth)?;
-        let paid_message_stars = if flags & (1u32 << 0) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, from_admin, id, from_id, date, message, paid_message_stars })
-    }
-}
-/// `groupCallDonor` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct GroupCallDonorConstructor {
-    /// Field `flags`.
-    pub flags: u32,
-    /// Field `top`.
-    pub top: bool,
-    /// Field `my`.
-    pub my: bool,
-    /// Field `peer_id`.
-    pub peer_id: Option<crate::generated::types::Peer>,
-    /// Field `stars`.
-    pub stars: i64,
-}
-impl GroupCallDonorConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0xee430c85;
-}
-impl crate::Serialize for GroupCallDonorConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x0000000b) | if self.top { 1u32 << 0 } else { 0 } | if self.my { 1u32 << 1 } else { 0 } | if self.peer_id.is_some() { 1u32 << 3 } else { 0 };
-        out.extend_from_slice(&flags_out.to_le_bytes());
-        if let Some(v) = &self.peer_id {
-            v.serialize(out);
-        }
-        self.stars.serialize(out);
-    }
-}
-impl crate::Deserialize for GroupCallDonorConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
-        let top = flags & (1u32 << 0) != 0;
-        let my = flags & (1u32 << 1) != 0;
-        let peer_id = if flags & (1u32 << 3) != 0 { Some(<crate::generated::types::Peer>::deserialize_depth(input, depth)?) } else { None };
-        let stars = <i64>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, top, my, peer_id, stars })
-    }
-}
-/// `recentStory` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct RecentStoryConstructor {
-    /// Field `flags`.
-    pub flags: u32,
-    /// Field `live`.
-    pub live: bool,
-    /// Field `max_id`.
-    pub max_id: Option<i32>,
-}
-impl RecentStoryConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x711d692d;
-}
-impl crate::Serialize for RecentStoryConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.live { 1u32 << 0 } else { 0 } | if self.max_id.is_some() { 1u32 << 1 } else { 0 };
-        out.extend_from_slice(&flags_out.to_le_bytes());
-        if let Some(v) = &self.max_id {
-            v.serialize(out);
-        }
-    }
-}
-impl crate::Deserialize for RecentStoryConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
-        let live = flags & (1u32 << 0) != 0;
-        let max_id = if flags & (1u32 << 1) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, live, max_id })
-    }
-}
-/// `auctionBidLevel` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct AuctionBidLevelConstructor {
-    /// Field `pos`.
-    pub pos: i32,
-    /// Field `amount`.
-    pub amount: i64,
-    /// Field `date`.
-    pub date: i32,
-}
-impl AuctionBidLevelConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x310240cc;
-}
-impl crate::Serialize for AuctionBidLevelConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        self.pos.serialize(out);
-        self.amount.serialize(out);
-        self.date.serialize(out);
-    }
-}
-impl crate::Deserialize for AuctionBidLevelConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let pos = <i32>::deserialize_depth(input, depth)?;
-        let amount = <i64>::deserialize_depth(input, depth)?;
-        let date = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { pos, amount, date })
-    }
-}
-/// `starGiftAuctionStateNotModified` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct StarGiftAuctionStateNotModifiedConstructor {
-}
-impl StarGiftAuctionStateNotModifiedConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0xfe333952;
-}
-impl crate::Serialize for StarGiftAuctionStateNotModifiedConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-    }
-}
-impl crate::Deserialize for StarGiftAuctionStateNotModifiedConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        Ok(Self {  })
-    }
-}
-/// `starGiftAuctionState` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct StarGiftAuctionStateConstructor {
-    /// Field `version`.
-    pub version: i32,
-    /// Field `start_date`.
-    pub start_date: i32,
-    /// Field `end_date`.
-    pub end_date: i32,
-    /// Field `min_bid_amount`.
-    pub min_bid_amount: i64,
-    /// Field `bid_levels`.
-    pub bid_levels: Vec<crate::generated::types::AuctionBidLevel>,
-    /// Field `top_bidders`.
-    pub top_bidders: Vec<i64>,
-    /// Field `next_round_at`.
-    pub next_round_at: i32,
-    /// Field `last_gift_num`.
-    pub last_gift_num: i32,
-    /// Field `gifts_left`.
-    pub gifts_left: i32,
-    /// Field `current_round`.
-    pub current_round: i32,
-    /// Field `total_rounds`.
-    pub total_rounds: i32,
-    /// Field `rounds`.
-    pub rounds: Vec<crate::generated::types::StarGiftAuctionRound>,
-}
-impl StarGiftAuctionStateConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x771a4e66;
-}
-impl crate::Serialize for StarGiftAuctionStateConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        self.version.serialize(out);
-        self.start_date.serialize(out);
-        self.end_date.serialize(out);
-        self.min_bid_amount.serialize(out);
-        self.bid_levels.serialize(out);
-        self.top_bidders.serialize(out);
-        self.next_round_at.serialize(out);
-        self.last_gift_num.serialize(out);
-        self.gifts_left.serialize(out);
-        self.current_round.serialize(out);
-        self.total_rounds.serialize(out);
-        self.rounds.serialize(out);
-    }
-}
-impl crate::Deserialize for StarGiftAuctionStateConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let version = <i32>::deserialize_depth(input, depth)?;
-        let start_date = <i32>::deserialize_depth(input, depth)?;
-        let end_date = <i32>::deserialize_depth(input, depth)?;
-        let min_bid_amount = <i64>::deserialize_depth(input, depth)?;
-        let bid_levels = <Vec<crate::generated::types::AuctionBidLevel>>::deserialize_depth(input, depth)?;
-        let top_bidders = <Vec<i64>>::deserialize_depth(input, depth)?;
-        let next_round_at = <i32>::deserialize_depth(input, depth)?;
-        let last_gift_num = <i32>::deserialize_depth(input, depth)?;
-        let gifts_left = <i32>::deserialize_depth(input, depth)?;
-        let current_round = <i32>::deserialize_depth(input, depth)?;
-        let total_rounds = <i32>::deserialize_depth(input, depth)?;
-        let rounds = <Vec<crate::generated::types::StarGiftAuctionRound>>::deserialize_depth(input, depth)?;
-        Ok(Self { version, start_date, end_date, min_bid_amount, bid_levels, top_bidders, next_round_at, last_gift_num, gifts_left, current_round, total_rounds, rounds })
-    }
-}
-/// `starGiftAuctionStateFinished` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct StarGiftAuctionStateFinishedConstructor {
-    /// Field `flags`.
-    pub flags: u32,
-    /// Field `start_date`.
-    pub start_date: i32,
-    /// Field `end_date`.
-    pub end_date: i32,
-    /// Field `average_price`.
-    pub average_price: i64,
-    /// Field `listed_count`.
-    pub listed_count: Option<i32>,
-    /// Field `fragment_listed_count`.
-    pub fragment_listed_count: Option<i32>,
-    /// Field `fragment_listed_url`.
-    pub fragment_listed_url: Option<crate::ByteString>,
-}
-impl StarGiftAuctionStateFinishedConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x972dabbf;
-}
-impl crate::Serialize for StarGiftAuctionStateFinishedConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.listed_count.is_some() { 1u32 << 0 } else { 0 } | if self.fragment_listed_count.is_some() { 1u32 << 1 } else { 0 } | if self.fragment_listed_url.is_some() { 1u32 << 1 } else { 0 };
-        out.extend_from_slice(&flags_out.to_le_bytes());
-        self.start_date.serialize(out);
-        self.end_date.serialize(out);
-        self.average_price.serialize(out);
-        if let Some(v) = &self.listed_count {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.fragment_listed_count {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.fragment_listed_url {
-            v.serialize(out);
-        }
-    }
-}
-impl crate::Deserialize for StarGiftAuctionStateFinishedConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
-        let start_date = <i32>::deserialize_depth(input, depth)?;
-        let end_date = <i32>::deserialize_depth(input, depth)?;
-        let average_price = <i64>::deserialize_depth(input, depth)?;
-        let listed_count = if flags & (1u32 << 0) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        let fragment_listed_count = if flags & (1u32 << 1) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        let fragment_listed_url = if flags & (1u32 << 1) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, start_date, end_date, average_price, listed_count, fragment_listed_count, fragment_listed_url })
-    }
-}
-/// `starGiftAuctionUserState` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct StarGiftAuctionUserStateConstructor {
-    /// Field `flags`.
-    pub flags: u32,
-    /// Field `returned`.
-    pub returned: bool,
-    /// Field `bid_amount`.
-    pub bid_amount: Option<i64>,
-    /// Field `bid_date`.
-    pub bid_date: Option<i32>,
-    /// Field `min_bid_amount`.
-    pub min_bid_amount: Option<i64>,
-    /// Field `bid_peer`.
-    pub bid_peer: Option<crate::generated::types::Peer>,
-    /// Field `acquired_count`.
-    pub acquired_count: i32,
-}
-impl StarGiftAuctionUserStateConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x2eeed1c4;
-}
-impl crate::Serialize for StarGiftAuctionUserStateConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.returned { 1u32 << 1 } else { 0 } | if self.bid_amount.is_some() { 1u32 << 0 } else { 0 } | if self.bid_date.is_some() { 1u32 << 0 } else { 0 } | if self.min_bid_amount.is_some() { 1u32 << 0 } else { 0 } | if self.bid_peer.is_some() { 1u32 << 0 } else { 0 };
-        out.extend_from_slice(&flags_out.to_le_bytes());
-        if let Some(v) = &self.bid_amount {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.bid_date {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.min_bid_amount {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.bid_peer {
-            v.serialize(out);
-        }
-        self.acquired_count.serialize(out);
-    }
-}
-impl crate::Deserialize for StarGiftAuctionUserStateConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
-        let returned = flags & (1u32 << 1) != 0;
-        let bid_amount = if flags & (1u32 << 0) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
-        let bid_date = if flags & (1u32 << 0) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        let min_bid_amount = if flags & (1u32 << 0) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
-        let bid_peer = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::Peer>::deserialize_depth(input, depth)?) } else { None };
-        let acquired_count = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, returned, bid_amount, bid_date, min_bid_amount, bid_peer, acquired_count })
-    }
-}
-/// `starGiftAuctionAcquiredGift` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct StarGiftAuctionAcquiredGiftConstructor {
-    /// Field `flags`.
-    pub flags: u32,
-    /// Field `name_hidden`.
-    pub name_hidden: bool,
-    /// Field `peer`.
-    pub peer: crate::generated::types::Peer,
-    /// Field `date`.
-    pub date: i32,
-    /// Field `bid_amount`.
-    pub bid_amount: i64,
-    /// Field `round`.
-    pub round: i32,
-    /// Field `pos`.
-    pub pos: i32,
-    /// Field `message`.
-    pub message: Option<crate::generated::types::TextWithEntities>,
-    /// Field `gift_num`.
-    pub gift_num: Option<i32>,
-}
-impl StarGiftAuctionAcquiredGiftConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x42b00348;
-}
-impl crate::Serialize for StarGiftAuctionAcquiredGiftConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000007) | if self.name_hidden { 1u32 << 0 } else { 0 } | if self.message.is_some() { 1u32 << 1 } else { 0 } | if self.gift_num.is_some() { 1u32 << 2 } else { 0 };
-        out.extend_from_slice(&flags_out.to_le_bytes());
-        self.peer.serialize(out);
-        self.date.serialize(out);
-        self.bid_amount.serialize(out);
-        self.round.serialize(out);
-        self.pos.serialize(out);
-        if let Some(v) = &self.message {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.gift_num {
-            v.serialize(out);
-        }
-    }
-}
-impl crate::Deserialize for StarGiftAuctionAcquiredGiftConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
-        let name_hidden = flags & (1u32 << 0) != 0;
-        let peer = <crate::generated::types::Peer>::deserialize_depth(input, depth)?;
-        let date = <i32>::deserialize_depth(input, depth)?;
-        let bid_amount = <i64>::deserialize_depth(input, depth)?;
-        let round = <i32>::deserialize_depth(input, depth)?;
-        let pos = <i32>::deserialize_depth(input, depth)?;
-        let message = if flags & (1u32 << 1) != 0 { Some(<crate::generated::types::TextWithEntities>::deserialize_depth(input, depth)?) } else { None };
-        let gift_num = if flags & (1u32 << 2) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, name_hidden, peer, date, bid_amount, round, pos, message, gift_num })
-    }
-}
-/// `starGiftActiveAuctionState` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct StarGiftActiveAuctionStateConstructor {
-    /// Field `gift`.
-    pub gift: crate::generated::types::StarGift,
-    /// Field `state`.
-    pub state: crate::generated::types::StarGiftAuctionState,
-    /// Field `user_state`.
-    pub user_state: crate::generated::types::StarGiftAuctionUserState,
-}
-impl StarGiftActiveAuctionStateConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0xd31bc45d;
-}
-impl crate::Serialize for StarGiftActiveAuctionStateConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        self.gift.serialize(out);
-        self.state.serialize(out);
-        self.user_state.serialize(out);
-    }
-}
-impl crate::Deserialize for StarGiftActiveAuctionStateConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let gift = <crate::generated::types::StarGift>::deserialize_depth(input, depth)?;
-        let state = <crate::generated::types::StarGiftAuctionState>::deserialize_depth(input, depth)?;
-        let user_state = <crate::generated::types::StarGiftAuctionUserState>::deserialize_depth(input, depth)?;
-        Ok(Self { gift, state, user_state })
-    }
-}
-/// `inputStarGiftAuction` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct InputStarGiftAuctionConstructor {
-    /// Field `gift_id`.
-    pub gift_id: i64,
-}
-impl InputStarGiftAuctionConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x02e16c98;
-}
-impl crate::Serialize for InputStarGiftAuctionConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        self.gift_id.serialize(out);
-    }
-}
-impl crate::Deserialize for InputStarGiftAuctionConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let gift_id = <i64>::deserialize_depth(input, depth)?;
-        Ok(Self { gift_id })
-    }
-}
-/// `inputStarGiftAuctionSlug` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct InputStarGiftAuctionSlugConstructor {
-    /// Field `slug`.
-    pub slug: crate::ByteString,
-}
-impl InputStarGiftAuctionSlugConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x7ab58308;
-}
-impl crate::Serialize for InputStarGiftAuctionSlugConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        self.slug.serialize(out);
-    }
-}
-impl crate::Deserialize for InputStarGiftAuctionSlugConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let slug = <crate::ByteString>::deserialize_depth(input, depth)?;
-        Ok(Self { slug })
-    }
-}
-/// `passkey` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct PasskeyConstructor {
-    /// Field `flags`.
-    pub flags: u32,
-    /// Field `id`.
-    pub id: crate::ByteString,
-    /// Field `name`.
-    pub name: crate::ByteString,
-    /// Field `date`.
-    pub date: i32,
-    /// Field `software_emoji_id`.
-    pub software_emoji_id: Option<i64>,
-    /// Field `last_usage_date`.
-    pub last_usage_date: Option<i32>,
-}
-impl PasskeyConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x98613ebf;
-}
-impl crate::Serialize for PasskeyConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.software_emoji_id.is_some() { 1u32 << 0 } else { 0 } | if self.last_usage_date.is_some() { 1u32 << 1 } else { 0 };
-        out.extend_from_slice(&flags_out.to_le_bytes());
-        self.id.serialize(out);
-        self.name.serialize(out);
-        self.date.serialize(out);
-        if let Some(v) = &self.software_emoji_id {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.last_usage_date {
-            v.serialize(out);
-        }
-    }
-}
-impl crate::Deserialize for PasskeyConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
-        let id = <crate::ByteString>::deserialize_depth(input, depth)?;
-        let name = <crate::ByteString>::deserialize_depth(input, depth)?;
-        let date = <i32>::deserialize_depth(input, depth)?;
-        let software_emoji_id = if flags & (1u32 << 0) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
-        let last_usage_date = if flags & (1u32 << 1) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, id, name, date, software_emoji_id, last_usage_date })
-    }
-}
-/// `inputPasskeyResponseRegister` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct InputPasskeyResponseRegisterConstructor {
-    /// Field `client_data`.
-    pub client_data: crate::generated::types::DataJSON,
-    /// Field `attestation_data`.
-    pub attestation_data: crate::Bytes,
-}
-impl InputPasskeyResponseRegisterConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x3e63935c;
-}
-impl crate::Serialize for InputPasskeyResponseRegisterConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        self.client_data.serialize(out);
-        self.attestation_data.serialize(out);
-    }
-}
-impl crate::Deserialize for InputPasskeyResponseRegisterConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let client_data = <crate::generated::types::DataJSON>::deserialize_depth(input, depth)?;
-        let attestation_data = <crate::Bytes>::deserialize_depth(input, depth)?;
-        Ok(Self { client_data, attestation_data })
-    }
-}
-/// `inputPasskeyResponseLogin` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct InputPasskeyResponseLoginConstructor {
-    /// Field `client_data`.
-    pub client_data: crate::generated::types::DataJSON,
-    /// Field `authenticator_data`.
-    pub authenticator_data: crate::Bytes,
-    /// Field `signature`.
-    pub signature: crate::Bytes,
-    /// Field `user_handle`.
-    pub user_handle: crate::ByteString,
-}
-impl InputPasskeyResponseLoginConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0xc31fc14a;
-}
-impl crate::Serialize for InputPasskeyResponseLoginConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        self.client_data.serialize(out);
-        self.authenticator_data.serialize(out);
-        self.signature.serialize(out);
-        self.user_handle.serialize(out);
-    }
-}
-impl crate::Deserialize for InputPasskeyResponseLoginConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let client_data = <crate::generated::types::DataJSON>::deserialize_depth(input, depth)?;
-        let authenticator_data = <crate::Bytes>::deserialize_depth(input, depth)?;
-        let signature = <crate::Bytes>::deserialize_depth(input, depth)?;
-        let user_handle = <crate::ByteString>::deserialize_depth(input, depth)?;
-        Ok(Self { client_data, authenticator_data, signature, user_handle })
-    }
-}
-/// `inputPasskeyCredentialPublicKey` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct InputPasskeyCredentialPublicKeyConstructor {
-    /// Field `id`.
-    pub id: crate::ByteString,
-    /// Field `raw_id`.
-    pub raw_id: crate::ByteString,
-    /// Field `response`.
-    pub response: crate::generated::types::InputPasskeyResponse,
-}
-impl InputPasskeyCredentialPublicKeyConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x3c27b78f;
-}
-impl crate::Serialize for InputPasskeyCredentialPublicKeyConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        self.id.serialize(out);
-        self.raw_id.serialize(out);
-        self.response.serialize(out);
-    }
-}
-impl crate::Deserialize for InputPasskeyCredentialPublicKeyConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let id = <crate::ByteString>::deserialize_depth(input, depth)?;
-        let raw_id = <crate::ByteString>::deserialize_depth(input, depth)?;
-        let response = <crate::generated::types::InputPasskeyResponse>::deserialize_depth(input, depth)?;
-        Ok(Self { id, raw_id, response })
-    }
-}
-/// `starGiftBackground` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct StarGiftBackgroundConstructor {
-    /// Field `center_color`.
-    pub center_color: i32,
-    /// Field `edge_color`.
-    pub edge_color: i32,
-    /// Field `text_color`.
-    pub text_color: i32,
-}
-impl StarGiftBackgroundConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0xaff56398;
-}
-impl crate::Serialize for StarGiftBackgroundConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        self.center_color.serialize(out);
-        self.edge_color.serialize(out);
-        self.text_color.serialize(out);
-    }
-}
-impl crate::Deserialize for StarGiftBackgroundConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let center_color = <i32>::deserialize_depth(input, depth)?;
-        let edge_color = <i32>::deserialize_depth(input, depth)?;
-        let text_color = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { center_color, edge_color, text_color })
-    }
-}
-/// `starGiftAuctionRound` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct StarGiftAuctionRoundConstructor {
-    /// Field `num`.
-    pub num: i32,
-    /// Field `duration`.
-    pub duration: i32,
-}
-impl StarGiftAuctionRoundConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x3aae0528;
-}
-impl crate::Serialize for StarGiftAuctionRoundConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        self.num.serialize(out);
-        self.duration.serialize(out);
-    }
-}
-impl crate::Deserialize for StarGiftAuctionRoundConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let num = <i32>::deserialize_depth(input, depth)?;
-        let duration = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { num, duration })
-    }
-}
-/// `starGiftAuctionRoundExtendable` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct StarGiftAuctionRoundExtendableConstructor {
-    /// Field `num`.
-    pub num: i32,
-    /// Field `duration`.
-    pub duration: i32,
-    /// Field `extend_top`.
-    pub extend_top: i32,
-    /// Field `extend_window`.
-    pub extend_window: i32,
-}
-impl StarGiftAuctionRoundExtendableConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x0aa021e5;
-}
-impl crate::Serialize for StarGiftAuctionRoundExtendableConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        self.num.serialize(out);
-        self.duration.serialize(out);
-        self.extend_top.serialize(out);
-        self.extend_window.serialize(out);
-    }
-}
-impl crate::Deserialize for StarGiftAuctionRoundExtendableConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let num = <i32>::deserialize_depth(input, depth)?;
-        let duration = <i32>::deserialize_depth(input, depth)?;
-        let extend_top = <i32>::deserialize_depth(input, depth)?;
-        let extend_window = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { num, duration, extend_top, extend_window })
-    }
-}
-/// `starGiftAttributeRarity` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct StarGiftAttributeRarityConstructor {
-    /// Field `permille`.
-    pub permille: i32,
-}
-impl StarGiftAttributeRarityConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x36437737;
-}
-impl crate::Serialize for StarGiftAttributeRarityConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        self.permille.serialize(out);
-    }
-}
-impl crate::Deserialize for StarGiftAttributeRarityConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let permille = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { permille })
-    }
-}
-/// `starGiftAttributeRarityUncommon` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct StarGiftAttributeRarityUncommonConstructor {
-}
-impl StarGiftAttributeRarityUncommonConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0xdbce6389;
-}
-impl crate::Serialize for StarGiftAttributeRarityUncommonConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-    }
-}
-impl crate::Deserialize for StarGiftAttributeRarityUncommonConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        Ok(Self {  })
-    }
-}
-/// `starGiftAttributeRarityRare` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct StarGiftAttributeRarityRareConstructor {
-}
-impl StarGiftAttributeRarityRareConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0xf08d516b;
-}
-impl crate::Serialize for StarGiftAttributeRarityRareConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-    }
-}
-impl crate::Deserialize for StarGiftAttributeRarityRareConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        Ok(Self {  })
-    }
-}
-/// `starGiftAttributeRarityEpic` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct StarGiftAttributeRarityEpicConstructor {
-}
-impl StarGiftAttributeRarityEpicConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x78fbf3a8;
-}
-impl crate::Serialize for StarGiftAttributeRarityEpicConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-    }
-}
-impl crate::Deserialize for StarGiftAttributeRarityEpicConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        Ok(Self {  })
-    }
-}
-/// `starGiftAttributeRarityLegendary` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct StarGiftAttributeRarityLegendaryConstructor {
-}
-impl StarGiftAttributeRarityLegendaryConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0xcef7e7a8;
-}
-impl crate::Serialize for StarGiftAttributeRarityLegendaryConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-    }
-}
-impl crate::Deserialize for StarGiftAttributeRarityLegendaryConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        Ok(Self {  })
-    }
-}
-/// `keyboardButtonStyle` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct KeyboardButtonStyleConstructor {
-    /// Field `flags`.
-    pub flags: u32,
-    /// Field `bg_primary`.
-    pub bg_primary: bool,
-    /// Field `bg_danger`.
-    pub bg_danger: bool,
-    /// Field `bg_success`.
-    pub bg_success: bool,
-    /// Field `icon`.
-    pub icon: Option<i64>,
-}
-impl KeyboardButtonStyleConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x4fdd3430;
-}
-impl crate::Serialize for KeyboardButtonStyleConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x0000000f) | if self.bg_primary { 1u32 << 0 } else { 0 } | if self.bg_danger { 1u32 << 1 } else { 0 } | if self.bg_success { 1u32 << 2 } else { 0 } | if self.icon.is_some() { 1u32 << 3 } else { 0 };
-        out.extend_from_slice(&flags_out.to_le_bytes());
-        if let Some(v) = &self.icon {
-            v.serialize(out);
-        }
-    }
-}
-impl crate::Deserialize for KeyboardButtonStyleConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
-        let bg_primary = flags & (1u32 << 0) != 0;
-        let bg_danger = flags & (1u32 << 1) != 0;
-        let bg_success = flags & (1u32 << 2) != 0;
-        let icon = if flags & (1u32 << 3) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, bg_primary, bg_danger, bg_success, icon })
-    }
-}
-/// `inputMessageReadMetric` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct InputMessageReadMetricConstructor {
-    /// Field `msg_id`.
-    pub msg_id: i32,
-    /// Field `view_id`.
-    pub view_id: i64,
-    /// Field `time_in_view_ms`.
-    pub time_in_view_ms: i32,
-    /// Field `active_time_in_view_ms`.
-    pub active_time_in_view_ms: i32,
-    /// Field `height_to_viewport_ratio_permille`.
-    pub height_to_viewport_ratio_permille: i32,
-    /// Field `seen_range_ratio_permille`.
-    pub seen_range_ratio_permille: i32,
-}
-impl InputMessageReadMetricConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x402b4495;
-}
-impl crate::Serialize for InputMessageReadMetricConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        self.msg_id.serialize(out);
-        self.view_id.serialize(out);
-        self.time_in_view_ms.serialize(out);
-        self.active_time_in_view_ms.serialize(out);
-        self.height_to_viewport_ratio_permille.serialize(out);
-        self.seen_range_ratio_permille.serialize(out);
-    }
-}
-impl crate::Deserialize for InputMessageReadMetricConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let msg_id = <i32>::deserialize_depth(input, depth)?;
-        let view_id = <i64>::deserialize_depth(input, depth)?;
-        let time_in_view_ms = <i32>::deserialize_depth(input, depth)?;
-        let active_time_in_view_ms = <i32>::deserialize_depth(input, depth)?;
-        let height_to_viewport_ratio_permille = <i32>::deserialize_depth(input, depth)?;
-        let seen_range_ratio_permille = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { msg_id, view_id, time_in_view_ms, active_time_in_view_ms, height_to_viewport_ratio_permille, seen_range_ratio_permille })
-    }
-}
-/// `inputAiComposeToneDefault` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct InputAiComposeToneDefaultConstructor {
-    /// Field `tone`.
-    pub tone: crate::ByteString,
-}
-impl InputAiComposeToneDefaultConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x1fe9a9bf;
-}
-impl crate::Serialize for InputAiComposeToneDefaultConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        self.tone.serialize(out);
-    }
-}
-impl crate::Deserialize for InputAiComposeToneDefaultConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let tone = <crate::ByteString>::deserialize_depth(input, depth)?;
-        Ok(Self { tone })
-    }
-}
-/// `inputAiComposeToneID` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct InputAiComposeToneIDConstructor {
-    /// Field `id`.
-    pub id: i64,
-    /// Field `access_hash`.
-    pub access_hash: i64,
-}
-impl InputAiComposeToneIDConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x0773c080;
-}
-impl crate::Serialize for InputAiComposeToneIDConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        self.id.serialize(out);
-        self.access_hash.serialize(out);
-    }
-}
-impl crate::Deserialize for InputAiComposeToneIDConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let id = <i64>::deserialize_depth(input, depth)?;
-        let access_hash = <i64>::deserialize_depth(input, depth)?;
-        Ok(Self { id, access_hash })
-    }
-}
-/// `inputAiComposeToneSlug` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct InputAiComposeToneSlugConstructor {
-    /// Field `slug`.
-    pub slug: crate::ByteString,
-}
-impl InputAiComposeToneSlugConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x1fa01357;
-}
-impl crate::Serialize for InputAiComposeToneSlugConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        self.slug.serialize(out);
-    }
-}
-impl crate::Deserialize for InputAiComposeToneSlugConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let slug = <crate::ByteString>::deserialize_depth(input, depth)?;
-        Ok(Self { slug })
-    }
-}
-/// `aiComposeTone` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct AiComposeToneConstructor {
-    /// Field `flags`.
-    pub flags: u32,
-    /// Field `creator`.
-    pub creator: bool,
-    /// Field `id`.
-    pub id: i64,
-    /// Field `access_hash`.
-    pub access_hash: i64,
-    /// Field `slug`.
-    pub slug: crate::ByteString,
-    /// Field `title`.
-    pub title: crate::ByteString,
-    /// Field `emoji_id`.
-    pub emoji_id: Option<i64>,
-    /// Field `prompt`.
-    pub prompt: Option<crate::ByteString>,
-    /// Field `installs_count`.
-    pub installs_count: Option<i32>,
-    /// Field `author_id`.
-    pub author_id: Option<i64>,
-    /// Field `example_english`.
-    pub example_english: Option<crate::generated::types::AiComposeToneExample>,
-}
-impl AiComposeToneConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0xcff63ea9;
-}
-impl crate::Serialize for AiComposeToneConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x0000003f) | if self.creator { 1u32 << 0 } else { 0 } | if self.emoji_id.is_some() { 1u32 << 1 } else { 0 } | if self.prompt.is_some() { 1u32 << 4 } else { 0 } | if self.installs_count.is_some() { 1u32 << 2 } else { 0 } | if self.author_id.is_some() { 1u32 << 3 } else { 0 } | if self.example_english.is_some() { 1u32 << 5 } else { 0 };
-        out.extend_from_slice(&flags_out.to_le_bytes());
-        self.id.serialize(out);
-        self.access_hash.serialize(out);
-        self.slug.serialize(out);
-        self.title.serialize(out);
-        if let Some(v) = &self.emoji_id {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.prompt {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.installs_count {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.author_id {
-            v.serialize(out);
-        }
-        if let Some(v) = &self.example_english {
-            v.serialize(out);
-        }
-    }
-}
-impl crate::Deserialize for AiComposeToneConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
-        let creator = flags & (1u32 << 0) != 0;
-        let id = <i64>::deserialize_depth(input, depth)?;
-        let access_hash = <i64>::deserialize_depth(input, depth)?;
-        let slug = <crate::ByteString>::deserialize_depth(input, depth)?;
-        let title = <crate::ByteString>::deserialize_depth(input, depth)?;
-        let emoji_id = if flags & (1u32 << 1) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
-        let prompt = if flags & (1u32 << 4) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        let installs_count = if flags & (1u32 << 2) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        let author_id = if flags & (1u32 << 3) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
-        let example_english = if flags & (1u32 << 5) != 0 { Some(<crate::generated::types::AiComposeToneExample>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, creator, id, access_hash, slug, title, emoji_id, prompt, installs_count, author_id, example_english })
-    }
-}
-/// `aiComposeToneDefault` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct AiComposeToneDefaultConstructor {
-    /// Field `tone`.
-    pub tone: crate::ByteString,
-    /// Field `emoji_id`.
-    pub emoji_id: i64,
-    /// Field `title`.
-    pub title: crate::ByteString,
-}
-impl AiComposeToneDefaultConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0x9bad6414;
-}
-impl crate::Serialize for AiComposeToneDefaultConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        self.tone.serialize(out);
-        self.emoji_id.serialize(out);
-        self.title.serialize(out);
-    }
-}
-impl crate::Deserialize for AiComposeToneDefaultConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let tone = <crate::ByteString>::deserialize_depth(input, depth)?;
-        let emoji_id = <i64>::deserialize_depth(input, depth)?;
-        let title = <crate::ByteString>::deserialize_depth(input, depth)?;
-        Ok(Self { tone, emoji_id, title })
-    }
-}
-/// `aiComposeToneExample` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct AiComposeToneExampleConstructor {
-    /// Field `from`.
-    pub from: crate::generated::types::TextWithEntities,
-    /// Field `to`.
-    pub to: crate::generated::types::TextWithEntities,
-}
-impl AiComposeToneExampleConstructor {
-    /// Combinator number.
-    pub const ID: u32 = 0xf1d628ec;
-}
-impl crate::Serialize for AiComposeToneExampleConstructor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        out.extend_from_slice(&Self::ID.to_le_bytes());
-        self.serialize_bare(out);
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        self.from.serialize(out);
-        self.to.serialize(out);
-    }
-}
-impl crate::Deserialize for AiComposeToneExampleConstructor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let id = crate::read_id(input)?;
-        if id != Self::ID {
-            return Err(crate::Error::UnknownConstructor(id));
-        }
-        Self::deserialize_bare(input, depth)
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let from = <crate::generated::types::TextWithEntities>::deserialize_depth(input, depth)?;
-        let to = <crate::generated::types::TextWithEntities>::deserialize_depth(input, depth)?;
-        Ok(Self { from, to })
-    }
-}
-/// `AccountDaysTTL` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum AccountDaysTTL {
-    /// `accountDaysTTL`.
-    AccountDaysTTL(Box<crate::generated::types::AccountDaysTTLConstructor>),
-}
-impl crate::Serialize for AccountDaysTTL {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::AccountDaysTTL(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::AccountDaysTTL(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for AccountDaysTTL {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xb8d0afdf => Ok(Self::AccountDaysTTL(Box::new(<crate::generated::types::AccountDaysTTLConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::AccountDaysTTL(Box::new(<crate::generated::types::AccountDaysTTLConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `AiComposeTone` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum AiComposeTone {
-    /// `aiComposeTone`.
-    AiComposeTone(Box<crate::generated::types::AiComposeToneConstructor>),
-    /// `aiComposeToneDefault`.
-    AiComposeToneDefault(Box<crate::generated::types::AiComposeToneDefaultConstructor>),
-}
-impl crate::Serialize for AiComposeTone {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::AiComposeTone(v) => v.serialize(out),
-            Self::AiComposeToneDefault(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for AiComposeTone {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xcff63ea9 => Ok(Self::AiComposeTone(Box::new(<crate::generated::types::AiComposeToneConstructor>::deserialize_depth(input, depth)?))),
-            0x9bad6414 => Ok(Self::AiComposeToneDefault(Box::new(<crate::generated::types::AiComposeToneDefaultConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `AiComposeToneExample` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum AiComposeToneExample {
-    /// `aiComposeToneExample`.
-    AiComposeToneExample(Box<crate::generated::types::AiComposeToneExampleConstructor>),
-}
-impl crate::Serialize for AiComposeToneExample {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::AiComposeToneExample(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::AiComposeToneExample(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for AiComposeToneExample {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xf1d628ec => Ok(Self::AiComposeToneExample(Box::new(<crate::generated::types::AiComposeToneExampleConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::AiComposeToneExample(Box::new(<crate::generated::types::AiComposeToneExampleConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `AttachMenuBot` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum AttachMenuBot {
-    /// `attachMenuBot`.
-    AttachMenuBot(Box<crate::generated::types::AttachMenuBotConstructor>),
-}
-impl crate::Serialize for AttachMenuBot {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::AttachMenuBot(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::AttachMenuBot(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for AttachMenuBot {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xd90d8dfe => Ok(Self::AttachMenuBot(Box::new(<crate::generated::types::AttachMenuBotConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::AttachMenuBot(Box::new(<crate::generated::types::AttachMenuBotConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `AttachMenuBotIcon` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum AttachMenuBotIcon {
-    /// `attachMenuBotIcon`.
-    AttachMenuBotIcon(Box<crate::generated::types::AttachMenuBotIconConstructor>),
-}
-impl crate::Serialize for AttachMenuBotIcon {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::AttachMenuBotIcon(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::AttachMenuBotIcon(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for AttachMenuBotIcon {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xb2a7386b => Ok(Self::AttachMenuBotIcon(Box::new(<crate::generated::types::AttachMenuBotIconConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::AttachMenuBotIcon(Box::new(<crate::generated::types::AttachMenuBotIconConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `AttachMenuBotIconColor` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum AttachMenuBotIconColor {
-    /// `attachMenuBotIconColor`.
-    AttachMenuBotIconColor(Box<crate::generated::types::AttachMenuBotIconColorConstructor>),
-}
-impl crate::Serialize for AttachMenuBotIconColor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::AttachMenuBotIconColor(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::AttachMenuBotIconColor(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for AttachMenuBotIconColor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x4576f3f0 => Ok(Self::AttachMenuBotIconColor(Box::new(<crate::generated::types::AttachMenuBotIconColorConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::AttachMenuBotIconColor(Box::new(<crate::generated::types::AttachMenuBotIconColorConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `AttachMenuBots` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum AttachMenuBots {
-    /// `attachMenuBotsNotModified`.
-    AttachMenuBotsNotModified(Box<crate::generated::types::AttachMenuBotsNotModifiedConstructor>),
-    /// `attachMenuBots`.
-    AttachMenuBots(Box<crate::generated::types::AttachMenuBotsConstructor>),
-}
-impl crate::Serialize for AttachMenuBots {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::AttachMenuBotsNotModified(v) => v.serialize(out),
-            Self::AttachMenuBots(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for AttachMenuBots {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xf1d88a5c => Ok(Self::AttachMenuBotsNotModified(Box::new(<crate::generated::types::AttachMenuBotsNotModifiedConstructor>::deserialize_depth(input, depth)?))),
-            0x3c4301c0 => Ok(Self::AttachMenuBots(Box::new(<crate::generated::types::AttachMenuBotsConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `AttachMenuBotsBot` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum AttachMenuBotsBot {
-    /// `attachMenuBotsBot`.
-    AttachMenuBotsBot(Box<crate::generated::types::AttachMenuBotsBotConstructor>),
-}
-impl crate::Serialize for AttachMenuBotsBot {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::AttachMenuBotsBot(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::AttachMenuBotsBot(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for AttachMenuBotsBot {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x93bf667f => Ok(Self::AttachMenuBotsBot(Box::new(<crate::generated::types::AttachMenuBotsBotConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::AttachMenuBotsBot(Box::new(<crate::generated::types::AttachMenuBotsBotConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `AttachMenuPeerType` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum AttachMenuPeerType {
-    /// `attachMenuPeerTypeSameBotPM`.
-    AttachMenuPeerTypeSameBotPM(Box<crate::generated::types::AttachMenuPeerTypeSameBotPMConstructor>),
-    /// `attachMenuPeerTypeBotPM`.
-    AttachMenuPeerTypeBotPM(Box<crate::generated::types::AttachMenuPeerTypeBotPMConstructor>),
-    /// `attachMenuPeerTypePM`.
-    AttachMenuPeerTypePM(Box<crate::generated::types::AttachMenuPeerTypePMConstructor>),
-    /// `attachMenuPeerTypeChat`.
-    AttachMenuPeerTypeChat(Box<crate::generated::types::AttachMenuPeerTypeChatConstructor>),
-    /// `attachMenuPeerTypeBroadcast`.
-    AttachMenuPeerTypeBroadcast(Box<crate::generated::types::AttachMenuPeerTypeBroadcastConstructor>),
-}
-impl crate::Serialize for AttachMenuPeerType {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::AttachMenuPeerTypeSameBotPM(v) => v.serialize(out),
-            Self::AttachMenuPeerTypeBotPM(v) => v.serialize(out),
-            Self::AttachMenuPeerTypePM(v) => v.serialize(out),
-            Self::AttachMenuPeerTypeChat(v) => v.serialize(out),
-            Self::AttachMenuPeerTypeBroadcast(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for AttachMenuPeerType {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x7d6be90e => Ok(Self::AttachMenuPeerTypeSameBotPM(Box::new(<crate::generated::types::AttachMenuPeerTypeSameBotPMConstructor>::deserialize_depth(input, depth)?))),
-            0xc32bfa1a => Ok(Self::AttachMenuPeerTypeBotPM(Box::new(<crate::generated::types::AttachMenuPeerTypeBotPMConstructor>::deserialize_depth(input, depth)?))),
-            0xf146d31f => Ok(Self::AttachMenuPeerTypePM(Box::new(<crate::generated::types::AttachMenuPeerTypePMConstructor>::deserialize_depth(input, depth)?))),
-            0x0509113f => Ok(Self::AttachMenuPeerTypeChat(Box::new(<crate::generated::types::AttachMenuPeerTypeChatConstructor>::deserialize_depth(input, depth)?))),
-            0x7bfbdefc => Ok(Self::AttachMenuPeerTypeBroadcast(Box::new(<crate::generated::types::AttachMenuPeerTypeBroadcastConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `AuctionBidLevel` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum AuctionBidLevel {
-    /// `auctionBidLevel`.
-    AuctionBidLevel(Box<crate::generated::types::AuctionBidLevelConstructor>),
-}
-impl crate::Serialize for AuctionBidLevel {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::AuctionBidLevel(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::AuctionBidLevel(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for AuctionBidLevel {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x310240cc => Ok(Self::AuctionBidLevel(Box::new(<crate::generated::types::AuctionBidLevelConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::AuctionBidLevel(Box::new(<crate::generated::types::AuctionBidLevelConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `Authorization` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum Authorization {
-    /// `authorization`.
-    Authorization(Box<crate::generated::types::AuthorizationConstructor>),
-}
-impl crate::Serialize for Authorization {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::Authorization(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::Authorization(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for Authorization {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xad01d61d => Ok(Self::Authorization(Box::new(<crate::generated::types::AuthorizationConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::Authorization(Box::new(<crate::generated::types::AuthorizationConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `AutoDownloadSettings` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum AutoDownloadSettings {
-    /// `autoDownloadSettings`.
-    AutoDownloadSettings(Box<crate::generated::types::AutoDownloadSettingsConstructor>),
-}
-impl crate::Serialize for AutoDownloadSettings {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::AutoDownloadSettings(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::AutoDownloadSettings(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for AutoDownloadSettings {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xbaa57628 => Ok(Self::AutoDownloadSettings(Box::new(<crate::generated::types::AutoDownloadSettingsConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::AutoDownloadSettings(Box::new(<crate::generated::types::AutoDownloadSettingsConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `AutoSaveException` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum AutoSaveException {
-    /// `autoSaveException`.
-    AutoSaveException(Box<crate::generated::types::AutoSaveExceptionConstructor>),
-}
-impl crate::Serialize for AutoSaveException {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::AutoSaveException(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::AutoSaveException(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for AutoSaveException {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x81602d47 => Ok(Self::AutoSaveException(Box::new(<crate::generated::types::AutoSaveExceptionConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::AutoSaveException(Box::new(<crate::generated::types::AutoSaveExceptionConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `AutoSaveSettings` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum AutoSaveSettings {
-    /// `autoSaveSettings`.
-    AutoSaveSettings(Box<crate::generated::types::AutoSaveSettingsConstructor>),
-}
-impl crate::Serialize for AutoSaveSettings {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::AutoSaveSettings(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::AutoSaveSettings(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for AutoSaveSettings {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xc84834ce => Ok(Self::AutoSaveSettings(Box::new(<crate::generated::types::AutoSaveSettingsConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::AutoSaveSettings(Box::new(<crate::generated::types::AutoSaveSettingsConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `AvailableEffect` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum AvailableEffect {
-    /// `availableEffect`.
-    AvailableEffect(Box<crate::generated::types::AvailableEffectConstructor>),
-}
-impl crate::Serialize for AvailableEffect {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::AvailableEffect(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::AvailableEffect(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for AvailableEffect {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x93c3e27e => Ok(Self::AvailableEffect(Box::new(<crate::generated::types::AvailableEffectConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::AvailableEffect(Box::new(<crate::generated::types::AvailableEffectConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `AvailableReaction` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum AvailableReaction {
-    /// `availableReaction`.
-    AvailableReaction(Box<crate::generated::types::AvailableReactionConstructor>),
-}
-impl crate::Serialize for AvailableReaction {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::AvailableReaction(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::AvailableReaction(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for AvailableReaction {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xc077ec01 => Ok(Self::AvailableReaction(Box::new(<crate::generated::types::AvailableReactionConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::AvailableReaction(Box::new(<crate::generated::types::AvailableReactionConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `BankCardOpenUrl` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum BankCardOpenUrl {
-    /// `bankCardOpenUrl`.
-    BankCardOpenUrl(Box<crate::generated::types::BankCardOpenUrlConstructor>),
-}
-impl crate::Serialize for BankCardOpenUrl {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::BankCardOpenUrl(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::BankCardOpenUrl(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for BankCardOpenUrl {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xf568028a => Ok(Self::BankCardOpenUrl(Box::new(<crate::generated::types::BankCardOpenUrlConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::BankCardOpenUrl(Box::new(<crate::generated::types::BankCardOpenUrlConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `BaseTheme` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum BaseTheme {
-    /// `baseThemeClassic`.
-    BaseThemeClassic(Box<crate::generated::types::BaseThemeClassicConstructor>),
-    /// `baseThemeDay`.
-    BaseThemeDay(Box<crate::generated::types::BaseThemeDayConstructor>),
-    /// `baseThemeNight`.
-    BaseThemeNight(Box<crate::generated::types::BaseThemeNightConstructor>),
-    /// `baseThemeTinted`.
-    BaseThemeTinted(Box<crate::generated::types::BaseThemeTintedConstructor>),
-    /// `baseThemeArctic`.
-    BaseThemeArctic(Box<crate::generated::types::BaseThemeArcticConstructor>),
-}
-impl crate::Serialize for BaseTheme {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::BaseThemeClassic(v) => v.serialize(out),
-            Self::BaseThemeDay(v) => v.serialize(out),
-            Self::BaseThemeNight(v) => v.serialize(out),
-            Self::BaseThemeTinted(v) => v.serialize(out),
-            Self::BaseThemeArctic(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for BaseTheme {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xc3a12462 => Ok(Self::BaseThemeClassic(Box::new(<crate::generated::types::BaseThemeClassicConstructor>::deserialize_depth(input, depth)?))),
-            0xfbd81688 => Ok(Self::BaseThemeDay(Box::new(<crate::generated::types::BaseThemeDayConstructor>::deserialize_depth(input, depth)?))),
-            0xb7b31ea8 => Ok(Self::BaseThemeNight(Box::new(<crate::generated::types::BaseThemeNightConstructor>::deserialize_depth(input, depth)?))),
-            0x6d5f77ee => Ok(Self::BaseThemeTinted(Box::new(<crate::generated::types::BaseThemeTintedConstructor>::deserialize_depth(input, depth)?))),
-            0x5b11125a => Ok(Self::BaseThemeArctic(Box::new(<crate::generated::types::BaseThemeArcticConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `Birthday` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum Birthday {
-    /// `birthday`.
-    Birthday(Box<crate::generated::types::BirthdayConstructor>),
-}
-impl crate::Serialize for Birthday {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::Birthday(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::Birthday(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for Birthday {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x6c8e1e06 => Ok(Self::Birthday(Box::new(<crate::generated::types::BirthdayConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::Birthday(Box::new(<crate::generated::types::BirthdayConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `Bool` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum Bool {
-    /// `boolFalse`.
-    BoolFalse(Box<crate::generated::types::BoolFalseConstructor>),
-    /// `boolTrue`.
-    BoolTrue(Box<crate::generated::types::BoolTrueConstructor>),
-}
-impl crate::Serialize for Bool {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::BoolFalse(v) => v.serialize(out),
-            Self::BoolTrue(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for Bool {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xbc799737 => Ok(Self::BoolFalse(Box::new(<crate::generated::types::BoolFalseConstructor>::deserialize_depth(input, depth)?))),
-            0x997275b5 => Ok(Self::BoolTrue(Box::new(<crate::generated::types::BoolTrueConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `Boost` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum Boost {
-    /// `boost`.
-    Boost(Box<crate::generated::types::BoostConstructor>),
-}
-impl crate::Serialize for Boost {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::Boost(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::Boost(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for Boost {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x4b3e14d6 => Ok(Self::Boost(Box::new(<crate::generated::types::BoostConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::Boost(Box::new(<crate::generated::types::BoostConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `BotApp` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum BotApp {
-    /// `botAppNotModified`.
-    BotAppNotModified(Box<crate::generated::types::BotAppNotModifiedConstructor>),
-    /// `botApp`.
-    BotApp(Box<crate::generated::types::BotAppConstructor>),
-}
-impl crate::Serialize for BotApp {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::BotAppNotModified(v) => v.serialize(out),
-            Self::BotApp(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for BotApp {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x5da674b7 => Ok(Self::BotAppNotModified(Box::new(<crate::generated::types::BotAppNotModifiedConstructor>::deserialize_depth(input, depth)?))),
-            0x95fcd1d6 => Ok(Self::BotApp(Box::new(<crate::generated::types::BotAppConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `BotAppSettings` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum BotAppSettings {
-    /// `botAppSettings`.
-    BotAppSettings(Box<crate::generated::types::BotAppSettingsConstructor>),
-}
-impl crate::Serialize for BotAppSettings {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::BotAppSettings(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::BotAppSettings(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for BotAppSettings {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xc99b1950 => Ok(Self::BotAppSettings(Box::new(<crate::generated::types::BotAppSettingsConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::BotAppSettings(Box::new(<crate::generated::types::BotAppSettingsConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `BotBusinessConnection` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum BotBusinessConnection {
-    /// `botBusinessConnection`.
-    BotBusinessConnection(Box<crate::generated::types::BotBusinessConnectionConstructor>),
-}
-impl crate::Serialize for BotBusinessConnection {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::BotBusinessConnection(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::BotBusinessConnection(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for BotBusinessConnection {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x8f34b2f5 => Ok(Self::BotBusinessConnection(Box::new(<crate::generated::types::BotBusinessConnectionConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::BotBusinessConnection(Box::new(<crate::generated::types::BotBusinessConnectionConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `BotCommand` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum BotCommand {
-    /// `botCommand`.
-    BotCommand(Box<crate::generated::types::BotCommandConstructor>),
-}
-impl crate::Serialize for BotCommand {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::BotCommand(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::BotCommand(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for BotCommand {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xc27ac8c7 => Ok(Self::BotCommand(Box::new(<crate::generated::types::BotCommandConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::BotCommand(Box::new(<crate::generated::types::BotCommandConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `BotCommandScope` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum BotCommandScope {
-    /// `botCommandScopeDefault`.
-    BotCommandScopeDefault(Box<crate::generated::types::BotCommandScopeDefaultConstructor>),
-    /// `botCommandScopeUsers`.
-    BotCommandScopeUsers(Box<crate::generated::types::BotCommandScopeUsersConstructor>),
-    /// `botCommandScopeChats`.
-    BotCommandScopeChats(Box<crate::generated::types::BotCommandScopeChatsConstructor>),
-    /// `botCommandScopeChatAdmins`.
-    BotCommandScopeChatAdmins(Box<crate::generated::types::BotCommandScopeChatAdminsConstructor>),
-    /// `botCommandScopePeer`.
-    BotCommandScopePeer(Box<crate::generated::types::BotCommandScopePeerConstructor>),
-    /// `botCommandScopePeerAdmins`.
-    BotCommandScopePeerAdmins(Box<crate::generated::types::BotCommandScopePeerAdminsConstructor>),
-    /// `botCommandScopePeerUser`.
-    BotCommandScopePeerUser(Box<crate::generated::types::BotCommandScopePeerUserConstructor>),
-}
-impl crate::Serialize for BotCommandScope {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::BotCommandScopeDefault(v) => v.serialize(out),
-            Self::BotCommandScopeUsers(v) => v.serialize(out),
-            Self::BotCommandScopeChats(v) => v.serialize(out),
-            Self::BotCommandScopeChatAdmins(v) => v.serialize(out),
-            Self::BotCommandScopePeer(v) => v.serialize(out),
-            Self::BotCommandScopePeerAdmins(v) => v.serialize(out),
-            Self::BotCommandScopePeerUser(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for BotCommandScope {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x2f6cb2ab => Ok(Self::BotCommandScopeDefault(Box::new(<crate::generated::types::BotCommandScopeDefaultConstructor>::deserialize_depth(input, depth)?))),
-            0x3c4f04d8 => Ok(Self::BotCommandScopeUsers(Box::new(<crate::generated::types::BotCommandScopeUsersConstructor>::deserialize_depth(input, depth)?))),
-            0x6fe1a881 => Ok(Self::BotCommandScopeChats(Box::new(<crate::generated::types::BotCommandScopeChatsConstructor>::deserialize_depth(input, depth)?))),
-            0xb9aa606a => Ok(Self::BotCommandScopeChatAdmins(Box::new(<crate::generated::types::BotCommandScopeChatAdminsConstructor>::deserialize_depth(input, depth)?))),
-            0xdb9d897d => Ok(Self::BotCommandScopePeer(Box::new(<crate::generated::types::BotCommandScopePeerConstructor>::deserialize_depth(input, depth)?))),
-            0x3fd863d1 => Ok(Self::BotCommandScopePeerAdmins(Box::new(<crate::generated::types::BotCommandScopePeerAdminsConstructor>::deserialize_depth(input, depth)?))),
-            0x0a1321f3 => Ok(Self::BotCommandScopePeerUser(Box::new(<crate::generated::types::BotCommandScopePeerUserConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `BotInfo` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum BotInfo {
-    /// `botInfo`.
-    BotInfo(Box<crate::generated::types::BotInfoConstructor>),
-}
-impl crate::Serialize for BotInfo {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::BotInfo(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::BotInfo(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for BotInfo {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x4d8a0299 => Ok(Self::BotInfo(Box::new(<crate::generated::types::BotInfoConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::BotInfo(Box::new(<crate::generated::types::BotInfoConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `BotInlineMessage` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum BotInlineMessage {
-    /// `botInlineMessageMediaAuto`.
-    BotInlineMessageMediaAuto(Box<crate::generated::types::BotInlineMessageMediaAutoConstructor>),
-    /// `botInlineMessageText`.
-    BotInlineMessageText(Box<crate::generated::types::BotInlineMessageTextConstructor>),
-    /// `botInlineMessageMediaGeo`.
-    BotInlineMessageMediaGeo(Box<crate::generated::types::BotInlineMessageMediaGeoConstructor>),
-    /// `botInlineMessageMediaVenue`.
-    BotInlineMessageMediaVenue(Box<crate::generated::types::BotInlineMessageMediaVenueConstructor>),
-    /// `botInlineMessageMediaContact`.
-    BotInlineMessageMediaContact(Box<crate::generated::types::BotInlineMessageMediaContactConstructor>),
-    /// `botInlineMessageMediaInvoice`.
-    BotInlineMessageMediaInvoice(Box<crate::generated::types::BotInlineMessageMediaInvoiceConstructor>),
-    /// `botInlineMessageMediaWebPage`.
-    BotInlineMessageMediaWebPage(Box<crate::generated::types::BotInlineMessageMediaWebPageConstructor>),
-}
-impl crate::Serialize for BotInlineMessage {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::BotInlineMessageMediaAuto(v) => v.serialize(out),
-            Self::BotInlineMessageText(v) => v.serialize(out),
-            Self::BotInlineMessageMediaGeo(v) => v.serialize(out),
-            Self::BotInlineMessageMediaVenue(v) => v.serialize(out),
-            Self::BotInlineMessageMediaContact(v) => v.serialize(out),
-            Self::BotInlineMessageMediaInvoice(v) => v.serialize(out),
-            Self::BotInlineMessageMediaWebPage(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for BotInlineMessage {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x764cf810 => Ok(Self::BotInlineMessageMediaAuto(Box::new(<crate::generated::types::BotInlineMessageMediaAutoConstructor>::deserialize_depth(input, depth)?))),
-            0x8c7f65e2 => Ok(Self::BotInlineMessageText(Box::new(<crate::generated::types::BotInlineMessageTextConstructor>::deserialize_depth(input, depth)?))),
-            0x051846fd => Ok(Self::BotInlineMessageMediaGeo(Box::new(<crate::generated::types::BotInlineMessageMediaGeoConstructor>::deserialize_depth(input, depth)?))),
-            0x8a86659c => Ok(Self::BotInlineMessageMediaVenue(Box::new(<crate::generated::types::BotInlineMessageMediaVenueConstructor>::deserialize_depth(input, depth)?))),
-            0x18d1cdc2 => Ok(Self::BotInlineMessageMediaContact(Box::new(<crate::generated::types::BotInlineMessageMediaContactConstructor>::deserialize_depth(input, depth)?))),
-            0x354a9b09 => Ok(Self::BotInlineMessageMediaInvoice(Box::new(<crate::generated::types::BotInlineMessageMediaInvoiceConstructor>::deserialize_depth(input, depth)?))),
-            0x809ad9a6 => Ok(Self::BotInlineMessageMediaWebPage(Box::new(<crate::generated::types::BotInlineMessageMediaWebPageConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `BotInlineResult` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum BotInlineResult {
-    /// `botInlineResult`.
-    BotInlineResult(Box<crate::generated::types::BotInlineResultConstructor>),
-    /// `botInlineMediaResult`.
-    BotInlineMediaResult(Box<crate::generated::types::BotInlineMediaResultConstructor>),
-}
-impl crate::Serialize for BotInlineResult {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::BotInlineResult(v) => v.serialize(out),
-            Self::BotInlineMediaResult(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for BotInlineResult {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x11965f3a => Ok(Self::BotInlineResult(Box::new(<crate::generated::types::BotInlineResultConstructor>::deserialize_depth(input, depth)?))),
-            0x17db940b => Ok(Self::BotInlineMediaResult(Box::new(<crate::generated::types::BotInlineMediaResultConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `BotMenuButton` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum BotMenuButton {
-    /// `botMenuButtonDefault`.
-    BotMenuButtonDefault(Box<crate::generated::types::BotMenuButtonDefaultConstructor>),
-    /// `botMenuButtonCommands`.
-    BotMenuButtonCommands(Box<crate::generated::types::BotMenuButtonCommandsConstructor>),
-    /// `botMenuButton`.
-    BotMenuButton(Box<crate::generated::types::BotMenuButtonConstructor>),
-}
-impl crate::Serialize for BotMenuButton {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::BotMenuButtonDefault(v) => v.serialize(out),
-            Self::BotMenuButtonCommands(v) => v.serialize(out),
-            Self::BotMenuButton(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for BotMenuButton {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x7533a588 => Ok(Self::BotMenuButtonDefault(Box::new(<crate::generated::types::BotMenuButtonDefaultConstructor>::deserialize_depth(input, depth)?))),
-            0x4258c205 => Ok(Self::BotMenuButtonCommands(Box::new(<crate::generated::types::BotMenuButtonCommandsConstructor>::deserialize_depth(input, depth)?))),
-            0xc7b57ce6 => Ok(Self::BotMenuButton(Box::new(<crate::generated::types::BotMenuButtonConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `BotPreviewMedia` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum BotPreviewMedia {
-    /// `botPreviewMedia`.
-    BotPreviewMedia(Box<crate::generated::types::BotPreviewMediaConstructor>),
-}
-impl crate::Serialize for BotPreviewMedia {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::BotPreviewMedia(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::BotPreviewMedia(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for BotPreviewMedia {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x23e91ba3 => Ok(Self::BotPreviewMedia(Box::new(<crate::generated::types::BotPreviewMediaConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::BotPreviewMedia(Box::new(<crate::generated::types::BotPreviewMediaConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `BotVerification` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum BotVerification {
-    /// `botVerification`.
-    BotVerification(Box<crate::generated::types::BotVerificationConstructor>),
-}
-impl crate::Serialize for BotVerification {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::BotVerification(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::BotVerification(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for BotVerification {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xf93cd45c => Ok(Self::BotVerification(Box::new(<crate::generated::types::BotVerificationConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::BotVerification(Box::new(<crate::generated::types::BotVerificationConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `BotVerifierSettings` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum BotVerifierSettings {
-    /// `botVerifierSettings`.
-    BotVerifierSettings(Box<crate::generated::types::BotVerifierSettingsConstructor>),
-}
-impl crate::Serialize for BotVerifierSettings {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::BotVerifierSettings(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::BotVerifierSettings(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for BotVerifierSettings {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xb0cd6617 => Ok(Self::BotVerifierSettings(Box::new(<crate::generated::types::BotVerifierSettingsConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::BotVerifierSettings(Box::new(<crate::generated::types::BotVerifierSettingsConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `BusinessAwayMessage` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum BusinessAwayMessage {
-    /// `businessAwayMessage`.
-    BusinessAwayMessage(Box<crate::generated::types::BusinessAwayMessageConstructor>),
-}
-impl crate::Serialize for BusinessAwayMessage {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::BusinessAwayMessage(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::BusinessAwayMessage(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for BusinessAwayMessage {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xef156a5c => Ok(Self::BusinessAwayMessage(Box::new(<crate::generated::types::BusinessAwayMessageConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::BusinessAwayMessage(Box::new(<crate::generated::types::BusinessAwayMessageConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `BusinessAwayMessageSchedule` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum BusinessAwayMessageSchedule {
-    /// `businessAwayMessageScheduleAlways`.
-    BusinessAwayMessageScheduleAlways(Box<crate::generated::types::BusinessAwayMessageScheduleAlwaysConstructor>),
-    /// `businessAwayMessageScheduleOutsideWorkHours`.
-    BusinessAwayMessageScheduleOutsideWorkHours(Box<crate::generated::types::BusinessAwayMessageScheduleOutsideWorkHoursConstructor>),
-    /// `businessAwayMessageScheduleCustom`.
-    BusinessAwayMessageScheduleCustom(Box<crate::generated::types::BusinessAwayMessageScheduleCustomConstructor>),
-}
-impl crate::Serialize for BusinessAwayMessageSchedule {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::BusinessAwayMessageScheduleAlways(v) => v.serialize(out),
-            Self::BusinessAwayMessageScheduleOutsideWorkHours(v) => v.serialize(out),
-            Self::BusinessAwayMessageScheduleCustom(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for BusinessAwayMessageSchedule {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xc9b9e2b9 => Ok(Self::BusinessAwayMessageScheduleAlways(Box::new(<crate::generated::types::BusinessAwayMessageScheduleAlwaysConstructor>::deserialize_depth(input, depth)?))),
-            0xc3f2f501 => Ok(Self::BusinessAwayMessageScheduleOutsideWorkHours(Box::new(<crate::generated::types::BusinessAwayMessageScheduleOutsideWorkHoursConstructor>::deserialize_depth(input, depth)?))),
-            0xcc4d9ecc => Ok(Self::BusinessAwayMessageScheduleCustom(Box::new(<crate::generated::types::BusinessAwayMessageScheduleCustomConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `BusinessBotRecipients` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum BusinessBotRecipients {
-    /// `businessBotRecipients`.
-    BusinessBotRecipients(Box<crate::generated::types::BusinessBotRecipientsConstructor>),
-}
-impl crate::Serialize for BusinessBotRecipients {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::BusinessBotRecipients(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::BusinessBotRecipients(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for BusinessBotRecipients {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xb88cf373 => Ok(Self::BusinessBotRecipients(Box::new(<crate::generated::types::BusinessBotRecipientsConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::BusinessBotRecipients(Box::new(<crate::generated::types::BusinessBotRecipientsConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `BusinessBotRights` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum BusinessBotRights {
-    /// `businessBotRights`.
-    BusinessBotRights(Box<crate::generated::types::BusinessBotRightsConstructor>),
-}
-impl crate::Serialize for BusinessBotRights {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::BusinessBotRights(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::BusinessBotRights(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for BusinessBotRights {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xa0624cf7 => Ok(Self::BusinessBotRights(Box::new(<crate::generated::types::BusinessBotRightsConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::BusinessBotRights(Box::new(<crate::generated::types::BusinessBotRightsConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `BusinessChatLink` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum BusinessChatLink {
-    /// `businessChatLink`.
-    BusinessChatLink(Box<crate::generated::types::BusinessChatLinkConstructor>),
-}
-impl crate::Serialize for BusinessChatLink {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::BusinessChatLink(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::BusinessChatLink(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for BusinessChatLink {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xb4ae666f => Ok(Self::BusinessChatLink(Box::new(<crate::generated::types::BusinessChatLinkConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::BusinessChatLink(Box::new(<crate::generated::types::BusinessChatLinkConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `BusinessGreetingMessage` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum BusinessGreetingMessage {
-    /// `businessGreetingMessage`.
-    BusinessGreetingMessage(Box<crate::generated::types::BusinessGreetingMessageConstructor>),
-}
-impl crate::Serialize for BusinessGreetingMessage {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::BusinessGreetingMessage(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::BusinessGreetingMessage(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for BusinessGreetingMessage {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xe519abab => Ok(Self::BusinessGreetingMessage(Box::new(<crate::generated::types::BusinessGreetingMessageConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::BusinessGreetingMessage(Box::new(<crate::generated::types::BusinessGreetingMessageConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `BusinessIntro` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum BusinessIntro {
-    /// `businessIntro`.
-    BusinessIntro(Box<crate::generated::types::BusinessIntroConstructor>),
-}
-impl crate::Serialize for BusinessIntro {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::BusinessIntro(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::BusinessIntro(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for BusinessIntro {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x5a0a066d => Ok(Self::BusinessIntro(Box::new(<crate::generated::types::BusinessIntroConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::BusinessIntro(Box::new(<crate::generated::types::BusinessIntroConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `BusinessLocation` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum BusinessLocation {
-    /// `businessLocation`.
-    BusinessLocation(Box<crate::generated::types::BusinessLocationConstructor>),
-}
-impl crate::Serialize for BusinessLocation {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::BusinessLocation(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::BusinessLocation(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for BusinessLocation {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xac5c1af7 => Ok(Self::BusinessLocation(Box::new(<crate::generated::types::BusinessLocationConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::BusinessLocation(Box::new(<crate::generated::types::BusinessLocationConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `BusinessRecipients` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum BusinessRecipients {
-    /// `businessRecipients`.
-    BusinessRecipients(Box<crate::generated::types::BusinessRecipientsConstructor>),
-}
-impl crate::Serialize for BusinessRecipients {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::BusinessRecipients(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::BusinessRecipients(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for BusinessRecipients {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x21108ff7 => Ok(Self::BusinessRecipients(Box::new(<crate::generated::types::BusinessRecipientsConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::BusinessRecipients(Box::new(<crate::generated::types::BusinessRecipientsConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `BusinessWeeklyOpen` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum BusinessWeeklyOpen {
-    /// `businessWeeklyOpen`.
-    BusinessWeeklyOpen(Box<crate::generated::types::BusinessWeeklyOpenConstructor>),
-}
-impl crate::Serialize for BusinessWeeklyOpen {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::BusinessWeeklyOpen(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::BusinessWeeklyOpen(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for BusinessWeeklyOpen {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x120b1ab9 => Ok(Self::BusinessWeeklyOpen(Box::new(<crate::generated::types::BusinessWeeklyOpenConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::BusinessWeeklyOpen(Box::new(<crate::generated::types::BusinessWeeklyOpenConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `BusinessWorkHours` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum BusinessWorkHours {
-    /// `businessWorkHours`.
-    BusinessWorkHours(Box<crate::generated::types::BusinessWorkHoursConstructor>),
-}
-impl crate::Serialize for BusinessWorkHours {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::BusinessWorkHours(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::BusinessWorkHours(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for BusinessWorkHours {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x8c92b098 => Ok(Self::BusinessWorkHours(Box::new(<crate::generated::types::BusinessWorkHoursConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::BusinessWorkHours(Box::new(<crate::generated::types::BusinessWorkHoursConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `CdnConfig` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum CdnConfig {
-    /// `cdnConfig`.
-    CdnConfig(Box<crate::generated::types::CdnConfigConstructor>),
-}
-impl crate::Serialize for CdnConfig {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::CdnConfig(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::CdnConfig(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for CdnConfig {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x5725e40a => Ok(Self::CdnConfig(Box::new(<crate::generated::types::CdnConfigConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::CdnConfig(Box::new(<crate::generated::types::CdnConfigConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `CdnPublicKey` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum CdnPublicKey {
-    /// `cdnPublicKey`.
-    CdnPublicKey(Box<crate::generated::types::CdnPublicKeyConstructor>),
-}
-impl crate::Serialize for CdnPublicKey {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::CdnPublicKey(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::CdnPublicKey(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for CdnPublicKey {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xc982eaba => Ok(Self::CdnPublicKey(Box::new(<crate::generated::types::CdnPublicKeyConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::CdnPublicKey(Box::new(<crate::generated::types::CdnPublicKeyConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `ChannelAdminLogEvent` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum ChannelAdminLogEvent {
-    /// `channelAdminLogEvent`.
-    ChannelAdminLogEvent(Box<crate::generated::types::ChannelAdminLogEventConstructor>),
-}
-impl crate::Serialize for ChannelAdminLogEvent {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::ChannelAdminLogEvent(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::ChannelAdminLogEvent(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for ChannelAdminLogEvent {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x1fad68cd => Ok(Self::ChannelAdminLogEvent(Box::new(<crate::generated::types::ChannelAdminLogEventConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::ChannelAdminLogEvent(Box::new(<crate::generated::types::ChannelAdminLogEventConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `ChannelAdminLogEventAction` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum ChannelAdminLogEventAction {
-    /// `channelAdminLogEventActionChangeTitle`.
-    ChannelAdminLogEventActionChangeTitle(Box<crate::generated::types::ChannelAdminLogEventActionChangeTitleConstructor>),
-    /// `channelAdminLogEventActionChangeAbout`.
-    ChannelAdminLogEventActionChangeAbout(Box<crate::generated::types::ChannelAdminLogEventActionChangeAboutConstructor>),
-    /// `channelAdminLogEventActionChangeUsername`.
-    ChannelAdminLogEventActionChangeUsername(Box<crate::generated::types::ChannelAdminLogEventActionChangeUsernameConstructor>),
-    /// `channelAdminLogEventActionChangePhoto`.
-    ChannelAdminLogEventActionChangePhoto(Box<crate::generated::types::ChannelAdminLogEventActionChangePhotoConstructor>),
-    /// `channelAdminLogEventActionToggleInvites`.
-    ChannelAdminLogEventActionToggleInvites(Box<crate::generated::types::ChannelAdminLogEventActionToggleInvitesConstructor>),
-    /// `channelAdminLogEventActionToggleSignatures`.
-    ChannelAdminLogEventActionToggleSignatures(Box<crate::generated::types::ChannelAdminLogEventActionToggleSignaturesConstructor>),
-    /// `channelAdminLogEventActionUpdatePinned`.
-    ChannelAdminLogEventActionUpdatePinned(Box<crate::generated::types::ChannelAdminLogEventActionUpdatePinnedConstructor>),
-    /// `channelAdminLogEventActionEditMessage`.
-    ChannelAdminLogEventActionEditMessage(Box<crate::generated::types::ChannelAdminLogEventActionEditMessageConstructor>),
-    /// `channelAdminLogEventActionDeleteMessage`.
-    ChannelAdminLogEventActionDeleteMessage(Box<crate::generated::types::ChannelAdminLogEventActionDeleteMessageConstructor>),
-    /// `channelAdminLogEventActionParticipantJoin`.
-    ChannelAdminLogEventActionParticipantJoin(Box<crate::generated::types::ChannelAdminLogEventActionParticipantJoinConstructor>),
-    /// `channelAdminLogEventActionParticipantLeave`.
-    ChannelAdminLogEventActionParticipantLeave(Box<crate::generated::types::ChannelAdminLogEventActionParticipantLeaveConstructor>),
-    /// `channelAdminLogEventActionParticipantInvite`.
-    ChannelAdminLogEventActionParticipantInvite(Box<crate::generated::types::ChannelAdminLogEventActionParticipantInviteConstructor>),
-    /// `channelAdminLogEventActionParticipantToggleBan`.
-    ChannelAdminLogEventActionParticipantToggleBan(Box<crate::generated::types::ChannelAdminLogEventActionParticipantToggleBanConstructor>),
-    /// `channelAdminLogEventActionParticipantToggleAdmin`.
-    ChannelAdminLogEventActionParticipantToggleAdmin(Box<crate::generated::types::ChannelAdminLogEventActionParticipantToggleAdminConstructor>),
-    /// `channelAdminLogEventActionChangeStickerSet`.
-    ChannelAdminLogEventActionChangeStickerSet(Box<crate::generated::types::ChannelAdminLogEventActionChangeStickerSetConstructor>),
-    /// `channelAdminLogEventActionTogglePreHistoryHidden`.
-    ChannelAdminLogEventActionTogglePreHistoryHidden(Box<crate::generated::types::ChannelAdminLogEventActionTogglePreHistoryHiddenConstructor>),
-    /// `channelAdminLogEventActionDefaultBannedRights`.
-    ChannelAdminLogEventActionDefaultBannedRights(Box<crate::generated::types::ChannelAdminLogEventActionDefaultBannedRightsConstructor>),
-    /// `channelAdminLogEventActionStopPoll`.
-    ChannelAdminLogEventActionStopPoll(Box<crate::generated::types::ChannelAdminLogEventActionStopPollConstructor>),
-    /// `channelAdminLogEventActionChangeLinkedChat`.
-    ChannelAdminLogEventActionChangeLinkedChat(Box<crate::generated::types::ChannelAdminLogEventActionChangeLinkedChatConstructor>),
-    /// `channelAdminLogEventActionChangeLocation`.
-    ChannelAdminLogEventActionChangeLocation(Box<crate::generated::types::ChannelAdminLogEventActionChangeLocationConstructor>),
-    /// `channelAdminLogEventActionToggleSlowMode`.
-    ChannelAdminLogEventActionToggleSlowMode(Box<crate::generated::types::ChannelAdminLogEventActionToggleSlowModeConstructor>),
-    /// `channelAdminLogEventActionStartGroupCall`.
-    ChannelAdminLogEventActionStartGroupCall(Box<crate::generated::types::ChannelAdminLogEventActionStartGroupCallConstructor>),
-    /// `channelAdminLogEventActionDiscardGroupCall`.
-    ChannelAdminLogEventActionDiscardGroupCall(Box<crate::generated::types::ChannelAdminLogEventActionDiscardGroupCallConstructor>),
-    /// `channelAdminLogEventActionParticipantMute`.
-    ChannelAdminLogEventActionParticipantMute(Box<crate::generated::types::ChannelAdminLogEventActionParticipantMuteConstructor>),
-    /// `channelAdminLogEventActionParticipantUnmute`.
-    ChannelAdminLogEventActionParticipantUnmute(Box<crate::generated::types::ChannelAdminLogEventActionParticipantUnmuteConstructor>),
-    /// `channelAdminLogEventActionToggleGroupCallSetting`.
-    ChannelAdminLogEventActionToggleGroupCallSetting(Box<crate::generated::types::ChannelAdminLogEventActionToggleGroupCallSettingConstructor>),
-    /// `channelAdminLogEventActionParticipantJoinByInvite`.
-    ChannelAdminLogEventActionParticipantJoinByInvite(Box<crate::generated::types::ChannelAdminLogEventActionParticipantJoinByInviteConstructor>),
-    /// `channelAdminLogEventActionExportedInviteDelete`.
-    ChannelAdminLogEventActionExportedInviteDelete(Box<crate::generated::types::ChannelAdminLogEventActionExportedInviteDeleteConstructor>),
-    /// `channelAdminLogEventActionExportedInviteRevoke`.
-    ChannelAdminLogEventActionExportedInviteRevoke(Box<crate::generated::types::ChannelAdminLogEventActionExportedInviteRevokeConstructor>),
-    /// `channelAdminLogEventActionExportedInviteEdit`.
-    ChannelAdminLogEventActionExportedInviteEdit(Box<crate::generated::types::ChannelAdminLogEventActionExportedInviteEditConstructor>),
-    /// `channelAdminLogEventActionParticipantVolume`.
-    ChannelAdminLogEventActionParticipantVolume(Box<crate::generated::types::ChannelAdminLogEventActionParticipantVolumeConstructor>),
-    /// `channelAdminLogEventActionChangeHistoryTTL`.
-    ChannelAdminLogEventActionChangeHistoryTTL(Box<crate::generated::types::ChannelAdminLogEventActionChangeHistoryTTLConstructor>),
-    /// `channelAdminLogEventActionParticipantJoinByRequest`.
-    ChannelAdminLogEventActionParticipantJoinByRequest(Box<crate::generated::types::ChannelAdminLogEventActionParticipantJoinByRequestConstructor>),
-    /// `channelAdminLogEventActionToggleNoForwards`.
-    ChannelAdminLogEventActionToggleNoForwards(Box<crate::generated::types::ChannelAdminLogEventActionToggleNoForwardsConstructor>),
-    /// `channelAdminLogEventActionSendMessage`.
-    ChannelAdminLogEventActionSendMessage(Box<crate::generated::types::ChannelAdminLogEventActionSendMessageConstructor>),
-    /// `channelAdminLogEventActionChangeAvailableReactions`.
-    ChannelAdminLogEventActionChangeAvailableReactions(Box<crate::generated::types::ChannelAdminLogEventActionChangeAvailableReactionsConstructor>),
-    /// `channelAdminLogEventActionChangeUsernames`.
-    ChannelAdminLogEventActionChangeUsernames(Box<crate::generated::types::ChannelAdminLogEventActionChangeUsernamesConstructor>),
-    /// `channelAdminLogEventActionToggleForum`.
-    ChannelAdminLogEventActionToggleForum(Box<crate::generated::types::ChannelAdminLogEventActionToggleForumConstructor>),
-    /// `channelAdminLogEventActionCreateTopic`.
-    ChannelAdminLogEventActionCreateTopic(Box<crate::generated::types::ChannelAdminLogEventActionCreateTopicConstructor>),
-    /// `channelAdminLogEventActionEditTopic`.
-    ChannelAdminLogEventActionEditTopic(Box<crate::generated::types::ChannelAdminLogEventActionEditTopicConstructor>),
-    /// `channelAdminLogEventActionDeleteTopic`.
-    ChannelAdminLogEventActionDeleteTopic(Box<crate::generated::types::ChannelAdminLogEventActionDeleteTopicConstructor>),
-    /// `channelAdminLogEventActionPinTopic`.
-    ChannelAdminLogEventActionPinTopic(Box<crate::generated::types::ChannelAdminLogEventActionPinTopicConstructor>),
-    /// `channelAdminLogEventActionToggleAntiSpam`.
-    ChannelAdminLogEventActionToggleAntiSpam(Box<crate::generated::types::ChannelAdminLogEventActionToggleAntiSpamConstructor>),
-    /// `channelAdminLogEventActionChangePeerColor`.
-    ChannelAdminLogEventActionChangePeerColor(Box<crate::generated::types::ChannelAdminLogEventActionChangePeerColorConstructor>),
-    /// `channelAdminLogEventActionChangeProfilePeerColor`.
-    ChannelAdminLogEventActionChangeProfilePeerColor(Box<crate::generated::types::ChannelAdminLogEventActionChangeProfilePeerColorConstructor>),
-    /// `channelAdminLogEventActionChangeWallpaper`.
-    ChannelAdminLogEventActionChangeWallpaper(Box<crate::generated::types::ChannelAdminLogEventActionChangeWallpaperConstructor>),
-    /// `channelAdminLogEventActionChangeEmojiStatus`.
-    ChannelAdminLogEventActionChangeEmojiStatus(Box<crate::generated::types::ChannelAdminLogEventActionChangeEmojiStatusConstructor>),
-    /// `channelAdminLogEventActionChangeEmojiStickerSet`.
-    ChannelAdminLogEventActionChangeEmojiStickerSet(Box<crate::generated::types::ChannelAdminLogEventActionChangeEmojiStickerSetConstructor>),
-    /// `channelAdminLogEventActionToggleSignatureProfiles`.
-    ChannelAdminLogEventActionToggleSignatureProfiles(Box<crate::generated::types::ChannelAdminLogEventActionToggleSignatureProfilesConstructor>),
-    /// `channelAdminLogEventActionParticipantSubExtend`.
-    ChannelAdminLogEventActionParticipantSubExtend(Box<crate::generated::types::ChannelAdminLogEventActionParticipantSubExtendConstructor>),
-    /// `channelAdminLogEventActionToggleAutotranslation`.
-    ChannelAdminLogEventActionToggleAutotranslation(Box<crate::generated::types::ChannelAdminLogEventActionToggleAutotranslationConstructor>),
-    /// `channelAdminLogEventActionParticipantEditRank`.
-    ChannelAdminLogEventActionParticipantEditRank(Box<crate::generated::types::ChannelAdminLogEventActionParticipantEditRankConstructor>),
-}
-impl crate::Serialize for ChannelAdminLogEventAction {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::ChannelAdminLogEventActionChangeTitle(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionChangeAbout(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionChangeUsername(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionChangePhoto(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionToggleInvites(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionToggleSignatures(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionUpdatePinned(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionEditMessage(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionDeleteMessage(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionParticipantJoin(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionParticipantLeave(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionParticipantInvite(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionParticipantToggleBan(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionParticipantToggleAdmin(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionChangeStickerSet(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionTogglePreHistoryHidden(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionDefaultBannedRights(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionStopPoll(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionChangeLinkedChat(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionChangeLocation(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionToggleSlowMode(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionStartGroupCall(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionDiscardGroupCall(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionParticipantMute(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionParticipantUnmute(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionToggleGroupCallSetting(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionParticipantJoinByInvite(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionExportedInviteDelete(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionExportedInviteRevoke(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionExportedInviteEdit(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionParticipantVolume(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionChangeHistoryTTL(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionParticipantJoinByRequest(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionToggleNoForwards(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionSendMessage(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionChangeAvailableReactions(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionChangeUsernames(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionToggleForum(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionCreateTopic(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionEditTopic(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionDeleteTopic(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionPinTopic(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionToggleAntiSpam(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionChangePeerColor(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionChangeProfilePeerColor(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionChangeWallpaper(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionChangeEmojiStatus(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionChangeEmojiStickerSet(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionToggleSignatureProfiles(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionParticipantSubExtend(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionToggleAutotranslation(v) => v.serialize(out),
-            Self::ChannelAdminLogEventActionParticipantEditRank(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for ChannelAdminLogEventAction {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xe6dfb825 => Ok(Self::ChannelAdminLogEventActionChangeTitle(Box::new(<crate::generated::types::ChannelAdminLogEventActionChangeTitleConstructor>::deserialize_depth(input, depth)?))),
-            0x55188a2e => Ok(Self::ChannelAdminLogEventActionChangeAbout(Box::new(<crate::generated::types::ChannelAdminLogEventActionChangeAboutConstructor>::deserialize_depth(input, depth)?))),
-            0x6a4afc38 => Ok(Self::ChannelAdminLogEventActionChangeUsername(Box::new(<crate::generated::types::ChannelAdminLogEventActionChangeUsernameConstructor>::deserialize_depth(input, depth)?))),
-            0x434bd2af => Ok(Self::ChannelAdminLogEventActionChangePhoto(Box::new(<crate::generated::types::ChannelAdminLogEventActionChangePhotoConstructor>::deserialize_depth(input, depth)?))),
-            0x1b7907ae => Ok(Self::ChannelAdminLogEventActionToggleInvites(Box::new(<crate::generated::types::ChannelAdminLogEventActionToggleInvitesConstructor>::deserialize_depth(input, depth)?))),
-            0x26ae0971 => Ok(Self::ChannelAdminLogEventActionToggleSignatures(Box::new(<crate::generated::types::ChannelAdminLogEventActionToggleSignaturesConstructor>::deserialize_depth(input, depth)?))),
-            0xe9e82c18 => Ok(Self::ChannelAdminLogEventActionUpdatePinned(Box::new(<crate::generated::types::ChannelAdminLogEventActionUpdatePinnedConstructor>::deserialize_depth(input, depth)?))),
-            0x709b2405 => Ok(Self::ChannelAdminLogEventActionEditMessage(Box::new(<crate::generated::types::ChannelAdminLogEventActionEditMessageConstructor>::deserialize_depth(input, depth)?))),
-            0x42e047bb => Ok(Self::ChannelAdminLogEventActionDeleteMessage(Box::new(<crate::generated::types::ChannelAdminLogEventActionDeleteMessageConstructor>::deserialize_depth(input, depth)?))),
-            0x183040d3 => Ok(Self::ChannelAdminLogEventActionParticipantJoin(Box::new(<crate::generated::types::ChannelAdminLogEventActionParticipantJoinConstructor>::deserialize_depth(input, depth)?))),
-            0xf89777f2 => Ok(Self::ChannelAdminLogEventActionParticipantLeave(Box::new(<crate::generated::types::ChannelAdminLogEventActionParticipantLeaveConstructor>::deserialize_depth(input, depth)?))),
-            0xe31c34d8 => Ok(Self::ChannelAdminLogEventActionParticipantInvite(Box::new(<crate::generated::types::ChannelAdminLogEventActionParticipantInviteConstructor>::deserialize_depth(input, depth)?))),
-            0xe6d83d7e => Ok(Self::ChannelAdminLogEventActionParticipantToggleBan(Box::new(<crate::generated::types::ChannelAdminLogEventActionParticipantToggleBanConstructor>::deserialize_depth(input, depth)?))),
-            0xd5676710 => Ok(Self::ChannelAdminLogEventActionParticipantToggleAdmin(Box::new(<crate::generated::types::ChannelAdminLogEventActionParticipantToggleAdminConstructor>::deserialize_depth(input, depth)?))),
-            0xb1c3caa7 => Ok(Self::ChannelAdminLogEventActionChangeStickerSet(Box::new(<crate::generated::types::ChannelAdminLogEventActionChangeStickerSetConstructor>::deserialize_depth(input, depth)?))),
-            0x5f5c95f1 => Ok(Self::ChannelAdminLogEventActionTogglePreHistoryHidden(Box::new(<crate::generated::types::ChannelAdminLogEventActionTogglePreHistoryHiddenConstructor>::deserialize_depth(input, depth)?))),
-            0x2df5fc0a => Ok(Self::ChannelAdminLogEventActionDefaultBannedRights(Box::new(<crate::generated::types::ChannelAdminLogEventActionDefaultBannedRightsConstructor>::deserialize_depth(input, depth)?))),
-            0x8f079643 => Ok(Self::ChannelAdminLogEventActionStopPoll(Box::new(<crate::generated::types::ChannelAdminLogEventActionStopPollConstructor>::deserialize_depth(input, depth)?))),
-            0x050c7ac8 => Ok(Self::ChannelAdminLogEventActionChangeLinkedChat(Box::new(<crate::generated::types::ChannelAdminLogEventActionChangeLinkedChatConstructor>::deserialize_depth(input, depth)?))),
-            0x0e6b76ae => Ok(Self::ChannelAdminLogEventActionChangeLocation(Box::new(<crate::generated::types::ChannelAdminLogEventActionChangeLocationConstructor>::deserialize_depth(input, depth)?))),
-            0x53909779 => Ok(Self::ChannelAdminLogEventActionToggleSlowMode(Box::new(<crate::generated::types::ChannelAdminLogEventActionToggleSlowModeConstructor>::deserialize_depth(input, depth)?))),
-            0x23209745 => Ok(Self::ChannelAdminLogEventActionStartGroupCall(Box::new(<crate::generated::types::ChannelAdminLogEventActionStartGroupCallConstructor>::deserialize_depth(input, depth)?))),
-            0xdb9f9140 => Ok(Self::ChannelAdminLogEventActionDiscardGroupCall(Box::new(<crate::generated::types::ChannelAdminLogEventActionDiscardGroupCallConstructor>::deserialize_depth(input, depth)?))),
-            0xf92424d2 => Ok(Self::ChannelAdminLogEventActionParticipantMute(Box::new(<crate::generated::types::ChannelAdminLogEventActionParticipantMuteConstructor>::deserialize_depth(input, depth)?))),
-            0xe64429c0 => Ok(Self::ChannelAdminLogEventActionParticipantUnmute(Box::new(<crate::generated::types::ChannelAdminLogEventActionParticipantUnmuteConstructor>::deserialize_depth(input, depth)?))),
-            0x56d6a247 => Ok(Self::ChannelAdminLogEventActionToggleGroupCallSetting(Box::new(<crate::generated::types::ChannelAdminLogEventActionToggleGroupCallSettingConstructor>::deserialize_depth(input, depth)?))),
-            0xfe9fc158 => Ok(Self::ChannelAdminLogEventActionParticipantJoinByInvite(Box::new(<crate::generated::types::ChannelAdminLogEventActionParticipantJoinByInviteConstructor>::deserialize_depth(input, depth)?))),
-            0x5a50fca4 => Ok(Self::ChannelAdminLogEventActionExportedInviteDelete(Box::new(<crate::generated::types::ChannelAdminLogEventActionExportedInviteDeleteConstructor>::deserialize_depth(input, depth)?))),
-            0x410a134e => Ok(Self::ChannelAdminLogEventActionExportedInviteRevoke(Box::new(<crate::generated::types::ChannelAdminLogEventActionExportedInviteRevokeConstructor>::deserialize_depth(input, depth)?))),
-            0xe90ebb59 => Ok(Self::ChannelAdminLogEventActionExportedInviteEdit(Box::new(<crate::generated::types::ChannelAdminLogEventActionExportedInviteEditConstructor>::deserialize_depth(input, depth)?))),
-            0x3e7f6847 => Ok(Self::ChannelAdminLogEventActionParticipantVolume(Box::new(<crate::generated::types::ChannelAdminLogEventActionParticipantVolumeConstructor>::deserialize_depth(input, depth)?))),
-            0x6e941a38 => Ok(Self::ChannelAdminLogEventActionChangeHistoryTTL(Box::new(<crate::generated::types::ChannelAdminLogEventActionChangeHistoryTTLConstructor>::deserialize_depth(input, depth)?))),
-            0xafb6144a => Ok(Self::ChannelAdminLogEventActionParticipantJoinByRequest(Box::new(<crate::generated::types::ChannelAdminLogEventActionParticipantJoinByRequestConstructor>::deserialize_depth(input, depth)?))),
-            0xcb2ac766 => Ok(Self::ChannelAdminLogEventActionToggleNoForwards(Box::new(<crate::generated::types::ChannelAdminLogEventActionToggleNoForwardsConstructor>::deserialize_depth(input, depth)?))),
-            0x278f2868 => Ok(Self::ChannelAdminLogEventActionSendMessage(Box::new(<crate::generated::types::ChannelAdminLogEventActionSendMessageConstructor>::deserialize_depth(input, depth)?))),
-            0xbe4e0ef8 => Ok(Self::ChannelAdminLogEventActionChangeAvailableReactions(Box::new(<crate::generated::types::ChannelAdminLogEventActionChangeAvailableReactionsConstructor>::deserialize_depth(input, depth)?))),
-            0xf04fb3a9 => Ok(Self::ChannelAdminLogEventActionChangeUsernames(Box::new(<crate::generated::types::ChannelAdminLogEventActionChangeUsernamesConstructor>::deserialize_depth(input, depth)?))),
-            0x02cc6383 => Ok(Self::ChannelAdminLogEventActionToggleForum(Box::new(<crate::generated::types::ChannelAdminLogEventActionToggleForumConstructor>::deserialize_depth(input, depth)?))),
-            0x58707d28 => Ok(Self::ChannelAdminLogEventActionCreateTopic(Box::new(<crate::generated::types::ChannelAdminLogEventActionCreateTopicConstructor>::deserialize_depth(input, depth)?))),
-            0xf06fe208 => Ok(Self::ChannelAdminLogEventActionEditTopic(Box::new(<crate::generated::types::ChannelAdminLogEventActionEditTopicConstructor>::deserialize_depth(input, depth)?))),
-            0xae168909 => Ok(Self::ChannelAdminLogEventActionDeleteTopic(Box::new(<crate::generated::types::ChannelAdminLogEventActionDeleteTopicConstructor>::deserialize_depth(input, depth)?))),
-            0x5d8d353b => Ok(Self::ChannelAdminLogEventActionPinTopic(Box::new(<crate::generated::types::ChannelAdminLogEventActionPinTopicConstructor>::deserialize_depth(input, depth)?))),
-            0x64f36dfc => Ok(Self::ChannelAdminLogEventActionToggleAntiSpam(Box::new(<crate::generated::types::ChannelAdminLogEventActionToggleAntiSpamConstructor>::deserialize_depth(input, depth)?))),
-            0x5796e780 => Ok(Self::ChannelAdminLogEventActionChangePeerColor(Box::new(<crate::generated::types::ChannelAdminLogEventActionChangePeerColorConstructor>::deserialize_depth(input, depth)?))),
-            0x5e477b25 => Ok(Self::ChannelAdminLogEventActionChangeProfilePeerColor(Box::new(<crate::generated::types::ChannelAdminLogEventActionChangeProfilePeerColorConstructor>::deserialize_depth(input, depth)?))),
-            0x31bb5d52 => Ok(Self::ChannelAdminLogEventActionChangeWallpaper(Box::new(<crate::generated::types::ChannelAdminLogEventActionChangeWallpaperConstructor>::deserialize_depth(input, depth)?))),
-            0x3ea9feb1 => Ok(Self::ChannelAdminLogEventActionChangeEmojiStatus(Box::new(<crate::generated::types::ChannelAdminLogEventActionChangeEmojiStatusConstructor>::deserialize_depth(input, depth)?))),
-            0x46d840ab => Ok(Self::ChannelAdminLogEventActionChangeEmojiStickerSet(Box::new(<crate::generated::types::ChannelAdminLogEventActionChangeEmojiStickerSetConstructor>::deserialize_depth(input, depth)?))),
-            0x60a79c79 => Ok(Self::ChannelAdminLogEventActionToggleSignatureProfiles(Box::new(<crate::generated::types::ChannelAdminLogEventActionToggleSignatureProfilesConstructor>::deserialize_depth(input, depth)?))),
-            0x64642db3 => Ok(Self::ChannelAdminLogEventActionParticipantSubExtend(Box::new(<crate::generated::types::ChannelAdminLogEventActionParticipantSubExtendConstructor>::deserialize_depth(input, depth)?))),
-            0xc517f77e => Ok(Self::ChannelAdminLogEventActionToggleAutotranslation(Box::new(<crate::generated::types::ChannelAdminLogEventActionToggleAutotranslationConstructor>::deserialize_depth(input, depth)?))),
-            0x5806b4ec => Ok(Self::ChannelAdminLogEventActionParticipantEditRank(Box::new(<crate::generated::types::ChannelAdminLogEventActionParticipantEditRankConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `ChannelAdminLogEventsFilter` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum ChannelAdminLogEventsFilter {
-    /// `channelAdminLogEventsFilter`.
-    ChannelAdminLogEventsFilter(Box<crate::generated::types::ChannelAdminLogEventsFilterConstructor>),
-}
-impl crate::Serialize for ChannelAdminLogEventsFilter {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::ChannelAdminLogEventsFilter(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::ChannelAdminLogEventsFilter(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for ChannelAdminLogEventsFilter {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xea107ae4 => Ok(Self::ChannelAdminLogEventsFilter(Box::new(<crate::generated::types::ChannelAdminLogEventsFilterConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::ChannelAdminLogEventsFilter(Box::new(<crate::generated::types::ChannelAdminLogEventsFilterConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `ChannelLocation` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum ChannelLocation {
-    /// `channelLocationEmpty`.
-    ChannelLocationEmpty(Box<crate::generated::types::ChannelLocationEmptyConstructor>),
-    /// `channelLocation`.
-    ChannelLocation(Box<crate::generated::types::ChannelLocationConstructor>),
-}
-impl crate::Serialize for ChannelLocation {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::ChannelLocationEmpty(v) => v.serialize(out),
-            Self::ChannelLocation(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for ChannelLocation {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xbfb5ad8b => Ok(Self::ChannelLocationEmpty(Box::new(<crate::generated::types::ChannelLocationEmptyConstructor>::deserialize_depth(input, depth)?))),
-            0x209b82db => Ok(Self::ChannelLocation(Box::new(<crate::generated::types::ChannelLocationConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `ChannelMessagesFilter` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum ChannelMessagesFilter {
-    /// `channelMessagesFilterEmpty`.
-    ChannelMessagesFilterEmpty(Box<crate::generated::types::ChannelMessagesFilterEmptyConstructor>),
-    /// `channelMessagesFilter`.
-    ChannelMessagesFilter(Box<crate::generated::types::ChannelMessagesFilterConstructor>),
-}
-impl crate::Serialize for ChannelMessagesFilter {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::ChannelMessagesFilterEmpty(v) => v.serialize(out),
-            Self::ChannelMessagesFilter(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for ChannelMessagesFilter {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x94d42ee7 => Ok(Self::ChannelMessagesFilterEmpty(Box::new(<crate::generated::types::ChannelMessagesFilterEmptyConstructor>::deserialize_depth(input, depth)?))),
-            0xcd77d957 => Ok(Self::ChannelMessagesFilter(Box::new(<crate::generated::types::ChannelMessagesFilterConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `ChannelParticipant` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum ChannelParticipant {
-    /// `channelParticipant`.
-    ChannelParticipant(Box<crate::generated::types::ChannelParticipantConstructor>),
-    /// `channelParticipantSelf`.
-    ChannelParticipantSelf(Box<crate::generated::types::ChannelParticipantSelfConstructor>),
-    /// `channelParticipantCreator`.
-    ChannelParticipantCreator(Box<crate::generated::types::ChannelParticipantCreatorConstructor>),
-    /// `channelParticipantAdmin`.
-    ChannelParticipantAdmin(Box<crate::generated::types::ChannelParticipantAdminConstructor>),
-    /// `channelParticipantBanned`.
-    ChannelParticipantBanned(Box<crate::generated::types::ChannelParticipantBannedConstructor>),
-    /// `channelParticipantLeft`.
-    ChannelParticipantLeft(Box<crate::generated::types::ChannelParticipantLeftConstructor>),
-}
-impl crate::Serialize for ChannelParticipant {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::ChannelParticipant(v) => v.serialize(out),
-            Self::ChannelParticipantSelf(v) => v.serialize(out),
-            Self::ChannelParticipantCreator(v) => v.serialize(out),
-            Self::ChannelParticipantAdmin(v) => v.serialize(out),
-            Self::ChannelParticipantBanned(v) => v.serialize(out),
-            Self::ChannelParticipantLeft(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for ChannelParticipant {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x1bd54456 => Ok(Self::ChannelParticipant(Box::new(<crate::generated::types::ChannelParticipantConstructor>::deserialize_depth(input, depth)?))),
-            0xa9478a1a => Ok(Self::ChannelParticipantSelf(Box::new(<crate::generated::types::ChannelParticipantSelfConstructor>::deserialize_depth(input, depth)?))),
-            0x2fe601d3 => Ok(Self::ChannelParticipantCreator(Box::new(<crate::generated::types::ChannelParticipantCreatorConstructor>::deserialize_depth(input, depth)?))),
-            0x34c3bb53 => Ok(Self::ChannelParticipantAdmin(Box::new(<crate::generated::types::ChannelParticipantAdminConstructor>::deserialize_depth(input, depth)?))),
-            0xd5f0ad91 => Ok(Self::ChannelParticipantBanned(Box::new(<crate::generated::types::ChannelParticipantBannedConstructor>::deserialize_depth(input, depth)?))),
-            0x1b03f006 => Ok(Self::ChannelParticipantLeft(Box::new(<crate::generated::types::ChannelParticipantLeftConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `ChannelParticipantsFilter` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum ChannelParticipantsFilter {
-    /// `channelParticipantsRecent`.
-    ChannelParticipantsRecent(Box<crate::generated::types::ChannelParticipantsRecentConstructor>),
-    /// `channelParticipantsAdmins`.
-    ChannelParticipantsAdmins(Box<crate::generated::types::ChannelParticipantsAdminsConstructor>),
-    /// `channelParticipantsKicked`.
-    ChannelParticipantsKicked(Box<crate::generated::types::ChannelParticipantsKickedConstructor>),
-    /// `channelParticipantsBots`.
-    ChannelParticipantsBots(Box<crate::generated::types::ChannelParticipantsBotsConstructor>),
-    /// `channelParticipantsBanned`.
-    ChannelParticipantsBanned(Box<crate::generated::types::ChannelParticipantsBannedConstructor>),
-    /// `channelParticipantsSearch`.
-    ChannelParticipantsSearch(Box<crate::generated::types::ChannelParticipantsSearchConstructor>),
-    /// `channelParticipantsContacts`.
-    ChannelParticipantsContacts(Box<crate::generated::types::ChannelParticipantsContactsConstructor>),
-    /// `channelParticipantsMentions`.
-    ChannelParticipantsMentions(Box<crate::generated::types::ChannelParticipantsMentionsConstructor>),
-}
-impl crate::Serialize for ChannelParticipantsFilter {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::ChannelParticipantsRecent(v) => v.serialize(out),
-            Self::ChannelParticipantsAdmins(v) => v.serialize(out),
-            Self::ChannelParticipantsKicked(v) => v.serialize(out),
-            Self::ChannelParticipantsBots(v) => v.serialize(out),
-            Self::ChannelParticipantsBanned(v) => v.serialize(out),
-            Self::ChannelParticipantsSearch(v) => v.serialize(out),
-            Self::ChannelParticipantsContacts(v) => v.serialize(out),
-            Self::ChannelParticipantsMentions(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for ChannelParticipantsFilter {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xde3f3c79 => Ok(Self::ChannelParticipantsRecent(Box::new(<crate::generated::types::ChannelParticipantsRecentConstructor>::deserialize_depth(input, depth)?))),
-            0xb4608969 => Ok(Self::ChannelParticipantsAdmins(Box::new(<crate::generated::types::ChannelParticipantsAdminsConstructor>::deserialize_depth(input, depth)?))),
-            0xa3b54985 => Ok(Self::ChannelParticipantsKicked(Box::new(<crate::generated::types::ChannelParticipantsKickedConstructor>::deserialize_depth(input, depth)?))),
-            0xb0d1865b => Ok(Self::ChannelParticipantsBots(Box::new(<crate::generated::types::ChannelParticipantsBotsConstructor>::deserialize_depth(input, depth)?))),
-            0x1427a5e1 => Ok(Self::ChannelParticipantsBanned(Box::new(<crate::generated::types::ChannelParticipantsBannedConstructor>::deserialize_depth(input, depth)?))),
-            0x0656ac4b => Ok(Self::ChannelParticipantsSearch(Box::new(<crate::generated::types::ChannelParticipantsSearchConstructor>::deserialize_depth(input, depth)?))),
-            0xbb6ae88d => Ok(Self::ChannelParticipantsContacts(Box::new(<crate::generated::types::ChannelParticipantsContactsConstructor>::deserialize_depth(input, depth)?))),
-            0xe04b5ceb => Ok(Self::ChannelParticipantsMentions(Box::new(<crate::generated::types::ChannelParticipantsMentionsConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `Chat` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum Chat {
-    /// `chatEmpty`.
-    ChatEmpty(Box<crate::generated::types::ChatEmptyConstructor>),
-    /// `chat`.
-    Chat(Box<crate::generated::types::ChatConstructor>),
-    /// `chatForbidden`.
-    ChatForbidden(Box<crate::generated::types::ChatForbiddenConstructor>),
-    /// `channel`.
-    Channel(Box<crate::generated::types::ChannelConstructor>),
-    /// `channelForbidden`.
-    ChannelForbidden(Box<crate::generated::types::ChannelForbiddenConstructor>),
-}
-impl crate::Serialize for Chat {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::ChatEmpty(v) => v.serialize(out),
-            Self::Chat(v) => v.serialize(out),
-            Self::ChatForbidden(v) => v.serialize(out),
-            Self::Channel(v) => v.serialize(out),
-            Self::ChannelForbidden(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for Chat {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x29562865 => Ok(Self::ChatEmpty(Box::new(<crate::generated::types::ChatEmptyConstructor>::deserialize_depth(input, depth)?))),
-            0x41cbf256 => Ok(Self::Chat(Box::new(<crate::generated::types::ChatConstructor>::deserialize_depth(input, depth)?))),
-            0x6592a1a7 => Ok(Self::ChatForbidden(Box::new(<crate::generated::types::ChatForbiddenConstructor>::deserialize_depth(input, depth)?))),
-            0x1c32b11c => Ok(Self::Channel(Box::new(<crate::generated::types::ChannelConstructor>::deserialize_depth(input, depth)?))),
-            0x17d493d5 => Ok(Self::ChannelForbidden(Box::new(<crate::generated::types::ChannelForbiddenConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `ChatAdminRights` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum ChatAdminRights {
-    /// `chatAdminRights`.
-    ChatAdminRights(Box<crate::generated::types::ChatAdminRightsConstructor>),
-}
-impl crate::Serialize for ChatAdminRights {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::ChatAdminRights(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::ChatAdminRights(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for ChatAdminRights {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x5fb224d5 => Ok(Self::ChatAdminRights(Box::new(<crate::generated::types::ChatAdminRightsConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::ChatAdminRights(Box::new(<crate::generated::types::ChatAdminRightsConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `ChatAdminWithInvites` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum ChatAdminWithInvites {
-    /// `chatAdminWithInvites`.
-    ChatAdminWithInvites(Box<crate::generated::types::ChatAdminWithInvitesConstructor>),
-}
-impl crate::Serialize for ChatAdminWithInvites {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::ChatAdminWithInvites(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::ChatAdminWithInvites(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for ChatAdminWithInvites {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xf2ecef23 => Ok(Self::ChatAdminWithInvites(Box::new(<crate::generated::types::ChatAdminWithInvitesConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::ChatAdminWithInvites(Box::new(<crate::generated::types::ChatAdminWithInvitesConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `ChatBannedRights` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum ChatBannedRights {
-    /// `chatBannedRights`.
-    ChatBannedRights(Box<crate::generated::types::ChatBannedRightsConstructor>),
-}
-impl crate::Serialize for ChatBannedRights {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::ChatBannedRights(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::ChatBannedRights(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for ChatBannedRights {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x9f120418 => Ok(Self::ChatBannedRights(Box::new(<crate::generated::types::ChatBannedRightsConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::ChatBannedRights(Box::new(<crate::generated::types::ChatBannedRightsConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `ChatFull` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum ChatFull {
-    /// `chatFull`.
-    ChatFull(Box<crate::generated::types::ChatFullConstructor>),
-    /// `channelFull`.
-    ChannelFull(Box<crate::generated::types::ChannelFullConstructor>),
-}
-impl crate::Serialize for ChatFull {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::ChatFull(v) => v.serialize(out),
-            Self::ChannelFull(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for ChatFull {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x2633421b => Ok(Self::ChatFull(Box::new(<crate::generated::types::ChatFullConstructor>::deserialize_depth(input, depth)?))),
-            0xe4e0b29d => Ok(Self::ChannelFull(Box::new(<crate::generated::types::ChannelFullConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `ChatInvite` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum ChatInvite {
-    /// `chatInviteAlready`.
-    ChatInviteAlready(Box<crate::generated::types::ChatInviteAlreadyConstructor>),
-    /// `chatInvite`.
-    ChatInvite(Box<crate::generated::types::ChatInviteConstructor>),
-    /// `chatInvitePeek`.
-    ChatInvitePeek(Box<crate::generated::types::ChatInvitePeekConstructor>),
-}
-impl crate::Serialize for ChatInvite {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::ChatInviteAlready(v) => v.serialize(out),
-            Self::ChatInvite(v) => v.serialize(out),
-            Self::ChatInvitePeek(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for ChatInvite {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x5a686d7c => Ok(Self::ChatInviteAlready(Box::new(<crate::generated::types::ChatInviteAlreadyConstructor>::deserialize_depth(input, depth)?))),
-            0x5c9d3702 => Ok(Self::ChatInvite(Box::new(<crate::generated::types::ChatInviteConstructor>::deserialize_depth(input, depth)?))),
-            0x61695cb0 => Ok(Self::ChatInvitePeek(Box::new(<crate::generated::types::ChatInvitePeekConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `ChatInviteImporter` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum ChatInviteImporter {
-    /// `chatInviteImporter`.
-    ChatInviteImporter(Box<crate::generated::types::ChatInviteImporterConstructor>),
-}
-impl crate::Serialize for ChatInviteImporter {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::ChatInviteImporter(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::ChatInviteImporter(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for ChatInviteImporter {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x8c5adfd9 => Ok(Self::ChatInviteImporter(Box::new(<crate::generated::types::ChatInviteImporterConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::ChatInviteImporter(Box::new(<crate::generated::types::ChatInviteImporterConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `ChatOnlines` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum ChatOnlines {
-    /// `chatOnlines`.
-    ChatOnlines(Box<crate::generated::types::ChatOnlinesConstructor>),
-}
-impl crate::Serialize for ChatOnlines {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::ChatOnlines(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::ChatOnlines(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for ChatOnlines {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xf041e250 => Ok(Self::ChatOnlines(Box::new(<crate::generated::types::ChatOnlinesConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::ChatOnlines(Box::new(<crate::generated::types::ChatOnlinesConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `ChatParticipant` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum ChatParticipant {
-    /// `chatParticipant`.
-    ChatParticipant(Box<crate::generated::types::ChatParticipantConstructor>),
-    /// `chatParticipantCreator`.
-    ChatParticipantCreator(Box<crate::generated::types::ChatParticipantCreatorConstructor>),
-    /// `chatParticipantAdmin`.
-    ChatParticipantAdmin(Box<crate::generated::types::ChatParticipantAdminConstructor>),
-}
-impl crate::Serialize for ChatParticipant {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::ChatParticipant(v) => v.serialize(out),
-            Self::ChatParticipantCreator(v) => v.serialize(out),
-            Self::ChatParticipantAdmin(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for ChatParticipant {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x38e79fde => Ok(Self::ChatParticipant(Box::new(<crate::generated::types::ChatParticipantConstructor>::deserialize_depth(input, depth)?))),
-            0xe1f867b8 => Ok(Self::ChatParticipantCreator(Box::new(<crate::generated::types::ChatParticipantCreatorConstructor>::deserialize_depth(input, depth)?))),
-            0x0360d5d2 => Ok(Self::ChatParticipantAdmin(Box::new(<crate::generated::types::ChatParticipantAdminConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `ChatParticipants` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum ChatParticipants {
-    /// `chatParticipantsForbidden`.
-    ChatParticipantsForbidden(Box<crate::generated::types::ChatParticipantsForbiddenConstructor>),
-    /// `chatParticipants`.
-    ChatParticipants(Box<crate::generated::types::ChatParticipantsConstructor>),
-}
-impl crate::Serialize for ChatParticipants {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::ChatParticipantsForbidden(v) => v.serialize(out),
-            Self::ChatParticipants(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for ChatParticipants {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x8763d3e1 => Ok(Self::ChatParticipantsForbidden(Box::new(<crate::generated::types::ChatParticipantsForbiddenConstructor>::deserialize_depth(input, depth)?))),
-            0x3cbc93f8 => Ok(Self::ChatParticipants(Box::new(<crate::generated::types::ChatParticipantsConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `ChatPhoto` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum ChatPhoto {
-    /// `chatPhotoEmpty`.
-    ChatPhotoEmpty(Box<crate::generated::types::ChatPhotoEmptyConstructor>),
-    /// `chatPhoto`.
-    ChatPhoto(Box<crate::generated::types::ChatPhotoConstructor>),
-}
-impl crate::Serialize for ChatPhoto {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::ChatPhotoEmpty(v) => v.serialize(out),
-            Self::ChatPhoto(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for ChatPhoto {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x37c1011c => Ok(Self::ChatPhotoEmpty(Box::new(<crate::generated::types::ChatPhotoEmptyConstructor>::deserialize_depth(input, depth)?))),
-            0x1c6e1c11 => Ok(Self::ChatPhoto(Box::new(<crate::generated::types::ChatPhotoConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `ChatReactions` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum ChatReactions {
-    /// `chatReactionsNone`.
-    ChatReactionsNone(Box<crate::generated::types::ChatReactionsNoneConstructor>),
-    /// `chatReactionsAll`.
-    ChatReactionsAll(Box<crate::generated::types::ChatReactionsAllConstructor>),
-    /// `chatReactionsSome`.
-    ChatReactionsSome(Box<crate::generated::types::ChatReactionsSomeConstructor>),
-}
-impl crate::Serialize for ChatReactions {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::ChatReactionsNone(v) => v.serialize(out),
-            Self::ChatReactionsAll(v) => v.serialize(out),
-            Self::ChatReactionsSome(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for ChatReactions {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xeafc32bc => Ok(Self::ChatReactionsNone(Box::new(<crate::generated::types::ChatReactionsNoneConstructor>::deserialize_depth(input, depth)?))),
-            0x52928bca => Ok(Self::ChatReactionsAll(Box::new(<crate::generated::types::ChatReactionsAllConstructor>::deserialize_depth(input, depth)?))),
-            0x661d4037 => Ok(Self::ChatReactionsSome(Box::new(<crate::generated::types::ChatReactionsSomeConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `ChatTheme` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum ChatTheme {
-    /// `chatTheme`.
-    ChatTheme(Box<crate::generated::types::ChatThemeConstructor>),
-    /// `chatThemeUniqueGift`.
-    ChatThemeUniqueGift(Box<crate::generated::types::ChatThemeUniqueGiftConstructor>),
-}
-impl crate::Serialize for ChatTheme {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::ChatTheme(v) => v.serialize(out),
-            Self::ChatThemeUniqueGift(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for ChatTheme {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xc3dffc04 => Ok(Self::ChatTheme(Box::new(<crate::generated::types::ChatThemeConstructor>::deserialize_depth(input, depth)?))),
-            0x3458f9c8 => Ok(Self::ChatThemeUniqueGift(Box::new(<crate::generated::types::ChatThemeUniqueGiftConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `CodeSettings` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum CodeSettings {
-    /// `codeSettings`.
-    CodeSettings(Box<crate::generated::types::CodeSettingsConstructor>),
-}
-impl crate::Serialize for CodeSettings {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::CodeSettings(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::CodeSettings(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for CodeSettings {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xad253d78 => Ok(Self::CodeSettings(Box::new(<crate::generated::types::CodeSettingsConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::CodeSettings(Box::new(<crate::generated::types::CodeSettingsConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `Config` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum Config {
-    /// `config`.
-    Config(Box<crate::generated::types::ConfigConstructor>),
-}
-impl crate::Serialize for Config {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::Config(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::Config(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for Config {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xcc1a241e => Ok(Self::Config(Box::new(<crate::generated::types::ConfigConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::Config(Box::new(<crate::generated::types::ConfigConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `ConnectedBot` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum ConnectedBot {
-    /// `connectedBot`.
-    ConnectedBot(Box<crate::generated::types::ConnectedBotConstructor>),
-}
-impl crate::Serialize for ConnectedBot {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::ConnectedBot(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::ConnectedBot(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for ConnectedBot {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xcd64636c => Ok(Self::ConnectedBot(Box::new(<crate::generated::types::ConnectedBotConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::ConnectedBot(Box::new(<crate::generated::types::ConnectedBotConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `ConnectedBotStarRef` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum ConnectedBotStarRef {
-    /// `connectedBotStarRef`.
-    ConnectedBotStarRef(Box<crate::generated::types::ConnectedBotStarRefConstructor>),
-}
-impl crate::Serialize for ConnectedBotStarRef {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::ConnectedBotStarRef(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::ConnectedBotStarRef(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for ConnectedBotStarRef {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x19a13f71 => Ok(Self::ConnectedBotStarRef(Box::new(<crate::generated::types::ConnectedBotStarRefConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::ConnectedBotStarRef(Box::new(<crate::generated::types::ConnectedBotStarRefConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `Contact` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum Contact {
-    /// `contact`.
-    Contact(Box<crate::generated::types::ContactConstructor>),
-}
-impl crate::Serialize for Contact {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::Contact(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::Contact(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for Contact {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x145ade0b => Ok(Self::Contact(Box::new(<crate::generated::types::ContactConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::Contact(Box::new(<crate::generated::types::ContactConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `ContactBirthday` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum ContactBirthday {
-    /// `contactBirthday`.
-    ContactBirthday(Box<crate::generated::types::ContactBirthdayConstructor>),
-}
-impl crate::Serialize for ContactBirthday {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::ContactBirthday(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::ContactBirthday(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for ContactBirthday {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x1d998733 => Ok(Self::ContactBirthday(Box::new(<crate::generated::types::ContactBirthdayConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::ContactBirthday(Box::new(<crate::generated::types::ContactBirthdayConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `ContactStatus` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum ContactStatus {
-    /// `contactStatus`.
-    ContactStatus(Box<crate::generated::types::ContactStatusConstructor>),
-}
-impl crate::Serialize for ContactStatus {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::ContactStatus(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::ContactStatus(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for ContactStatus {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x16d9703b => Ok(Self::ContactStatus(Box::new(<crate::generated::types::ContactStatusConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::ContactStatus(Box::new(<crate::generated::types::ContactStatusConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `DataJSON` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum DataJSON {
-    /// `dataJSON`.
-    DataJSON(Box<crate::generated::types::DataJSONConstructor>),
-}
-impl crate::Serialize for DataJSON {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::DataJSON(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::DataJSON(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for DataJSON {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x7d748d04 => Ok(Self::DataJSON(Box::new(<crate::generated::types::DataJSONConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::DataJSON(Box::new(<crate::generated::types::DataJSONConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `DcOption` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum DcOption {
-    /// `dcOption`.
-    DcOption(Box<crate::generated::types::DcOptionConstructor>),
-}
-impl crate::Serialize for DcOption {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::DcOption(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::DcOption(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for DcOption {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x18b7a10d => Ok(Self::DcOption(Box::new(<crate::generated::types::DcOptionConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::DcOption(Box::new(<crate::generated::types::DcOptionConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `DefaultHistoryTTL` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum DefaultHistoryTTL {
-    /// `defaultHistoryTTL`.
-    DefaultHistoryTTL(Box<crate::generated::types::DefaultHistoryTTLConstructor>),
-}
-impl crate::Serialize for DefaultHistoryTTL {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::DefaultHistoryTTL(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::DefaultHistoryTTL(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for DefaultHistoryTTL {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x43b46b20 => Ok(Self::DefaultHistoryTTL(Box::new(<crate::generated::types::DefaultHistoryTTLConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::DefaultHistoryTTL(Box::new(<crate::generated::types::DefaultHistoryTTLConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `Dialog` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum Dialog {
-    /// `dialog`.
-    Dialog(Box<crate::generated::types::DialogConstructor>),
-    /// `dialogFolder`.
-    DialogFolder(Box<crate::generated::types::DialogFolderConstructor>),
-}
-impl crate::Serialize for Dialog {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::Dialog(v) => v.serialize(out),
-            Self::DialogFolder(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for Dialog {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xfc89f7f3 => Ok(Self::Dialog(Box::new(<crate::generated::types::DialogConstructor>::deserialize_depth(input, depth)?))),
-            0x71bd134c => Ok(Self::DialogFolder(Box::new(<crate::generated::types::DialogFolderConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `DialogFilter` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum DialogFilter {
-    /// `dialogFilter`.
-    DialogFilter(Box<crate::generated::types::DialogFilterConstructor>),
-    /// `dialogFilterDefault`.
-    DialogFilterDefault(Box<crate::generated::types::DialogFilterDefaultConstructor>),
-    /// `dialogFilterChatlist`.
-    DialogFilterChatlist(Box<crate::generated::types::DialogFilterChatlistConstructor>),
-}
-impl crate::Serialize for DialogFilter {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::DialogFilter(v) => v.serialize(out),
-            Self::DialogFilterDefault(v) => v.serialize(out),
-            Self::DialogFilterChatlist(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for DialogFilter {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xaa472651 => Ok(Self::DialogFilter(Box::new(<crate::generated::types::DialogFilterConstructor>::deserialize_depth(input, depth)?))),
-            0x363293ae => Ok(Self::DialogFilterDefault(Box::new(<crate::generated::types::DialogFilterDefaultConstructor>::deserialize_depth(input, depth)?))),
-            0x96537bd7 => Ok(Self::DialogFilterChatlist(Box::new(<crate::generated::types::DialogFilterChatlistConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `DialogFilterSuggested` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum DialogFilterSuggested {
-    /// `dialogFilterSuggested`.
-    DialogFilterSuggested(Box<crate::generated::types::DialogFilterSuggestedConstructor>),
-}
-impl crate::Serialize for DialogFilterSuggested {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::DialogFilterSuggested(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::DialogFilterSuggested(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for DialogFilterSuggested {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x77744d4a => Ok(Self::DialogFilterSuggested(Box::new(<crate::generated::types::DialogFilterSuggestedConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::DialogFilterSuggested(Box::new(<crate::generated::types::DialogFilterSuggestedConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `DialogPeer` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum DialogPeer {
-    /// `dialogPeer`.
-    DialogPeer(Box<crate::generated::types::DialogPeerConstructor>),
-    /// `dialogPeerFolder`.
-    DialogPeerFolder(Box<crate::generated::types::DialogPeerFolderConstructor>),
-}
-impl crate::Serialize for DialogPeer {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::DialogPeer(v) => v.serialize(out),
-            Self::DialogPeerFolder(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for DialogPeer {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xe56dbf05 => Ok(Self::DialogPeer(Box::new(<crate::generated::types::DialogPeerConstructor>::deserialize_depth(input, depth)?))),
-            0x514519e2 => Ok(Self::DialogPeerFolder(Box::new(<crate::generated::types::DialogPeerFolderConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `DisallowedGiftsSettings` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum DisallowedGiftsSettings {
-    /// `disallowedGiftsSettings`.
-    DisallowedGiftsSettings(Box<crate::generated::types::DisallowedGiftsSettingsConstructor>),
-}
-impl crate::Serialize for DisallowedGiftsSettings {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::DisallowedGiftsSettings(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::DisallowedGiftsSettings(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for DisallowedGiftsSettings {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x71f276c4 => Ok(Self::DisallowedGiftsSettings(Box::new(<crate::generated::types::DisallowedGiftsSettingsConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::DisallowedGiftsSettings(Box::new(<crate::generated::types::DisallowedGiftsSettingsConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `Document` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum Document {
-    /// `documentEmpty`.
-    DocumentEmpty(Box<crate::generated::types::DocumentEmptyConstructor>),
-    /// `document`.
-    Document(Box<crate::generated::types::DocumentConstructor>),
-}
-impl crate::Serialize for Document {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::DocumentEmpty(v) => v.serialize(out),
-            Self::Document(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for Document {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x36f8c871 => Ok(Self::DocumentEmpty(Box::new(<crate::generated::types::DocumentEmptyConstructor>::deserialize_depth(input, depth)?))),
-            0x8fd4c4d8 => Ok(Self::Document(Box::new(<crate::generated::types::DocumentConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `DocumentAttribute` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum DocumentAttribute {
-    /// `documentAttributeImageSize`.
-    DocumentAttributeImageSize(Box<crate::generated::types::DocumentAttributeImageSizeConstructor>),
-    /// `documentAttributeAnimated`.
-    DocumentAttributeAnimated(Box<crate::generated::types::DocumentAttributeAnimatedConstructor>),
-    /// `documentAttributeSticker`.
-    DocumentAttributeSticker(Box<crate::generated::types::DocumentAttributeStickerConstructor>),
-    /// `documentAttributeVideo`.
-    DocumentAttributeVideo(Box<crate::generated::types::DocumentAttributeVideoConstructor>),
-    /// `documentAttributeAudio`.
-    DocumentAttributeAudio(Box<crate::generated::types::DocumentAttributeAudioConstructor>),
-    /// `documentAttributeFilename`.
-    DocumentAttributeFilename(Box<crate::generated::types::DocumentAttributeFilenameConstructor>),
-    /// `documentAttributeHasStickers`.
-    DocumentAttributeHasStickers(Box<crate::generated::types::DocumentAttributeHasStickersConstructor>),
-    /// `documentAttributeCustomEmoji`.
-    DocumentAttributeCustomEmoji(Box<crate::generated::types::DocumentAttributeCustomEmojiConstructor>),
-}
-impl crate::Serialize for DocumentAttribute {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::DocumentAttributeImageSize(v) => v.serialize(out),
-            Self::DocumentAttributeAnimated(v) => v.serialize(out),
-            Self::DocumentAttributeSticker(v) => v.serialize(out),
-            Self::DocumentAttributeVideo(v) => v.serialize(out),
-            Self::DocumentAttributeAudio(v) => v.serialize(out),
-            Self::DocumentAttributeFilename(v) => v.serialize(out),
-            Self::DocumentAttributeHasStickers(v) => v.serialize(out),
-            Self::DocumentAttributeCustomEmoji(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for DocumentAttribute {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x6c37c15c => Ok(Self::DocumentAttributeImageSize(Box::new(<crate::generated::types::DocumentAttributeImageSizeConstructor>::deserialize_depth(input, depth)?))),
-            0x11b58939 => Ok(Self::DocumentAttributeAnimated(Box::new(<crate::generated::types::DocumentAttributeAnimatedConstructor>::deserialize_depth(input, depth)?))),
-            0x6319d612 => Ok(Self::DocumentAttributeSticker(Box::new(<crate::generated::types::DocumentAttributeStickerConstructor>::deserialize_depth(input, depth)?))),
-            0x43c57c48 => Ok(Self::DocumentAttributeVideo(Box::new(<crate::generated::types::DocumentAttributeVideoConstructor>::deserialize_depth(input, depth)?))),
-            0x9852f9c6 => Ok(Self::DocumentAttributeAudio(Box::new(<crate::generated::types::DocumentAttributeAudioConstructor>::deserialize_depth(input, depth)?))),
-            0x15590068 => Ok(Self::DocumentAttributeFilename(Box::new(<crate::generated::types::DocumentAttributeFilenameConstructor>::deserialize_depth(input, depth)?))),
-            0x9801d2f7 => Ok(Self::DocumentAttributeHasStickers(Box::new(<crate::generated::types::DocumentAttributeHasStickersConstructor>::deserialize_depth(input, depth)?))),
-            0xfd149899 => Ok(Self::DocumentAttributeCustomEmoji(Box::new(<crate::generated::types::DocumentAttributeCustomEmojiConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `DraftMessage` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum DraftMessage {
-    /// `draftMessageEmpty`.
-    DraftMessageEmpty(Box<crate::generated::types::DraftMessageEmptyConstructor>),
-    /// `draftMessage`.
-    DraftMessage(Box<crate::generated::types::DraftMessageConstructor>),
-}
-impl crate::Serialize for DraftMessage {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::DraftMessageEmpty(v) => v.serialize(out),
-            Self::DraftMessage(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for DraftMessage {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x1b0c841a => Ok(Self::DraftMessageEmpty(Box::new(<crate::generated::types::DraftMessageEmptyConstructor>::deserialize_depth(input, depth)?))),
-            0x96eaa5eb => Ok(Self::DraftMessage(Box::new(<crate::generated::types::DraftMessageConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `EmailVerification` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum EmailVerification {
-    /// `emailVerificationCode`.
-    EmailVerificationCode(Box<crate::generated::types::EmailVerificationCodeConstructor>),
-    /// `emailVerificationGoogle`.
-    EmailVerificationGoogle(Box<crate::generated::types::EmailVerificationGoogleConstructor>),
-    /// `emailVerificationApple`.
-    EmailVerificationApple(Box<crate::generated::types::EmailVerificationAppleConstructor>),
-}
-impl crate::Serialize for EmailVerification {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::EmailVerificationCode(v) => v.serialize(out),
-            Self::EmailVerificationGoogle(v) => v.serialize(out),
-            Self::EmailVerificationApple(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for EmailVerification {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x922e55a9 => Ok(Self::EmailVerificationCode(Box::new(<crate::generated::types::EmailVerificationCodeConstructor>::deserialize_depth(input, depth)?))),
-            0xdb909ec2 => Ok(Self::EmailVerificationGoogle(Box::new(<crate::generated::types::EmailVerificationGoogleConstructor>::deserialize_depth(input, depth)?))),
-            0x96d074fd => Ok(Self::EmailVerificationApple(Box::new(<crate::generated::types::EmailVerificationAppleConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `EmailVerifyPurpose` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum EmailVerifyPurpose {
-    /// `emailVerifyPurposeLoginSetup`.
-    EmailVerifyPurposeLoginSetup(Box<crate::generated::types::EmailVerifyPurposeLoginSetupConstructor>),
-    /// `emailVerifyPurposeLoginChange`.
-    EmailVerifyPurposeLoginChange(Box<crate::generated::types::EmailVerifyPurposeLoginChangeConstructor>),
-    /// `emailVerifyPurposePassport`.
-    EmailVerifyPurposePassport(Box<crate::generated::types::EmailVerifyPurposePassportConstructor>),
-}
-impl crate::Serialize for EmailVerifyPurpose {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::EmailVerifyPurposeLoginSetup(v) => v.serialize(out),
-            Self::EmailVerifyPurposeLoginChange(v) => v.serialize(out),
-            Self::EmailVerifyPurposePassport(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for EmailVerifyPurpose {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x4345be73 => Ok(Self::EmailVerifyPurposeLoginSetup(Box::new(<crate::generated::types::EmailVerifyPurposeLoginSetupConstructor>::deserialize_depth(input, depth)?))),
-            0x527d22eb => Ok(Self::EmailVerifyPurposeLoginChange(Box::new(<crate::generated::types::EmailVerifyPurposeLoginChangeConstructor>::deserialize_depth(input, depth)?))),
-            0xbbf51685 => Ok(Self::EmailVerifyPurposePassport(Box::new(<crate::generated::types::EmailVerifyPurposePassportConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `EmojiGroup` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum EmojiGroup {
-    /// `emojiGroup`.
-    EmojiGroup(Box<crate::generated::types::EmojiGroupConstructor>),
-    /// `emojiGroupGreeting`.
-    EmojiGroupGreeting(Box<crate::generated::types::EmojiGroupGreetingConstructor>),
-    /// `emojiGroupPremium`.
-    EmojiGroupPremium(Box<crate::generated::types::EmojiGroupPremiumConstructor>),
-}
-impl crate::Serialize for EmojiGroup {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::EmojiGroup(v) => v.serialize(out),
-            Self::EmojiGroupGreeting(v) => v.serialize(out),
-            Self::EmojiGroupPremium(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for EmojiGroup {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x7a9abda9 => Ok(Self::EmojiGroup(Box::new(<crate::generated::types::EmojiGroupConstructor>::deserialize_depth(input, depth)?))),
-            0x80d26cc7 => Ok(Self::EmojiGroupGreeting(Box::new(<crate::generated::types::EmojiGroupGreetingConstructor>::deserialize_depth(input, depth)?))),
-            0x093bcf34 => Ok(Self::EmojiGroupPremium(Box::new(<crate::generated::types::EmojiGroupPremiumConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `EmojiKeyword` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum EmojiKeyword {
-    /// `emojiKeyword`.
-    EmojiKeyword(Box<crate::generated::types::EmojiKeywordConstructor>),
-    /// `emojiKeywordDeleted`.
-    EmojiKeywordDeleted(Box<crate::generated::types::EmojiKeywordDeletedConstructor>),
-}
-impl crate::Serialize for EmojiKeyword {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::EmojiKeyword(v) => v.serialize(out),
-            Self::EmojiKeywordDeleted(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for EmojiKeyword {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xd5b3b9f9 => Ok(Self::EmojiKeyword(Box::new(<crate::generated::types::EmojiKeywordConstructor>::deserialize_depth(input, depth)?))),
-            0x236df622 => Ok(Self::EmojiKeywordDeleted(Box::new(<crate::generated::types::EmojiKeywordDeletedConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `EmojiKeywordsDifference` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum EmojiKeywordsDifference {
-    /// `emojiKeywordsDifference`.
-    EmojiKeywordsDifference(Box<crate::generated::types::EmojiKeywordsDifferenceConstructor>),
-}
-impl crate::Serialize for EmojiKeywordsDifference {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::EmojiKeywordsDifference(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::EmojiKeywordsDifference(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for EmojiKeywordsDifference {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x5cc761bd => Ok(Self::EmojiKeywordsDifference(Box::new(<crate::generated::types::EmojiKeywordsDifferenceConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::EmojiKeywordsDifference(Box::new(<crate::generated::types::EmojiKeywordsDifferenceConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `EmojiLanguage` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum EmojiLanguage {
-    /// `emojiLanguage`.
-    EmojiLanguage(Box<crate::generated::types::EmojiLanguageConstructor>),
-}
-impl crate::Serialize for EmojiLanguage {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::EmojiLanguage(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::EmojiLanguage(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for EmojiLanguage {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xb3fb5361 => Ok(Self::EmojiLanguage(Box::new(<crate::generated::types::EmojiLanguageConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::EmojiLanguage(Box::new(<crate::generated::types::EmojiLanguageConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `EmojiList` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum EmojiList {
-    /// `emojiListNotModified`.
-    EmojiListNotModified(Box<crate::generated::types::EmojiListNotModifiedConstructor>),
-    /// `emojiList`.
-    EmojiList(Box<crate::generated::types::EmojiListConstructor>),
-}
-impl crate::Serialize for EmojiList {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::EmojiListNotModified(v) => v.serialize(out),
-            Self::EmojiList(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for EmojiList {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x481eadfa => Ok(Self::EmojiListNotModified(Box::new(<crate::generated::types::EmojiListNotModifiedConstructor>::deserialize_depth(input, depth)?))),
-            0x7a1e11d1 => Ok(Self::EmojiList(Box::new(<crate::generated::types::EmojiListConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `EmojiStatus` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum EmojiStatus {
-    /// `emojiStatusEmpty`.
-    EmojiStatusEmpty(Box<crate::generated::types::EmojiStatusEmptyConstructor>),
-    /// `emojiStatus`.
-    EmojiStatus(Box<crate::generated::types::EmojiStatusConstructor>),
-    /// `emojiStatusCollectible`.
-    EmojiStatusCollectible(Box<crate::generated::types::EmojiStatusCollectibleConstructor>),
-    /// `inputEmojiStatusCollectible`.
-    InputEmojiStatusCollectible(Box<crate::generated::types::InputEmojiStatusCollectibleConstructor>),
-}
-impl crate::Serialize for EmojiStatus {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::EmojiStatusEmpty(v) => v.serialize(out),
-            Self::EmojiStatus(v) => v.serialize(out),
-            Self::EmojiStatusCollectible(v) => v.serialize(out),
-            Self::InputEmojiStatusCollectible(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for EmojiStatus {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x2de11aae => Ok(Self::EmojiStatusEmpty(Box::new(<crate::generated::types::EmojiStatusEmptyConstructor>::deserialize_depth(input, depth)?))),
-            0xe7ff068a => Ok(Self::EmojiStatus(Box::new(<crate::generated::types::EmojiStatusConstructor>::deserialize_depth(input, depth)?))),
-            0x7184603b => Ok(Self::EmojiStatusCollectible(Box::new(<crate::generated::types::EmojiStatusCollectibleConstructor>::deserialize_depth(input, depth)?))),
-            0x07141dbf => Ok(Self::InputEmojiStatusCollectible(Box::new(<crate::generated::types::InputEmojiStatusCollectibleConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `EmojiURL` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum EmojiURL {
-    /// `emojiURL`.
-    EmojiURL(Box<crate::generated::types::EmojiURLConstructor>),
-}
-impl crate::Serialize for EmojiURL {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::EmojiURL(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::EmojiURL(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for EmojiURL {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xa575739d => Ok(Self::EmojiURL(Box::new(<crate::generated::types::EmojiURLConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::EmojiURL(Box::new(<crate::generated::types::EmojiURLConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `EncryptedChat` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum EncryptedChat {
-    /// `encryptedChatEmpty`.
-    EncryptedChatEmpty(Box<crate::generated::types::EncryptedChatEmptyConstructor>),
-    /// `encryptedChatWaiting`.
-    EncryptedChatWaiting(Box<crate::generated::types::EncryptedChatWaitingConstructor>),
-    /// `encryptedChatRequested`.
-    EncryptedChatRequested(Box<crate::generated::types::EncryptedChatRequestedConstructor>),
-    /// `encryptedChat`.
-    EncryptedChat(Box<crate::generated::types::EncryptedChatConstructor>),
-    /// `encryptedChatDiscarded`.
-    EncryptedChatDiscarded(Box<crate::generated::types::EncryptedChatDiscardedConstructor>),
-}
-impl crate::Serialize for EncryptedChat {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::EncryptedChatEmpty(v) => v.serialize(out),
-            Self::EncryptedChatWaiting(v) => v.serialize(out),
-            Self::EncryptedChatRequested(v) => v.serialize(out),
-            Self::EncryptedChat(v) => v.serialize(out),
-            Self::EncryptedChatDiscarded(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for EncryptedChat {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xab7ec0a0 => Ok(Self::EncryptedChatEmpty(Box::new(<crate::generated::types::EncryptedChatEmptyConstructor>::deserialize_depth(input, depth)?))),
-            0x66b25953 => Ok(Self::EncryptedChatWaiting(Box::new(<crate::generated::types::EncryptedChatWaitingConstructor>::deserialize_depth(input, depth)?))),
-            0x48f1d94c => Ok(Self::EncryptedChatRequested(Box::new(<crate::generated::types::EncryptedChatRequestedConstructor>::deserialize_depth(input, depth)?))),
-            0x61f0d4c7 => Ok(Self::EncryptedChat(Box::new(<crate::generated::types::EncryptedChatConstructor>::deserialize_depth(input, depth)?))),
-            0x1e1c7c45 => Ok(Self::EncryptedChatDiscarded(Box::new(<crate::generated::types::EncryptedChatDiscardedConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `EncryptedFile` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum EncryptedFile {
-    /// `encryptedFileEmpty`.
-    EncryptedFileEmpty(Box<crate::generated::types::EncryptedFileEmptyConstructor>),
-    /// `encryptedFile`.
-    EncryptedFile(Box<crate::generated::types::EncryptedFileConstructor>),
-}
-impl crate::Serialize for EncryptedFile {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::EncryptedFileEmpty(v) => v.serialize(out),
-            Self::EncryptedFile(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for EncryptedFile {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xc21f497e => Ok(Self::EncryptedFileEmpty(Box::new(<crate::generated::types::EncryptedFileEmptyConstructor>::deserialize_depth(input, depth)?))),
-            0xa8008cd8 => Ok(Self::EncryptedFile(Box::new(<crate::generated::types::EncryptedFileConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `EncryptedMessage` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum EncryptedMessage {
-    /// `encryptedMessage`.
-    EncryptedMessage(Box<crate::generated::types::EncryptedMessageConstructor>),
-    /// `encryptedMessageService`.
-    EncryptedMessageService(Box<crate::generated::types::EncryptedMessageServiceConstructor>),
-}
-impl crate::Serialize for EncryptedMessage {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::EncryptedMessage(v) => v.serialize(out),
-            Self::EncryptedMessageService(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for EncryptedMessage {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xed18c118 => Ok(Self::EncryptedMessage(Box::new(<crate::generated::types::EncryptedMessageConstructor>::deserialize_depth(input, depth)?))),
-            0x23734b06 => Ok(Self::EncryptedMessageService(Box::new(<crate::generated::types::EncryptedMessageServiceConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `Error` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum Error {
-    /// `error`.
-    Error(Box<crate::generated::types::ErrorConstructor>),
-}
-impl crate::Serialize for Error {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::Error(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::Error(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for Error {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xc4b9f9bb => Ok(Self::Error(Box::new(<crate::generated::types::ErrorConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::Error(Box::new(<crate::generated::types::ErrorConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `ExportedChatInvite` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum ExportedChatInvite {
-    /// `chatInviteExported`.
-    ChatInviteExported(Box<crate::generated::types::ChatInviteExportedConstructor>),
-    /// `chatInvitePublicJoinRequests`.
-    ChatInvitePublicJoinRequests(Box<crate::generated::types::ChatInvitePublicJoinRequestsConstructor>),
-}
-impl crate::Serialize for ExportedChatInvite {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::ChatInviteExported(v) => v.serialize(out),
-            Self::ChatInvitePublicJoinRequests(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for ExportedChatInvite {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xa22cbd96 => Ok(Self::ChatInviteExported(Box::new(<crate::generated::types::ChatInviteExportedConstructor>::deserialize_depth(input, depth)?))),
-            0xed107ab7 => Ok(Self::ChatInvitePublicJoinRequests(Box::new(<crate::generated::types::ChatInvitePublicJoinRequestsConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `ExportedChatlistInvite` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum ExportedChatlistInvite {
-    /// `exportedChatlistInvite`.
-    ExportedChatlistInvite(Box<crate::generated::types::ExportedChatlistInviteConstructor>),
-}
-impl crate::Serialize for ExportedChatlistInvite {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::ExportedChatlistInvite(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::ExportedChatlistInvite(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for ExportedChatlistInvite {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x0c5181ac => Ok(Self::ExportedChatlistInvite(Box::new(<crate::generated::types::ExportedChatlistInviteConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::ExportedChatlistInvite(Box::new(<crate::generated::types::ExportedChatlistInviteConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `ExportedContactToken` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum ExportedContactToken {
-    /// `exportedContactToken`.
-    ExportedContactToken(Box<crate::generated::types::ExportedContactTokenConstructor>),
-}
-impl crate::Serialize for ExportedContactToken {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::ExportedContactToken(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::ExportedContactToken(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for ExportedContactToken {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x41bf109b => Ok(Self::ExportedContactToken(Box::new(<crate::generated::types::ExportedContactTokenConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::ExportedContactToken(Box::new(<crate::generated::types::ExportedContactTokenConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `ExportedMessageLink` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum ExportedMessageLink {
-    /// `exportedMessageLink`.
-    ExportedMessageLink(Box<crate::generated::types::ExportedMessageLinkConstructor>),
-}
-impl crate::Serialize for ExportedMessageLink {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::ExportedMessageLink(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::ExportedMessageLink(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for ExportedMessageLink {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x5dab1af4 => Ok(Self::ExportedMessageLink(Box::new(<crate::generated::types::ExportedMessageLinkConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::ExportedMessageLink(Box::new(<crate::generated::types::ExportedMessageLinkConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `ExportedStoryLink` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum ExportedStoryLink {
-    /// `exportedStoryLink`.
-    ExportedStoryLink(Box<crate::generated::types::ExportedStoryLinkConstructor>),
-}
-impl crate::Serialize for ExportedStoryLink {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::ExportedStoryLink(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::ExportedStoryLink(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for ExportedStoryLink {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x3fc9053b => Ok(Self::ExportedStoryLink(Box::new(<crate::generated::types::ExportedStoryLinkConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::ExportedStoryLink(Box::new(<crate::generated::types::ExportedStoryLinkConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `FactCheck` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum FactCheck {
-    /// `factCheck`.
-    FactCheck(Box<crate::generated::types::FactCheckConstructor>),
-}
-impl crate::Serialize for FactCheck {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::FactCheck(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::FactCheck(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for FactCheck {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xb89bfccf => Ok(Self::FactCheck(Box::new(<crate::generated::types::FactCheckConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::FactCheck(Box::new(<crate::generated::types::FactCheckConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `FileHash` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum FileHash {
-    /// `fileHash`.
-    FileHash(Box<crate::generated::types::FileHashConstructor>),
-}
-impl crate::Serialize for FileHash {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::FileHash(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::FileHash(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for FileHash {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xf39b035c => Ok(Self::FileHash(Box::new(<crate::generated::types::FileHashConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::FileHash(Box::new(<crate::generated::types::FileHashConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `Folder` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum Folder {
-    /// `folder`.
-    Folder(Box<crate::generated::types::FolderConstructor>),
-}
-impl crate::Serialize for Folder {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::Folder(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::Folder(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for Folder {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xff544e65 => Ok(Self::Folder(Box::new(<crate::generated::types::FolderConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::Folder(Box::new(<crate::generated::types::FolderConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `FolderPeer` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum FolderPeer {
-    /// `folderPeer`.
-    FolderPeer(Box<crate::generated::types::FolderPeerConstructor>),
-}
-impl crate::Serialize for FolderPeer {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::FolderPeer(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::FolderPeer(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for FolderPeer {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xe9baa668 => Ok(Self::FolderPeer(Box::new(<crate::generated::types::FolderPeerConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::FolderPeer(Box::new(<crate::generated::types::FolderPeerConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `ForumTopic` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum ForumTopic {
-    /// `forumTopicDeleted`.
-    ForumTopicDeleted(Box<crate::generated::types::ForumTopicDeletedConstructor>),
-    /// `forumTopic`.
-    ForumTopic(Box<crate::generated::types::ForumTopicConstructor>),
-}
-impl crate::Serialize for ForumTopic {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::ForumTopicDeleted(v) => v.serialize(out),
-            Self::ForumTopic(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for ForumTopic {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x023f109b => Ok(Self::ForumTopicDeleted(Box::new(<crate::generated::types::ForumTopicDeletedConstructor>::deserialize_depth(input, depth)?))),
-            0xfcdad815 => Ok(Self::ForumTopic(Box::new(<crate::generated::types::ForumTopicConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `FoundStory` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum FoundStory {
-    /// `foundStory`.
-    FoundStory(Box<crate::generated::types::FoundStoryConstructor>),
-}
-impl crate::Serialize for FoundStory {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::FoundStory(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::FoundStory(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for FoundStory {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xe87acbc0 => Ok(Self::FoundStory(Box::new(<crate::generated::types::FoundStoryConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::FoundStory(Box::new(<crate::generated::types::FoundStoryConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `Game` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum Game {
-    /// `game`.
-    Game(Box<crate::generated::types::GameConstructor>),
-}
-impl crate::Serialize for Game {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::Game(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::Game(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for Game {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xbdf9653b => Ok(Self::Game(Box::new(<crate::generated::types::GameConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::Game(Box::new(<crate::generated::types::GameConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `GeoPoint` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum GeoPoint {
-    /// `geoPointEmpty`.
-    GeoPointEmpty(Box<crate::generated::types::GeoPointEmptyConstructor>),
-    /// `geoPoint`.
-    GeoPoint(Box<crate::generated::types::GeoPointConstructor>),
-}
-impl crate::Serialize for GeoPoint {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::GeoPointEmpty(v) => v.serialize(out),
-            Self::GeoPoint(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for GeoPoint {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x1117dd5f => Ok(Self::GeoPointEmpty(Box::new(<crate::generated::types::GeoPointEmptyConstructor>::deserialize_depth(input, depth)?))),
-            0xb2a2f663 => Ok(Self::GeoPoint(Box::new(<crate::generated::types::GeoPointConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `GeoPointAddress` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum GeoPointAddress {
-    /// `geoPointAddress`.
-    GeoPointAddress(Box<crate::generated::types::GeoPointAddressConstructor>),
-}
-impl crate::Serialize for GeoPointAddress {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::GeoPointAddress(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::GeoPointAddress(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for GeoPointAddress {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xde4c5d93 => Ok(Self::GeoPointAddress(Box::new(<crate::generated::types::GeoPointAddressConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::GeoPointAddress(Box::new(<crate::generated::types::GeoPointAddressConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `GlobalPrivacySettings` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum GlobalPrivacySettings {
-    /// `globalPrivacySettings`.
-    GlobalPrivacySettings(Box<crate::generated::types::GlobalPrivacySettingsConstructor>),
-}
-impl crate::Serialize for GlobalPrivacySettings {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::GlobalPrivacySettings(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::GlobalPrivacySettings(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for GlobalPrivacySettings {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xfe41b34f => Ok(Self::GlobalPrivacySettings(Box::new(<crate::generated::types::GlobalPrivacySettingsConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::GlobalPrivacySettings(Box::new(<crate::generated::types::GlobalPrivacySettingsConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `GroupCall` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum GroupCall {
-    /// `groupCallDiscarded`.
-    GroupCallDiscarded(Box<crate::generated::types::GroupCallDiscardedConstructor>),
-    /// `groupCall`.
-    GroupCall(Box<crate::generated::types::GroupCallConstructor>),
-}
-impl crate::Serialize for GroupCall {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::GroupCallDiscarded(v) => v.serialize(out),
-            Self::GroupCall(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for GroupCall {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x7780bcb4 => Ok(Self::GroupCallDiscarded(Box::new(<crate::generated::types::GroupCallDiscardedConstructor>::deserialize_depth(input, depth)?))),
-            0xefb2b617 => Ok(Self::GroupCall(Box::new(<crate::generated::types::GroupCallConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `GroupCallDonor` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum GroupCallDonor {
-    /// `groupCallDonor`.
-    GroupCallDonor(Box<crate::generated::types::GroupCallDonorConstructor>),
-}
-impl crate::Serialize for GroupCallDonor {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::GroupCallDonor(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::GroupCallDonor(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for GroupCallDonor {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xee430c85 => Ok(Self::GroupCallDonor(Box::new(<crate::generated::types::GroupCallDonorConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::GroupCallDonor(Box::new(<crate::generated::types::GroupCallDonorConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `GroupCallMessage` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum GroupCallMessage {
-    /// `groupCallMessage`.
-    GroupCallMessage(Box<crate::generated::types::GroupCallMessageConstructor>),
-}
-impl crate::Serialize for GroupCallMessage {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::GroupCallMessage(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::GroupCallMessage(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for GroupCallMessage {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x1a8afc7e => Ok(Self::GroupCallMessage(Box::new(<crate::generated::types::GroupCallMessageConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::GroupCallMessage(Box::new(<crate::generated::types::GroupCallMessageConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `GroupCallParticipant` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum GroupCallParticipant {
-    /// `groupCallParticipant`.
-    GroupCallParticipant(Box<crate::generated::types::GroupCallParticipantConstructor>),
-}
-impl crate::Serialize for GroupCallParticipant {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::GroupCallParticipant(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::GroupCallParticipant(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for GroupCallParticipant {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x2a3dc7ac => Ok(Self::GroupCallParticipant(Box::new(<crate::generated::types::GroupCallParticipantConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::GroupCallParticipant(Box::new(<crate::generated::types::GroupCallParticipantConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `GroupCallParticipantVideo` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum GroupCallParticipantVideo {
-    /// `groupCallParticipantVideo`.
-    GroupCallParticipantVideo(Box<crate::generated::types::GroupCallParticipantVideoConstructor>),
-}
-impl crate::Serialize for GroupCallParticipantVideo {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::GroupCallParticipantVideo(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::GroupCallParticipantVideo(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for GroupCallParticipantVideo {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x67753ac8 => Ok(Self::GroupCallParticipantVideo(Box::new(<crate::generated::types::GroupCallParticipantVideoConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::GroupCallParticipantVideo(Box::new(<crate::generated::types::GroupCallParticipantVideoConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `GroupCallParticipantVideoSourceGroup` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum GroupCallParticipantVideoSourceGroup {
-    /// `groupCallParticipantVideoSourceGroup`.
-    GroupCallParticipantVideoSourceGroup(Box<crate::generated::types::GroupCallParticipantVideoSourceGroupConstructor>),
-}
-impl crate::Serialize for GroupCallParticipantVideoSourceGroup {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::GroupCallParticipantVideoSourceGroup(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::GroupCallParticipantVideoSourceGroup(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for GroupCallParticipantVideoSourceGroup {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xdcb118b7 => Ok(Self::GroupCallParticipantVideoSourceGroup(Box::new(<crate::generated::types::GroupCallParticipantVideoSourceGroupConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::GroupCallParticipantVideoSourceGroup(Box::new(<crate::generated::types::GroupCallParticipantVideoSourceGroupConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `GroupCallStreamChannel` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum GroupCallStreamChannel {
-    /// `groupCallStreamChannel`.
-    GroupCallStreamChannel(Box<crate::generated::types::GroupCallStreamChannelConstructor>),
-}
-impl crate::Serialize for GroupCallStreamChannel {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::GroupCallStreamChannel(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::GroupCallStreamChannel(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for GroupCallStreamChannel {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x80eb48af => Ok(Self::GroupCallStreamChannel(Box::new(<crate::generated::types::GroupCallStreamChannelConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::GroupCallStreamChannel(Box::new(<crate::generated::types::GroupCallStreamChannelConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `HighScore` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum HighScore {
-    /// `highScore`.
-    HighScore(Box<crate::generated::types::HighScoreConstructor>),
-}
-impl crate::Serialize for HighScore {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::HighScore(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::HighScore(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for HighScore {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x73a379eb => Ok(Self::HighScore(Box::new(<crate::generated::types::HighScoreConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::HighScore(Box::new(<crate::generated::types::HighScoreConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `ImportedContact` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum ImportedContact {
-    /// `importedContact`.
-    ImportedContact(Box<crate::generated::types::ImportedContactConstructor>),
-}
-impl crate::Serialize for ImportedContact {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::ImportedContact(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::ImportedContact(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for ImportedContact {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xc13e3c50 => Ok(Self::ImportedContact(Box::new(<crate::generated::types::ImportedContactConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::ImportedContact(Box::new(<crate::generated::types::ImportedContactConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `InlineBotSwitchPM` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum InlineBotSwitchPM {
-    /// `inlineBotSwitchPM`.
-    InlineBotSwitchPM(Box<crate::generated::types::InlineBotSwitchPMConstructor>),
-}
-impl crate::Serialize for InlineBotSwitchPM {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::InlineBotSwitchPM(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::InlineBotSwitchPM(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for InlineBotSwitchPM {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x3c20629f => Ok(Self::InlineBotSwitchPM(Box::new(<crate::generated::types::InlineBotSwitchPMConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::InlineBotSwitchPM(Box::new(<crate::generated::types::InlineBotSwitchPMConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `InlineBotWebView` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum InlineBotWebView {
-    /// `inlineBotWebView`.
-    InlineBotWebView(Box<crate::generated::types::InlineBotWebViewConstructor>),
-}
-impl crate::Serialize for InlineBotWebView {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::InlineBotWebView(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::InlineBotWebView(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for InlineBotWebView {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xb57295d5 => Ok(Self::InlineBotWebView(Box::new(<crate::generated::types::InlineBotWebViewConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::InlineBotWebView(Box::new(<crate::generated::types::InlineBotWebViewConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `InlineQueryPeerType` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum InlineQueryPeerType {
-    /// `inlineQueryPeerTypeSameBotPM`.
-    InlineQueryPeerTypeSameBotPM(Box<crate::generated::types::InlineQueryPeerTypeSameBotPMConstructor>),
-    /// `inlineQueryPeerTypePM`.
-    InlineQueryPeerTypePM(Box<crate::generated::types::InlineQueryPeerTypePMConstructor>),
-    /// `inlineQueryPeerTypeChat`.
-    InlineQueryPeerTypeChat(Box<crate::generated::types::InlineQueryPeerTypeChatConstructor>),
-    /// `inlineQueryPeerTypeMegagroup`.
-    InlineQueryPeerTypeMegagroup(Box<crate::generated::types::InlineQueryPeerTypeMegagroupConstructor>),
-    /// `inlineQueryPeerTypeBroadcast`.
-    InlineQueryPeerTypeBroadcast(Box<crate::generated::types::InlineQueryPeerTypeBroadcastConstructor>),
-    /// `inlineQueryPeerTypeBotPM`.
-    InlineQueryPeerTypeBotPM(Box<crate::generated::types::InlineQueryPeerTypeBotPMConstructor>),
-}
-impl crate::Serialize for InlineQueryPeerType {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::InlineQueryPeerTypeSameBotPM(v) => v.serialize(out),
-            Self::InlineQueryPeerTypePM(v) => v.serialize(out),
-            Self::InlineQueryPeerTypeChat(v) => v.serialize(out),
-            Self::InlineQueryPeerTypeMegagroup(v) => v.serialize(out),
-            Self::InlineQueryPeerTypeBroadcast(v) => v.serialize(out),
-            Self::InlineQueryPeerTypeBotPM(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for InlineQueryPeerType {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x3081ed9d => Ok(Self::InlineQueryPeerTypeSameBotPM(Box::new(<crate::generated::types::InlineQueryPeerTypeSameBotPMConstructor>::deserialize_depth(input, depth)?))),
-            0x833c0fac => Ok(Self::InlineQueryPeerTypePM(Box::new(<crate::generated::types::InlineQueryPeerTypePMConstructor>::deserialize_depth(input, depth)?))),
-            0xd766c50a => Ok(Self::InlineQueryPeerTypeChat(Box::new(<crate::generated::types::InlineQueryPeerTypeChatConstructor>::deserialize_depth(input, depth)?))),
-            0x5ec4be43 => Ok(Self::InlineQueryPeerTypeMegagroup(Box::new(<crate::generated::types::InlineQueryPeerTypeMegagroupConstructor>::deserialize_depth(input, depth)?))),
-            0x6334ee9a => Ok(Self::InlineQueryPeerTypeBroadcast(Box::new(<crate::generated::types::InlineQueryPeerTypeBroadcastConstructor>::deserialize_depth(input, depth)?))),
-            0x0e3b2d0c => Ok(Self::InlineQueryPeerTypeBotPM(Box::new(<crate::generated::types::InlineQueryPeerTypeBotPMConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `InputAiComposeTone` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum InputAiComposeTone {
-    /// `inputAiComposeToneDefault`.
-    InputAiComposeToneDefault(Box<crate::generated::types::InputAiComposeToneDefaultConstructor>),
-    /// `inputAiComposeToneID`.
-    InputAiComposeToneID(Box<crate::generated::types::InputAiComposeToneIDConstructor>),
-    /// `inputAiComposeToneSlug`.
-    InputAiComposeToneSlug(Box<crate::generated::types::InputAiComposeToneSlugConstructor>),
-}
-impl crate::Serialize for InputAiComposeTone {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::InputAiComposeToneDefault(v) => v.serialize(out),
-            Self::InputAiComposeToneID(v) => v.serialize(out),
-            Self::InputAiComposeToneSlug(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for InputAiComposeTone {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x1fe9a9bf => Ok(Self::InputAiComposeToneDefault(Box::new(<crate::generated::types::InputAiComposeToneDefaultConstructor>::deserialize_depth(input, depth)?))),
-            0x0773c080 => Ok(Self::InputAiComposeToneID(Box::new(<crate::generated::types::InputAiComposeToneIDConstructor>::deserialize_depth(input, depth)?))),
-            0x1fa01357 => Ok(Self::InputAiComposeToneSlug(Box::new(<crate::generated::types::InputAiComposeToneSlugConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `InputAppEvent` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum InputAppEvent {
-    /// `inputAppEvent`.
-    InputAppEvent(Box<crate::generated::types::InputAppEventConstructor>),
-}
-impl crate::Serialize for InputAppEvent {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::InputAppEvent(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::InputAppEvent(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for InputAppEvent {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x1d1b1245 => Ok(Self::InputAppEvent(Box::new(<crate::generated::types::InputAppEventConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::InputAppEvent(Box::new(<crate::generated::types::InputAppEventConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `InputBotApp` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum InputBotApp {
-    /// `inputBotAppID`.
-    InputBotAppID(Box<crate::generated::types::InputBotAppIDConstructor>),
-    /// `inputBotAppShortName`.
-    InputBotAppShortName(Box<crate::generated::types::InputBotAppShortNameConstructor>),
-}
-impl crate::Serialize for InputBotApp {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::InputBotAppID(v) => v.serialize(out),
-            Self::InputBotAppShortName(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for InputBotApp {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xa920bd7a => Ok(Self::InputBotAppID(Box::new(<crate::generated::types::InputBotAppIDConstructor>::deserialize_depth(input, depth)?))),
-            0x908c0407 => Ok(Self::InputBotAppShortName(Box::new(<crate::generated::types::InputBotAppShortNameConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `InputBotInlineMessage` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum InputBotInlineMessage {
-    /// `inputBotInlineMessageMediaAuto`.
-    InputBotInlineMessageMediaAuto(Box<crate::generated::types::InputBotInlineMessageMediaAutoConstructor>),
-    /// `inputBotInlineMessageText`.
-    InputBotInlineMessageText(Box<crate::generated::types::InputBotInlineMessageTextConstructor>),
-    /// `inputBotInlineMessageMediaGeo`.
-    InputBotInlineMessageMediaGeo(Box<crate::generated::types::InputBotInlineMessageMediaGeoConstructor>),
-    /// `inputBotInlineMessageMediaVenue`.
-    InputBotInlineMessageMediaVenue(Box<crate::generated::types::InputBotInlineMessageMediaVenueConstructor>),
-    /// `inputBotInlineMessageMediaContact`.
-    InputBotInlineMessageMediaContact(Box<crate::generated::types::InputBotInlineMessageMediaContactConstructor>),
-    /// `inputBotInlineMessageGame`.
-    InputBotInlineMessageGame(Box<crate::generated::types::InputBotInlineMessageGameConstructor>),
-    /// `inputBotInlineMessageMediaInvoice`.
-    InputBotInlineMessageMediaInvoice(Box<crate::generated::types::InputBotInlineMessageMediaInvoiceConstructor>),
-    /// `inputBotInlineMessageMediaWebPage`.
-    InputBotInlineMessageMediaWebPage(Box<crate::generated::types::InputBotInlineMessageMediaWebPageConstructor>),
-}
-impl crate::Serialize for InputBotInlineMessage {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::InputBotInlineMessageMediaAuto(v) => v.serialize(out),
-            Self::InputBotInlineMessageText(v) => v.serialize(out),
-            Self::InputBotInlineMessageMediaGeo(v) => v.serialize(out),
-            Self::InputBotInlineMessageMediaVenue(v) => v.serialize(out),
-            Self::InputBotInlineMessageMediaContact(v) => v.serialize(out),
-            Self::InputBotInlineMessageGame(v) => v.serialize(out),
-            Self::InputBotInlineMessageMediaInvoice(v) => v.serialize(out),
-            Self::InputBotInlineMessageMediaWebPage(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for InputBotInlineMessage {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x3380c786 => Ok(Self::InputBotInlineMessageMediaAuto(Box::new(<crate::generated::types::InputBotInlineMessageMediaAutoConstructor>::deserialize_depth(input, depth)?))),
-            0x3dcd7a87 => Ok(Self::InputBotInlineMessageText(Box::new(<crate::generated::types::InputBotInlineMessageTextConstructor>::deserialize_depth(input, depth)?))),
-            0x96929a85 => Ok(Self::InputBotInlineMessageMediaGeo(Box::new(<crate::generated::types::InputBotInlineMessageMediaGeoConstructor>::deserialize_depth(input, depth)?))),
-            0x417bbf11 => Ok(Self::InputBotInlineMessageMediaVenue(Box::new(<crate::generated::types::InputBotInlineMessageMediaVenueConstructor>::deserialize_depth(input, depth)?))),
-            0xa6edbffd => Ok(Self::InputBotInlineMessageMediaContact(Box::new(<crate::generated::types::InputBotInlineMessageMediaContactConstructor>::deserialize_depth(input, depth)?))),
-            0x4b425864 => Ok(Self::InputBotInlineMessageGame(Box::new(<crate::generated::types::InputBotInlineMessageGameConstructor>::deserialize_depth(input, depth)?))),
-            0xd7e78225 => Ok(Self::InputBotInlineMessageMediaInvoice(Box::new(<crate::generated::types::InputBotInlineMessageMediaInvoiceConstructor>::deserialize_depth(input, depth)?))),
-            0xbddcc510 => Ok(Self::InputBotInlineMessageMediaWebPage(Box::new(<crate::generated::types::InputBotInlineMessageMediaWebPageConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `InputBotInlineMessageID` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum InputBotInlineMessageID {
-    /// `inputBotInlineMessageID`.
-    InputBotInlineMessageID(Box<crate::generated::types::InputBotInlineMessageIDConstructor>),
-    /// `inputBotInlineMessageID64`.
-    InputBotInlineMessageID64(Box<crate::generated::types::InputBotInlineMessageID64Constructor>),
-}
-impl crate::Serialize for InputBotInlineMessageID {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::InputBotInlineMessageID(v) => v.serialize(out),
-            Self::InputBotInlineMessageID64(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for InputBotInlineMessageID {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x890c3d89 => Ok(Self::InputBotInlineMessageID(Box::new(<crate::generated::types::InputBotInlineMessageIDConstructor>::deserialize_depth(input, depth)?))),
-            0xb6d915d7 => Ok(Self::InputBotInlineMessageID64(Box::new(<crate::generated::types::InputBotInlineMessageID64Constructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `InputBotInlineResult` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum InputBotInlineResult {
-    /// `inputBotInlineResult`.
-    InputBotInlineResult(Box<crate::generated::types::InputBotInlineResultConstructor>),
-    /// `inputBotInlineResultPhoto`.
-    InputBotInlineResultPhoto(Box<crate::generated::types::InputBotInlineResultPhotoConstructor>),
-    /// `inputBotInlineResultDocument`.
-    InputBotInlineResultDocument(Box<crate::generated::types::InputBotInlineResultDocumentConstructor>),
-    /// `inputBotInlineResultGame`.
-    InputBotInlineResultGame(Box<crate::generated::types::InputBotInlineResultGameConstructor>),
-}
-impl crate::Serialize for InputBotInlineResult {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::InputBotInlineResult(v) => v.serialize(out),
-            Self::InputBotInlineResultPhoto(v) => v.serialize(out),
-            Self::InputBotInlineResultDocument(v) => v.serialize(out),
-            Self::InputBotInlineResultGame(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for InputBotInlineResult {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x88bf9319 => Ok(Self::InputBotInlineResult(Box::new(<crate::generated::types::InputBotInlineResultConstructor>::deserialize_depth(input, depth)?))),
-            0xa8d864a7 => Ok(Self::InputBotInlineResultPhoto(Box::new(<crate::generated::types::InputBotInlineResultPhotoConstructor>::deserialize_depth(input, depth)?))),
-            0xfff8fdc4 => Ok(Self::InputBotInlineResultDocument(Box::new(<crate::generated::types::InputBotInlineResultDocumentConstructor>::deserialize_depth(input, depth)?))),
-            0x4fa417f2 => Ok(Self::InputBotInlineResultGame(Box::new(<crate::generated::types::InputBotInlineResultGameConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `InputBusinessAwayMessage` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum InputBusinessAwayMessage {
-    /// `inputBusinessAwayMessage`.
-    InputBusinessAwayMessage(Box<crate::generated::types::InputBusinessAwayMessageConstructor>),
-}
-impl crate::Serialize for InputBusinessAwayMessage {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::InputBusinessAwayMessage(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::InputBusinessAwayMessage(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for InputBusinessAwayMessage {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x832175e0 => Ok(Self::InputBusinessAwayMessage(Box::new(<crate::generated::types::InputBusinessAwayMessageConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::InputBusinessAwayMessage(Box::new(<crate::generated::types::InputBusinessAwayMessageConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `InputBusinessBotRecipients` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum InputBusinessBotRecipients {
-    /// `inputBusinessBotRecipients`.
-    InputBusinessBotRecipients(Box<crate::generated::types::InputBusinessBotRecipientsConstructor>),
-}
-impl crate::Serialize for InputBusinessBotRecipients {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::InputBusinessBotRecipients(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::InputBusinessBotRecipients(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for InputBusinessBotRecipients {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xc4e5921e => Ok(Self::InputBusinessBotRecipients(Box::new(<crate::generated::types::InputBusinessBotRecipientsConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::InputBusinessBotRecipients(Box::new(<crate::generated::types::InputBusinessBotRecipientsConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `InputBusinessChatLink` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum InputBusinessChatLink {
-    /// `inputBusinessChatLink`.
-    InputBusinessChatLink(Box<crate::generated::types::InputBusinessChatLinkConstructor>),
-}
-impl crate::Serialize for InputBusinessChatLink {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::InputBusinessChatLink(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::InputBusinessChatLink(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for InputBusinessChatLink {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x11679fa7 => Ok(Self::InputBusinessChatLink(Box::new(<crate::generated::types::InputBusinessChatLinkConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::InputBusinessChatLink(Box::new(<crate::generated::types::InputBusinessChatLinkConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `InputBusinessGreetingMessage` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum InputBusinessGreetingMessage {
-    /// `inputBusinessGreetingMessage`.
-    InputBusinessGreetingMessage(Box<crate::generated::types::InputBusinessGreetingMessageConstructor>),
-}
-impl crate::Serialize for InputBusinessGreetingMessage {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::InputBusinessGreetingMessage(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::InputBusinessGreetingMessage(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for InputBusinessGreetingMessage {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x0194cb3b => Ok(Self::InputBusinessGreetingMessage(Box::new(<crate::generated::types::InputBusinessGreetingMessageConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::InputBusinessGreetingMessage(Box::new(<crate::generated::types::InputBusinessGreetingMessageConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `InputBusinessIntro` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum InputBusinessIntro {
-    /// `inputBusinessIntro`.
-    InputBusinessIntro(Box<crate::generated::types::InputBusinessIntroConstructor>),
-}
-impl crate::Serialize for InputBusinessIntro {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::InputBusinessIntro(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::InputBusinessIntro(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for InputBusinessIntro {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x09c469cd => Ok(Self::InputBusinessIntro(Box::new(<crate::generated::types::InputBusinessIntroConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::InputBusinessIntro(Box::new(<crate::generated::types::InputBusinessIntroConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `InputBusinessRecipients` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum InputBusinessRecipients {
-    /// `inputBusinessRecipients`.
-    InputBusinessRecipients(Box<crate::generated::types::InputBusinessRecipientsConstructor>),
-}
-impl crate::Serialize for InputBusinessRecipients {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::InputBusinessRecipients(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::InputBusinessRecipients(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for InputBusinessRecipients {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x6f8b32aa => Ok(Self::InputBusinessRecipients(Box::new(<crate::generated::types::InputBusinessRecipientsConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::InputBusinessRecipients(Box::new(<crate::generated::types::InputBusinessRecipientsConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `InputChannel` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum InputChannel {
-    /// `inputChannelEmpty`.
-    InputChannelEmpty(Box<crate::generated::types::InputChannelEmptyConstructor>),
-    /// `inputChannel`.
-    InputChannel(Box<crate::generated::types::InputChannelConstructor>),
-    /// `inputChannelFromMessage`.
-    InputChannelFromMessage(Box<crate::generated::types::InputChannelFromMessageConstructor>),
-}
-impl crate::Serialize for InputChannel {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::InputChannelEmpty(v) => v.serialize(out),
-            Self::InputChannel(v) => v.serialize(out),
-            Self::InputChannelFromMessage(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for InputChannel {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xee8c1e86 => Ok(Self::InputChannelEmpty(Box::new(<crate::generated::types::InputChannelEmptyConstructor>::deserialize_depth(input, depth)?))),
-            0xf35aec28 => Ok(Self::InputChannel(Box::new(<crate::generated::types::InputChannelConstructor>::deserialize_depth(input, depth)?))),
-            0x5b934f9d => Ok(Self::InputChannelFromMessage(Box::new(<crate::generated::types::InputChannelFromMessageConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `InputChatPhoto` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum InputChatPhoto {
-    /// `inputChatPhotoEmpty`.
-    InputChatPhotoEmpty(Box<crate::generated::types::InputChatPhotoEmptyConstructor>),
-    /// `inputChatUploadedPhoto`.
-    InputChatUploadedPhoto(Box<crate::generated::types::InputChatUploadedPhotoConstructor>),
-    /// `inputChatPhoto`.
-    InputChatPhoto(Box<crate::generated::types::InputChatPhotoConstructor>),
-}
-impl crate::Serialize for InputChatPhoto {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::InputChatPhotoEmpty(v) => v.serialize(out),
-            Self::InputChatUploadedPhoto(v) => v.serialize(out),
-            Self::InputChatPhoto(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for InputChatPhoto {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x1ca48f57 => Ok(Self::InputChatPhotoEmpty(Box::new(<crate::generated::types::InputChatPhotoEmptyConstructor>::deserialize_depth(input, depth)?))),
-            0xbdcdaec0 => Ok(Self::InputChatUploadedPhoto(Box::new(<crate::generated::types::InputChatUploadedPhotoConstructor>::deserialize_depth(input, depth)?))),
-            0x8953ad37 => Ok(Self::InputChatPhoto(Box::new(<crate::generated::types::InputChatPhotoConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `InputChatTheme` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum InputChatTheme {
-    /// `inputChatThemeEmpty`.
-    InputChatThemeEmpty(Box<crate::generated::types::InputChatThemeEmptyConstructor>),
-    /// `inputChatTheme`.
-    InputChatTheme(Box<crate::generated::types::InputChatThemeConstructor>),
-    /// `inputChatThemeUniqueGift`.
-    InputChatThemeUniqueGift(Box<crate::generated::types::InputChatThemeUniqueGiftConstructor>),
-}
-impl crate::Serialize for InputChatTheme {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::InputChatThemeEmpty(v) => v.serialize(out),
-            Self::InputChatTheme(v) => v.serialize(out),
-            Self::InputChatThemeUniqueGift(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for InputChatTheme {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x83268483 => Ok(Self::InputChatThemeEmpty(Box::new(<crate::generated::types::InputChatThemeEmptyConstructor>::deserialize_depth(input, depth)?))),
-            0xc93de95c => Ok(Self::InputChatTheme(Box::new(<crate::generated::types::InputChatThemeConstructor>::deserialize_depth(input, depth)?))),
-            0x87e5dfe4 => Ok(Self::InputChatThemeUniqueGift(Box::new(<crate::generated::types::InputChatThemeUniqueGiftConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `InputChatlist` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum InputChatlist {
-    /// `inputChatlistDialogFilter`.
-    InputChatlistDialogFilter(Box<crate::generated::types::InputChatlistDialogFilterConstructor>),
-}
-impl crate::Serialize for InputChatlist {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::InputChatlistDialogFilter(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::InputChatlistDialogFilter(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for InputChatlist {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xf3e0da33 => Ok(Self::InputChatlistDialogFilter(Box::new(<crate::generated::types::InputChatlistDialogFilterConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::InputChatlistDialogFilter(Box::new(<crate::generated::types::InputChatlistDialogFilterConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `InputCheckPasswordSRP` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum InputCheckPasswordSRP {
-    /// `inputCheckPasswordEmpty`.
-    InputCheckPasswordEmpty(Box<crate::generated::types::InputCheckPasswordEmptyConstructor>),
-    /// `inputCheckPasswordSRP`.
-    InputCheckPasswordSRP(Box<crate::generated::types::InputCheckPasswordSRPConstructor>),
-}
-impl crate::Serialize for InputCheckPasswordSRP {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::InputCheckPasswordEmpty(v) => v.serialize(out),
-            Self::InputCheckPasswordSRP(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for InputCheckPasswordSRP {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x9880f658 => Ok(Self::InputCheckPasswordEmpty(Box::new(<crate::generated::types::InputCheckPasswordEmptyConstructor>::deserialize_depth(input, depth)?))),
-            0xd27ff082 => Ok(Self::InputCheckPasswordSRP(Box::new(<crate::generated::types::InputCheckPasswordSRPConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `InputClientProxy` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum InputClientProxy {
-    /// `inputClientProxy`.
-    InputClientProxy(Box<crate::generated::types::InputClientProxyConstructor>),
-}
-impl crate::Serialize for InputClientProxy {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::InputClientProxy(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::InputClientProxy(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for InputClientProxy {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x75588b3f => Ok(Self::InputClientProxy(Box::new(<crate::generated::types::InputClientProxyConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::InputClientProxy(Box::new(<crate::generated::types::InputClientProxyConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `InputCollectible` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum InputCollectible {
-    /// `inputCollectibleUsername`.
-    InputCollectibleUsername(Box<crate::generated::types::InputCollectibleUsernameConstructor>),
-    /// `inputCollectiblePhone`.
-    InputCollectiblePhone(Box<crate::generated::types::InputCollectiblePhoneConstructor>),
-}
-impl crate::Serialize for InputCollectible {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::InputCollectibleUsername(v) => v.serialize(out),
-            Self::InputCollectiblePhone(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for InputCollectible {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xe39460a9 => Ok(Self::InputCollectibleUsername(Box::new(<crate::generated::types::InputCollectibleUsernameConstructor>::deserialize_depth(input, depth)?))),
-            0xa2e214a4 => Ok(Self::InputCollectiblePhone(Box::new(<crate::generated::types::InputCollectiblePhoneConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `InputContact` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum InputContact {
-    /// `inputPhoneContact`.
-    InputPhoneContact(Box<crate::generated::types::InputPhoneContactConstructor>),
-}
-impl crate::Serialize for InputContact {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::InputPhoneContact(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::InputPhoneContact(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for InputContact {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x6a1dc4be => Ok(Self::InputPhoneContact(Box::new(<crate::generated::types::InputPhoneContactConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::InputPhoneContact(Box::new(<crate::generated::types::InputPhoneContactConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `InputDialogPeer` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum InputDialogPeer {
-    /// `inputDialogPeer`.
-    InputDialogPeer(Box<crate::generated::types::InputDialogPeerConstructor>),
-    /// `inputDialogPeerFolder`.
-    InputDialogPeerFolder(Box<crate::generated::types::InputDialogPeerFolderConstructor>),
-}
-impl crate::Serialize for InputDialogPeer {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::InputDialogPeer(v) => v.serialize(out),
-            Self::InputDialogPeerFolder(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for InputDialogPeer {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xfcaafeb7 => Ok(Self::InputDialogPeer(Box::new(<crate::generated::types::InputDialogPeerConstructor>::deserialize_depth(input, depth)?))),
-            0x64600527 => Ok(Self::InputDialogPeerFolder(Box::new(<crate::generated::types::InputDialogPeerFolderConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `InputDocument` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum InputDocument {
-    /// `inputDocumentEmpty`.
-    InputDocumentEmpty(Box<crate::generated::types::InputDocumentEmptyConstructor>),
-    /// `inputDocument`.
-    InputDocument(Box<crate::generated::types::InputDocumentConstructor>),
-}
-impl crate::Serialize for InputDocument {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::InputDocumentEmpty(v) => v.serialize(out),
-            Self::InputDocument(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for InputDocument {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x72f0eaae => Ok(Self::InputDocumentEmpty(Box::new(<crate::generated::types::InputDocumentEmptyConstructor>::deserialize_depth(input, depth)?))),
-            0x1abfb575 => Ok(Self::InputDocument(Box::new(<crate::generated::types::InputDocumentConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `InputEncryptedChat` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum InputEncryptedChat {
-    /// `inputEncryptedChat`.
-    InputEncryptedChat(Box<crate::generated::types::InputEncryptedChatConstructor>),
-}
-impl crate::Serialize for InputEncryptedChat {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::InputEncryptedChat(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::InputEncryptedChat(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for InputEncryptedChat {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xf141b5e1 => Ok(Self::InputEncryptedChat(Box::new(<crate::generated::types::InputEncryptedChatConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::InputEncryptedChat(Box::new(<crate::generated::types::InputEncryptedChatConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `InputEncryptedFile` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum InputEncryptedFile {
-    /// `inputEncryptedFileEmpty`.
-    InputEncryptedFileEmpty(Box<crate::generated::types::InputEncryptedFileEmptyConstructor>),
-    /// `inputEncryptedFileUploaded`.
-    InputEncryptedFileUploaded(Box<crate::generated::types::InputEncryptedFileUploadedConstructor>),
-    /// `inputEncryptedFile`.
-    InputEncryptedFile(Box<crate::generated::types::InputEncryptedFileConstructor>),
-    /// `inputEncryptedFileBigUploaded`.
-    InputEncryptedFileBigUploaded(Box<crate::generated::types::InputEncryptedFileBigUploadedConstructor>),
-}
-impl crate::Serialize for InputEncryptedFile {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::InputEncryptedFileEmpty(v) => v.serialize(out),
-            Self::InputEncryptedFileUploaded(v) => v.serialize(out),
-            Self::InputEncryptedFile(v) => v.serialize(out),
-            Self::InputEncryptedFileBigUploaded(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for InputEncryptedFile {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x1837c364 => Ok(Self::InputEncryptedFileEmpty(Box::new(<crate::generated::types::InputEncryptedFileEmptyConstructor>::deserialize_depth(input, depth)?))),
-            0x64bd0306 => Ok(Self::InputEncryptedFileUploaded(Box::new(<crate::generated::types::InputEncryptedFileUploadedConstructor>::deserialize_depth(input, depth)?))),
-            0x5a17b5e5 => Ok(Self::InputEncryptedFile(Box::new(<crate::generated::types::InputEncryptedFileConstructor>::deserialize_depth(input, depth)?))),
-            0x2dc173c8 => Ok(Self::InputEncryptedFileBigUploaded(Box::new(<crate::generated::types::InputEncryptedFileBigUploadedConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `InputFile` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum InputFile {
-    /// `inputFile`.
-    InputFile(Box<crate::generated::types::InputFileConstructor>),
-    /// `inputFileBig`.
-    InputFileBig(Box<crate::generated::types::InputFileBigConstructor>),
-    /// `inputFileStoryDocument`.
-    InputFileStoryDocument(Box<crate::generated::types::InputFileStoryDocumentConstructor>),
-}
-impl crate::Serialize for InputFile {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::InputFile(v) => v.serialize(out),
-            Self::InputFileBig(v) => v.serialize(out),
-            Self::InputFileStoryDocument(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for InputFile {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xf52ff27f => Ok(Self::InputFile(Box::new(<crate::generated::types::InputFileConstructor>::deserialize_depth(input, depth)?))),
-            0xfa4f0bb5 => Ok(Self::InputFileBig(Box::new(<crate::generated::types::InputFileBigConstructor>::deserialize_depth(input, depth)?))),
-            0x62dc8b48 => Ok(Self::InputFileStoryDocument(Box::new(<crate::generated::types::InputFileStoryDocumentConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `InputFileLocation` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum InputFileLocation {
-    /// `inputFileLocation`.
-    InputFileLocation(Box<crate::generated::types::InputFileLocationConstructor>),
-    /// `inputEncryptedFileLocation`.
-    InputEncryptedFileLocation(Box<crate::generated::types::InputEncryptedFileLocationConstructor>),
-    /// `inputDocumentFileLocation`.
-    InputDocumentFileLocation(Box<crate::generated::types::InputDocumentFileLocationConstructor>),
-    /// `inputSecureFileLocation`.
-    InputSecureFileLocation(Box<crate::generated::types::InputSecureFileLocationConstructor>),
-    /// `inputTakeoutFileLocation`.
-    InputTakeoutFileLocation(Box<crate::generated::types::InputTakeoutFileLocationConstructor>),
-    /// `inputPhotoFileLocation`.
-    InputPhotoFileLocation(Box<crate::generated::types::InputPhotoFileLocationConstructor>),
-    /// `inputPhotoLegacyFileLocation`.
-    InputPhotoLegacyFileLocation(Box<crate::generated::types::InputPhotoLegacyFileLocationConstructor>),
-    /// `inputPeerPhotoFileLocation`.
-    InputPeerPhotoFileLocation(Box<crate::generated::types::InputPeerPhotoFileLocationConstructor>),
-    /// `inputStickerSetThumb`.
-    InputStickerSetThumb(Box<crate::generated::types::InputStickerSetThumbConstructor>),
-    /// `inputGroupCallStream`.
-    InputGroupCallStream(Box<crate::generated::types::InputGroupCallStreamConstructor>),
-}
-impl crate::Serialize for InputFileLocation {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::InputFileLocation(v) => v.serialize(out),
-            Self::InputEncryptedFileLocation(v) => v.serialize(out),
-            Self::InputDocumentFileLocation(v) => v.serialize(out),
-            Self::InputSecureFileLocation(v) => v.serialize(out),
-            Self::InputTakeoutFileLocation(v) => v.serialize(out),
-            Self::InputPhotoFileLocation(v) => v.serialize(out),
-            Self::InputPhotoLegacyFileLocation(v) => v.serialize(out),
-            Self::InputPeerPhotoFileLocation(v) => v.serialize(out),
-            Self::InputStickerSetThumb(v) => v.serialize(out),
-            Self::InputGroupCallStream(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for InputFileLocation {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xdfdaabe1 => Ok(Self::InputFileLocation(Box::new(<crate::generated::types::InputFileLocationConstructor>::deserialize_depth(input, depth)?))),
-            0xf5235d55 => Ok(Self::InputEncryptedFileLocation(Box::new(<crate::generated::types::InputEncryptedFileLocationConstructor>::deserialize_depth(input, depth)?))),
-            0xbad07584 => Ok(Self::InputDocumentFileLocation(Box::new(<crate::generated::types::InputDocumentFileLocationConstructor>::deserialize_depth(input, depth)?))),
-            0xcbc7ee28 => Ok(Self::InputSecureFileLocation(Box::new(<crate::generated::types::InputSecureFileLocationConstructor>::deserialize_depth(input, depth)?))),
-            0x29be5899 => Ok(Self::InputTakeoutFileLocation(Box::new(<crate::generated::types::InputTakeoutFileLocationConstructor>::deserialize_depth(input, depth)?))),
-            0x40181ffe => Ok(Self::InputPhotoFileLocation(Box::new(<crate::generated::types::InputPhotoFileLocationConstructor>::deserialize_depth(input, depth)?))),
-            0xd83466f3 => Ok(Self::InputPhotoLegacyFileLocation(Box::new(<crate::generated::types::InputPhotoLegacyFileLocationConstructor>::deserialize_depth(input, depth)?))),
-            0x37257e99 => Ok(Self::InputPeerPhotoFileLocation(Box::new(<crate::generated::types::InputPeerPhotoFileLocationConstructor>::deserialize_depth(input, depth)?))),
-            0x9d84f3db => Ok(Self::InputStickerSetThumb(Box::new(<crate::generated::types::InputStickerSetThumbConstructor>::deserialize_depth(input, depth)?))),
-            0x0598a92a => Ok(Self::InputGroupCallStream(Box::new(<crate::generated::types::InputGroupCallStreamConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-}
-/// `InputFolderPeer` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum InputFolderPeer {
-    /// `inputFolderPeer`.
-    InputFolderPeer(Box<crate::generated::types::InputFolderPeerConstructor>),
-}
-impl crate::Serialize for InputFolderPeer {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::InputFolderPeer(v) => v.serialize(out),
-        }
-    }
-    fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        match self { Self::InputFolderPeer(v) => v.serialize_bare(out) }
-    }
-}
-impl crate::Deserialize for InputFolderPeer {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0xfbd2c296 => Ok(Self::InputFolderPeer(Box::new(<crate::generated::types::InputFolderPeerConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
-    }
-    fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        Ok(Self::InputFolderPeer(Box::new(<crate::generated::types::InputFolderPeerConstructor>::deserialize_bare(input, depth)?)))
-    }
-}
-/// `InputGame` type.
-#[derive(Debug, Clone, PartialEq)]
-pub enum InputGame {
-    /// `inputGameID`.
-    InputGameID(Box<crate::generated::types::InputGameIDConstructor>),
-    /// `inputGameShortName`.
-    InputGameShortName(Box<crate::generated::types::InputGameShortNameConstructor>),
-}
-impl crate::Serialize for InputGame {
-    fn serialize(&self, out: &mut crate::BytesMut) {
-        match self {
-            Self::InputGameID(v) => v.serialize(out),
-            Self::InputGameShortName(v) => v.serialize(out),
-        }
-    }
-}
-impl crate::Deserialize for InputGame {
-    fn deserialize_depth(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
-        let depth = crate::check_depth(depth)?;
-        let mut peek = *input;
-        let id = crate::read_id(&mut peek)?;
-        match id {
-            0x032c3e77 => Ok(Self::InputGameID(Box::new(<crate::generated::types::InputGameIDConstructor>::deserialize_depth(input, depth)?))),
-            0xc331e80a => Ok(Self::InputGameShortName(Box::new(<crate::generated::types::InputGameShortNameConstructor>::deserialize_depth(input, depth)?))),
-            other => Err(crate::Error::UnknownConstructor(other)),
-        }
     }
 }
