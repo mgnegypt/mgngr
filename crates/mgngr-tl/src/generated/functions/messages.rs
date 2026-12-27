@@ -2,10 +2,17 @@
 use crate::{Deserialize as _, Serialize as _};
 
 /// `messages.getMessages` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetMessages {
     /// Field `id`.
     pub id: Vec<crate::generated::types::InputMessage>,
+}
+impl std::fmt::Debug for GetMessages {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetMessages")
+            .field("id", &self.id)
+            .finish()
+    }
 }
 impl GetMessages {
     /// Combinator number.
@@ -39,10 +46,8 @@ impl crate::Function for GetMessages {
     const ID: u32 = 0x63c66506;
 }
 /// `messages.getDialogs` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetDialogs {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `exclude_pinned`.
     pub exclude_pinned: bool,
     /// Field `folder_id`.
@@ -58,6 +63,19 @@ pub struct GetDialogs {
     /// Field `hash`.
     pub hash: i64,
 }
+impl std::fmt::Debug for GetDialogs {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetDialogs")
+            .field("exclude_pinned", &self.exclude_pinned)
+            .field("folder_id", &self.folder_id)
+            .field("offset_date", &self.offset_date)
+            .field("offset_id", &self.offset_id)
+            .field("offset_peer", &self.offset_peer)
+            .field("limit", &self.limit)
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
+}
 impl GetDialogs {
     /// Combinator number.
     pub const ID: u32 = 0xa0f4cb4f;
@@ -68,7 +86,7 @@ impl crate::Serialize for GetDialogs {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.exclude_pinned { 1u32 << 0 } else { 0 } | if self.folder_id.is_some() { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.exclude_pinned { 1u32 << 0 } else { 0 } | if self.folder_id.is_some() { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         if let Some(v) = &self.folder_id {
             v.serialize(out);
@@ -91,7 +109,7 @@ impl crate::Deserialize for GetDialogs {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let exclude_pinned = flags & (1u32 << 0) != 0;
         let folder_id = if flags & (1u32 << 1) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
         let offset_date = <i32>::deserialize_depth(input, depth)?;
@@ -99,7 +117,7 @@ impl crate::Deserialize for GetDialogs {
         let offset_peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let limit = <i32>::deserialize_depth(input, depth)?;
         let hash = <i64>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, exclude_pinned, folder_id, offset_date, offset_id, offset_peer, limit, hash })
+        Ok(Self { exclude_pinned, folder_id, offset_date, offset_id, offset_peer, limit, hash })
     }
 }
 impl crate::Function for GetDialogs {
@@ -107,7 +125,7 @@ impl crate::Function for GetDialogs {
     const ID: u32 = 0xa0f4cb4f;
 }
 /// `messages.getHistory` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetHistory {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
@@ -125,6 +143,20 @@ pub struct GetHistory {
     pub min_id: i32,
     /// Field `hash`.
     pub hash: i64,
+}
+impl std::fmt::Debug for GetHistory {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetHistory")
+            .field("peer", &self.peer)
+            .field("offset_id", &self.offset_id)
+            .field("offset_date", &self.offset_date)
+            .field("add_offset", &self.add_offset)
+            .field("limit", &self.limit)
+            .field("max_id", &self.max_id)
+            .field("min_id", &self.min_id)
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetHistory {
     /// Combinator number.
@@ -172,10 +204,8 @@ impl crate::Function for GetHistory {
     const ID: u32 = 0x4423e6c5;
 }
 /// `messages.search` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct Search {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `q`.
@@ -207,6 +237,27 @@ pub struct Search {
     /// Field `hash`.
     pub hash: i64,
 }
+impl std::fmt::Debug for Search {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Search")
+            .field("peer", &self.peer)
+            .field("q", &self.q)
+            .field("from_id", &self.from_id)
+            .field("saved_peer_id", &self.saved_peer_id)
+            .field("saved_reaction", &self.saved_reaction)
+            .field("top_msg_id", &self.top_msg_id)
+            .field("filter", &self.filter)
+            .field("min_date", &self.min_date)
+            .field("max_date", &self.max_date)
+            .field("offset_id", &self.offset_id)
+            .field("add_offset", &self.add_offset)
+            .field("limit", &self.limit)
+            .field("max_id", &self.max_id)
+            .field("min_id", &self.min_id)
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
+}
 impl Search {
     /// Combinator number.
     pub const ID: u32 = 0x29ee847a;
@@ -217,7 +268,7 @@ impl crate::Serialize for Search {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x0000000f) | if self.from_id.is_some() { 1u32 << 0 } else { 0 } | if self.saved_peer_id.is_some() { 1u32 << 2 } else { 0 } | if self.saved_reaction.is_some() { 1u32 << 3 } else { 0 } | if self.top_msg_id.is_some() { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.from_id.is_some() { 1u32 << 0 } else { 0 } | if self.saved_peer_id.is_some() { 1u32 << 2 } else { 0 } | if self.saved_reaction.is_some() { 1u32 << 3 } else { 0 } | if self.top_msg_id.is_some() { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         self.q.serialize(out);
@@ -255,7 +306,7 @@ impl crate::Deserialize for Search {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x0000000f != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000000f)); }
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let q = <crate::ByteString>::deserialize_depth(input, depth)?;
         let from_id = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::InputPeer>::deserialize_depth(input, depth)?) } else { None };
@@ -271,7 +322,7 @@ impl crate::Deserialize for Search {
         let max_id = <i32>::deserialize_depth(input, depth)?;
         let min_id = <i32>::deserialize_depth(input, depth)?;
         let hash = <i64>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, peer, q, from_id, saved_peer_id, saved_reaction, top_msg_id, filter, min_date, max_date, offset_id, add_offset, limit, max_id, min_id, hash })
+        Ok(Self { peer, q, from_id, saved_peer_id, saved_reaction, top_msg_id, filter, min_date, max_date, offset_id, add_offset, limit, max_id, min_id, hash })
     }
 }
 impl crate::Function for Search {
@@ -279,12 +330,20 @@ impl crate::Function for Search {
     const ID: u32 = 0x29ee847a;
 }
 /// `messages.readHistory` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ReadHistory {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `max_id`.
     pub max_id: i32,
+}
+impl std::fmt::Debug for ReadHistory {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReadHistory")
+            .field("peer", &self.peer)
+            .field("max_id", &self.max_id)
+            .finish()
+    }
 }
 impl ReadHistory {
     /// Combinator number.
@@ -320,10 +379,8 @@ impl crate::Function for ReadHistory {
     const ID: u32 = 0x0e306d3a;
 }
 /// `messages.deleteHistory` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct DeleteHistory {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `just_clear`.
     pub just_clear: bool,
     /// Field `revoke`.
@@ -337,6 +394,18 @@ pub struct DeleteHistory {
     /// Field `max_date`.
     pub max_date: Option<i32>,
 }
+impl std::fmt::Debug for DeleteHistory {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DeleteHistory")
+            .field("just_clear", &self.just_clear)
+            .field("revoke", &self.revoke)
+            .field("peer", &self.peer)
+            .field("max_id", &self.max_id)
+            .field("min_date", &self.min_date)
+            .field("max_date", &self.max_date)
+            .finish()
+    }
+}
 impl DeleteHistory {
     /// Combinator number.
     pub const ID: u32 = 0xb08f922a;
@@ -347,7 +416,7 @@ impl crate::Serialize for DeleteHistory {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x0000000f) | if self.just_clear { 1u32 << 0 } else { 0 } | if self.revoke { 1u32 << 1 } else { 0 } | if self.min_date.is_some() { 1u32 << 2 } else { 0 } | if self.max_date.is_some() { 1u32 << 3 } else { 0 };
+        let flags_out: u32 = if self.just_clear { 1u32 << 0 } else { 0 } | if self.revoke { 1u32 << 1 } else { 0 } | if self.min_date.is_some() { 1u32 << 2 } else { 0 } | if self.max_date.is_some() { 1u32 << 3 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         self.max_id.serialize(out);
@@ -370,14 +439,14 @@ impl crate::Deserialize for DeleteHistory {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x0000000f != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000000f)); }
         let just_clear = flags & (1u32 << 0) != 0;
         let revoke = flags & (1u32 << 1) != 0;
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let max_id = <i32>::deserialize_depth(input, depth)?;
         let min_date = if flags & (1u32 << 2) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
         let max_date = if flags & (1u32 << 3) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, just_clear, revoke, peer, max_id, min_date, max_date })
+        Ok(Self { just_clear, revoke, peer, max_id, min_date, max_date })
     }
 }
 impl crate::Function for DeleteHistory {
@@ -385,14 +454,20 @@ impl crate::Function for DeleteHistory {
     const ID: u32 = 0xb08f922a;
 }
 /// `messages.deleteMessages` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct DeleteMessages {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `revoke`.
     pub revoke: bool,
     /// Field `id`.
     pub id: Vec<i32>,
+}
+impl std::fmt::Debug for DeleteMessages {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DeleteMessages")
+            .field("revoke", &self.revoke)
+            .field("id", &self.id)
+            .finish()
+    }
 }
 impl DeleteMessages {
     /// Combinator number.
@@ -404,7 +479,7 @@ impl crate::Serialize for DeleteMessages {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.revoke { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.revoke { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.id.serialize(out);
     }
@@ -420,10 +495,10 @@ impl crate::Deserialize for DeleteMessages {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let revoke = flags & (1u32 << 0) != 0;
         let id = <Vec<i32>>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, revoke, id })
+        Ok(Self { revoke, id })
     }
 }
 impl crate::Function for DeleteMessages {
@@ -431,10 +506,17 @@ impl crate::Function for DeleteMessages {
     const ID: u32 = 0xe58e95d2;
 }
 /// `messages.receivedMessages` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ReceivedMessages {
     /// Field `max_id`.
     pub max_id: i32,
+}
+impl std::fmt::Debug for ReceivedMessages {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReceivedMessages")
+            .field("max_id", &self.max_id)
+            .finish()
+    }
 }
 impl ReceivedMessages {
     /// Combinator number.
@@ -468,16 +550,23 @@ impl crate::Function for ReceivedMessages {
     const ID: u32 = 0x05a954c0;
 }
 /// `messages.setTyping` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SetTyping {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `top_msg_id`.
     pub top_msg_id: Option<i32>,
     /// Field `action`.
     pub action: crate::generated::types::SendMessageAction,
+}
+impl std::fmt::Debug for SetTyping {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SetTyping")
+            .field("peer", &self.peer)
+            .field("top_msg_id", &self.top_msg_id)
+            .field("action", &self.action)
+            .finish()
+    }
 }
 impl SetTyping {
     /// Combinator number.
@@ -489,7 +578,7 @@ impl crate::Serialize for SetTyping {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.top_msg_id.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.top_msg_id.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         if let Some(v) = &self.top_msg_id {
@@ -509,11 +598,11 @@ impl crate::Deserialize for SetTyping {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let top_msg_id = if flags & (1u32 << 0) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
         let action = <crate::generated::types::SendMessageAction>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, peer, top_msg_id, action })
+        Ok(Self { peer, top_msg_id, action })
     }
 }
 impl crate::Function for SetTyping {
@@ -521,10 +610,8 @@ impl crate::Function for SetTyping {
     const ID: u32 = 0x58943ee2;
 }
 /// `messages.sendMessage` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SendMessage {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `no_webpage`.
     pub no_webpage: bool,
     /// Field `silent`.
@@ -568,6 +655,33 @@ pub struct SendMessage {
     /// Field `suggested_post`.
     pub suggested_post: Option<crate::generated::types::SuggestedPost>,
 }
+impl std::fmt::Debug for SendMessage {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SendMessage")
+            .field("no_webpage", &self.no_webpage)
+            .field("silent", &self.silent)
+            .field("background", &self.background)
+            .field("clear_draft", &self.clear_draft)
+            .field("noforwards", &self.noforwards)
+            .field("update_stickersets_order", &self.update_stickersets_order)
+            .field("invert_media", &self.invert_media)
+            .field("allow_paid_floodskip", &self.allow_paid_floodskip)
+            .field("peer", &self.peer)
+            .field("reply_to", &self.reply_to)
+            .field("message", &self.message)
+            .field("random_id", &self.random_id)
+            .field("reply_markup", &self.reply_markup)
+            .field("entities", &self.entities)
+            .field("schedule_date", &self.schedule_date)
+            .field("schedule_repeat_period", &self.schedule_repeat_period)
+            .field("send_as", &self.send_as)
+            .field("quick_reply_shortcut", &self.quick_reply_shortcut)
+            .field("effect", &self.effect)
+            .field("allow_paid_stars", &self.allow_paid_stars)
+            .field("suggested_post", &self.suggested_post)
+            .finish()
+    }
+}
 impl SendMessage {
     /// Combinator number.
     pub const ID: u32 = 0x545cd15a;
@@ -578,7 +692,7 @@ impl crate::Serialize for SendMessage {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x016fe4ef) | if self.no_webpage { 1u32 << 1 } else { 0 } | if self.silent { 1u32 << 5 } else { 0 } | if self.background { 1u32 << 6 } else { 0 } | if self.clear_draft { 1u32 << 7 } else { 0 } | if self.noforwards { 1u32 << 14 } else { 0 } | if self.update_stickersets_order { 1u32 << 15 } else { 0 } | if self.invert_media { 1u32 << 16 } else { 0 } | if self.allow_paid_floodskip { 1u32 << 19 } else { 0 } | if self.reply_to.is_some() { 1u32 << 0 } else { 0 } | if self.reply_markup.is_some() { 1u32 << 2 } else { 0 } | if self.entities.is_some() { 1u32 << 3 } else { 0 } | if self.schedule_date.is_some() { 1u32 << 10 } else { 0 } | if self.schedule_repeat_period.is_some() { 1u32 << 24 } else { 0 } | if self.send_as.is_some() { 1u32 << 13 } else { 0 } | if self.quick_reply_shortcut.is_some() { 1u32 << 17 } else { 0 } | if self.effect.is_some() { 1u32 << 18 } else { 0 } | if self.allow_paid_stars.is_some() { 1u32 << 21 } else { 0 } | if self.suggested_post.is_some() { 1u32 << 22 } else { 0 };
+        let flags_out: u32 = if self.no_webpage { 1u32 << 1 } else { 0 } | if self.silent { 1u32 << 5 } else { 0 } | if self.background { 1u32 << 6 } else { 0 } | if self.clear_draft { 1u32 << 7 } else { 0 } | if self.noforwards { 1u32 << 14 } else { 0 } | if self.update_stickersets_order { 1u32 << 15 } else { 0 } | if self.invert_media { 1u32 << 16 } else { 0 } | if self.allow_paid_floodskip { 1u32 << 19 } else { 0 } | if self.reply_to.is_some() { 1u32 << 0 } else { 0 } | if self.reply_markup.is_some() { 1u32 << 2 } else { 0 } | if self.entities.is_some() { 1u32 << 3 } else { 0 } | if self.schedule_date.is_some() { 1u32 << 10 } else { 0 } | if self.schedule_repeat_period.is_some() { 1u32 << 24 } else { 0 } | if self.send_as.is_some() { 1u32 << 13 } else { 0 } | if self.quick_reply_shortcut.is_some() { 1u32 << 17 } else { 0 } | if self.effect.is_some() { 1u32 << 18 } else { 0 } | if self.allow_paid_stars.is_some() { 1u32 << 21 } else { 0 } | if self.suggested_post.is_some() { 1u32 << 22 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         if let Some(v) = &self.reply_to {
@@ -626,7 +740,7 @@ impl crate::Deserialize for SendMessage {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x016fe4ef != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x016fe4ef)); }
         let no_webpage = flags & (1u32 << 1) != 0;
         let silent = flags & (1u32 << 5) != 0;
         let background = flags & (1u32 << 6) != 0;
@@ -648,7 +762,7 @@ impl crate::Deserialize for SendMessage {
         let effect = if flags & (1u32 << 18) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
         let allow_paid_stars = if flags & (1u32 << 21) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
         let suggested_post = if flags & (1u32 << 22) != 0 { Some(<crate::generated::types::SuggestedPost>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, no_webpage, silent, background, clear_draft, noforwards, update_stickersets_order, invert_media, allow_paid_floodskip, peer, reply_to, message, random_id, reply_markup, entities, schedule_date, schedule_repeat_period, send_as, quick_reply_shortcut, effect, allow_paid_stars, suggested_post })
+        Ok(Self { no_webpage, silent, background, clear_draft, noforwards, update_stickersets_order, invert_media, allow_paid_floodskip, peer, reply_to, message, random_id, reply_markup, entities, schedule_date, schedule_repeat_period, send_as, quick_reply_shortcut, effect, allow_paid_stars, suggested_post })
     }
 }
 impl crate::Function for SendMessage {
@@ -656,10 +770,8 @@ impl crate::Function for SendMessage {
     const ID: u32 = 0x545cd15a;
 }
 /// `messages.sendMedia` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SendMedia {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `silent`.
     pub silent: bool,
     /// Field `background`.
@@ -703,6 +815,33 @@ pub struct SendMedia {
     /// Field `suggested_post`.
     pub suggested_post: Option<crate::generated::types::SuggestedPost>,
 }
+impl std::fmt::Debug for SendMedia {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SendMedia")
+            .field("silent", &self.silent)
+            .field("background", &self.background)
+            .field("clear_draft", &self.clear_draft)
+            .field("noforwards", &self.noforwards)
+            .field("update_stickersets_order", &self.update_stickersets_order)
+            .field("invert_media", &self.invert_media)
+            .field("allow_paid_floodskip", &self.allow_paid_floodskip)
+            .field("peer", &self.peer)
+            .field("reply_to", &self.reply_to)
+            .field("media", &self.media)
+            .field("message", &self.message)
+            .field("random_id", &self.random_id)
+            .field("reply_markup", &self.reply_markup)
+            .field("entities", &self.entities)
+            .field("schedule_date", &self.schedule_date)
+            .field("schedule_repeat_period", &self.schedule_repeat_period)
+            .field("send_as", &self.send_as)
+            .field("quick_reply_shortcut", &self.quick_reply_shortcut)
+            .field("effect", &self.effect)
+            .field("allow_paid_stars", &self.allow_paid_stars)
+            .field("suggested_post", &self.suggested_post)
+            .finish()
+    }
+}
 impl SendMedia {
     /// Combinator number.
     pub const ID: u32 = 0x0330e77f;
@@ -713,7 +852,7 @@ impl crate::Serialize for SendMedia {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x016fe4ed) | if self.silent { 1u32 << 5 } else { 0 } | if self.background { 1u32 << 6 } else { 0 } | if self.clear_draft { 1u32 << 7 } else { 0 } | if self.noforwards { 1u32 << 14 } else { 0 } | if self.update_stickersets_order { 1u32 << 15 } else { 0 } | if self.invert_media { 1u32 << 16 } else { 0 } | if self.allow_paid_floodskip { 1u32 << 19 } else { 0 } | if self.reply_to.is_some() { 1u32 << 0 } else { 0 } | if self.reply_markup.is_some() { 1u32 << 2 } else { 0 } | if self.entities.is_some() { 1u32 << 3 } else { 0 } | if self.schedule_date.is_some() { 1u32 << 10 } else { 0 } | if self.schedule_repeat_period.is_some() { 1u32 << 24 } else { 0 } | if self.send_as.is_some() { 1u32 << 13 } else { 0 } | if self.quick_reply_shortcut.is_some() { 1u32 << 17 } else { 0 } | if self.effect.is_some() { 1u32 << 18 } else { 0 } | if self.allow_paid_stars.is_some() { 1u32 << 21 } else { 0 } | if self.suggested_post.is_some() { 1u32 << 22 } else { 0 };
+        let flags_out: u32 = if self.silent { 1u32 << 5 } else { 0 } | if self.background { 1u32 << 6 } else { 0 } | if self.clear_draft { 1u32 << 7 } else { 0 } | if self.noforwards { 1u32 << 14 } else { 0 } | if self.update_stickersets_order { 1u32 << 15 } else { 0 } | if self.invert_media { 1u32 << 16 } else { 0 } | if self.allow_paid_floodskip { 1u32 << 19 } else { 0 } | if self.reply_to.is_some() { 1u32 << 0 } else { 0 } | if self.reply_markup.is_some() { 1u32 << 2 } else { 0 } | if self.entities.is_some() { 1u32 << 3 } else { 0 } | if self.schedule_date.is_some() { 1u32 << 10 } else { 0 } | if self.schedule_repeat_period.is_some() { 1u32 << 24 } else { 0 } | if self.send_as.is_some() { 1u32 << 13 } else { 0 } | if self.quick_reply_shortcut.is_some() { 1u32 << 17 } else { 0 } | if self.effect.is_some() { 1u32 << 18 } else { 0 } | if self.allow_paid_stars.is_some() { 1u32 << 21 } else { 0 } | if self.suggested_post.is_some() { 1u32 << 22 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         if let Some(v) = &self.reply_to {
@@ -762,7 +901,7 @@ impl crate::Deserialize for SendMedia {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x016fe4ed != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x016fe4ed)); }
         let silent = flags & (1u32 << 5) != 0;
         let background = flags & (1u32 << 6) != 0;
         let clear_draft = flags & (1u32 << 7) != 0;
@@ -784,7 +923,7 @@ impl crate::Deserialize for SendMedia {
         let effect = if flags & (1u32 << 18) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
         let allow_paid_stars = if flags & (1u32 << 21) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
         let suggested_post = if flags & (1u32 << 22) != 0 { Some(<crate::generated::types::SuggestedPost>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, silent, background, clear_draft, noforwards, update_stickersets_order, invert_media, allow_paid_floodskip, peer, reply_to, media, message, random_id, reply_markup, entities, schedule_date, schedule_repeat_period, send_as, quick_reply_shortcut, effect, allow_paid_stars, suggested_post })
+        Ok(Self { silent, background, clear_draft, noforwards, update_stickersets_order, invert_media, allow_paid_floodskip, peer, reply_to, media, message, random_id, reply_markup, entities, schedule_date, schedule_repeat_period, send_as, quick_reply_shortcut, effect, allow_paid_stars, suggested_post })
     }
 }
 impl crate::Function for SendMedia {
@@ -792,10 +931,8 @@ impl crate::Function for SendMedia {
     const ID: u32 = 0x0330e77f;
 }
 /// `messages.forwardMessages` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ForwardMessages {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `silent`.
     pub silent: bool,
     /// Field `background`.
@@ -839,6 +976,33 @@ pub struct ForwardMessages {
     /// Field `suggested_post`.
     pub suggested_post: Option<crate::generated::types::SuggestedPost>,
 }
+impl std::fmt::Debug for ForwardMessages {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ForwardMessages")
+            .field("silent", &self.silent)
+            .field("background", &self.background)
+            .field("with_my_score", &self.with_my_score)
+            .field("drop_author", &self.drop_author)
+            .field("drop_media_captions", &self.drop_media_captions)
+            .field("noforwards", &self.noforwards)
+            .field("allow_paid_floodskip", &self.allow_paid_floodskip)
+            .field("from_peer", &self.from_peer)
+            .field("id", &self.id)
+            .field("random_id", &self.random_id)
+            .field("to_peer", &self.to_peer)
+            .field("top_msg_id", &self.top_msg_id)
+            .field("reply_to", &self.reply_to)
+            .field("schedule_date", &self.schedule_date)
+            .field("schedule_repeat_period", &self.schedule_repeat_period)
+            .field("send_as", &self.send_as)
+            .field("quick_reply_shortcut", &self.quick_reply_shortcut)
+            .field("effect", &self.effect)
+            .field("video_timestamp", &self.video_timestamp)
+            .field("allow_paid_stars", &self.allow_paid_stars)
+            .field("suggested_post", &self.suggested_post)
+            .finish()
+    }
+}
 impl ForwardMessages {
     /// Combinator number.
     pub const ID: u32 = 0x13704a7c;
@@ -849,7 +1013,7 @@ impl crate::Serialize for ForwardMessages {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x01fe7f60) | if self.silent { 1u32 << 5 } else { 0 } | if self.background { 1u32 << 6 } else { 0 } | if self.with_my_score { 1u32 << 8 } else { 0 } | if self.drop_author { 1u32 << 11 } else { 0 } | if self.drop_media_captions { 1u32 << 12 } else { 0 } | if self.noforwards { 1u32 << 14 } else { 0 } | if self.allow_paid_floodskip { 1u32 << 19 } else { 0 } | if self.top_msg_id.is_some() { 1u32 << 9 } else { 0 } | if self.reply_to.is_some() { 1u32 << 22 } else { 0 } | if self.schedule_date.is_some() { 1u32 << 10 } else { 0 } | if self.schedule_repeat_period.is_some() { 1u32 << 24 } else { 0 } | if self.send_as.is_some() { 1u32 << 13 } else { 0 } | if self.quick_reply_shortcut.is_some() { 1u32 << 17 } else { 0 } | if self.effect.is_some() { 1u32 << 18 } else { 0 } | if self.video_timestamp.is_some() { 1u32 << 20 } else { 0 } | if self.allow_paid_stars.is_some() { 1u32 << 21 } else { 0 } | if self.suggested_post.is_some() { 1u32 << 23 } else { 0 };
+        let flags_out: u32 = if self.silent { 1u32 << 5 } else { 0 } | if self.background { 1u32 << 6 } else { 0 } | if self.with_my_score { 1u32 << 8 } else { 0 } | if self.drop_author { 1u32 << 11 } else { 0 } | if self.drop_media_captions { 1u32 << 12 } else { 0 } | if self.noforwards { 1u32 << 14 } else { 0 } | if self.allow_paid_floodskip { 1u32 << 19 } else { 0 } | if self.top_msg_id.is_some() { 1u32 << 9 } else { 0 } | if self.reply_to.is_some() { 1u32 << 22 } else { 0 } | if self.schedule_date.is_some() { 1u32 << 10 } else { 0 } | if self.schedule_repeat_period.is_some() { 1u32 << 24 } else { 0 } | if self.send_as.is_some() { 1u32 << 13 } else { 0 } | if self.quick_reply_shortcut.is_some() { 1u32 << 17 } else { 0 } | if self.effect.is_some() { 1u32 << 18 } else { 0 } | if self.video_timestamp.is_some() { 1u32 << 20 } else { 0 } | if self.allow_paid_stars.is_some() { 1u32 << 21 } else { 0 } | if self.suggested_post.is_some() { 1u32 << 23 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.from_peer.serialize(out);
         self.id.serialize(out);
@@ -898,7 +1062,7 @@ impl crate::Deserialize for ForwardMessages {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x01fe7f60 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x01fe7f60)); }
         let silent = flags & (1u32 << 5) != 0;
         let background = flags & (1u32 << 6) != 0;
         let with_my_score = flags & (1u32 << 8) != 0;
@@ -920,7 +1084,7 @@ impl crate::Deserialize for ForwardMessages {
         let video_timestamp = if flags & (1u32 << 20) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
         let allow_paid_stars = if flags & (1u32 << 21) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
         let suggested_post = if flags & (1u32 << 23) != 0 { Some(<crate::generated::types::SuggestedPost>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, silent, background, with_my_score, drop_author, drop_media_captions, noforwards, allow_paid_floodskip, from_peer, id, random_id, to_peer, top_msg_id, reply_to, schedule_date, schedule_repeat_period, send_as, quick_reply_shortcut, effect, video_timestamp, allow_paid_stars, suggested_post })
+        Ok(Self { silent, background, with_my_score, drop_author, drop_media_captions, noforwards, allow_paid_floodskip, from_peer, id, random_id, to_peer, top_msg_id, reply_to, schedule_date, schedule_repeat_period, send_as, quick_reply_shortcut, effect, video_timestamp, allow_paid_stars, suggested_post })
     }
 }
 impl crate::Function for ForwardMessages {
@@ -928,10 +1092,17 @@ impl crate::Function for ForwardMessages {
     const ID: u32 = 0x13704a7c;
 }
 /// `messages.reportSpam` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ReportSpam {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
+}
+impl std::fmt::Debug for ReportSpam {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReportSpam")
+            .field("peer", &self.peer)
+            .finish()
+    }
 }
 impl ReportSpam {
     /// Combinator number.
@@ -965,10 +1136,17 @@ impl crate::Function for ReportSpam {
     const ID: u32 = 0xcf1592db;
 }
 /// `messages.getPeerSettings` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetPeerSettings {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
+}
+impl std::fmt::Debug for GetPeerSettings {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetPeerSettings")
+            .field("peer", &self.peer)
+            .finish()
+    }
 }
 impl GetPeerSettings {
     /// Combinator number.
@@ -1002,7 +1180,7 @@ impl crate::Function for GetPeerSettings {
     const ID: u32 = 0xefd9a6a2;
 }
 /// `messages.report` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct Report {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
@@ -1012,6 +1190,16 @@ pub struct Report {
     pub option: crate::Bytes,
     /// Field `message`.
     pub message: crate::ByteString,
+}
+impl std::fmt::Debug for Report {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Report")
+            .field("peer", &self.peer)
+            .field("id", &self.id)
+            .field("option", &format_args!("<redacted>"))
+            .field("message", &self.message)
+            .finish()
+    }
 }
 impl Report {
     /// Combinator number.
@@ -1051,10 +1239,17 @@ impl crate::Function for Report {
     const ID: u32 = 0xfc78af9b;
 }
 /// `messages.getChats` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetChats {
     /// Field `id`.
     pub id: Vec<i64>,
+}
+impl std::fmt::Debug for GetChats {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetChats")
+            .field("id", &self.id)
+            .finish()
+    }
 }
 impl GetChats {
     /// Combinator number.
@@ -1088,10 +1283,17 @@ impl crate::Function for GetChats {
     const ID: u32 = 0x49e9528f;
 }
 /// `messages.getFullChat` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetFullChat {
     /// Field `chat_id`.
     pub chat_id: i64,
+}
+impl std::fmt::Debug for GetFullChat {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetFullChat")
+            .field("chat_id", &self.chat_id)
+            .finish()
+    }
 }
 impl GetFullChat {
     /// Combinator number.
@@ -1125,12 +1327,20 @@ impl crate::Function for GetFullChat {
     const ID: u32 = 0xaeb00b34;
 }
 /// `messages.editChatTitle` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct EditChatTitle {
     /// Field `chat_id`.
     pub chat_id: i64,
     /// Field `title`.
     pub title: crate::ByteString,
+}
+impl std::fmt::Debug for EditChatTitle {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EditChatTitle")
+            .field("chat_id", &self.chat_id)
+            .field("title", &self.title)
+            .finish()
+    }
 }
 impl EditChatTitle {
     /// Combinator number.
@@ -1166,12 +1376,20 @@ impl crate::Function for EditChatTitle {
     const ID: u32 = 0x73783ffd;
 }
 /// `messages.editChatPhoto` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct EditChatPhoto {
     /// Field `chat_id`.
     pub chat_id: i64,
     /// Field `photo`.
     pub photo: crate::generated::types::InputChatPhoto,
+}
+impl std::fmt::Debug for EditChatPhoto {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EditChatPhoto")
+            .field("chat_id", &self.chat_id)
+            .field("photo", &self.photo)
+            .finish()
+    }
 }
 impl EditChatPhoto {
     /// Combinator number.
@@ -1207,7 +1425,7 @@ impl crate::Function for EditChatPhoto {
     const ID: u32 = 0x35ddd674;
 }
 /// `messages.addChatUser` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct AddChatUser {
     /// Field `chat_id`.
     pub chat_id: i64,
@@ -1215,6 +1433,15 @@ pub struct AddChatUser {
     pub user_id: crate::generated::types::InputUser,
     /// Field `fwd_limit`.
     pub fwd_limit: i32,
+}
+impl std::fmt::Debug for AddChatUser {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AddChatUser")
+            .field("chat_id", &self.chat_id)
+            .field("user_id", &self.user_id)
+            .field("fwd_limit", &self.fwd_limit)
+            .finish()
+    }
 }
 impl AddChatUser {
     /// Combinator number.
@@ -1252,16 +1479,23 @@ impl crate::Function for AddChatUser {
     const ID: u32 = 0xcbc6d107;
 }
 /// `messages.deleteChatUser` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct DeleteChatUser {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `revoke_history`.
     pub revoke_history: bool,
     /// Field `chat_id`.
     pub chat_id: i64,
     /// Field `user_id`.
     pub user_id: crate::generated::types::InputUser,
+}
+impl std::fmt::Debug for DeleteChatUser {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DeleteChatUser")
+            .field("revoke_history", &self.revoke_history)
+            .field("chat_id", &self.chat_id)
+            .field("user_id", &self.user_id)
+            .finish()
+    }
 }
 impl DeleteChatUser {
     /// Combinator number.
@@ -1273,7 +1507,7 @@ impl crate::Serialize for DeleteChatUser {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.revoke_history { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.revoke_history { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.chat_id.serialize(out);
         self.user_id.serialize(out);
@@ -1290,11 +1524,11 @@ impl crate::Deserialize for DeleteChatUser {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let revoke_history = flags & (1u32 << 0) != 0;
         let chat_id = <i64>::deserialize_depth(input, depth)?;
         let user_id = <crate::generated::types::InputUser>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, revoke_history, chat_id, user_id })
+        Ok(Self { revoke_history, chat_id, user_id })
     }
 }
 impl crate::Function for DeleteChatUser {
@@ -1302,16 +1536,23 @@ impl crate::Function for DeleteChatUser {
     const ID: u32 = 0xa2185cab;
 }
 /// `messages.createChat` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct CreateChat {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `users`.
     pub users: Vec<crate::generated::types::InputUser>,
     /// Field `title`.
     pub title: crate::ByteString,
     /// Field `ttl_period`.
     pub ttl_period: Option<i32>,
+}
+impl std::fmt::Debug for CreateChat {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CreateChat")
+            .field("users", &self.users)
+            .field("title", &self.title)
+            .field("ttl_period", &self.ttl_period)
+            .finish()
+    }
 }
 impl CreateChat {
     /// Combinator number.
@@ -1323,7 +1564,7 @@ impl crate::Serialize for CreateChat {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.ttl_period.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.ttl_period.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.users.serialize(out);
         self.title.serialize(out);
@@ -1343,11 +1584,11 @@ impl crate::Deserialize for CreateChat {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let users = <Vec<crate::generated::types::InputUser>>::deserialize_depth(input, depth)?;
         let title = <crate::ByteString>::deserialize_depth(input, depth)?;
         let ttl_period = if flags & (1u32 << 0) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, users, title, ttl_period })
+        Ok(Self { users, title, ttl_period })
     }
 }
 impl crate::Function for CreateChat {
@@ -1355,12 +1596,20 @@ impl crate::Function for CreateChat {
     const ID: u32 = 0x92ceddd4;
 }
 /// `messages.getDhConfig` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetDhConfig {
     /// Field `version`.
     pub version: i32,
     /// Field `random_length`.
     pub random_length: i32,
+}
+impl std::fmt::Debug for GetDhConfig {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetDhConfig")
+            .field("version", &self.version)
+            .field("random_length", &self.random_length)
+            .finish()
+    }
 }
 impl GetDhConfig {
     /// Combinator number.
@@ -1396,7 +1645,7 @@ impl crate::Function for GetDhConfig {
     const ID: u32 = 0x26cf8950;
 }
 /// `messages.requestEncryption` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct RequestEncryption {
     /// Field `user_id`.
     pub user_id: crate::generated::types::InputUser,
@@ -1404,6 +1653,15 @@ pub struct RequestEncryption {
     pub random_id: i32,
     /// Field `g_a`.
     pub g_a: crate::Bytes,
+}
+impl std::fmt::Debug for RequestEncryption {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RequestEncryption")
+            .field("user_id", &self.user_id)
+            .field("random_id", &self.random_id)
+            .field("g_a", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl RequestEncryption {
     /// Combinator number.
@@ -1441,7 +1699,7 @@ impl crate::Function for RequestEncryption {
     const ID: u32 = 0xf64daf43;
 }
 /// `messages.acceptEncryption` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct AcceptEncryption {
     /// Field `peer`.
     pub peer: crate::generated::types::InputEncryptedChat,
@@ -1449,6 +1707,15 @@ pub struct AcceptEncryption {
     pub g_b: crate::Bytes,
     /// Field `key_fingerprint`.
     pub key_fingerprint: i64,
+}
+impl std::fmt::Debug for AcceptEncryption {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AcceptEncryption")
+            .field("peer", &self.peer)
+            .field("g_b", &format_args!("<redacted>"))
+            .field("key_fingerprint", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl AcceptEncryption {
     /// Combinator number.
@@ -1486,14 +1753,20 @@ impl crate::Function for AcceptEncryption {
     const ID: u32 = 0x3dbc0415;
 }
 /// `messages.discardEncryption` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct DiscardEncryption {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `delete_history`.
     pub delete_history: bool,
     /// Field `chat_id`.
     pub chat_id: i32,
+}
+impl std::fmt::Debug for DiscardEncryption {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DiscardEncryption")
+            .field("delete_history", &self.delete_history)
+            .field("chat_id", &self.chat_id)
+            .finish()
+    }
 }
 impl DiscardEncryption {
     /// Combinator number.
@@ -1505,7 +1778,7 @@ impl crate::Serialize for DiscardEncryption {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.delete_history { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.delete_history { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.chat_id.serialize(out);
     }
@@ -1521,10 +1794,10 @@ impl crate::Deserialize for DiscardEncryption {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let delete_history = flags & (1u32 << 0) != 0;
         let chat_id = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, delete_history, chat_id })
+        Ok(Self { delete_history, chat_id })
     }
 }
 impl crate::Function for DiscardEncryption {
@@ -1532,12 +1805,20 @@ impl crate::Function for DiscardEncryption {
     const ID: u32 = 0xf393aea0;
 }
 /// `messages.setEncryptedTyping` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SetEncryptedTyping {
     /// Field `peer`.
     pub peer: crate::generated::types::InputEncryptedChat,
     /// Field `typing`.
     pub typing: crate::generated::types::Bool,
+}
+impl std::fmt::Debug for SetEncryptedTyping {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SetEncryptedTyping")
+            .field("peer", &self.peer)
+            .field("typing", &self.typing)
+            .finish()
+    }
 }
 impl SetEncryptedTyping {
     /// Combinator number.
@@ -1573,12 +1854,20 @@ impl crate::Function for SetEncryptedTyping {
     const ID: u32 = 0x791451ed;
 }
 /// `messages.readEncryptedHistory` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ReadEncryptedHistory {
     /// Field `peer`.
     pub peer: crate::generated::types::InputEncryptedChat,
     /// Field `max_date`.
     pub max_date: i32,
+}
+impl std::fmt::Debug for ReadEncryptedHistory {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReadEncryptedHistory")
+            .field("peer", &self.peer)
+            .field("max_date", &self.max_date)
+            .finish()
+    }
 }
 impl ReadEncryptedHistory {
     /// Combinator number.
@@ -1614,10 +1903,8 @@ impl crate::Function for ReadEncryptedHistory {
     const ID: u32 = 0x7f4b690a;
 }
 /// `messages.sendEncrypted` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SendEncrypted {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `silent`.
     pub silent: bool,
     /// Field `peer`.
@@ -1626,6 +1913,16 @@ pub struct SendEncrypted {
     pub random_id: i64,
     /// Field `data`.
     pub data: crate::Bytes,
+}
+impl std::fmt::Debug for SendEncrypted {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SendEncrypted")
+            .field("silent", &self.silent)
+            .field("peer", &self.peer)
+            .field("random_id", &self.random_id)
+            .field("data", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl SendEncrypted {
     /// Combinator number.
@@ -1637,7 +1934,7 @@ impl crate::Serialize for SendEncrypted {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.silent { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.silent { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         self.random_id.serialize(out);
@@ -1655,12 +1952,12 @@ impl crate::Deserialize for SendEncrypted {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let silent = flags & (1u32 << 0) != 0;
         let peer = <crate::generated::types::InputEncryptedChat>::deserialize_depth(input, depth)?;
         let random_id = <i64>::deserialize_depth(input, depth)?;
         let data = <crate::Bytes>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, silent, peer, random_id, data })
+        Ok(Self { silent, peer, random_id, data })
     }
 }
 impl crate::Function for SendEncrypted {
@@ -1668,10 +1965,8 @@ impl crate::Function for SendEncrypted {
     const ID: u32 = 0x44fa7a15;
 }
 /// `messages.sendEncryptedFile` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SendEncryptedFile {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `silent`.
     pub silent: bool,
     /// Field `peer`.
@@ -1683,6 +1978,17 @@ pub struct SendEncryptedFile {
     /// Field `file`.
     pub file: crate::generated::types::InputEncryptedFile,
 }
+impl std::fmt::Debug for SendEncryptedFile {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SendEncryptedFile")
+            .field("silent", &self.silent)
+            .field("peer", &self.peer)
+            .field("random_id", &self.random_id)
+            .field("data", &format_args!("<redacted>"))
+            .field("file", &self.file)
+            .finish()
+    }
+}
 impl SendEncryptedFile {
     /// Combinator number.
     pub const ID: u32 = 0x5559481d;
@@ -1693,7 +1999,7 @@ impl crate::Serialize for SendEncryptedFile {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.silent { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.silent { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         self.random_id.serialize(out);
@@ -1712,13 +2018,13 @@ impl crate::Deserialize for SendEncryptedFile {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let silent = flags & (1u32 << 0) != 0;
         let peer = <crate::generated::types::InputEncryptedChat>::deserialize_depth(input, depth)?;
         let random_id = <i64>::deserialize_depth(input, depth)?;
         let data = <crate::Bytes>::deserialize_depth(input, depth)?;
         let file = <crate::generated::types::InputEncryptedFile>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, silent, peer, random_id, data, file })
+        Ok(Self { silent, peer, random_id, data, file })
     }
 }
 impl crate::Function for SendEncryptedFile {
@@ -1726,7 +2032,7 @@ impl crate::Function for SendEncryptedFile {
     const ID: u32 = 0x5559481d;
 }
 /// `messages.sendEncryptedService` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SendEncryptedService {
     /// Field `peer`.
     pub peer: crate::generated::types::InputEncryptedChat,
@@ -1734,6 +2040,15 @@ pub struct SendEncryptedService {
     pub random_id: i64,
     /// Field `data`.
     pub data: crate::Bytes,
+}
+impl std::fmt::Debug for SendEncryptedService {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SendEncryptedService")
+            .field("peer", &self.peer)
+            .field("random_id", &self.random_id)
+            .field("data", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl SendEncryptedService {
     /// Combinator number.
@@ -1771,10 +2086,17 @@ impl crate::Function for SendEncryptedService {
     const ID: u32 = 0x32d439a4;
 }
 /// `messages.receivedQueue` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ReceivedQueue {
     /// Field `max_qts`.
     pub max_qts: i32,
+}
+impl std::fmt::Debug for ReceivedQueue {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReceivedQueue")
+            .field("max_qts", &self.max_qts)
+            .finish()
+    }
 }
 impl ReceivedQueue {
     /// Combinator number.
@@ -1808,10 +2130,17 @@ impl crate::Function for ReceivedQueue {
     const ID: u32 = 0x55a5bb66;
 }
 /// `messages.reportEncryptedSpam` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ReportEncryptedSpam {
     /// Field `peer`.
     pub peer: crate::generated::types::InputEncryptedChat,
+}
+impl std::fmt::Debug for ReportEncryptedSpam {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReportEncryptedSpam")
+            .field("peer", &self.peer)
+            .finish()
+    }
 }
 impl ReportEncryptedSpam {
     /// Combinator number.
@@ -1845,10 +2174,17 @@ impl crate::Function for ReportEncryptedSpam {
     const ID: u32 = 0x4b0c8c0f;
 }
 /// `messages.readMessageContents` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ReadMessageContents {
     /// Field `id`.
     pub id: Vec<i32>,
+}
+impl std::fmt::Debug for ReadMessageContents {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReadMessageContents")
+            .field("id", &self.id)
+            .finish()
+    }
 }
 impl ReadMessageContents {
     /// Combinator number.
@@ -1882,12 +2218,20 @@ impl crate::Function for ReadMessageContents {
     const ID: u32 = 0x36a73f77;
 }
 /// `messages.getStickers` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetStickers {
     /// Field `emoticon`.
     pub emoticon: crate::ByteString,
     /// Field `hash`.
     pub hash: i64,
+}
+impl std::fmt::Debug for GetStickers {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetStickers")
+            .field("emoticon", &self.emoticon)
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetStickers {
     /// Combinator number.
@@ -1923,10 +2267,17 @@ impl crate::Function for GetStickers {
     const ID: u32 = 0xd5a5d3a1;
 }
 /// `messages.getAllStickers` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetAllStickers {
     /// Field `hash`.
     pub hash: i64,
+}
+impl std::fmt::Debug for GetAllStickers {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetAllStickers")
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetAllStickers {
     /// Combinator number.
@@ -1960,14 +2311,20 @@ impl crate::Function for GetAllStickers {
     const ID: u32 = 0xb8a0a1a8;
 }
 /// `messages.getWebPagePreview` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetWebPagePreview {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `message`.
     pub message: crate::ByteString,
     /// Field `entities`.
     pub entities: Option<Vec<crate::generated::types::MessageEntity>>,
+}
+impl std::fmt::Debug for GetWebPagePreview {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetWebPagePreview")
+            .field("message", &self.message)
+            .field("entities", &self.entities)
+            .finish()
+    }
 }
 impl GetWebPagePreview {
     /// Combinator number.
@@ -1979,7 +2336,7 @@ impl crate::Serialize for GetWebPagePreview {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000008) | if self.entities.is_some() { 1u32 << 3 } else { 0 };
+        let flags_out: u32 = if self.entities.is_some() { 1u32 << 3 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.message.serialize(out);
         if let Some(v) = &self.entities {
@@ -1998,10 +2355,10 @@ impl crate::Deserialize for GetWebPagePreview {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000008 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000008)); }
         let message = <crate::ByteString>::deserialize_depth(input, depth)?;
         let entities = if flags & (1u32 << 3) != 0 { Some(<Vec<crate::generated::types::MessageEntity>>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, message, entities })
+        Ok(Self { message, entities })
     }
 }
 impl crate::Function for GetWebPagePreview {
@@ -2009,10 +2366,8 @@ impl crate::Function for GetWebPagePreview {
     const ID: u32 = 0x570d6f6f;
 }
 /// `messages.exportChatInvite` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ExportChatInvite {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `legacy_revoke_permanent`.
     pub legacy_revoke_permanent: bool,
     /// Field `request_needed`.
@@ -2028,6 +2383,19 @@ pub struct ExportChatInvite {
     /// Field `subscription_pricing`.
     pub subscription_pricing: Option<crate::generated::types::StarsSubscriptionPricing>,
 }
+impl std::fmt::Debug for ExportChatInvite {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ExportChatInvite")
+            .field("legacy_revoke_permanent", &self.legacy_revoke_permanent)
+            .field("request_needed", &self.request_needed)
+            .field("peer", &self.peer)
+            .field("expire_date", &self.expire_date)
+            .field("usage_limit", &self.usage_limit)
+            .field("title", &self.title)
+            .field("subscription_pricing", &self.subscription_pricing)
+            .finish()
+    }
+}
 impl ExportChatInvite {
     /// Combinator number.
     pub const ID: u32 = 0xa455de90;
@@ -2038,7 +2406,7 @@ impl crate::Serialize for ExportChatInvite {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x0000003f) | if self.legacy_revoke_permanent { 1u32 << 2 } else { 0 } | if self.request_needed { 1u32 << 3 } else { 0 } | if self.expire_date.is_some() { 1u32 << 0 } else { 0 } | if self.usage_limit.is_some() { 1u32 << 1 } else { 0 } | if self.title.is_some() { 1u32 << 4 } else { 0 } | if self.subscription_pricing.is_some() { 1u32 << 5 } else { 0 };
+        let flags_out: u32 = if self.legacy_revoke_permanent { 1u32 << 2 } else { 0 } | if self.request_needed { 1u32 << 3 } else { 0 } | if self.expire_date.is_some() { 1u32 << 0 } else { 0 } | if self.usage_limit.is_some() { 1u32 << 1 } else { 0 } | if self.title.is_some() { 1u32 << 4 } else { 0 } | if self.subscription_pricing.is_some() { 1u32 << 5 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         if let Some(v) = &self.expire_date {
@@ -2066,7 +2434,7 @@ impl crate::Deserialize for ExportChatInvite {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x0000003f != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000003f)); }
         let legacy_revoke_permanent = flags & (1u32 << 2) != 0;
         let request_needed = flags & (1u32 << 3) != 0;
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
@@ -2074,7 +2442,7 @@ impl crate::Deserialize for ExportChatInvite {
         let usage_limit = if flags & (1u32 << 1) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
         let title = if flags & (1u32 << 4) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let subscription_pricing = if flags & (1u32 << 5) != 0 { Some(<crate::generated::types::StarsSubscriptionPricing>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, legacy_revoke_permanent, request_needed, peer, expire_date, usage_limit, title, subscription_pricing })
+        Ok(Self { legacy_revoke_permanent, request_needed, peer, expire_date, usage_limit, title, subscription_pricing })
     }
 }
 impl crate::Function for ExportChatInvite {
@@ -2082,10 +2450,17 @@ impl crate::Function for ExportChatInvite {
     const ID: u32 = 0xa455de90;
 }
 /// `messages.checkChatInvite` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct CheckChatInvite {
     /// Field `hash`.
     pub hash: crate::ByteString,
+}
+impl std::fmt::Debug for CheckChatInvite {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CheckChatInvite")
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl CheckChatInvite {
     /// Combinator number.
@@ -2119,10 +2494,17 @@ impl crate::Function for CheckChatInvite {
     const ID: u32 = 0x3eadb1bb;
 }
 /// `messages.importChatInvite` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ImportChatInvite {
     /// Field `hash`.
     pub hash: crate::ByteString,
+}
+impl std::fmt::Debug for ImportChatInvite {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ImportChatInvite")
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl ImportChatInvite {
     /// Combinator number.
@@ -2156,12 +2538,20 @@ impl crate::Function for ImportChatInvite {
     const ID: u32 = 0x6c50051c;
 }
 /// `messages.getStickerSet` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetStickerSet {
     /// Field `stickerset`.
     pub stickerset: crate::generated::types::InputStickerSet,
     /// Field `hash`.
     pub hash: i32,
+}
+impl std::fmt::Debug for GetStickerSet {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetStickerSet")
+            .field("stickerset", &self.stickerset)
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetStickerSet {
     /// Combinator number.
@@ -2197,12 +2587,20 @@ impl crate::Function for GetStickerSet {
     const ID: u32 = 0xc8a0ec74;
 }
 /// `messages.installStickerSet` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct InstallStickerSet {
     /// Field `stickerset`.
     pub stickerset: crate::generated::types::InputStickerSet,
     /// Field `archived`.
     pub archived: crate::generated::types::Bool,
+}
+impl std::fmt::Debug for InstallStickerSet {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InstallStickerSet")
+            .field("stickerset", &self.stickerset)
+            .field("archived", &self.archived)
+            .finish()
+    }
 }
 impl InstallStickerSet {
     /// Combinator number.
@@ -2238,10 +2636,17 @@ impl crate::Function for InstallStickerSet {
     const ID: u32 = 0xc78fe460;
 }
 /// `messages.uninstallStickerSet` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct UninstallStickerSet {
     /// Field `stickerset`.
     pub stickerset: crate::generated::types::InputStickerSet,
+}
+impl std::fmt::Debug for UninstallStickerSet {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("UninstallStickerSet")
+            .field("stickerset", &self.stickerset)
+            .finish()
+    }
 }
 impl UninstallStickerSet {
     /// Combinator number.
@@ -2275,7 +2680,7 @@ impl crate::Function for UninstallStickerSet {
     const ID: u32 = 0xf96e55de;
 }
 /// `messages.startBot` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct StartBot {
     /// Field `bot`.
     pub bot: crate::generated::types::InputUser,
@@ -2285,6 +2690,16 @@ pub struct StartBot {
     pub random_id: i64,
     /// Field `start_param`.
     pub start_param: crate::ByteString,
+}
+impl std::fmt::Debug for StartBot {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("StartBot")
+            .field("bot", &self.bot)
+            .field("peer", &self.peer)
+            .field("random_id", &self.random_id)
+            .field("start_param", &self.start_param)
+            .finish()
+    }
 }
 impl StartBot {
     /// Combinator number.
@@ -2324,7 +2739,7 @@ impl crate::Function for StartBot {
     const ID: u32 = 0xe6df7378;
 }
 /// `messages.getMessagesViews` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetMessagesViews {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
@@ -2332,6 +2747,15 @@ pub struct GetMessagesViews {
     pub id: Vec<i32>,
     /// Field `increment`.
     pub increment: crate::generated::types::Bool,
+}
+impl std::fmt::Debug for GetMessagesViews {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetMessagesViews")
+            .field("peer", &self.peer)
+            .field("id", &self.id)
+            .field("increment", &self.increment)
+            .finish()
+    }
 }
 impl GetMessagesViews {
     /// Combinator number.
@@ -2369,7 +2793,7 @@ impl crate::Function for GetMessagesViews {
     const ID: u32 = 0x5784d3e1;
 }
 /// `messages.editChatAdmin` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct EditChatAdmin {
     /// Field `chat_id`.
     pub chat_id: i64,
@@ -2377,6 +2801,15 @@ pub struct EditChatAdmin {
     pub user_id: crate::generated::types::InputUser,
     /// Field `is_admin`.
     pub is_admin: crate::generated::types::Bool,
+}
+impl std::fmt::Debug for EditChatAdmin {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EditChatAdmin")
+            .field("chat_id", &self.chat_id)
+            .field("user_id", &self.user_id)
+            .field("is_admin", &self.is_admin)
+            .finish()
+    }
 }
 impl EditChatAdmin {
     /// Combinator number.
@@ -2414,10 +2847,17 @@ impl crate::Function for EditChatAdmin {
     const ID: u32 = 0xa85bd1c2;
 }
 /// `messages.migrateChat` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct MigrateChat {
     /// Field `chat_id`.
     pub chat_id: i64,
+}
+impl std::fmt::Debug for MigrateChat {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("MigrateChat")
+            .field("chat_id", &self.chat_id)
+            .finish()
+    }
 }
 impl MigrateChat {
     /// Combinator number.
@@ -2451,10 +2891,8 @@ impl crate::Function for MigrateChat {
     const ID: u32 = 0xa2875319;
 }
 /// `messages.searchGlobal` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SearchGlobal {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `broadcasts_only`.
     pub broadcasts_only: bool,
     /// Field `groups_only`.
@@ -2480,6 +2918,24 @@ pub struct SearchGlobal {
     /// Field `limit`.
     pub limit: i32,
 }
+impl std::fmt::Debug for SearchGlobal {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SearchGlobal")
+            .field("broadcasts_only", &self.broadcasts_only)
+            .field("groups_only", &self.groups_only)
+            .field("users_only", &self.users_only)
+            .field("folder_id", &self.folder_id)
+            .field("q", &self.q)
+            .field("filter", &self.filter)
+            .field("min_date", &self.min_date)
+            .field("max_date", &self.max_date)
+            .field("offset_rate", &self.offset_rate)
+            .field("offset_peer", &self.offset_peer)
+            .field("offset_id", &self.offset_id)
+            .field("limit", &self.limit)
+            .finish()
+    }
+}
 impl SearchGlobal {
     /// Combinator number.
     pub const ID: u32 = 0x4bc6589a;
@@ -2490,7 +2946,7 @@ impl crate::Serialize for SearchGlobal {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x0000000f) | if self.broadcasts_only { 1u32 << 1 } else { 0 } | if self.groups_only { 1u32 << 2 } else { 0 } | if self.users_only { 1u32 << 3 } else { 0 } | if self.folder_id.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.broadcasts_only { 1u32 << 1 } else { 0 } | if self.groups_only { 1u32 << 2 } else { 0 } | if self.users_only { 1u32 << 3 } else { 0 } | if self.folder_id.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         if let Some(v) = &self.folder_id {
             v.serialize(out);
@@ -2516,7 +2972,7 @@ impl crate::Deserialize for SearchGlobal {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x0000000f != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000000f)); }
         let broadcasts_only = flags & (1u32 << 1) != 0;
         let groups_only = flags & (1u32 << 2) != 0;
         let users_only = flags & (1u32 << 3) != 0;
@@ -2529,7 +2985,7 @@ impl crate::Deserialize for SearchGlobal {
         let offset_peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let offset_id = <i32>::deserialize_depth(input, depth)?;
         let limit = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, broadcasts_only, groups_only, users_only, folder_id, q, filter, min_date, max_date, offset_rate, offset_peer, offset_id, limit })
+        Ok(Self { broadcasts_only, groups_only, users_only, folder_id, q, filter, min_date, max_date, offset_rate, offset_peer, offset_id, limit })
     }
 }
 impl crate::Function for SearchGlobal {
@@ -2537,16 +2993,23 @@ impl crate::Function for SearchGlobal {
     const ID: u32 = 0x4bc6589a;
 }
 /// `messages.reorderStickerSets` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ReorderStickerSets {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `masks`.
     pub masks: bool,
     /// Field `emojis`.
     pub emojis: bool,
     /// Field `order`.
     pub order: Vec<i64>,
+}
+impl std::fmt::Debug for ReorderStickerSets {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReorderStickerSets")
+            .field("masks", &self.masks)
+            .field("emojis", &self.emojis)
+            .field("order", &self.order)
+            .finish()
+    }
 }
 impl ReorderStickerSets {
     /// Combinator number.
@@ -2558,7 +3021,7 @@ impl crate::Serialize for ReorderStickerSets {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.masks { 1u32 << 0 } else { 0 } | if self.emojis { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.masks { 1u32 << 0 } else { 0 } | if self.emojis { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.order.serialize(out);
     }
@@ -2574,11 +3037,11 @@ impl crate::Deserialize for ReorderStickerSets {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let masks = flags & (1u32 << 0) != 0;
         let emojis = flags & (1u32 << 1) != 0;
         let order = <Vec<i64>>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, masks, emojis, order })
+        Ok(Self { masks, emojis, order })
     }
 }
 impl crate::Function for ReorderStickerSets {
@@ -2586,7 +3049,7 @@ impl crate::Function for ReorderStickerSets {
     const ID: u32 = 0x78337739;
 }
 /// `messages.getDocumentByHash` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetDocumentByHash {
     /// Field `sha256`.
     pub sha256: crate::Bytes,
@@ -2594,6 +3057,15 @@ pub struct GetDocumentByHash {
     pub size: i64,
     /// Field `mime_type`.
     pub mime_type: crate::ByteString,
+}
+impl std::fmt::Debug for GetDocumentByHash {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetDocumentByHash")
+            .field("sha256", &format_args!("<redacted>"))
+            .field("size", &self.size)
+            .field("mime_type", &self.mime_type)
+            .finish()
+    }
 }
 impl GetDocumentByHash {
     /// Combinator number.
@@ -2631,10 +3103,17 @@ impl crate::Function for GetDocumentByHash {
     const ID: u32 = 0xb1f2061f;
 }
 /// `messages.getSavedGifs` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetSavedGifs {
     /// Field `hash`.
     pub hash: i64,
+}
+impl std::fmt::Debug for GetSavedGifs {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetSavedGifs")
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetSavedGifs {
     /// Combinator number.
@@ -2668,12 +3147,20 @@ impl crate::Function for GetSavedGifs {
     const ID: u32 = 0x5cf09635;
 }
 /// `messages.saveGif` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SaveGif {
     /// Field `id`.
     pub id: crate::generated::types::InputDocument,
     /// Field `unsave`.
     pub unsave: crate::generated::types::Bool,
+}
+impl std::fmt::Debug for SaveGif {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SaveGif")
+            .field("id", &self.id)
+            .field("unsave", &self.unsave)
+            .finish()
+    }
 }
 impl SaveGif {
     /// Combinator number.
@@ -2709,10 +3196,8 @@ impl crate::Function for SaveGif {
     const ID: u32 = 0x327a30cb;
 }
 /// `messages.getInlineBotResults` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetInlineBotResults {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `bot`.
     pub bot: crate::generated::types::InputUser,
     /// Field `peer`.
@@ -2724,6 +3209,17 @@ pub struct GetInlineBotResults {
     /// Field `offset`.
     pub offset: crate::ByteString,
 }
+impl std::fmt::Debug for GetInlineBotResults {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetInlineBotResults")
+            .field("bot", &self.bot)
+            .field("peer", &self.peer)
+            .field("geo_point", &self.geo_point)
+            .field("query", &self.query)
+            .field("offset", &self.offset)
+            .finish()
+    }
+}
 impl GetInlineBotResults {
     /// Combinator number.
     pub const ID: u32 = 0x514e999d;
@@ -2734,7 +3230,7 @@ impl crate::Serialize for GetInlineBotResults {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.geo_point.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.geo_point.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.bot.serialize(out);
         self.peer.serialize(out);
@@ -2756,13 +3252,13 @@ impl crate::Deserialize for GetInlineBotResults {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let bot = <crate::generated::types::InputUser>::deserialize_depth(input, depth)?;
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let geo_point = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::InputGeoPoint>::deserialize_depth(input, depth)?) } else { None };
         let query = <crate::ByteString>::deserialize_depth(input, depth)?;
         let offset = <crate::ByteString>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, bot, peer, geo_point, query, offset })
+        Ok(Self { bot, peer, geo_point, query, offset })
     }
 }
 impl crate::Function for GetInlineBotResults {
@@ -2770,10 +3266,8 @@ impl crate::Function for GetInlineBotResults {
     const ID: u32 = 0x514e999d;
 }
 /// `messages.setInlineBotResults` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SetInlineBotResults {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `gallery`.
     pub gallery: bool,
     /// Field `private`.
@@ -2791,6 +3285,20 @@ pub struct SetInlineBotResults {
     /// Field `switch_webview`.
     pub switch_webview: Option<crate::generated::types::InlineBotWebView>,
 }
+impl std::fmt::Debug for SetInlineBotResults {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SetInlineBotResults")
+            .field("gallery", &self.gallery)
+            .field("private", &self.private)
+            .field("query_id", &self.query_id)
+            .field("results", &self.results)
+            .field("cache_time", &self.cache_time)
+            .field("next_offset", &self.next_offset)
+            .field("switch_pm", &self.switch_pm)
+            .field("switch_webview", &self.switch_webview)
+            .finish()
+    }
+}
 impl SetInlineBotResults {
     /// Combinator number.
     pub const ID: u32 = 0xbb12a419;
@@ -2801,7 +3309,7 @@ impl crate::Serialize for SetInlineBotResults {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x0000001f) | if self.gallery { 1u32 << 0 } else { 0 } | if self.private { 1u32 << 1 } else { 0 } | if self.next_offset.is_some() { 1u32 << 2 } else { 0 } | if self.switch_pm.is_some() { 1u32 << 3 } else { 0 } | if self.switch_webview.is_some() { 1u32 << 4 } else { 0 };
+        let flags_out: u32 = if self.gallery { 1u32 << 0 } else { 0 } | if self.private { 1u32 << 1 } else { 0 } | if self.next_offset.is_some() { 1u32 << 2 } else { 0 } | if self.switch_pm.is_some() { 1u32 << 3 } else { 0 } | if self.switch_webview.is_some() { 1u32 << 4 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.query_id.serialize(out);
         self.results.serialize(out);
@@ -2828,7 +3336,7 @@ impl crate::Deserialize for SetInlineBotResults {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x0000001f != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000001f)); }
         let gallery = flags & (1u32 << 0) != 0;
         let private = flags & (1u32 << 1) != 0;
         let query_id = <i64>::deserialize_depth(input, depth)?;
@@ -2837,7 +3345,7 @@ impl crate::Deserialize for SetInlineBotResults {
         let next_offset = if flags & (1u32 << 2) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let switch_pm = if flags & (1u32 << 3) != 0 { Some(<crate::generated::types::InlineBotSwitchPM>::deserialize_depth(input, depth)?) } else { None };
         let switch_webview = if flags & (1u32 << 4) != 0 { Some(<crate::generated::types::InlineBotWebView>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, gallery, private, query_id, results, cache_time, next_offset, switch_pm, switch_webview })
+        Ok(Self { gallery, private, query_id, results, cache_time, next_offset, switch_pm, switch_webview })
     }
 }
 impl crate::Function for SetInlineBotResults {
@@ -2845,10 +3353,8 @@ impl crate::Function for SetInlineBotResults {
     const ID: u32 = 0xbb12a419;
 }
 /// `messages.sendInlineBotResult` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SendInlineBotResult {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `silent`.
     pub silent: bool,
     /// Field `background`.
@@ -2876,6 +3382,25 @@ pub struct SendInlineBotResult {
     /// Field `allow_paid_stars`.
     pub allow_paid_stars: Option<i64>,
 }
+impl std::fmt::Debug for SendInlineBotResult {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SendInlineBotResult")
+            .field("silent", &self.silent)
+            .field("background", &self.background)
+            .field("clear_draft", &self.clear_draft)
+            .field("hide_via", &self.hide_via)
+            .field("peer", &self.peer)
+            .field("reply_to", &self.reply_to)
+            .field("random_id", &self.random_id)
+            .field("query_id", &self.query_id)
+            .field("id", &self.id)
+            .field("schedule_date", &self.schedule_date)
+            .field("send_as", &self.send_as)
+            .field("quick_reply_shortcut", &self.quick_reply_shortcut)
+            .field("allow_paid_stars", &self.allow_paid_stars)
+            .finish()
+    }
+}
 impl SendInlineBotResult {
     /// Combinator number.
     pub const ID: u32 = 0xc0cf7646;
@@ -2886,7 +3411,7 @@ impl crate::Serialize for SendInlineBotResult {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00222ce1) | if self.silent { 1u32 << 5 } else { 0 } | if self.background { 1u32 << 6 } else { 0 } | if self.clear_draft { 1u32 << 7 } else { 0 } | if self.hide_via { 1u32 << 11 } else { 0 } | if self.reply_to.is_some() { 1u32 << 0 } else { 0 } | if self.schedule_date.is_some() { 1u32 << 10 } else { 0 } | if self.send_as.is_some() { 1u32 << 13 } else { 0 } | if self.quick_reply_shortcut.is_some() { 1u32 << 17 } else { 0 } | if self.allow_paid_stars.is_some() { 1u32 << 21 } else { 0 };
+        let flags_out: u32 = if self.silent { 1u32 << 5 } else { 0 } | if self.background { 1u32 << 6 } else { 0 } | if self.clear_draft { 1u32 << 7 } else { 0 } | if self.hide_via { 1u32 << 11 } else { 0 } | if self.reply_to.is_some() { 1u32 << 0 } else { 0 } | if self.schedule_date.is_some() { 1u32 << 10 } else { 0 } | if self.send_as.is_some() { 1u32 << 13 } else { 0 } | if self.quick_reply_shortcut.is_some() { 1u32 << 17 } else { 0 } | if self.allow_paid_stars.is_some() { 1u32 << 21 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         if let Some(v) = &self.reply_to {
@@ -2920,7 +3445,7 @@ impl crate::Deserialize for SendInlineBotResult {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00222ce1 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00222ce1)); }
         let silent = flags & (1u32 << 5) != 0;
         let background = flags & (1u32 << 6) != 0;
         let clear_draft = flags & (1u32 << 7) != 0;
@@ -2934,7 +3459,7 @@ impl crate::Deserialize for SendInlineBotResult {
         let send_as = if flags & (1u32 << 13) != 0 { Some(<crate::generated::types::InputPeer>::deserialize_depth(input, depth)?) } else { None };
         let quick_reply_shortcut = if flags & (1u32 << 17) != 0 { Some(<crate::generated::types::InputQuickReplyShortcut>::deserialize_depth(input, depth)?) } else { None };
         let allow_paid_stars = if flags & (1u32 << 21) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, silent, background, clear_draft, hide_via, peer, reply_to, random_id, query_id, id, schedule_date, send_as, quick_reply_shortcut, allow_paid_stars })
+        Ok(Self { silent, background, clear_draft, hide_via, peer, reply_to, random_id, query_id, id, schedule_date, send_as, quick_reply_shortcut, allow_paid_stars })
     }
 }
 impl crate::Function for SendInlineBotResult {
@@ -2942,12 +3467,20 @@ impl crate::Function for SendInlineBotResult {
     const ID: u32 = 0xc0cf7646;
 }
 /// `messages.getMessageEditData` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetMessageEditData {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `id`.
     pub id: i32,
+}
+impl std::fmt::Debug for GetMessageEditData {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetMessageEditData")
+            .field("peer", &self.peer)
+            .field("id", &self.id)
+            .finish()
+    }
 }
 impl GetMessageEditData {
     /// Combinator number.
@@ -2983,10 +3516,8 @@ impl crate::Function for GetMessageEditData {
     const ID: u32 = 0xfda68d36;
 }
 /// `messages.editMessage` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct EditMessage {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `no_webpage`.
     pub no_webpage: bool,
     /// Field `invert_media`.
@@ -3010,6 +3541,23 @@ pub struct EditMessage {
     /// Field `quick_reply_shortcut_id`.
     pub quick_reply_shortcut_id: Option<i32>,
 }
+impl std::fmt::Debug for EditMessage {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EditMessage")
+            .field("no_webpage", &self.no_webpage)
+            .field("invert_media", &self.invert_media)
+            .field("peer", &self.peer)
+            .field("id", &self.id)
+            .field("message", &self.message)
+            .field("media", &self.media)
+            .field("reply_markup", &self.reply_markup)
+            .field("entities", &self.entities)
+            .field("schedule_date", &self.schedule_date)
+            .field("schedule_repeat_period", &self.schedule_repeat_period)
+            .field("quick_reply_shortcut_id", &self.quick_reply_shortcut_id)
+            .finish()
+    }
+}
 impl EditMessage {
     /// Combinator number.
     pub const ID: u32 = 0x51e842e1;
@@ -3020,7 +3568,7 @@ impl crate::Serialize for EditMessage {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x0007c80e) | if self.no_webpage { 1u32 << 1 } else { 0 } | if self.invert_media { 1u32 << 16 } else { 0 } | if self.message.is_some() { 1u32 << 11 } else { 0 } | if self.media.is_some() { 1u32 << 14 } else { 0 } | if self.reply_markup.is_some() { 1u32 << 2 } else { 0 } | if self.entities.is_some() { 1u32 << 3 } else { 0 } | if self.schedule_date.is_some() { 1u32 << 15 } else { 0 } | if self.schedule_repeat_period.is_some() { 1u32 << 18 } else { 0 } | if self.quick_reply_shortcut_id.is_some() { 1u32 << 17 } else { 0 };
+        let flags_out: u32 = if self.no_webpage { 1u32 << 1 } else { 0 } | if self.invert_media { 1u32 << 16 } else { 0 } | if self.message.is_some() { 1u32 << 11 } else { 0 } | if self.media.is_some() { 1u32 << 14 } else { 0 } | if self.reply_markup.is_some() { 1u32 << 2 } else { 0 } | if self.entities.is_some() { 1u32 << 3 } else { 0 } | if self.schedule_date.is_some() { 1u32 << 15 } else { 0 } | if self.schedule_repeat_period.is_some() { 1u32 << 18 } else { 0 } | if self.quick_reply_shortcut_id.is_some() { 1u32 << 17 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         self.id.serialize(out);
@@ -3058,7 +3606,7 @@ impl crate::Deserialize for EditMessage {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x0007c80e != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0007c80e)); }
         let no_webpage = flags & (1u32 << 1) != 0;
         let invert_media = flags & (1u32 << 16) != 0;
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
@@ -3070,7 +3618,7 @@ impl crate::Deserialize for EditMessage {
         let schedule_date = if flags & (1u32 << 15) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
         let schedule_repeat_period = if flags & (1u32 << 18) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
         let quick_reply_shortcut_id = if flags & (1u32 << 17) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, no_webpage, invert_media, peer, id, message, media, reply_markup, entities, schedule_date, schedule_repeat_period, quick_reply_shortcut_id })
+        Ok(Self { no_webpage, invert_media, peer, id, message, media, reply_markup, entities, schedule_date, schedule_repeat_period, quick_reply_shortcut_id })
     }
 }
 impl crate::Function for EditMessage {
@@ -3078,10 +3626,8 @@ impl crate::Function for EditMessage {
     const ID: u32 = 0x51e842e1;
 }
 /// `messages.editInlineBotMessage` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct EditInlineBotMessage {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `no_webpage`.
     pub no_webpage: bool,
     /// Field `invert_media`.
@@ -3097,6 +3643,19 @@ pub struct EditInlineBotMessage {
     /// Field `entities`.
     pub entities: Option<Vec<crate::generated::types::MessageEntity>>,
 }
+impl std::fmt::Debug for EditInlineBotMessage {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EditInlineBotMessage")
+            .field("no_webpage", &self.no_webpage)
+            .field("invert_media", &self.invert_media)
+            .field("id", &self.id)
+            .field("message", &self.message)
+            .field("media", &self.media)
+            .field("reply_markup", &self.reply_markup)
+            .field("entities", &self.entities)
+            .finish()
+    }
+}
 impl EditInlineBotMessage {
     /// Combinator number.
     pub const ID: u32 = 0x83557dba;
@@ -3107,7 +3666,7 @@ impl crate::Serialize for EditInlineBotMessage {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x0001480e) | if self.no_webpage { 1u32 << 1 } else { 0 } | if self.invert_media { 1u32 << 16 } else { 0 } | if self.message.is_some() { 1u32 << 11 } else { 0 } | if self.media.is_some() { 1u32 << 14 } else { 0 } | if self.reply_markup.is_some() { 1u32 << 2 } else { 0 } | if self.entities.is_some() { 1u32 << 3 } else { 0 };
+        let flags_out: u32 = if self.no_webpage { 1u32 << 1 } else { 0 } | if self.invert_media { 1u32 << 16 } else { 0 } | if self.message.is_some() { 1u32 << 11 } else { 0 } | if self.media.is_some() { 1u32 << 14 } else { 0 } | if self.reply_markup.is_some() { 1u32 << 2 } else { 0 } | if self.entities.is_some() { 1u32 << 3 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.id.serialize(out);
         if let Some(v) = &self.message {
@@ -3135,7 +3694,7 @@ impl crate::Deserialize for EditInlineBotMessage {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x0001480e != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0001480e)); }
         let no_webpage = flags & (1u32 << 1) != 0;
         let invert_media = flags & (1u32 << 16) != 0;
         let id = <crate::generated::types::InputBotInlineMessageID>::deserialize_depth(input, depth)?;
@@ -3143,7 +3702,7 @@ impl crate::Deserialize for EditInlineBotMessage {
         let media = if flags & (1u32 << 14) != 0 { Some(<crate::generated::types::InputMedia>::deserialize_depth(input, depth)?) } else { None };
         let reply_markup = if flags & (1u32 << 2) != 0 { Some(<crate::generated::types::ReplyMarkup>::deserialize_depth(input, depth)?) } else { None };
         let entities = if flags & (1u32 << 3) != 0 { Some(<Vec<crate::generated::types::MessageEntity>>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, no_webpage, invert_media, id, message, media, reply_markup, entities })
+        Ok(Self { no_webpage, invert_media, id, message, media, reply_markup, entities })
     }
 }
 impl crate::Function for EditInlineBotMessage {
@@ -3151,10 +3710,8 @@ impl crate::Function for EditInlineBotMessage {
     const ID: u32 = 0x83557dba;
 }
 /// `messages.getBotCallbackAnswer` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetBotCallbackAnswer {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `game`.
     pub game: bool,
     /// Field `peer`.
@@ -3166,6 +3723,17 @@ pub struct GetBotCallbackAnswer {
     /// Field `password`.
     pub password: Option<crate::generated::types::InputCheckPasswordSRP>,
 }
+impl std::fmt::Debug for GetBotCallbackAnswer {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetBotCallbackAnswer")
+            .field("game", &self.game)
+            .field("peer", &self.peer)
+            .field("msg_id", &self.msg_id)
+            .field("data", &format_args!("<redacted>"))
+            .field("password", &format_args!("<redacted>"))
+            .finish()
+    }
+}
 impl GetBotCallbackAnswer {
     /// Combinator number.
     pub const ID: u32 = 0x9342ca07;
@@ -3176,7 +3744,7 @@ impl crate::Serialize for GetBotCallbackAnswer {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000007) | if self.game { 1u32 << 1 } else { 0 } | if self.data.is_some() { 1u32 << 0 } else { 0 } | if self.password.is_some() { 1u32 << 2 } else { 0 };
+        let flags_out: u32 = if self.game { 1u32 << 1 } else { 0 } | if self.data.is_some() { 1u32 << 0 } else { 0 } | if self.password.is_some() { 1u32 << 2 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         self.msg_id.serialize(out);
@@ -3199,13 +3767,13 @@ impl crate::Deserialize for GetBotCallbackAnswer {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000007 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000007)); }
         let game = flags & (1u32 << 1) != 0;
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let msg_id = <i32>::deserialize_depth(input, depth)?;
         let data = if flags & (1u32 << 0) != 0 { Some(<crate::Bytes>::deserialize_depth(input, depth)?) } else { None };
         let password = if flags & (1u32 << 2) != 0 { Some(<crate::generated::types::InputCheckPasswordSRP>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, game, peer, msg_id, data, password })
+        Ok(Self { game, peer, msg_id, data, password })
     }
 }
 impl crate::Function for GetBotCallbackAnswer {
@@ -3213,10 +3781,8 @@ impl crate::Function for GetBotCallbackAnswer {
     const ID: u32 = 0x9342ca07;
 }
 /// `messages.setBotCallbackAnswer` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SetBotCallbackAnswer {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `alert`.
     pub alert: bool,
     /// Field `query_id`.
@@ -3228,6 +3794,17 @@ pub struct SetBotCallbackAnswer {
     /// Field `cache_time`.
     pub cache_time: i32,
 }
+impl std::fmt::Debug for SetBotCallbackAnswer {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SetBotCallbackAnswer")
+            .field("alert", &self.alert)
+            .field("query_id", &self.query_id)
+            .field("message", &self.message)
+            .field("url", &self.url)
+            .field("cache_time", &self.cache_time)
+            .finish()
+    }
+}
 impl SetBotCallbackAnswer {
     /// Combinator number.
     pub const ID: u32 = 0xd58f130a;
@@ -3238,7 +3815,7 @@ impl crate::Serialize for SetBotCallbackAnswer {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000007) | if self.alert { 1u32 << 1 } else { 0 } | if self.message.is_some() { 1u32 << 0 } else { 0 } | if self.url.is_some() { 1u32 << 2 } else { 0 };
+        let flags_out: u32 = if self.alert { 1u32 << 1 } else { 0 } | if self.message.is_some() { 1u32 << 0 } else { 0 } | if self.url.is_some() { 1u32 << 2 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.query_id.serialize(out);
         if let Some(v) = &self.message {
@@ -3261,13 +3838,13 @@ impl crate::Deserialize for SetBotCallbackAnswer {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000007 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000007)); }
         let alert = flags & (1u32 << 1) != 0;
         let query_id = <i64>::deserialize_depth(input, depth)?;
         let message = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let url = if flags & (1u32 << 2) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let cache_time = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, alert, query_id, message, url, cache_time })
+        Ok(Self { alert, query_id, message, url, cache_time })
     }
 }
 impl crate::Function for SetBotCallbackAnswer {
@@ -3275,10 +3852,17 @@ impl crate::Function for SetBotCallbackAnswer {
     const ID: u32 = 0xd58f130a;
 }
 /// `messages.getPeerDialogs` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetPeerDialogs {
     /// Field `peers`.
     pub peers: Vec<crate::generated::types::InputDialogPeer>,
+}
+impl std::fmt::Debug for GetPeerDialogs {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetPeerDialogs")
+            .field("peers", &self.peers)
+            .finish()
+    }
 }
 impl GetPeerDialogs {
     /// Combinator number.
@@ -3312,10 +3896,8 @@ impl crate::Function for GetPeerDialogs {
     const ID: u32 = 0xe470bcfd;
 }
 /// `messages.saveDraft` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SaveDraft {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `no_webpage`.
     pub no_webpage: bool,
     /// Field `invert_media`.
@@ -3335,6 +3917,21 @@ pub struct SaveDraft {
     /// Field `suggested_post`.
     pub suggested_post: Option<crate::generated::types::SuggestedPost>,
 }
+impl std::fmt::Debug for SaveDraft {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SaveDraft")
+            .field("no_webpage", &self.no_webpage)
+            .field("invert_media", &self.invert_media)
+            .field("reply_to", &self.reply_to)
+            .field("peer", &self.peer)
+            .field("message", &self.message)
+            .field("entities", &self.entities)
+            .field("media", &self.media)
+            .field("effect", &self.effect)
+            .field("suggested_post", &self.suggested_post)
+            .finish()
+    }
+}
 impl SaveDraft {
     /// Combinator number.
     pub const ID: u32 = 0x54ae308e;
@@ -3345,7 +3942,7 @@ impl crate::Serialize for SaveDraft {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x000001fa) | if self.no_webpage { 1u32 << 1 } else { 0 } | if self.invert_media { 1u32 << 6 } else { 0 } | if self.reply_to.is_some() { 1u32 << 4 } else { 0 } | if self.entities.is_some() { 1u32 << 3 } else { 0 } | if self.media.is_some() { 1u32 << 5 } else { 0 } | if self.effect.is_some() { 1u32 << 7 } else { 0 } | if self.suggested_post.is_some() { 1u32 << 8 } else { 0 };
+        let flags_out: u32 = if self.no_webpage { 1u32 << 1 } else { 0 } | if self.invert_media { 1u32 << 6 } else { 0 } | if self.reply_to.is_some() { 1u32 << 4 } else { 0 } | if self.entities.is_some() { 1u32 << 3 } else { 0 } | if self.media.is_some() { 1u32 << 5 } else { 0 } | if self.effect.is_some() { 1u32 << 7 } else { 0 } | if self.suggested_post.is_some() { 1u32 << 8 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         if let Some(v) = &self.reply_to {
             v.serialize(out);
@@ -3377,7 +3974,7 @@ impl crate::Deserialize for SaveDraft {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x000001fa != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x000001fa)); }
         let no_webpage = flags & (1u32 << 1) != 0;
         let invert_media = flags & (1u32 << 6) != 0;
         let reply_to = if flags & (1u32 << 4) != 0 { Some(<crate::generated::types::InputReplyTo>::deserialize_depth(input, depth)?) } else { None };
@@ -3387,7 +3984,7 @@ impl crate::Deserialize for SaveDraft {
         let media = if flags & (1u32 << 5) != 0 { Some(<crate::generated::types::InputMedia>::deserialize_depth(input, depth)?) } else { None };
         let effect = if flags & (1u32 << 7) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
         let suggested_post = if flags & (1u32 << 8) != 0 { Some(<crate::generated::types::SuggestedPost>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, no_webpage, invert_media, reply_to, peer, message, entities, media, effect, suggested_post })
+        Ok(Self { no_webpage, invert_media, reply_to, peer, message, entities, media, effect, suggested_post })
     }
 }
 impl crate::Function for SaveDraft {
@@ -3395,8 +3992,14 @@ impl crate::Function for SaveDraft {
     const ID: u32 = 0x54ae308e;
 }
 /// `messages.getAllDrafts` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetAllDrafts {
+}
+impl std::fmt::Debug for GetAllDrafts {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetAllDrafts")
+            .finish()
+    }
 }
 impl GetAllDrafts {
     /// Combinator number.
@@ -3428,10 +4031,17 @@ impl crate::Function for GetAllDrafts {
     const ID: u32 = 0x6a3f8d65;
 }
 /// `messages.getFeaturedStickers` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetFeaturedStickers {
     /// Field `hash`.
     pub hash: i64,
+}
+impl std::fmt::Debug for GetFeaturedStickers {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetFeaturedStickers")
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetFeaturedStickers {
     /// Combinator number.
@@ -3465,10 +4075,17 @@ impl crate::Function for GetFeaturedStickers {
     const ID: u32 = 0x64780b14;
 }
 /// `messages.readFeaturedStickers` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ReadFeaturedStickers {
     /// Field `id`.
     pub id: Vec<i64>,
+}
+impl std::fmt::Debug for ReadFeaturedStickers {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReadFeaturedStickers")
+            .field("id", &self.id)
+            .finish()
+    }
 }
 impl ReadFeaturedStickers {
     /// Combinator number.
@@ -3502,14 +4119,20 @@ impl crate::Function for ReadFeaturedStickers {
     const ID: u32 = 0x5b118126;
 }
 /// `messages.getRecentStickers` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetRecentStickers {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `attached`.
     pub attached: bool,
     /// Field `hash`.
     pub hash: i64,
+}
+impl std::fmt::Debug for GetRecentStickers {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetRecentStickers")
+            .field("attached", &self.attached)
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetRecentStickers {
     /// Combinator number.
@@ -3521,7 +4144,7 @@ impl crate::Serialize for GetRecentStickers {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.attached { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.attached { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.hash.serialize(out);
     }
@@ -3537,10 +4160,10 @@ impl crate::Deserialize for GetRecentStickers {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let attached = flags & (1u32 << 0) != 0;
         let hash = <i64>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, attached, hash })
+        Ok(Self { attached, hash })
     }
 }
 impl crate::Function for GetRecentStickers {
@@ -3548,16 +4171,23 @@ impl crate::Function for GetRecentStickers {
     const ID: u32 = 0x9da9403b;
 }
 /// `messages.saveRecentSticker` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SaveRecentSticker {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `attached`.
     pub attached: bool,
     /// Field `id`.
     pub id: crate::generated::types::InputDocument,
     /// Field `unsave`.
     pub unsave: crate::generated::types::Bool,
+}
+impl std::fmt::Debug for SaveRecentSticker {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SaveRecentSticker")
+            .field("attached", &self.attached)
+            .field("id", &self.id)
+            .field("unsave", &self.unsave)
+            .finish()
+    }
 }
 impl SaveRecentSticker {
     /// Combinator number.
@@ -3569,7 +4199,7 @@ impl crate::Serialize for SaveRecentSticker {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.attached { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.attached { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.id.serialize(out);
         self.unsave.serialize(out);
@@ -3586,11 +4216,11 @@ impl crate::Deserialize for SaveRecentSticker {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let attached = flags & (1u32 << 0) != 0;
         let id = <crate::generated::types::InputDocument>::deserialize_depth(input, depth)?;
         let unsave = <crate::generated::types::Bool>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, attached, id, unsave })
+        Ok(Self { attached, id, unsave })
     }
 }
 impl crate::Function for SaveRecentSticker {
@@ -3598,12 +4228,17 @@ impl crate::Function for SaveRecentSticker {
     const ID: u32 = 0x392718f8;
 }
 /// `messages.clearRecentStickers` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ClearRecentStickers {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `attached`.
     pub attached: bool,
+}
+impl std::fmt::Debug for ClearRecentStickers {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ClearRecentStickers")
+            .field("attached", &self.attached)
+            .finish()
+    }
 }
 impl ClearRecentStickers {
     /// Combinator number.
@@ -3615,7 +4250,7 @@ impl crate::Serialize for ClearRecentStickers {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.attached { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.attached { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
     }
 }
@@ -3630,9 +4265,9 @@ impl crate::Deserialize for ClearRecentStickers {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let attached = flags & (1u32 << 0) != 0;
-        Ok(Self { flags, attached })
+        Ok(Self { attached })
     }
 }
 impl crate::Function for ClearRecentStickers {
@@ -3640,10 +4275,8 @@ impl crate::Function for ClearRecentStickers {
     const ID: u32 = 0x8999602d;
 }
 /// `messages.getArchivedStickers` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetArchivedStickers {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `masks`.
     pub masks: bool,
     /// Field `emojis`.
@@ -3652,6 +4285,16 @@ pub struct GetArchivedStickers {
     pub offset_id: i64,
     /// Field `limit`.
     pub limit: i32,
+}
+impl std::fmt::Debug for GetArchivedStickers {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetArchivedStickers")
+            .field("masks", &self.masks)
+            .field("emojis", &self.emojis)
+            .field("offset_id", &self.offset_id)
+            .field("limit", &self.limit)
+            .finish()
+    }
 }
 impl GetArchivedStickers {
     /// Combinator number.
@@ -3663,7 +4306,7 @@ impl crate::Serialize for GetArchivedStickers {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.masks { 1u32 << 0 } else { 0 } | if self.emojis { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.masks { 1u32 << 0 } else { 0 } | if self.emojis { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.offset_id.serialize(out);
         self.limit.serialize(out);
@@ -3680,12 +4323,12 @@ impl crate::Deserialize for GetArchivedStickers {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let masks = flags & (1u32 << 0) != 0;
         let emojis = flags & (1u32 << 1) != 0;
         let offset_id = <i64>::deserialize_depth(input, depth)?;
         let limit = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, masks, emojis, offset_id, limit })
+        Ok(Self { masks, emojis, offset_id, limit })
     }
 }
 impl crate::Function for GetArchivedStickers {
@@ -3693,10 +4336,17 @@ impl crate::Function for GetArchivedStickers {
     const ID: u32 = 0x57f17692;
 }
 /// `messages.getMaskStickers` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetMaskStickers {
     /// Field `hash`.
     pub hash: i64,
+}
+impl std::fmt::Debug for GetMaskStickers {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetMaskStickers")
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetMaskStickers {
     /// Combinator number.
@@ -3730,10 +4380,17 @@ impl crate::Function for GetMaskStickers {
     const ID: u32 = 0x640f82b8;
 }
 /// `messages.getAttachedStickers` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetAttachedStickers {
     /// Field `media`.
     pub media: crate::generated::types::InputStickeredMedia,
+}
+impl std::fmt::Debug for GetAttachedStickers {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetAttachedStickers")
+            .field("media", &self.media)
+            .finish()
+    }
 }
 impl GetAttachedStickers {
     /// Combinator number.
@@ -3767,10 +4424,8 @@ impl crate::Function for GetAttachedStickers {
     const ID: u32 = 0xcc5b67cc;
 }
 /// `messages.setGameScore` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SetGameScore {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `edit_message`.
     pub edit_message: bool,
     /// Field `force`.
@@ -3784,6 +4439,18 @@ pub struct SetGameScore {
     /// Field `score`.
     pub score: i32,
 }
+impl std::fmt::Debug for SetGameScore {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SetGameScore")
+            .field("edit_message", &self.edit_message)
+            .field("force", &self.force)
+            .field("peer", &self.peer)
+            .field("id", &self.id)
+            .field("user_id", &self.user_id)
+            .field("score", &self.score)
+            .finish()
+    }
+}
 impl SetGameScore {
     /// Combinator number.
     pub const ID: u32 = 0x8ef8ecc0;
@@ -3794,7 +4461,7 @@ impl crate::Serialize for SetGameScore {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.edit_message { 1u32 << 0 } else { 0 } | if self.force { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.edit_message { 1u32 << 0 } else { 0 } | if self.force { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         self.id.serialize(out);
@@ -3813,14 +4480,14 @@ impl crate::Deserialize for SetGameScore {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let edit_message = flags & (1u32 << 0) != 0;
         let force = flags & (1u32 << 1) != 0;
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let id = <i32>::deserialize_depth(input, depth)?;
         let user_id = <crate::generated::types::InputUser>::deserialize_depth(input, depth)?;
         let score = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, edit_message, force, peer, id, user_id, score })
+        Ok(Self { edit_message, force, peer, id, user_id, score })
     }
 }
 impl crate::Function for SetGameScore {
@@ -3828,10 +4495,8 @@ impl crate::Function for SetGameScore {
     const ID: u32 = 0x8ef8ecc0;
 }
 /// `messages.setInlineGameScore` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SetInlineGameScore {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `edit_message`.
     pub edit_message: bool,
     /// Field `force`.
@@ -3843,6 +4508,17 @@ pub struct SetInlineGameScore {
     /// Field `score`.
     pub score: i32,
 }
+impl std::fmt::Debug for SetInlineGameScore {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SetInlineGameScore")
+            .field("edit_message", &self.edit_message)
+            .field("force", &self.force)
+            .field("id", &self.id)
+            .field("user_id", &self.user_id)
+            .field("score", &self.score)
+            .finish()
+    }
+}
 impl SetInlineGameScore {
     /// Combinator number.
     pub const ID: u32 = 0x15ad9f64;
@@ -3853,7 +4529,7 @@ impl crate::Serialize for SetInlineGameScore {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.edit_message { 1u32 << 0 } else { 0 } | if self.force { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.edit_message { 1u32 << 0 } else { 0 } | if self.force { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.id.serialize(out);
         self.user_id.serialize(out);
@@ -3871,13 +4547,13 @@ impl crate::Deserialize for SetInlineGameScore {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let edit_message = flags & (1u32 << 0) != 0;
         let force = flags & (1u32 << 1) != 0;
         let id = <crate::generated::types::InputBotInlineMessageID>::deserialize_depth(input, depth)?;
         let user_id = <crate::generated::types::InputUser>::deserialize_depth(input, depth)?;
         let score = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, edit_message, force, id, user_id, score })
+        Ok(Self { edit_message, force, id, user_id, score })
     }
 }
 impl crate::Function for SetInlineGameScore {
@@ -3885,7 +4561,7 @@ impl crate::Function for SetInlineGameScore {
     const ID: u32 = 0x15ad9f64;
 }
 /// `messages.getGameHighScores` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetGameHighScores {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
@@ -3893,6 +4569,15 @@ pub struct GetGameHighScores {
     pub id: i32,
     /// Field `user_id`.
     pub user_id: crate::generated::types::InputUser,
+}
+impl std::fmt::Debug for GetGameHighScores {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetGameHighScores")
+            .field("peer", &self.peer)
+            .field("id", &self.id)
+            .field("user_id", &self.user_id)
+            .finish()
+    }
 }
 impl GetGameHighScores {
     /// Combinator number.
@@ -3930,12 +4615,20 @@ impl crate::Function for GetGameHighScores {
     const ID: u32 = 0xe822649d;
 }
 /// `messages.getInlineGameHighScores` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetInlineGameHighScores {
     /// Field `id`.
     pub id: crate::generated::types::InputBotInlineMessageID,
     /// Field `user_id`.
     pub user_id: crate::generated::types::InputUser,
+}
+impl std::fmt::Debug for GetInlineGameHighScores {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetInlineGameHighScores")
+            .field("id", &self.id)
+            .field("user_id", &self.user_id)
+            .finish()
+    }
 }
 impl GetInlineGameHighScores {
     /// Combinator number.
@@ -3971,7 +4664,7 @@ impl crate::Function for GetInlineGameHighScores {
     const ID: u32 = 0x0f635e1b;
 }
 /// `messages.getCommonChats` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetCommonChats {
     /// Field `user_id`.
     pub user_id: crate::generated::types::InputUser,
@@ -3979,6 +4672,15 @@ pub struct GetCommonChats {
     pub max_id: i64,
     /// Field `limit`.
     pub limit: i32,
+}
+impl std::fmt::Debug for GetCommonChats {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetCommonChats")
+            .field("user_id", &self.user_id)
+            .field("max_id", &self.max_id)
+            .field("limit", &self.limit)
+            .finish()
+    }
 }
 impl GetCommonChats {
     /// Combinator number.
@@ -4016,12 +4718,20 @@ impl crate::Function for GetCommonChats {
     const ID: u32 = 0xe40ca104;
 }
 /// `messages.getWebPage` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetWebPage {
     /// Field `url`.
     pub url: crate::ByteString,
     /// Field `hash`.
     pub hash: i32,
+}
+impl std::fmt::Debug for GetWebPage {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetWebPage")
+            .field("url", &self.url)
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetWebPage {
     /// Combinator number.
@@ -4057,14 +4767,20 @@ impl crate::Function for GetWebPage {
     const ID: u32 = 0x8d9692a3;
 }
 /// `messages.toggleDialogPin` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ToggleDialogPin {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `pinned`.
     pub pinned: bool,
     /// Field `peer`.
     pub peer: crate::generated::types::InputDialogPeer,
+}
+impl std::fmt::Debug for ToggleDialogPin {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ToggleDialogPin")
+            .field("pinned", &self.pinned)
+            .field("peer", &self.peer)
+            .finish()
+    }
 }
 impl ToggleDialogPin {
     /// Combinator number.
@@ -4076,7 +4792,7 @@ impl crate::Serialize for ToggleDialogPin {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.pinned { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.pinned { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
     }
@@ -4092,10 +4808,10 @@ impl crate::Deserialize for ToggleDialogPin {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let pinned = flags & (1u32 << 0) != 0;
         let peer = <crate::generated::types::InputDialogPeer>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, pinned, peer })
+        Ok(Self { pinned, peer })
     }
 }
 impl crate::Function for ToggleDialogPin {
@@ -4103,16 +4819,23 @@ impl crate::Function for ToggleDialogPin {
     const ID: u32 = 0xa731e257;
 }
 /// `messages.reorderPinnedDialogs` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ReorderPinnedDialogs {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `force`.
     pub force: bool,
     /// Field `folder_id`.
     pub folder_id: i32,
     /// Field `order`.
     pub order: Vec<crate::generated::types::InputDialogPeer>,
+}
+impl std::fmt::Debug for ReorderPinnedDialogs {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReorderPinnedDialogs")
+            .field("force", &self.force)
+            .field("folder_id", &self.folder_id)
+            .field("order", &self.order)
+            .finish()
+    }
 }
 impl ReorderPinnedDialogs {
     /// Combinator number.
@@ -4124,7 +4847,7 @@ impl crate::Serialize for ReorderPinnedDialogs {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.force { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.force { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.folder_id.serialize(out);
         self.order.serialize(out);
@@ -4141,11 +4864,11 @@ impl crate::Deserialize for ReorderPinnedDialogs {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let force = flags & (1u32 << 0) != 0;
         let folder_id = <i32>::deserialize_depth(input, depth)?;
         let order = <Vec<crate::generated::types::InputDialogPeer>>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, force, folder_id, order })
+        Ok(Self { force, folder_id, order })
     }
 }
 impl crate::Function for ReorderPinnedDialogs {
@@ -4153,10 +4876,17 @@ impl crate::Function for ReorderPinnedDialogs {
     const ID: u32 = 0x3b1adf37;
 }
 /// `messages.getPinnedDialogs` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetPinnedDialogs {
     /// Field `folder_id`.
     pub folder_id: i32,
+}
+impl std::fmt::Debug for GetPinnedDialogs {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetPinnedDialogs")
+            .field("folder_id", &self.folder_id)
+            .finish()
+    }
 }
 impl GetPinnedDialogs {
     /// Combinator number.
@@ -4190,16 +4920,23 @@ impl crate::Function for GetPinnedDialogs {
     const ID: u32 = 0xd6b94df2;
 }
 /// `messages.setBotShippingResults` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SetBotShippingResults {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `query_id`.
     pub query_id: i64,
     /// Field `error`.
     pub error: Option<crate::ByteString>,
     /// Field `shipping_options`.
     pub shipping_options: Option<Vec<crate::generated::types::ShippingOption>>,
+}
+impl std::fmt::Debug for SetBotShippingResults {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SetBotShippingResults")
+            .field("query_id", &self.query_id)
+            .field("error", &self.error)
+            .field("shipping_options", &self.shipping_options)
+            .finish()
+    }
 }
 impl SetBotShippingResults {
     /// Combinator number.
@@ -4211,7 +4948,7 @@ impl crate::Serialize for SetBotShippingResults {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.error.is_some() { 1u32 << 0 } else { 0 } | if self.shipping_options.is_some() { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.error.is_some() { 1u32 << 0 } else { 0 } | if self.shipping_options.is_some() { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.query_id.serialize(out);
         if let Some(v) = &self.error {
@@ -4233,11 +4970,11 @@ impl crate::Deserialize for SetBotShippingResults {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let query_id = <i64>::deserialize_depth(input, depth)?;
         let error = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let shipping_options = if flags & (1u32 << 1) != 0 { Some(<Vec<crate::generated::types::ShippingOption>>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, query_id, error, shipping_options })
+        Ok(Self { query_id, error, shipping_options })
     }
 }
 impl crate::Function for SetBotShippingResults {
@@ -4245,16 +4982,23 @@ impl crate::Function for SetBotShippingResults {
     const ID: u32 = 0xe5f672fa;
 }
 /// `messages.setBotPrecheckoutResults` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SetBotPrecheckoutResults {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `success`.
     pub success: bool,
     /// Field `query_id`.
     pub query_id: i64,
     /// Field `error`.
     pub error: Option<crate::ByteString>,
+}
+impl std::fmt::Debug for SetBotPrecheckoutResults {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SetBotPrecheckoutResults")
+            .field("success", &self.success)
+            .field("query_id", &self.query_id)
+            .field("error", &self.error)
+            .finish()
+    }
 }
 impl SetBotPrecheckoutResults {
     /// Combinator number.
@@ -4266,7 +5010,7 @@ impl crate::Serialize for SetBotPrecheckoutResults {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.success { 1u32 << 1 } else { 0 } | if self.error.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.success { 1u32 << 1 } else { 0 } | if self.error.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.query_id.serialize(out);
         if let Some(v) = &self.error {
@@ -4285,11 +5029,11 @@ impl crate::Deserialize for SetBotPrecheckoutResults {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let success = flags & (1u32 << 1) != 0;
         let query_id = <i64>::deserialize_depth(input, depth)?;
         let error = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, success, query_id, error })
+        Ok(Self { success, query_id, error })
     }
 }
 impl crate::Function for SetBotPrecheckoutResults {
@@ -4297,16 +5041,23 @@ impl crate::Function for SetBotPrecheckoutResults {
     const ID: u32 = 0x09c2dd95;
 }
 /// `messages.uploadMedia` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct UploadMedia {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `business_connection_id`.
     pub business_connection_id: Option<crate::ByteString>,
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `media`.
     pub media: crate::generated::types::InputMedia,
+}
+impl std::fmt::Debug for UploadMedia {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("UploadMedia")
+            .field("business_connection_id", &self.business_connection_id)
+            .field("peer", &self.peer)
+            .field("media", &self.media)
+            .finish()
+    }
 }
 impl UploadMedia {
     /// Combinator number.
@@ -4318,7 +5069,7 @@ impl crate::Serialize for UploadMedia {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.business_connection_id.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.business_connection_id.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         if let Some(v) = &self.business_connection_id {
             v.serialize(out);
@@ -4338,11 +5089,11 @@ impl crate::Deserialize for UploadMedia {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let business_connection_id = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let media = <crate::generated::types::InputMedia>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, business_connection_id, peer, media })
+        Ok(Self { business_connection_id, peer, media })
     }
 }
 impl crate::Function for UploadMedia {
@@ -4350,7 +5101,7 @@ impl crate::Function for UploadMedia {
     const ID: u32 = 0x14967978;
 }
 /// `messages.sendScreenshotNotification` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SendScreenshotNotification {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
@@ -4358,6 +5109,15 @@ pub struct SendScreenshotNotification {
     pub reply_to: crate::generated::types::InputReplyTo,
     /// Field `random_id`.
     pub random_id: i64,
+}
+impl std::fmt::Debug for SendScreenshotNotification {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SendScreenshotNotification")
+            .field("peer", &self.peer)
+            .field("reply_to", &self.reply_to)
+            .field("random_id", &self.random_id)
+            .finish()
+    }
 }
 impl SendScreenshotNotification {
     /// Combinator number.
@@ -4395,10 +5155,17 @@ impl crate::Function for SendScreenshotNotification {
     const ID: u32 = 0xa1405817;
 }
 /// `messages.getFavedStickers` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetFavedStickers {
     /// Field `hash`.
     pub hash: i64,
+}
+impl std::fmt::Debug for GetFavedStickers {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetFavedStickers")
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetFavedStickers {
     /// Combinator number.
@@ -4432,12 +5199,20 @@ impl crate::Function for GetFavedStickers {
     const ID: u32 = 0x04f1aaa9;
 }
 /// `messages.faveSticker` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct FaveSticker {
     /// Field `id`.
     pub id: crate::generated::types::InputDocument,
     /// Field `unfave`.
     pub unfave: crate::generated::types::Bool,
+}
+impl std::fmt::Debug for FaveSticker {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("FaveSticker")
+            .field("id", &self.id)
+            .field("unfave", &self.unfave)
+            .finish()
+    }
 }
 impl FaveSticker {
     /// Combinator number.
@@ -4473,10 +5248,8 @@ impl crate::Function for FaveSticker {
     const ID: u32 = 0xb9ffc55b;
 }
 /// `messages.getUnreadMentions` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetUnreadMentions {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `top_msg_id`.
@@ -4492,6 +5265,19 @@ pub struct GetUnreadMentions {
     /// Field `min_id`.
     pub min_id: i32,
 }
+impl std::fmt::Debug for GetUnreadMentions {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetUnreadMentions")
+            .field("peer", &self.peer)
+            .field("top_msg_id", &self.top_msg_id)
+            .field("offset_id", &self.offset_id)
+            .field("add_offset", &self.add_offset)
+            .field("limit", &self.limit)
+            .field("max_id", &self.max_id)
+            .field("min_id", &self.min_id)
+            .finish()
+    }
+}
 impl GetUnreadMentions {
     /// Combinator number.
     pub const ID: u32 = 0xf107e790;
@@ -4502,7 +5288,7 @@ impl crate::Serialize for GetUnreadMentions {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.top_msg_id.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.top_msg_id.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         if let Some(v) = &self.top_msg_id {
@@ -4526,7 +5312,7 @@ impl crate::Deserialize for GetUnreadMentions {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let top_msg_id = if flags & (1u32 << 0) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
         let offset_id = <i32>::deserialize_depth(input, depth)?;
@@ -4534,7 +5320,7 @@ impl crate::Deserialize for GetUnreadMentions {
         let limit = <i32>::deserialize_depth(input, depth)?;
         let max_id = <i32>::deserialize_depth(input, depth)?;
         let min_id = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, peer, top_msg_id, offset_id, add_offset, limit, max_id, min_id })
+        Ok(Self { peer, top_msg_id, offset_id, add_offset, limit, max_id, min_id })
     }
 }
 impl crate::Function for GetUnreadMentions {
@@ -4542,14 +5328,20 @@ impl crate::Function for GetUnreadMentions {
     const ID: u32 = 0xf107e790;
 }
 /// `messages.readMentions` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ReadMentions {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `top_msg_id`.
     pub top_msg_id: Option<i32>,
+}
+impl std::fmt::Debug for ReadMentions {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReadMentions")
+            .field("peer", &self.peer)
+            .field("top_msg_id", &self.top_msg_id)
+            .finish()
+    }
 }
 impl ReadMentions {
     /// Combinator number.
@@ -4561,7 +5353,7 @@ impl crate::Serialize for ReadMentions {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.top_msg_id.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.top_msg_id.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         if let Some(v) = &self.top_msg_id {
@@ -4580,10 +5372,10 @@ impl crate::Deserialize for ReadMentions {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let top_msg_id = if flags & (1u32 << 0) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, peer, top_msg_id })
+        Ok(Self { peer, top_msg_id })
     }
 }
 impl crate::Function for ReadMentions {
@@ -4591,7 +5383,7 @@ impl crate::Function for ReadMentions {
     const ID: u32 = 0x36e5bf4d;
 }
 /// `messages.getRecentLocations` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetRecentLocations {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
@@ -4599,6 +5391,15 @@ pub struct GetRecentLocations {
     pub limit: i32,
     /// Field `hash`.
     pub hash: i64,
+}
+impl std::fmt::Debug for GetRecentLocations {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetRecentLocations")
+            .field("peer", &self.peer)
+            .field("limit", &self.limit)
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetRecentLocations {
     /// Combinator number.
@@ -4636,10 +5437,8 @@ impl crate::Function for GetRecentLocations {
     const ID: u32 = 0x702a40e0;
 }
 /// `messages.sendMultiMedia` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SendMultiMedia {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `silent`.
     pub silent: bool,
     /// Field `background`.
@@ -4671,6 +5470,27 @@ pub struct SendMultiMedia {
     /// Field `allow_paid_stars`.
     pub allow_paid_stars: Option<i64>,
 }
+impl std::fmt::Debug for SendMultiMedia {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SendMultiMedia")
+            .field("silent", &self.silent)
+            .field("background", &self.background)
+            .field("clear_draft", &self.clear_draft)
+            .field("noforwards", &self.noforwards)
+            .field("update_stickersets_order", &self.update_stickersets_order)
+            .field("invert_media", &self.invert_media)
+            .field("allow_paid_floodskip", &self.allow_paid_floodskip)
+            .field("peer", &self.peer)
+            .field("reply_to", &self.reply_to)
+            .field("multi_media", &self.multi_media)
+            .field("schedule_date", &self.schedule_date)
+            .field("send_as", &self.send_as)
+            .field("quick_reply_shortcut", &self.quick_reply_shortcut)
+            .field("effect", &self.effect)
+            .field("allow_paid_stars", &self.allow_paid_stars)
+            .finish()
+    }
+}
 impl SendMultiMedia {
     /// Combinator number.
     pub const ID: u32 = 0x1bf89d74;
@@ -4681,7 +5501,7 @@ impl crate::Serialize for SendMultiMedia {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x002fe4e1) | if self.silent { 1u32 << 5 } else { 0 } | if self.background { 1u32 << 6 } else { 0 } | if self.clear_draft { 1u32 << 7 } else { 0 } | if self.noforwards { 1u32 << 14 } else { 0 } | if self.update_stickersets_order { 1u32 << 15 } else { 0 } | if self.invert_media { 1u32 << 16 } else { 0 } | if self.allow_paid_floodskip { 1u32 << 19 } else { 0 } | if self.reply_to.is_some() { 1u32 << 0 } else { 0 } | if self.schedule_date.is_some() { 1u32 << 10 } else { 0 } | if self.send_as.is_some() { 1u32 << 13 } else { 0 } | if self.quick_reply_shortcut.is_some() { 1u32 << 17 } else { 0 } | if self.effect.is_some() { 1u32 << 18 } else { 0 } | if self.allow_paid_stars.is_some() { 1u32 << 21 } else { 0 };
+        let flags_out: u32 = if self.silent { 1u32 << 5 } else { 0 } | if self.background { 1u32 << 6 } else { 0 } | if self.clear_draft { 1u32 << 7 } else { 0 } | if self.noforwards { 1u32 << 14 } else { 0 } | if self.update_stickersets_order { 1u32 << 15 } else { 0 } | if self.invert_media { 1u32 << 16 } else { 0 } | if self.allow_paid_floodskip { 1u32 << 19 } else { 0 } | if self.reply_to.is_some() { 1u32 << 0 } else { 0 } | if self.schedule_date.is_some() { 1u32 << 10 } else { 0 } | if self.send_as.is_some() { 1u32 << 13 } else { 0 } | if self.quick_reply_shortcut.is_some() { 1u32 << 17 } else { 0 } | if self.effect.is_some() { 1u32 << 18 } else { 0 } | if self.allow_paid_stars.is_some() { 1u32 << 21 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         if let Some(v) = &self.reply_to {
@@ -4716,7 +5536,7 @@ impl crate::Deserialize for SendMultiMedia {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x002fe4e1 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x002fe4e1)); }
         let silent = flags & (1u32 << 5) != 0;
         let background = flags & (1u32 << 6) != 0;
         let clear_draft = flags & (1u32 << 7) != 0;
@@ -4732,7 +5552,7 @@ impl crate::Deserialize for SendMultiMedia {
         let quick_reply_shortcut = if flags & (1u32 << 17) != 0 { Some(<crate::generated::types::InputQuickReplyShortcut>::deserialize_depth(input, depth)?) } else { None };
         let effect = if flags & (1u32 << 18) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
         let allow_paid_stars = if flags & (1u32 << 21) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, silent, background, clear_draft, noforwards, update_stickersets_order, invert_media, allow_paid_floodskip, peer, reply_to, multi_media, schedule_date, send_as, quick_reply_shortcut, effect, allow_paid_stars })
+        Ok(Self { silent, background, clear_draft, noforwards, update_stickersets_order, invert_media, allow_paid_floodskip, peer, reply_to, multi_media, schedule_date, send_as, quick_reply_shortcut, effect, allow_paid_stars })
     }
 }
 impl crate::Function for SendMultiMedia {
@@ -4740,12 +5560,20 @@ impl crate::Function for SendMultiMedia {
     const ID: u32 = 0x1bf89d74;
 }
 /// `messages.uploadEncryptedFile` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct UploadEncryptedFile {
     /// Field `peer`.
     pub peer: crate::generated::types::InputEncryptedChat,
     /// Field `file`.
     pub file: crate::generated::types::InputEncryptedFile,
+}
+impl std::fmt::Debug for UploadEncryptedFile {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("UploadEncryptedFile")
+            .field("peer", &self.peer)
+            .field("file", &self.file)
+            .finish()
+    }
 }
 impl UploadEncryptedFile {
     /// Combinator number.
@@ -4781,16 +5609,23 @@ impl crate::Function for UploadEncryptedFile {
     const ID: u32 = 0x5057c497;
 }
 /// `messages.searchStickerSets` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SearchStickerSets {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `exclude_featured`.
     pub exclude_featured: bool,
     /// Field `q`.
     pub q: crate::ByteString,
     /// Field `hash`.
     pub hash: i64,
+}
+impl std::fmt::Debug for SearchStickerSets {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SearchStickerSets")
+            .field("exclude_featured", &self.exclude_featured)
+            .field("q", &self.q)
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl SearchStickerSets {
     /// Combinator number.
@@ -4802,7 +5637,7 @@ impl crate::Serialize for SearchStickerSets {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.exclude_featured { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.exclude_featured { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.q.serialize(out);
         self.hash.serialize(out);
@@ -4819,11 +5654,11 @@ impl crate::Deserialize for SearchStickerSets {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let exclude_featured = flags & (1u32 << 0) != 0;
         let q = <crate::ByteString>::deserialize_depth(input, depth)?;
         let hash = <i64>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, exclude_featured, q, hash })
+        Ok(Self { exclude_featured, q, hash })
     }
 }
 impl crate::Function for SearchStickerSets {
@@ -4831,8 +5666,14 @@ impl crate::Function for SearchStickerSets {
     const ID: u32 = 0x35705b8a;
 }
 /// `messages.getSplitRanges` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetSplitRanges {
+}
+impl std::fmt::Debug for GetSplitRanges {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetSplitRanges")
+            .finish()
+    }
 }
 impl GetSplitRanges {
     /// Combinator number.
@@ -4864,16 +5705,23 @@ impl crate::Function for GetSplitRanges {
     const ID: u32 = 0x1cff7e08;
 }
 /// `messages.markDialogUnread` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct MarkDialogUnread {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `unread`.
     pub unread: bool,
     /// Field `parent_peer`.
     pub parent_peer: Option<crate::generated::types::InputPeer>,
     /// Field `peer`.
     pub peer: crate::generated::types::InputDialogPeer,
+}
+impl std::fmt::Debug for MarkDialogUnread {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("MarkDialogUnread")
+            .field("unread", &self.unread)
+            .field("parent_peer", &self.parent_peer)
+            .field("peer", &self.peer)
+            .finish()
+    }
 }
 impl MarkDialogUnread {
     /// Combinator number.
@@ -4885,7 +5733,7 @@ impl crate::Serialize for MarkDialogUnread {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.unread { 1u32 << 0 } else { 0 } | if self.parent_peer.is_some() { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.unread { 1u32 << 0 } else { 0 } | if self.parent_peer.is_some() { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         if let Some(v) = &self.parent_peer {
             v.serialize(out);
@@ -4904,11 +5752,11 @@ impl crate::Deserialize for MarkDialogUnread {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let unread = flags & (1u32 << 0) != 0;
         let parent_peer = if flags & (1u32 << 1) != 0 { Some(<crate::generated::types::InputPeer>::deserialize_depth(input, depth)?) } else { None };
         let peer = <crate::generated::types::InputDialogPeer>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, unread, parent_peer, peer })
+        Ok(Self { unread, parent_peer, peer })
     }
 }
 impl crate::Function for MarkDialogUnread {
@@ -4916,12 +5764,17 @@ impl crate::Function for MarkDialogUnread {
     const ID: u32 = 0x8c5006f8;
 }
 /// `messages.getDialogUnreadMarks` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetDialogUnreadMarks {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `parent_peer`.
     pub parent_peer: Option<crate::generated::types::InputPeer>,
+}
+impl std::fmt::Debug for GetDialogUnreadMarks {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetDialogUnreadMarks")
+            .field("parent_peer", &self.parent_peer)
+            .finish()
+    }
 }
 impl GetDialogUnreadMarks {
     /// Combinator number.
@@ -4933,7 +5786,7 @@ impl crate::Serialize for GetDialogUnreadMarks {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.parent_peer.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.parent_peer.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         if let Some(v) = &self.parent_peer {
             v.serialize(out);
@@ -4951,9 +5804,9 @@ impl crate::Deserialize for GetDialogUnreadMarks {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let parent_peer = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::InputPeer>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, parent_peer })
+        Ok(Self { parent_peer })
     }
 }
 impl crate::Function for GetDialogUnreadMarks {
@@ -4961,8 +5814,14 @@ impl crate::Function for GetDialogUnreadMarks {
     const ID: u32 = 0x21202222;
 }
 /// `messages.clearAllDrafts` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ClearAllDrafts {
+}
+impl std::fmt::Debug for ClearAllDrafts {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ClearAllDrafts")
+            .finish()
+    }
 }
 impl ClearAllDrafts {
     /// Combinator number.
@@ -4994,10 +5853,8 @@ impl crate::Function for ClearAllDrafts {
     const ID: u32 = 0x7e58ee9c;
 }
 /// `messages.updatePinnedMessage` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct UpdatePinnedMessage {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `silent`.
     pub silent: bool,
     /// Field `unpin`.
@@ -5009,6 +5866,17 @@ pub struct UpdatePinnedMessage {
     /// Field `id`.
     pub id: i32,
 }
+impl std::fmt::Debug for UpdatePinnedMessage {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("UpdatePinnedMessage")
+            .field("silent", &self.silent)
+            .field("unpin", &self.unpin)
+            .field("pm_oneside", &self.pm_oneside)
+            .field("peer", &self.peer)
+            .field("id", &self.id)
+            .finish()
+    }
+}
 impl UpdatePinnedMessage {
     /// Combinator number.
     pub const ID: u32 = 0xd2aaf7ec;
@@ -5019,7 +5887,7 @@ impl crate::Serialize for UpdatePinnedMessage {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000007) | if self.silent { 1u32 << 0 } else { 0 } | if self.unpin { 1u32 << 1 } else { 0 } | if self.pm_oneside { 1u32 << 2 } else { 0 };
+        let flags_out: u32 = if self.silent { 1u32 << 0 } else { 0 } | if self.unpin { 1u32 << 1 } else { 0 } | if self.pm_oneside { 1u32 << 2 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         self.id.serialize(out);
@@ -5036,13 +5904,13 @@ impl crate::Deserialize for UpdatePinnedMessage {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000007 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000007)); }
         let silent = flags & (1u32 << 0) != 0;
         let unpin = flags & (1u32 << 1) != 0;
         let pm_oneside = flags & (1u32 << 2) != 0;
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let id = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, silent, unpin, pm_oneside, peer, id })
+        Ok(Self { silent, unpin, pm_oneside, peer, id })
     }
 }
 impl crate::Function for UpdatePinnedMessage {
@@ -5050,7 +5918,7 @@ impl crate::Function for UpdatePinnedMessage {
     const ID: u32 = 0xd2aaf7ec;
 }
 /// `messages.sendVote` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SendVote {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
@@ -5058,6 +5926,15 @@ pub struct SendVote {
     pub msg_id: i32,
     /// Field `options`.
     pub options: Vec<crate::Bytes>,
+}
+impl std::fmt::Debug for SendVote {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SendVote")
+            .field("peer", &self.peer)
+            .field("msg_id", &self.msg_id)
+            .field("options", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl SendVote {
     /// Combinator number.
@@ -5095,7 +5972,7 @@ impl crate::Function for SendVote {
     const ID: u32 = 0x10ea6184;
 }
 /// `messages.getPollResults` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetPollResults {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
@@ -5103,6 +5980,15 @@ pub struct GetPollResults {
     pub msg_id: i32,
     /// Field `poll_hash`.
     pub poll_hash: i64,
+}
+impl std::fmt::Debug for GetPollResults {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetPollResults")
+            .field("peer", &self.peer)
+            .field("msg_id", &self.msg_id)
+            .field("poll_hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetPollResults {
     /// Combinator number.
@@ -5140,10 +6026,17 @@ impl crate::Function for GetPollResults {
     const ID: u32 = 0xeda3e33b;
 }
 /// `messages.getOnlines` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetOnlines {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
+}
+impl std::fmt::Debug for GetOnlines {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetOnlines")
+            .field("peer", &self.peer)
+            .finish()
+    }
 }
 impl GetOnlines {
     /// Combinator number.
@@ -5177,12 +6070,20 @@ impl crate::Function for GetOnlines {
     const ID: u32 = 0x6e2be050;
 }
 /// `messages.editChatAbout` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct EditChatAbout {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `about`.
     pub about: crate::ByteString,
+}
+impl std::fmt::Debug for EditChatAbout {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EditChatAbout")
+            .field("peer", &self.peer)
+            .field("about", &self.about)
+            .finish()
+    }
 }
 impl EditChatAbout {
     /// Combinator number.
@@ -5218,12 +6119,20 @@ impl crate::Function for EditChatAbout {
     const ID: u32 = 0xdef60797;
 }
 /// `messages.editChatDefaultBannedRights` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct EditChatDefaultBannedRights {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `banned_rights`.
     pub banned_rights: crate::generated::types::ChatBannedRights,
+}
+impl std::fmt::Debug for EditChatDefaultBannedRights {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EditChatDefaultBannedRights")
+            .field("peer", &self.peer)
+            .field("banned_rights", &self.banned_rights)
+            .finish()
+    }
 }
 impl EditChatDefaultBannedRights {
     /// Combinator number.
@@ -5259,10 +6168,17 @@ impl crate::Function for EditChatDefaultBannedRights {
     const ID: u32 = 0xa5866b41;
 }
 /// `messages.getEmojiKeywords` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetEmojiKeywords {
     /// Field `lang_code`.
     pub lang_code: crate::ByteString,
+}
+impl std::fmt::Debug for GetEmojiKeywords {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetEmojiKeywords")
+            .field("lang_code", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetEmojiKeywords {
     /// Combinator number.
@@ -5296,12 +6212,20 @@ impl crate::Function for GetEmojiKeywords {
     const ID: u32 = 0x35a0e062;
 }
 /// `messages.getEmojiKeywordsDifference` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetEmojiKeywordsDifference {
     /// Field `lang_code`.
     pub lang_code: crate::ByteString,
     /// Field `from_version`.
     pub from_version: i32,
+}
+impl std::fmt::Debug for GetEmojiKeywordsDifference {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetEmojiKeywordsDifference")
+            .field("lang_code", &format_args!("<redacted>"))
+            .field("from_version", &self.from_version)
+            .finish()
+    }
 }
 impl GetEmojiKeywordsDifference {
     /// Combinator number.
@@ -5337,10 +6261,17 @@ impl crate::Function for GetEmojiKeywordsDifference {
     const ID: u32 = 0x1508b6af;
 }
 /// `messages.getEmojiKeywordsLanguages` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetEmojiKeywordsLanguages {
     /// Field `lang_codes`.
     pub lang_codes: Vec<crate::ByteString>,
+}
+impl std::fmt::Debug for GetEmojiKeywordsLanguages {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetEmojiKeywordsLanguages")
+            .field("lang_codes", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetEmojiKeywordsLanguages {
     /// Combinator number.
@@ -5374,10 +6305,17 @@ impl crate::Function for GetEmojiKeywordsLanguages {
     const ID: u32 = 0x4e9963b2;
 }
 /// `messages.getEmojiURL` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetEmojiURL {
     /// Field `lang_code`.
     pub lang_code: crate::ByteString,
+}
+impl std::fmt::Debug for GetEmojiURL {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetEmojiURL")
+            .field("lang_code", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetEmojiURL {
     /// Combinator number.
@@ -5411,10 +6349,8 @@ impl crate::Function for GetEmojiURL {
     const ID: u32 = 0xd5b10c26;
 }
 /// `messages.getSearchCounters` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetSearchCounters {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `saved_peer_id`.
@@ -5423,6 +6359,16 @@ pub struct GetSearchCounters {
     pub top_msg_id: Option<i32>,
     /// Field `filters`.
     pub filters: Vec<crate::generated::types::MessagesFilter>,
+}
+impl std::fmt::Debug for GetSearchCounters {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetSearchCounters")
+            .field("peer", &self.peer)
+            .field("saved_peer_id", &self.saved_peer_id)
+            .field("top_msg_id", &self.top_msg_id)
+            .field("filters", &self.filters)
+            .finish()
+    }
 }
 impl GetSearchCounters {
     /// Combinator number.
@@ -5434,7 +6380,7 @@ impl crate::Serialize for GetSearchCounters {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000005) | if self.saved_peer_id.is_some() { 1u32 << 2 } else { 0 } | if self.top_msg_id.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.saved_peer_id.is_some() { 1u32 << 2 } else { 0 } | if self.top_msg_id.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         if let Some(v) = &self.saved_peer_id {
@@ -5457,33 +6403,55 @@ impl crate::Deserialize for GetSearchCounters {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000005 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000005)); }
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let saved_peer_id = if flags & (1u32 << 2) != 0 { Some(<crate::generated::types::InputPeer>::deserialize_depth(input, depth)?) } else { None };
         let top_msg_id = if flags & (1u32 << 0) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
         let filters = <Vec<crate::generated::types::MessagesFilter>>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, peer, saved_peer_id, top_msg_id, filters })
+        Ok(Self { peer, saved_peer_id, top_msg_id, filters })
     }
 }
 impl crate::Function for GetSearchCounters {
     type Response = Vec<crate::generated::types::messages::SearchCounter>;
     const ID: u32 = 0x1bbcf300;
 }
-/// `messages.requestUrlAuth` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct RequestUrlAuth {
-    /// Field `flags`.
-    pub flags: u32,
+/// Fields sharing bit 1 of `flags` in `messages.requestUrlAuth`; presence of the group is the bit.
+#[derive(Clone, PartialEq)]
+pub struct RequestUrlAuthFlags1 {
     /// Field `peer`.
-    pub peer: Option<crate::generated::types::InputPeer>,
+    pub peer: crate::generated::types::InputPeer,
     /// Field `msg_id`.
-    pub msg_id: Option<i32>,
+    pub msg_id: i32,
     /// Field `button_id`.
-    pub button_id: Option<i32>,
+    pub button_id: i32,
+}
+impl std::fmt::Debug for RequestUrlAuthFlags1 {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RequestUrlAuthFlags1")
+            .field("peer", &self.peer)
+            .field("msg_id", &self.msg_id)
+            .field("button_id", &self.button_id)
+            .finish()
+    }
+}
+/// `messages.requestUrlAuth` combinator.
+#[derive(Clone, PartialEq)]
+pub struct RequestUrlAuth {
+    /// Shared-bit group for bit 1 of `flags`.
+    pub flags_bit1: Option<RequestUrlAuthFlags1>,
     /// Field `url`.
     pub url: Option<crate::ByteString>,
     /// Field `in_app_origin`.
     pub in_app_origin: Option<crate::ByteString>,
+}
+impl std::fmt::Debug for RequestUrlAuth {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RequestUrlAuth")
+            .field("flags_bit1", &self.flags_bit1)
+            .field("url", &self.url)
+            .field("in_app_origin", &self.in_app_origin)
+            .finish()
+    }
 }
 impl RequestUrlAuth {
     /// Combinator number.
@@ -5495,16 +6463,16 @@ impl crate::Serialize for RequestUrlAuth {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x0000000e) | if self.peer.is_some() { 1u32 << 1 } else { 0 } | if self.msg_id.is_some() { 1u32 << 1 } else { 0 } | if self.button_id.is_some() { 1u32 << 1 } else { 0 } | if self.url.is_some() { 1u32 << 2 } else { 0 } | if self.in_app_origin.is_some() { 1u32 << 3 } else { 0 };
+        let flags_out: u32 = if self.flags_bit1.is_some() { 1u32 << 1 } else { 0 } | if self.url.is_some() { 1u32 << 2 } else { 0 } | if self.in_app_origin.is_some() { 1u32 << 3 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
-        if let Some(v) = &self.peer {
-            v.serialize(out);
+        if let Some(g) = &self.flags_bit1 {
+            g.peer.serialize(out);
         }
-        if let Some(v) = &self.msg_id {
-            v.serialize(out);
+        if let Some(g) = &self.flags_bit1 {
+            g.msg_id.serialize(out);
         }
-        if let Some(v) = &self.button_id {
-            v.serialize(out);
+        if let Some(g) = &self.flags_bit1 {
+            g.button_id.serialize(out);
         }
         if let Some(v) = &self.url {
             v.serialize(out);
@@ -5525,38 +6493,62 @@ impl crate::Deserialize for RequestUrlAuth {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x0000000e != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000000e)); }
         let peer = if flags & (1u32 << 1) != 0 { Some(<crate::generated::types::InputPeer>::deserialize_depth(input, depth)?) } else { None };
         let msg_id = if flags & (1u32 << 1) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
         let button_id = if flags & (1u32 << 1) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
         let url = if flags & (1u32 << 2) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let in_app_origin = if flags & (1u32 << 3) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, peer, msg_id, button_id, url, in_app_origin })
+        Ok(Self { flags_bit1: match (peer, msg_id, button_id) { (Some(peer), Some(msg_id), Some(button_id)) => Some(RequestUrlAuthFlags1 { peer, msg_id, button_id }), _ => None }, url, in_app_origin })
     }
 }
 impl crate::Function for RequestUrlAuth {
     type Response = crate::generated::types::UrlAuthResult;
     const ID: u32 = 0x894cc99c;
 }
+/// Fields sharing bit 1 of `flags` in `messages.acceptUrlAuth`; presence of the group is the bit.
+#[derive(Clone, PartialEq)]
+pub struct AcceptUrlAuthFlags1 {
+    /// Field `peer`.
+    pub peer: crate::generated::types::InputPeer,
+    /// Field `msg_id`.
+    pub msg_id: i32,
+    /// Field `button_id`.
+    pub button_id: i32,
+}
+impl std::fmt::Debug for AcceptUrlAuthFlags1 {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AcceptUrlAuthFlags1")
+            .field("peer", &self.peer)
+            .field("msg_id", &self.msg_id)
+            .field("button_id", &self.button_id)
+            .finish()
+    }
+}
 /// `messages.acceptUrlAuth` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct AcceptUrlAuth {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `write_allowed`.
     pub write_allowed: bool,
     /// Field `share_phone_number`.
     pub share_phone_number: bool,
-    /// Field `peer`.
-    pub peer: Option<crate::generated::types::InputPeer>,
-    /// Field `msg_id`.
-    pub msg_id: Option<i32>,
-    /// Field `button_id`.
-    pub button_id: Option<i32>,
+    /// Shared-bit group for bit 1 of `flags`.
+    pub flags_bit1: Option<AcceptUrlAuthFlags1>,
     /// Field `url`.
     pub url: Option<crate::ByteString>,
     /// Field `match_code`.
     pub match_code: Option<crate::ByteString>,
+}
+impl std::fmt::Debug for AcceptUrlAuth {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AcceptUrlAuth")
+            .field("write_allowed", &self.write_allowed)
+            .field("share_phone_number", &self.share_phone_number)
+            .field("flags_bit1", &self.flags_bit1)
+            .field("url", &self.url)
+            .field("match_code", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl AcceptUrlAuth {
     /// Combinator number.
@@ -5568,16 +6560,16 @@ impl crate::Serialize for AcceptUrlAuth {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x0000001f) | if self.write_allowed { 1u32 << 0 } else { 0 } | if self.share_phone_number { 1u32 << 3 } else { 0 } | if self.peer.is_some() { 1u32 << 1 } else { 0 } | if self.msg_id.is_some() { 1u32 << 1 } else { 0 } | if self.button_id.is_some() { 1u32 << 1 } else { 0 } | if self.url.is_some() { 1u32 << 2 } else { 0 } | if self.match_code.is_some() { 1u32 << 4 } else { 0 };
+        let flags_out: u32 = if self.write_allowed { 1u32 << 0 } else { 0 } | if self.share_phone_number { 1u32 << 3 } else { 0 } | if self.flags_bit1.is_some() { 1u32 << 1 } else { 0 } | if self.url.is_some() { 1u32 << 2 } else { 0 } | if self.match_code.is_some() { 1u32 << 4 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
-        if let Some(v) = &self.peer {
-            v.serialize(out);
+        if let Some(g) = &self.flags_bit1 {
+            g.peer.serialize(out);
         }
-        if let Some(v) = &self.msg_id {
-            v.serialize(out);
+        if let Some(g) = &self.flags_bit1 {
+            g.msg_id.serialize(out);
         }
-        if let Some(v) = &self.button_id {
-            v.serialize(out);
+        if let Some(g) = &self.flags_bit1 {
+            g.button_id.serialize(out);
         }
         if let Some(v) = &self.url {
             v.serialize(out);
@@ -5598,7 +6590,7 @@ impl crate::Deserialize for AcceptUrlAuth {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x0000001f != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000001f)); }
         let write_allowed = flags & (1u32 << 0) != 0;
         let share_phone_number = flags & (1u32 << 3) != 0;
         let peer = if flags & (1u32 << 1) != 0 { Some(<crate::generated::types::InputPeer>::deserialize_depth(input, depth)?) } else { None };
@@ -5606,7 +6598,7 @@ impl crate::Deserialize for AcceptUrlAuth {
         let button_id = if flags & (1u32 << 1) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
         let url = if flags & (1u32 << 2) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let match_code = if flags & (1u32 << 4) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, write_allowed, share_phone_number, peer, msg_id, button_id, url, match_code })
+        Ok(Self { write_allowed, share_phone_number, flags_bit1: match (peer, msg_id, button_id) { (Some(peer), Some(msg_id), Some(button_id)) => Some(AcceptUrlAuthFlags1 { peer, msg_id, button_id }), _ => None }, url, match_code })
     }
 }
 impl crate::Function for AcceptUrlAuth {
@@ -5614,10 +6606,17 @@ impl crate::Function for AcceptUrlAuth {
     const ID: u32 = 0x67a3f0de;
 }
 /// `messages.hidePeerSettingsBar` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct HidePeerSettingsBar {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
+}
+impl std::fmt::Debug for HidePeerSettingsBar {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("HidePeerSettingsBar")
+            .field("peer", &self.peer)
+            .finish()
+    }
 }
 impl HidePeerSettingsBar {
     /// Combinator number.
@@ -5651,12 +6650,20 @@ impl crate::Function for HidePeerSettingsBar {
     const ID: u32 = 0x4facb138;
 }
 /// `messages.getScheduledHistory` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetScheduledHistory {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `hash`.
     pub hash: i64,
+}
+impl std::fmt::Debug for GetScheduledHistory {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetScheduledHistory")
+            .field("peer", &self.peer)
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetScheduledHistory {
     /// Combinator number.
@@ -5692,12 +6699,20 @@ impl crate::Function for GetScheduledHistory {
     const ID: u32 = 0xf516760b;
 }
 /// `messages.getScheduledMessages` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetScheduledMessages {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `id`.
     pub id: Vec<i32>,
+}
+impl std::fmt::Debug for GetScheduledMessages {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetScheduledMessages")
+            .field("peer", &self.peer)
+            .field("id", &self.id)
+            .finish()
+    }
 }
 impl GetScheduledMessages {
     /// Combinator number.
@@ -5733,12 +6748,20 @@ impl crate::Function for GetScheduledMessages {
     const ID: u32 = 0xbdbb0464;
 }
 /// `messages.sendScheduledMessages` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SendScheduledMessages {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `id`.
     pub id: Vec<i32>,
+}
+impl std::fmt::Debug for SendScheduledMessages {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SendScheduledMessages")
+            .field("peer", &self.peer)
+            .field("id", &self.id)
+            .finish()
+    }
 }
 impl SendScheduledMessages {
     /// Combinator number.
@@ -5774,12 +6797,20 @@ impl crate::Function for SendScheduledMessages {
     const ID: u32 = 0xbd38850a;
 }
 /// `messages.deleteScheduledMessages` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct DeleteScheduledMessages {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `id`.
     pub id: Vec<i32>,
+}
+impl std::fmt::Debug for DeleteScheduledMessages {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DeleteScheduledMessages")
+            .field("peer", &self.peer)
+            .field("id", &self.id)
+            .finish()
+    }
 }
 impl DeleteScheduledMessages {
     /// Combinator number.
@@ -5815,10 +6846,8 @@ impl crate::Function for DeleteScheduledMessages {
     const ID: u32 = 0x59ae2b16;
 }
 /// `messages.getPollVotes` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetPollVotes {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `id`.
@@ -5830,6 +6859,17 @@ pub struct GetPollVotes {
     /// Field `limit`.
     pub limit: i32,
 }
+impl std::fmt::Debug for GetPollVotes {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetPollVotes")
+            .field("peer", &self.peer)
+            .field("id", &self.id)
+            .field("option", &format_args!("<redacted>"))
+            .field("offset", &self.offset)
+            .field("limit", &self.limit)
+            .finish()
+    }
+}
 impl GetPollVotes {
     /// Combinator number.
     pub const ID: u32 = 0xb86e380e;
@@ -5840,7 +6880,7 @@ impl crate::Serialize for GetPollVotes {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.option.is_some() { 1u32 << 0 } else { 0 } | if self.offset.is_some() { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.option.is_some() { 1u32 << 0 } else { 0 } | if self.offset.is_some() { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         self.id.serialize(out);
@@ -5864,13 +6904,13 @@ impl crate::Deserialize for GetPollVotes {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let id = <i32>::deserialize_depth(input, depth)?;
         let option = if flags & (1u32 << 0) != 0 { Some(<crate::Bytes>::deserialize_depth(input, depth)?) } else { None };
         let offset = if flags & (1u32 << 1) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let limit = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, peer, id, option, offset, limit })
+        Ok(Self { peer, id, option, offset, limit })
     }
 }
 impl crate::Function for GetPollVotes {
@@ -5878,10 +6918,8 @@ impl crate::Function for GetPollVotes {
     const ID: u32 = 0xb86e380e;
 }
 /// `messages.toggleStickerSets` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ToggleStickerSets {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `uninstall`.
     pub uninstall: bool,
     /// Field `archive`.
@@ -5890,6 +6928,16 @@ pub struct ToggleStickerSets {
     pub unarchive: bool,
     /// Field `stickersets`.
     pub stickersets: Vec<crate::generated::types::InputStickerSet>,
+}
+impl std::fmt::Debug for ToggleStickerSets {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ToggleStickerSets")
+            .field("uninstall", &self.uninstall)
+            .field("archive", &self.archive)
+            .field("unarchive", &self.unarchive)
+            .field("stickersets", &self.stickersets)
+            .finish()
+    }
 }
 impl ToggleStickerSets {
     /// Combinator number.
@@ -5901,7 +6949,7 @@ impl crate::Serialize for ToggleStickerSets {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000007) | if self.uninstall { 1u32 << 0 } else { 0 } | if self.archive { 1u32 << 1 } else { 0 } | if self.unarchive { 1u32 << 2 } else { 0 };
+        let flags_out: u32 = if self.uninstall { 1u32 << 0 } else { 0 } | if self.archive { 1u32 << 1 } else { 0 } | if self.unarchive { 1u32 << 2 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.stickersets.serialize(out);
     }
@@ -5917,12 +6965,12 @@ impl crate::Deserialize for ToggleStickerSets {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000007 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000007)); }
         let uninstall = flags & (1u32 << 0) != 0;
         let archive = flags & (1u32 << 1) != 0;
         let unarchive = flags & (1u32 << 2) != 0;
         let stickersets = <Vec<crate::generated::types::InputStickerSet>>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, uninstall, archive, unarchive, stickersets })
+        Ok(Self { uninstall, archive, unarchive, stickersets })
     }
 }
 impl crate::Function for ToggleStickerSets {
@@ -5930,8 +6978,14 @@ impl crate::Function for ToggleStickerSets {
     const ID: u32 = 0xb5052fea;
 }
 /// `messages.getDialogFilters` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetDialogFilters {
+}
+impl std::fmt::Debug for GetDialogFilters {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetDialogFilters")
+            .finish()
+    }
 }
 impl GetDialogFilters {
     /// Combinator number.
@@ -5963,8 +7017,14 @@ impl crate::Function for GetDialogFilters {
     const ID: u32 = 0xefd48c89;
 }
 /// `messages.getSuggestedDialogFilters` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetSuggestedDialogFilters {
+}
+impl std::fmt::Debug for GetSuggestedDialogFilters {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetSuggestedDialogFilters")
+            .finish()
+    }
 }
 impl GetSuggestedDialogFilters {
     /// Combinator number.
@@ -5996,14 +7056,20 @@ impl crate::Function for GetSuggestedDialogFilters {
     const ID: u32 = 0xa29cd42c;
 }
 /// `messages.updateDialogFilter` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct UpdateDialogFilter {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `id`.
     pub id: i32,
     /// Field `filter`.
     pub filter: Option<crate::generated::types::DialogFilter>,
+}
+impl std::fmt::Debug for UpdateDialogFilter {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("UpdateDialogFilter")
+            .field("id", &self.id)
+            .field("filter", &self.filter)
+            .finish()
+    }
 }
 impl UpdateDialogFilter {
     /// Combinator number.
@@ -6015,7 +7081,7 @@ impl crate::Serialize for UpdateDialogFilter {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.filter.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.filter.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.id.serialize(out);
         if let Some(v) = &self.filter {
@@ -6034,10 +7100,10 @@ impl crate::Deserialize for UpdateDialogFilter {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let id = <i32>::deserialize_depth(input, depth)?;
         let filter = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::DialogFilter>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, id, filter })
+        Ok(Self { id, filter })
     }
 }
 impl crate::Function for UpdateDialogFilter {
@@ -6045,10 +7111,17 @@ impl crate::Function for UpdateDialogFilter {
     const ID: u32 = 0x1ad4a04a;
 }
 /// `messages.updateDialogFiltersOrder` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct UpdateDialogFiltersOrder {
     /// Field `order`.
     pub order: Vec<i32>,
+}
+impl std::fmt::Debug for UpdateDialogFiltersOrder {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("UpdateDialogFiltersOrder")
+            .field("order", &self.order)
+            .finish()
+    }
 }
 impl UpdateDialogFiltersOrder {
     /// Combinator number.
@@ -6082,7 +7155,7 @@ impl crate::Function for UpdateDialogFiltersOrder {
     const ID: u32 = 0xc563c1e4;
 }
 /// `messages.getOldFeaturedStickers` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetOldFeaturedStickers {
     /// Field `offset`.
     pub offset: i32,
@@ -6090,6 +7163,15 @@ pub struct GetOldFeaturedStickers {
     pub limit: i32,
     /// Field `hash`.
     pub hash: i64,
+}
+impl std::fmt::Debug for GetOldFeaturedStickers {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetOldFeaturedStickers")
+            .field("offset", &self.offset)
+            .field("limit", &self.limit)
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetOldFeaturedStickers {
     /// Combinator number.
@@ -6127,7 +7209,7 @@ impl crate::Function for GetOldFeaturedStickers {
     const ID: u32 = 0x7ed094a1;
 }
 /// `messages.getReplies` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetReplies {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
@@ -6147,6 +7229,21 @@ pub struct GetReplies {
     pub min_id: i32,
     /// Field `hash`.
     pub hash: i64,
+}
+impl std::fmt::Debug for GetReplies {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetReplies")
+            .field("peer", &self.peer)
+            .field("msg_id", &self.msg_id)
+            .field("offset_id", &self.offset_id)
+            .field("offset_date", &self.offset_date)
+            .field("add_offset", &self.add_offset)
+            .field("limit", &self.limit)
+            .field("max_id", &self.max_id)
+            .field("min_id", &self.min_id)
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetReplies {
     /// Combinator number.
@@ -6196,12 +7293,20 @@ impl crate::Function for GetReplies {
     const ID: u32 = 0x22ddd30c;
 }
 /// `messages.getDiscussionMessage` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetDiscussionMessage {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `msg_id`.
     pub msg_id: i32,
+}
+impl std::fmt::Debug for GetDiscussionMessage {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetDiscussionMessage")
+            .field("peer", &self.peer)
+            .field("msg_id", &self.msg_id)
+            .finish()
+    }
 }
 impl GetDiscussionMessage {
     /// Combinator number.
@@ -6237,7 +7342,7 @@ impl crate::Function for GetDiscussionMessage {
     const ID: u32 = 0x446972fd;
 }
 /// `messages.readDiscussion` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ReadDiscussion {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
@@ -6245,6 +7350,15 @@ pub struct ReadDiscussion {
     pub msg_id: i32,
     /// Field `read_max_id`.
     pub read_max_id: i32,
+}
+impl std::fmt::Debug for ReadDiscussion {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReadDiscussion")
+            .field("peer", &self.peer)
+            .field("msg_id", &self.msg_id)
+            .field("read_max_id", &self.read_max_id)
+            .finish()
+    }
 }
 impl ReadDiscussion {
     /// Combinator number.
@@ -6282,16 +7396,23 @@ impl crate::Function for ReadDiscussion {
     const ID: u32 = 0xf731a9f4;
 }
 /// `messages.unpinAllMessages` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct UnpinAllMessages {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `top_msg_id`.
     pub top_msg_id: Option<i32>,
     /// Field `saved_peer_id`.
     pub saved_peer_id: Option<crate::generated::types::InputPeer>,
+}
+impl std::fmt::Debug for UnpinAllMessages {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("UnpinAllMessages")
+            .field("peer", &self.peer)
+            .field("top_msg_id", &self.top_msg_id)
+            .field("saved_peer_id", &self.saved_peer_id)
+            .finish()
+    }
 }
 impl UnpinAllMessages {
     /// Combinator number.
@@ -6303,7 +7424,7 @@ impl crate::Serialize for UnpinAllMessages {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.top_msg_id.is_some() { 1u32 << 0 } else { 0 } | if self.saved_peer_id.is_some() { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.top_msg_id.is_some() { 1u32 << 0 } else { 0 } | if self.saved_peer_id.is_some() { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         if let Some(v) = &self.top_msg_id {
@@ -6325,11 +7446,11 @@ impl crate::Deserialize for UnpinAllMessages {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let top_msg_id = if flags & (1u32 << 0) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
         let saved_peer_id = if flags & (1u32 << 1) != 0 { Some(<crate::generated::types::InputPeer>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, peer, top_msg_id, saved_peer_id })
+        Ok(Self { peer, top_msg_id, saved_peer_id })
     }
 }
 impl crate::Function for UnpinAllMessages {
@@ -6337,10 +7458,17 @@ impl crate::Function for UnpinAllMessages {
     const ID: u32 = 0x062dd747;
 }
 /// `messages.deleteChat` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct DeleteChat {
     /// Field `chat_id`.
     pub chat_id: i64,
+}
+impl std::fmt::Debug for DeleteChat {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DeleteChat")
+            .field("chat_id", &self.chat_id)
+            .finish()
+    }
 }
 impl DeleteChat {
     /// Combinator number.
@@ -6374,12 +7502,17 @@ impl crate::Function for DeleteChat {
     const ID: u32 = 0x5bd0ee50;
 }
 /// `messages.deletePhoneCallHistory` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct DeletePhoneCallHistory {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `revoke`.
     pub revoke: bool,
+}
+impl std::fmt::Debug for DeletePhoneCallHistory {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DeletePhoneCallHistory")
+            .field("revoke", &self.revoke)
+            .finish()
+    }
 }
 impl DeletePhoneCallHistory {
     /// Combinator number.
@@ -6391,7 +7524,7 @@ impl crate::Serialize for DeletePhoneCallHistory {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.revoke { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.revoke { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
     }
 }
@@ -6406,9 +7539,9 @@ impl crate::Deserialize for DeletePhoneCallHistory {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let revoke = flags & (1u32 << 0) != 0;
-        Ok(Self { flags, revoke })
+        Ok(Self { revoke })
     }
 }
 impl crate::Function for DeletePhoneCallHistory {
@@ -6416,10 +7549,17 @@ impl crate::Function for DeletePhoneCallHistory {
     const ID: u32 = 0xf9cbe409;
 }
 /// `messages.checkHistoryImport` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct CheckHistoryImport {
     /// Field `import_head`.
     pub import_head: crate::ByteString,
+}
+impl std::fmt::Debug for CheckHistoryImport {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CheckHistoryImport")
+            .field("import_head", &self.import_head)
+            .finish()
+    }
 }
 impl CheckHistoryImport {
     /// Combinator number.
@@ -6453,7 +7593,7 @@ impl crate::Function for CheckHistoryImport {
     const ID: u32 = 0x43fe19f3;
 }
 /// `messages.initHistoryImport` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct InitHistoryImport {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
@@ -6461,6 +7601,15 @@ pub struct InitHistoryImport {
     pub file: crate::generated::types::InputFile,
     /// Field `media_count`.
     pub media_count: i32,
+}
+impl std::fmt::Debug for InitHistoryImport {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InitHistoryImport")
+            .field("peer", &self.peer)
+            .field("file", &self.file)
+            .field("media_count", &self.media_count)
+            .finish()
+    }
 }
 impl InitHistoryImport {
     /// Combinator number.
@@ -6498,7 +7647,7 @@ impl crate::Function for InitHistoryImport {
     const ID: u32 = 0x34090c3b;
 }
 /// `messages.uploadImportedMedia` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct UploadImportedMedia {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
@@ -6508,6 +7657,16 @@ pub struct UploadImportedMedia {
     pub file_name: crate::ByteString,
     /// Field `media`.
     pub media: crate::generated::types::InputMedia,
+}
+impl std::fmt::Debug for UploadImportedMedia {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("UploadImportedMedia")
+            .field("peer", &self.peer)
+            .field("import_id", &self.import_id)
+            .field("file_name", &self.file_name)
+            .field("media", &self.media)
+            .finish()
+    }
 }
 impl UploadImportedMedia {
     /// Combinator number.
@@ -6547,12 +7706,20 @@ impl crate::Function for UploadImportedMedia {
     const ID: u32 = 0x2a862092;
 }
 /// `messages.startHistoryImport` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct StartHistoryImport {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `import_id`.
     pub import_id: i64,
+}
+impl std::fmt::Debug for StartHistoryImport {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("StartHistoryImport")
+            .field("peer", &self.peer)
+            .field("import_id", &self.import_id)
+            .finish()
+    }
 }
 impl StartHistoryImport {
     /// Combinator number.
@@ -6587,23 +7754,46 @@ impl crate::Function for StartHistoryImport {
     type Response = crate::generated::types::Bool;
     const ID: u32 = 0xb43df344;
 }
+/// Fields sharing bit 2 of `flags` in `messages.getExportedChatInvites`; presence of the group is the bit.
+#[derive(Clone, PartialEq)]
+pub struct GetExportedChatInvitesFlags2 {
+    /// Field `offset_date`.
+    pub offset_date: i32,
+    /// Field `offset_link`.
+    pub offset_link: crate::ByteString,
+}
+impl std::fmt::Debug for GetExportedChatInvitesFlags2 {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetExportedChatInvitesFlags2")
+            .field("offset_date", &self.offset_date)
+            .field("offset_link", &self.offset_link)
+            .finish()
+    }
+}
 /// `messages.getExportedChatInvites` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetExportedChatInvites {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `revoked`.
     pub revoked: bool,
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `admin_id`.
     pub admin_id: crate::generated::types::InputUser,
-    /// Field `offset_date`.
-    pub offset_date: Option<i32>,
-    /// Field `offset_link`.
-    pub offset_link: Option<crate::ByteString>,
+    /// Shared-bit group for bit 2 of `flags`.
+    pub flags_bit2: Option<GetExportedChatInvitesFlags2>,
     /// Field `limit`.
     pub limit: i32,
+}
+impl std::fmt::Debug for GetExportedChatInvites {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetExportedChatInvites")
+            .field("revoked", &self.revoked)
+            .field("peer", &self.peer)
+            .field("admin_id", &self.admin_id)
+            .field("flags_bit2", &self.flags_bit2)
+            .field("limit", &self.limit)
+            .finish()
+    }
 }
 impl GetExportedChatInvites {
     /// Combinator number.
@@ -6615,15 +7805,15 @@ impl crate::Serialize for GetExportedChatInvites {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x0000000c) | if self.revoked { 1u32 << 3 } else { 0 } | if self.offset_date.is_some() { 1u32 << 2 } else { 0 } | if self.offset_link.is_some() { 1u32 << 2 } else { 0 };
+        let flags_out: u32 = if self.revoked { 1u32 << 3 } else { 0 } | if self.flags_bit2.is_some() { 1u32 << 2 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         self.admin_id.serialize(out);
-        if let Some(v) = &self.offset_date {
-            v.serialize(out);
+        if let Some(g) = &self.flags_bit2 {
+            g.offset_date.serialize(out);
         }
-        if let Some(v) = &self.offset_link {
-            v.serialize(out);
+        if let Some(g) = &self.flags_bit2 {
+            g.offset_link.serialize(out);
         }
         self.limit.serialize(out);
     }
@@ -6639,14 +7829,14 @@ impl crate::Deserialize for GetExportedChatInvites {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x0000000c != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000000c)); }
         let revoked = flags & (1u32 << 3) != 0;
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let admin_id = <crate::generated::types::InputUser>::deserialize_depth(input, depth)?;
         let offset_date = if flags & (1u32 << 2) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
         let offset_link = if flags & (1u32 << 2) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let limit = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, revoked, peer, admin_id, offset_date, offset_link, limit })
+        Ok(Self { revoked, peer, admin_id, flags_bit2: match (offset_date, offset_link) { (Some(offset_date), Some(offset_link)) => Some(GetExportedChatInvitesFlags2 { offset_date, offset_link }), _ => None }, limit })
     }
 }
 impl crate::Function for GetExportedChatInvites {
@@ -6654,12 +7844,20 @@ impl crate::Function for GetExportedChatInvites {
     const ID: u32 = 0xa2b5a3f6;
 }
 /// `messages.getExportedChatInvite` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetExportedChatInvite {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `link`.
     pub link: crate::ByteString,
+}
+impl std::fmt::Debug for GetExportedChatInvite {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetExportedChatInvite")
+            .field("peer", &self.peer)
+            .field("link", &self.link)
+            .finish()
+    }
 }
 impl GetExportedChatInvite {
     /// Combinator number.
@@ -6695,10 +7893,8 @@ impl crate::Function for GetExportedChatInvite {
     const ID: u32 = 0x73746f5c;
 }
 /// `messages.editExportedChatInvite` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct EditExportedChatInvite {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `revoked`.
     pub revoked: bool,
     /// Field `peer`.
@@ -6714,6 +7910,19 @@ pub struct EditExportedChatInvite {
     /// Field `title`.
     pub title: Option<crate::ByteString>,
 }
+impl std::fmt::Debug for EditExportedChatInvite {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EditExportedChatInvite")
+            .field("revoked", &self.revoked)
+            .field("peer", &self.peer)
+            .field("link", &self.link)
+            .field("expire_date", &self.expire_date)
+            .field("usage_limit", &self.usage_limit)
+            .field("request_needed", &self.request_needed)
+            .field("title", &self.title)
+            .finish()
+    }
+}
 impl EditExportedChatInvite {
     /// Combinator number.
     pub const ID: u32 = 0xbdca2f75;
@@ -6724,7 +7933,7 @@ impl crate::Serialize for EditExportedChatInvite {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x0000001f) | if self.revoked { 1u32 << 2 } else { 0 } | if self.expire_date.is_some() { 1u32 << 0 } else { 0 } | if self.usage_limit.is_some() { 1u32 << 1 } else { 0 } | if self.request_needed.is_some() { 1u32 << 3 } else { 0 } | if self.title.is_some() { 1u32 << 4 } else { 0 };
+        let flags_out: u32 = if self.revoked { 1u32 << 2 } else { 0 } | if self.expire_date.is_some() { 1u32 << 0 } else { 0 } | if self.usage_limit.is_some() { 1u32 << 1 } else { 0 } | if self.request_needed.is_some() { 1u32 << 3 } else { 0 } | if self.title.is_some() { 1u32 << 4 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         self.link.serialize(out);
@@ -6753,7 +7962,7 @@ impl crate::Deserialize for EditExportedChatInvite {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x0000001f != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000001f)); }
         let revoked = flags & (1u32 << 2) != 0;
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let link = <crate::ByteString>::deserialize_depth(input, depth)?;
@@ -6761,7 +7970,7 @@ impl crate::Deserialize for EditExportedChatInvite {
         let usage_limit = if flags & (1u32 << 1) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
         let request_needed = if flags & (1u32 << 3) != 0 { Some(<crate::generated::types::Bool>::deserialize_depth(input, depth)?) } else { None };
         let title = if flags & (1u32 << 4) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, revoked, peer, link, expire_date, usage_limit, request_needed, title })
+        Ok(Self { revoked, peer, link, expire_date, usage_limit, request_needed, title })
     }
 }
 impl crate::Function for EditExportedChatInvite {
@@ -6769,12 +7978,20 @@ impl crate::Function for EditExportedChatInvite {
     const ID: u32 = 0xbdca2f75;
 }
 /// `messages.deleteRevokedExportedChatInvites` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct DeleteRevokedExportedChatInvites {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `admin_id`.
     pub admin_id: crate::generated::types::InputUser,
+}
+impl std::fmt::Debug for DeleteRevokedExportedChatInvites {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DeleteRevokedExportedChatInvites")
+            .field("peer", &self.peer)
+            .field("admin_id", &self.admin_id)
+            .finish()
+    }
 }
 impl DeleteRevokedExportedChatInvites {
     /// Combinator number.
@@ -6810,12 +8027,20 @@ impl crate::Function for DeleteRevokedExportedChatInvites {
     const ID: u32 = 0x56987bd5;
 }
 /// `messages.deleteExportedChatInvite` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct DeleteExportedChatInvite {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `link`.
     pub link: crate::ByteString,
+}
+impl std::fmt::Debug for DeleteExportedChatInvite {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DeleteExportedChatInvite")
+            .field("peer", &self.peer)
+            .field("link", &self.link)
+            .finish()
+    }
 }
 impl DeleteExportedChatInvite {
     /// Combinator number.
@@ -6851,10 +8076,17 @@ impl crate::Function for DeleteExportedChatInvite {
     const ID: u32 = 0xd464a42b;
 }
 /// `messages.getAdminsWithInvites` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetAdminsWithInvites {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
+}
+impl std::fmt::Debug for GetAdminsWithInvites {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetAdminsWithInvites")
+            .field("peer", &self.peer)
+            .finish()
+    }
 }
 impl GetAdminsWithInvites {
     /// Combinator number.
@@ -6888,10 +8120,8 @@ impl crate::Function for GetAdminsWithInvites {
     const ID: u32 = 0x3920e6ef;
 }
 /// `messages.getChatInviteImporters` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetChatInviteImporters {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `requested`.
     pub requested: bool,
     /// Field `subscription_expired`.
@@ -6909,6 +8139,20 @@ pub struct GetChatInviteImporters {
     /// Field `limit`.
     pub limit: i32,
 }
+impl std::fmt::Debug for GetChatInviteImporters {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetChatInviteImporters")
+            .field("requested", &self.requested)
+            .field("subscription_expired", &self.subscription_expired)
+            .field("peer", &self.peer)
+            .field("link", &self.link)
+            .field("q", &self.q)
+            .field("offset_date", &self.offset_date)
+            .field("offset_user", &self.offset_user)
+            .field("limit", &self.limit)
+            .finish()
+    }
+}
 impl GetChatInviteImporters {
     /// Combinator number.
     pub const ID: u32 = 0xdf04dd4e;
@@ -6919,7 +8163,7 @@ impl crate::Serialize for GetChatInviteImporters {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x0000000f) | if self.requested { 1u32 << 0 } else { 0 } | if self.subscription_expired { 1u32 << 3 } else { 0 } | if self.link.is_some() { 1u32 << 1 } else { 0 } | if self.q.is_some() { 1u32 << 2 } else { 0 };
+        let flags_out: u32 = if self.requested { 1u32 << 0 } else { 0 } | if self.subscription_expired { 1u32 << 3 } else { 0 } | if self.link.is_some() { 1u32 << 1 } else { 0 } | if self.q.is_some() { 1u32 << 2 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         if let Some(v) = &self.link {
@@ -6944,7 +8188,7 @@ impl crate::Deserialize for GetChatInviteImporters {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x0000000f != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000000f)); }
         let requested = flags & (1u32 << 0) != 0;
         let subscription_expired = flags & (1u32 << 3) != 0;
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
@@ -6953,7 +8197,7 @@ impl crate::Deserialize for GetChatInviteImporters {
         let offset_date = <i32>::deserialize_depth(input, depth)?;
         let offset_user = <crate::generated::types::InputUser>::deserialize_depth(input, depth)?;
         let limit = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, requested, subscription_expired, peer, link, q, offset_date, offset_user, limit })
+        Ok(Self { requested, subscription_expired, peer, link, q, offset_date, offset_user, limit })
     }
 }
 impl crate::Function for GetChatInviteImporters {
@@ -6961,12 +8205,20 @@ impl crate::Function for GetChatInviteImporters {
     const ID: u32 = 0xdf04dd4e;
 }
 /// `messages.setHistoryTTL` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SetHistoryTTL {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `period`.
     pub period: i32,
+}
+impl std::fmt::Debug for SetHistoryTTL {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SetHistoryTTL")
+            .field("peer", &self.peer)
+            .field("period", &self.period)
+            .finish()
+    }
 }
 impl SetHistoryTTL {
     /// Combinator number.
@@ -7002,10 +8254,17 @@ impl crate::Function for SetHistoryTTL {
     const ID: u32 = 0xb80e5fe4;
 }
 /// `messages.checkHistoryImportPeer` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct CheckHistoryImportPeer {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
+}
+impl std::fmt::Debug for CheckHistoryImportPeer {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CheckHistoryImportPeer")
+            .field("peer", &self.peer)
+            .finish()
+    }
 }
 impl CheckHistoryImportPeer {
     /// Combinator number.
@@ -7039,12 +8298,20 @@ impl crate::Function for CheckHistoryImportPeer {
     const ID: u32 = 0x5dc60f03;
 }
 /// `messages.setChatTheme` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SetChatTheme {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `theme`.
     pub theme: crate::generated::types::InputChatTheme,
+}
+impl std::fmt::Debug for SetChatTheme {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SetChatTheme")
+            .field("peer", &self.peer)
+            .field("theme", &self.theme)
+            .finish()
+    }
 }
 impl SetChatTheme {
     /// Combinator number.
@@ -7080,12 +8347,20 @@ impl crate::Function for SetChatTheme {
     const ID: u32 = 0x081202c9;
 }
 /// `messages.getMessageReadParticipants` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetMessageReadParticipants {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `msg_id`.
     pub msg_id: i32,
+}
+impl std::fmt::Debug for GetMessageReadParticipants {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetMessageReadParticipants")
+            .field("peer", &self.peer)
+            .field("msg_id", &self.msg_id)
+            .finish()
+    }
 }
 impl GetMessageReadParticipants {
     /// Combinator number.
@@ -7121,10 +8396,8 @@ impl crate::Function for GetMessageReadParticipants {
     const ID: u32 = 0x31c1c44f;
 }
 /// `messages.getSearchResultsCalendar` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetSearchResultsCalendar {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `saved_peer_id`.
@@ -7136,6 +8409,17 @@ pub struct GetSearchResultsCalendar {
     /// Field `offset_date`.
     pub offset_date: i32,
 }
+impl std::fmt::Debug for GetSearchResultsCalendar {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetSearchResultsCalendar")
+            .field("peer", &self.peer)
+            .field("saved_peer_id", &self.saved_peer_id)
+            .field("filter", &self.filter)
+            .field("offset_id", &self.offset_id)
+            .field("offset_date", &self.offset_date)
+            .finish()
+    }
+}
 impl GetSearchResultsCalendar {
     /// Combinator number.
     pub const ID: u32 = 0x6aa3f6bd;
@@ -7146,7 +8430,7 @@ impl crate::Serialize for GetSearchResultsCalendar {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000004) | if self.saved_peer_id.is_some() { 1u32 << 2 } else { 0 };
+        let flags_out: u32 = if self.saved_peer_id.is_some() { 1u32 << 2 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         if let Some(v) = &self.saved_peer_id {
@@ -7168,13 +8452,13 @@ impl crate::Deserialize for GetSearchResultsCalendar {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000004 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000004)); }
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let saved_peer_id = if flags & (1u32 << 2) != 0 { Some(<crate::generated::types::InputPeer>::deserialize_depth(input, depth)?) } else { None };
         let filter = <crate::generated::types::MessagesFilter>::deserialize_depth(input, depth)?;
         let offset_id = <i32>::deserialize_depth(input, depth)?;
         let offset_date = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, peer, saved_peer_id, filter, offset_id, offset_date })
+        Ok(Self { peer, saved_peer_id, filter, offset_id, offset_date })
     }
 }
 impl crate::Function for GetSearchResultsCalendar {
@@ -7182,10 +8466,8 @@ impl crate::Function for GetSearchResultsCalendar {
     const ID: u32 = 0x6aa3f6bd;
 }
 /// `messages.getSearchResultsPositions` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetSearchResultsPositions {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `saved_peer_id`.
@@ -7197,6 +8479,17 @@ pub struct GetSearchResultsPositions {
     /// Field `limit`.
     pub limit: i32,
 }
+impl std::fmt::Debug for GetSearchResultsPositions {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetSearchResultsPositions")
+            .field("peer", &self.peer)
+            .field("saved_peer_id", &self.saved_peer_id)
+            .field("filter", &self.filter)
+            .field("offset_id", &self.offset_id)
+            .field("limit", &self.limit)
+            .finish()
+    }
+}
 impl GetSearchResultsPositions {
     /// Combinator number.
     pub const ID: u32 = 0x9c7f2f10;
@@ -7207,7 +8500,7 @@ impl crate::Serialize for GetSearchResultsPositions {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000004) | if self.saved_peer_id.is_some() { 1u32 << 2 } else { 0 };
+        let flags_out: u32 = if self.saved_peer_id.is_some() { 1u32 << 2 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         if let Some(v) = &self.saved_peer_id {
@@ -7229,13 +8522,13 @@ impl crate::Deserialize for GetSearchResultsPositions {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000004 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000004)); }
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let saved_peer_id = if flags & (1u32 << 2) != 0 { Some(<crate::generated::types::InputPeer>::deserialize_depth(input, depth)?) } else { None };
         let filter = <crate::generated::types::MessagesFilter>::deserialize_depth(input, depth)?;
         let offset_id = <i32>::deserialize_depth(input, depth)?;
         let limit = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, peer, saved_peer_id, filter, offset_id, limit })
+        Ok(Self { peer, saved_peer_id, filter, offset_id, limit })
     }
 }
 impl crate::Function for GetSearchResultsPositions {
@@ -7243,16 +8536,23 @@ impl crate::Function for GetSearchResultsPositions {
     const ID: u32 = 0x9c7f2f10;
 }
 /// `messages.hideChatJoinRequest` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct HideChatJoinRequest {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `approved`.
     pub approved: bool,
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `user_id`.
     pub user_id: crate::generated::types::InputUser,
+}
+impl std::fmt::Debug for HideChatJoinRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("HideChatJoinRequest")
+            .field("approved", &self.approved)
+            .field("peer", &self.peer)
+            .field("user_id", &self.user_id)
+            .finish()
+    }
 }
 impl HideChatJoinRequest {
     /// Combinator number.
@@ -7264,7 +8564,7 @@ impl crate::Serialize for HideChatJoinRequest {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.approved { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.approved { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         self.user_id.serialize(out);
@@ -7281,11 +8581,11 @@ impl crate::Deserialize for HideChatJoinRequest {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let approved = flags & (1u32 << 0) != 0;
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let user_id = <crate::generated::types::InputUser>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, approved, peer, user_id })
+        Ok(Self { approved, peer, user_id })
     }
 }
 impl crate::Function for HideChatJoinRequest {
@@ -7293,16 +8593,23 @@ impl crate::Function for HideChatJoinRequest {
     const ID: u32 = 0x7fe7e815;
 }
 /// `messages.hideAllChatJoinRequests` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct HideAllChatJoinRequests {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `approved`.
     pub approved: bool,
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `link`.
     pub link: Option<crate::ByteString>,
+}
+impl std::fmt::Debug for HideAllChatJoinRequests {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("HideAllChatJoinRequests")
+            .field("approved", &self.approved)
+            .field("peer", &self.peer)
+            .field("link", &self.link)
+            .finish()
+    }
 }
 impl HideAllChatJoinRequests {
     /// Combinator number.
@@ -7314,7 +8621,7 @@ impl crate::Serialize for HideAllChatJoinRequests {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.approved { 1u32 << 0 } else { 0 } | if self.link.is_some() { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.approved { 1u32 << 0 } else { 0 } | if self.link.is_some() { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         if let Some(v) = &self.link {
@@ -7333,11 +8640,11 @@ impl crate::Deserialize for HideAllChatJoinRequests {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let approved = flags & (1u32 << 0) != 0;
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let link = if flags & (1u32 << 1) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, approved, peer, link })
+        Ok(Self { approved, peer, link })
     }
 }
 impl crate::Function for HideAllChatJoinRequests {
@@ -7345,16 +8652,23 @@ impl crate::Function for HideAllChatJoinRequests {
     const ID: u32 = 0xe085f4ea;
 }
 /// `messages.toggleNoForwards` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ToggleNoForwards {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `enabled`.
     pub enabled: crate::generated::types::Bool,
     /// Field `request_msg_id`.
     pub request_msg_id: Option<i32>,
+}
+impl std::fmt::Debug for ToggleNoForwards {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ToggleNoForwards")
+            .field("peer", &self.peer)
+            .field("enabled", &self.enabled)
+            .field("request_msg_id", &self.request_msg_id)
+            .finish()
+    }
 }
 impl ToggleNoForwards {
     /// Combinator number.
@@ -7366,7 +8680,7 @@ impl crate::Serialize for ToggleNoForwards {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.request_msg_id.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.request_msg_id.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         self.enabled.serialize(out);
@@ -7386,11 +8700,11 @@ impl crate::Deserialize for ToggleNoForwards {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let enabled = <crate::generated::types::Bool>::deserialize_depth(input, depth)?;
         let request_msg_id = if flags & (1u32 << 0) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, peer, enabled, request_msg_id })
+        Ok(Self { peer, enabled, request_msg_id })
     }
 }
 impl crate::Function for ToggleNoForwards {
@@ -7398,12 +8712,20 @@ impl crate::Function for ToggleNoForwards {
     const ID: u32 = 0xb2081a35;
 }
 /// `messages.saveDefaultSendAs` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SaveDefaultSendAs {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `send_as`.
     pub send_as: crate::generated::types::InputPeer,
+}
+impl std::fmt::Debug for SaveDefaultSendAs {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SaveDefaultSendAs")
+            .field("peer", &self.peer)
+            .field("send_as", &self.send_as)
+            .finish()
+    }
 }
 impl SaveDefaultSendAs {
     /// Combinator number.
@@ -7439,10 +8761,8 @@ impl crate::Function for SaveDefaultSendAs {
     const ID: u32 = 0xccfddf96;
 }
 /// `messages.sendReaction` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SendReaction {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `big`.
     pub big: bool,
     /// Field `add_to_recent`.
@@ -7454,6 +8774,17 @@ pub struct SendReaction {
     /// Field `reaction`.
     pub reaction: Option<Vec<crate::generated::types::Reaction>>,
 }
+impl std::fmt::Debug for SendReaction {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SendReaction")
+            .field("big", &self.big)
+            .field("add_to_recent", &self.add_to_recent)
+            .field("peer", &self.peer)
+            .field("msg_id", &self.msg_id)
+            .field("reaction", &self.reaction)
+            .finish()
+    }
+}
 impl SendReaction {
     /// Combinator number.
     pub const ID: u32 = 0xd30d78d4;
@@ -7464,7 +8795,7 @@ impl crate::Serialize for SendReaction {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000007) | if self.big { 1u32 << 1 } else { 0 } | if self.add_to_recent { 1u32 << 2 } else { 0 } | if self.reaction.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.big { 1u32 << 1 } else { 0 } | if self.add_to_recent { 1u32 << 2 } else { 0 } | if self.reaction.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         self.msg_id.serialize(out);
@@ -7484,13 +8815,13 @@ impl crate::Deserialize for SendReaction {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000007 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000007)); }
         let big = flags & (1u32 << 1) != 0;
         let add_to_recent = flags & (1u32 << 2) != 0;
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let msg_id = <i32>::deserialize_depth(input, depth)?;
         let reaction = if flags & (1u32 << 0) != 0 { Some(<Vec<crate::generated::types::Reaction>>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, big, add_to_recent, peer, msg_id, reaction })
+        Ok(Self { big, add_to_recent, peer, msg_id, reaction })
     }
 }
 impl crate::Function for SendReaction {
@@ -7498,12 +8829,20 @@ impl crate::Function for SendReaction {
     const ID: u32 = 0xd30d78d4;
 }
 /// `messages.getMessagesReactions` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetMessagesReactions {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `id`.
     pub id: Vec<i32>,
+}
+impl std::fmt::Debug for GetMessagesReactions {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetMessagesReactions")
+            .field("peer", &self.peer)
+            .field("id", &self.id)
+            .finish()
+    }
 }
 impl GetMessagesReactions {
     /// Combinator number.
@@ -7539,10 +8878,8 @@ impl crate::Function for GetMessagesReactions {
     const ID: u32 = 0x8bba90e6;
 }
 /// `messages.getMessageReactionsList` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetMessageReactionsList {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `id`.
@@ -7554,6 +8891,17 @@ pub struct GetMessageReactionsList {
     /// Field `limit`.
     pub limit: i32,
 }
+impl std::fmt::Debug for GetMessageReactionsList {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetMessageReactionsList")
+            .field("peer", &self.peer)
+            .field("id", &self.id)
+            .field("reaction", &self.reaction)
+            .field("offset", &self.offset)
+            .field("limit", &self.limit)
+            .finish()
+    }
+}
 impl GetMessageReactionsList {
     /// Combinator number.
     pub const ID: u32 = 0x461b3f48;
@@ -7564,7 +8912,7 @@ impl crate::Serialize for GetMessageReactionsList {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.reaction.is_some() { 1u32 << 0 } else { 0 } | if self.offset.is_some() { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.reaction.is_some() { 1u32 << 0 } else { 0 } | if self.offset.is_some() { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         self.id.serialize(out);
@@ -7588,13 +8936,13 @@ impl crate::Deserialize for GetMessageReactionsList {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let id = <i32>::deserialize_depth(input, depth)?;
         let reaction = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::Reaction>::deserialize_depth(input, depth)?) } else { None };
         let offset = if flags & (1u32 << 1) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let limit = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, peer, id, reaction, offset, limit })
+        Ok(Self { peer, id, reaction, offset, limit })
     }
 }
 impl crate::Function for GetMessageReactionsList {
@@ -7602,10 +8950,8 @@ impl crate::Function for GetMessageReactionsList {
     const ID: u32 = 0x461b3f48;
 }
 /// `messages.setChatAvailableReactions` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SetChatAvailableReactions {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `available_reactions`.
@@ -7614,6 +8960,16 @@ pub struct SetChatAvailableReactions {
     pub reactions_limit: Option<i32>,
     /// Field `paid_enabled`.
     pub paid_enabled: Option<crate::generated::types::Bool>,
+}
+impl std::fmt::Debug for SetChatAvailableReactions {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SetChatAvailableReactions")
+            .field("peer", &self.peer)
+            .field("available_reactions", &self.available_reactions)
+            .field("reactions_limit", &self.reactions_limit)
+            .field("paid_enabled", &self.paid_enabled)
+            .finish()
+    }
 }
 impl SetChatAvailableReactions {
     /// Combinator number.
@@ -7625,7 +8981,7 @@ impl crate::Serialize for SetChatAvailableReactions {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.reactions_limit.is_some() { 1u32 << 0 } else { 0 } | if self.paid_enabled.is_some() { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.reactions_limit.is_some() { 1u32 << 0 } else { 0 } | if self.paid_enabled.is_some() { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         self.available_reactions.serialize(out);
@@ -7648,12 +9004,12 @@ impl crate::Deserialize for SetChatAvailableReactions {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let available_reactions = <crate::generated::types::ChatReactions>::deserialize_depth(input, depth)?;
         let reactions_limit = if flags & (1u32 << 0) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
         let paid_enabled = if flags & (1u32 << 1) != 0 { Some(<crate::generated::types::Bool>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, peer, available_reactions, reactions_limit, paid_enabled })
+        Ok(Self { peer, available_reactions, reactions_limit, paid_enabled })
     }
 }
 impl crate::Function for SetChatAvailableReactions {
@@ -7661,10 +9017,17 @@ impl crate::Function for SetChatAvailableReactions {
     const ID: u32 = 0x864b2581;
 }
 /// `messages.getAvailableReactions` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetAvailableReactions {
     /// Field `hash`.
     pub hash: i32,
+}
+impl std::fmt::Debug for GetAvailableReactions {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetAvailableReactions")
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetAvailableReactions {
     /// Combinator number.
@@ -7698,10 +9061,17 @@ impl crate::Function for GetAvailableReactions {
     const ID: u32 = 0x18dea0ac;
 }
 /// `messages.setDefaultReaction` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SetDefaultReaction {
     /// Field `reaction`.
     pub reaction: crate::generated::types::Reaction,
+}
+impl std::fmt::Debug for SetDefaultReaction {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SetDefaultReaction")
+            .field("reaction", &self.reaction)
+            .finish()
+    }
 }
 impl SetDefaultReaction {
     /// Combinator number.
@@ -7734,21 +9104,43 @@ impl crate::Function for SetDefaultReaction {
     type Response = crate::generated::types::Bool;
     const ID: u32 = 0x4f47a016;
 }
-/// `messages.translateText` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct TranslateText {
-    /// Field `flags`.
-    pub flags: u32,
+/// Fields sharing bit 0 of `flags` in `messages.translateText`; presence of the group is the bit.
+#[derive(Clone, PartialEq)]
+pub struct TranslateTextFlags0 {
     /// Field `peer`.
-    pub peer: Option<crate::generated::types::InputPeer>,
+    pub peer: crate::generated::types::InputPeer,
     /// Field `id`.
-    pub id: Option<Vec<i32>>,
+    pub id: Vec<i32>,
+}
+impl std::fmt::Debug for TranslateTextFlags0 {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("TranslateTextFlags0")
+            .field("peer", &self.peer)
+            .field("id", &self.id)
+            .finish()
+    }
+}
+/// `messages.translateText` combinator.
+#[derive(Clone, PartialEq)]
+pub struct TranslateText {
+    /// Shared-bit group for bit 0 of `flags`.
+    pub flags_bit0: Option<TranslateTextFlags0>,
     /// Field `text`.
     pub text: Option<Vec<crate::generated::types::TextWithEntities>>,
     /// Field `to_lang`.
     pub to_lang: crate::ByteString,
     /// Field `tone`.
     pub tone: Option<crate::ByteString>,
+}
+impl std::fmt::Debug for TranslateText {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("TranslateText")
+            .field("flags_bit0", &self.flags_bit0)
+            .field("text", &self.text)
+            .field("to_lang", &self.to_lang)
+            .field("tone", &self.tone)
+            .finish()
+    }
 }
 impl TranslateText {
     /// Combinator number.
@@ -7760,13 +9152,13 @@ impl crate::Serialize for TranslateText {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000007) | if self.peer.is_some() { 1u32 << 0 } else { 0 } | if self.id.is_some() { 1u32 << 0 } else { 0 } | if self.text.is_some() { 1u32 << 1 } else { 0 } | if self.tone.is_some() { 1u32 << 2 } else { 0 };
+        let flags_out: u32 = if self.flags_bit0.is_some() { 1u32 << 0 } else { 0 } | if self.text.is_some() { 1u32 << 1 } else { 0 } | if self.tone.is_some() { 1u32 << 2 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
-        if let Some(v) = &self.peer {
-            v.serialize(out);
+        if let Some(g) = &self.flags_bit0 {
+            g.peer.serialize(out);
         }
-        if let Some(v) = &self.id {
-            v.serialize(out);
+        if let Some(g) = &self.flags_bit0 {
+            g.id.serialize(out);
         }
         if let Some(v) = &self.text {
             v.serialize(out);
@@ -7788,13 +9180,13 @@ impl crate::Deserialize for TranslateText {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000007 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000007)); }
         let peer = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::InputPeer>::deserialize_depth(input, depth)?) } else { None };
         let id = if flags & (1u32 << 0) != 0 { Some(<Vec<i32>>::deserialize_depth(input, depth)?) } else { None };
         let text = if flags & (1u32 << 1) != 0 { Some(<Vec<crate::generated::types::TextWithEntities>>::deserialize_depth(input, depth)?) } else { None };
         let to_lang = <crate::ByteString>::deserialize_depth(input, depth)?;
         let tone = if flags & (1u32 << 2) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, peer, id, text, to_lang, tone })
+        Ok(Self { flags_bit0: match (peer, id) { (Some(peer), Some(id)) => Some(TranslateTextFlags0 { peer, id }), _ => None }, text, to_lang, tone })
     }
 }
 impl crate::Function for TranslateText {
@@ -7802,10 +9194,8 @@ impl crate::Function for TranslateText {
     const ID: u32 = 0xa5eec345;
 }
 /// `messages.getUnreadReactions` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetUnreadReactions {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `top_msg_id`.
@@ -7823,6 +9213,20 @@ pub struct GetUnreadReactions {
     /// Field `min_id`.
     pub min_id: i32,
 }
+impl std::fmt::Debug for GetUnreadReactions {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetUnreadReactions")
+            .field("peer", &self.peer)
+            .field("top_msg_id", &self.top_msg_id)
+            .field("saved_peer_id", &self.saved_peer_id)
+            .field("offset_id", &self.offset_id)
+            .field("add_offset", &self.add_offset)
+            .field("limit", &self.limit)
+            .field("max_id", &self.max_id)
+            .field("min_id", &self.min_id)
+            .finish()
+    }
+}
 impl GetUnreadReactions {
     /// Combinator number.
     pub const ID: u32 = 0xbd7f90ac;
@@ -7833,7 +9237,7 @@ impl crate::Serialize for GetUnreadReactions {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.top_msg_id.is_some() { 1u32 << 0 } else { 0 } | if self.saved_peer_id.is_some() { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.top_msg_id.is_some() { 1u32 << 0 } else { 0 } | if self.saved_peer_id.is_some() { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         if let Some(v) = &self.top_msg_id {
@@ -7860,7 +9264,7 @@ impl crate::Deserialize for GetUnreadReactions {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let top_msg_id = if flags & (1u32 << 0) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
         let saved_peer_id = if flags & (1u32 << 1) != 0 { Some(<crate::generated::types::InputPeer>::deserialize_depth(input, depth)?) } else { None };
@@ -7869,7 +9273,7 @@ impl crate::Deserialize for GetUnreadReactions {
         let limit = <i32>::deserialize_depth(input, depth)?;
         let max_id = <i32>::deserialize_depth(input, depth)?;
         let min_id = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, peer, top_msg_id, saved_peer_id, offset_id, add_offset, limit, max_id, min_id })
+        Ok(Self { peer, top_msg_id, saved_peer_id, offset_id, add_offset, limit, max_id, min_id })
     }
 }
 impl crate::Function for GetUnreadReactions {
@@ -7877,16 +9281,23 @@ impl crate::Function for GetUnreadReactions {
     const ID: u32 = 0xbd7f90ac;
 }
 /// `messages.readReactions` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ReadReactions {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `top_msg_id`.
     pub top_msg_id: Option<i32>,
     /// Field `saved_peer_id`.
     pub saved_peer_id: Option<crate::generated::types::InputPeer>,
+}
+impl std::fmt::Debug for ReadReactions {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReadReactions")
+            .field("peer", &self.peer)
+            .field("top_msg_id", &self.top_msg_id)
+            .field("saved_peer_id", &self.saved_peer_id)
+            .finish()
+    }
 }
 impl ReadReactions {
     /// Combinator number.
@@ -7898,7 +9309,7 @@ impl crate::Serialize for ReadReactions {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.top_msg_id.is_some() { 1u32 << 0 } else { 0 } | if self.saved_peer_id.is_some() { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.top_msg_id.is_some() { 1u32 << 0 } else { 0 } | if self.saved_peer_id.is_some() { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         if let Some(v) = &self.top_msg_id {
@@ -7920,11 +9331,11 @@ impl crate::Deserialize for ReadReactions {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let top_msg_id = if flags & (1u32 << 0) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
         let saved_peer_id = if flags & (1u32 << 1) != 0 { Some(<crate::generated::types::InputPeer>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, peer, top_msg_id, saved_peer_id })
+        Ok(Self { peer, top_msg_id, saved_peer_id })
     }
 }
 impl crate::Function for ReadReactions {
@@ -7932,7 +9343,7 @@ impl crate::Function for ReadReactions {
     const ID: u32 = 0x9ec44f93;
 }
 /// `messages.searchSentMedia` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SearchSentMedia {
     /// Field `q`.
     pub q: crate::ByteString,
@@ -7940,6 +9351,15 @@ pub struct SearchSentMedia {
     pub filter: crate::generated::types::MessagesFilter,
     /// Field `limit`.
     pub limit: i32,
+}
+impl std::fmt::Debug for SearchSentMedia {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SearchSentMedia")
+            .field("q", &self.q)
+            .field("filter", &self.filter)
+            .field("limit", &self.limit)
+            .finish()
+    }
 }
 impl SearchSentMedia {
     /// Combinator number.
@@ -7977,10 +9397,17 @@ impl crate::Function for SearchSentMedia {
     const ID: u32 = 0x107e31a0;
 }
 /// `messages.getAttachMenuBots` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetAttachMenuBots {
     /// Field `hash`.
     pub hash: i64,
+}
+impl std::fmt::Debug for GetAttachMenuBots {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetAttachMenuBots")
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetAttachMenuBots {
     /// Combinator number.
@@ -8014,10 +9441,17 @@ impl crate::Function for GetAttachMenuBots {
     const ID: u32 = 0x16fcc2cb;
 }
 /// `messages.getAttachMenuBot` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetAttachMenuBot {
     /// Field `bot`.
     pub bot: crate::generated::types::InputUser,
+}
+impl std::fmt::Debug for GetAttachMenuBot {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetAttachMenuBot")
+            .field("bot", &self.bot)
+            .finish()
+    }
 }
 impl GetAttachMenuBot {
     /// Combinator number.
@@ -8051,16 +9485,23 @@ impl crate::Function for GetAttachMenuBot {
     const ID: u32 = 0x77216192;
 }
 /// `messages.toggleBotInAttachMenu` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ToggleBotInAttachMenu {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `write_allowed`.
     pub write_allowed: bool,
     /// Field `bot`.
     pub bot: crate::generated::types::InputUser,
     /// Field `enabled`.
     pub enabled: crate::generated::types::Bool,
+}
+impl std::fmt::Debug for ToggleBotInAttachMenu {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ToggleBotInAttachMenu")
+            .field("write_allowed", &self.write_allowed)
+            .field("bot", &self.bot)
+            .field("enabled", &self.enabled)
+            .finish()
+    }
 }
 impl ToggleBotInAttachMenu {
     /// Combinator number.
@@ -8072,7 +9513,7 @@ impl crate::Serialize for ToggleBotInAttachMenu {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.write_allowed { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.write_allowed { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.bot.serialize(out);
         self.enabled.serialize(out);
@@ -8089,11 +9530,11 @@ impl crate::Deserialize for ToggleBotInAttachMenu {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let write_allowed = flags & (1u32 << 0) != 0;
         let bot = <crate::generated::types::InputUser>::deserialize_depth(input, depth)?;
         let enabled = <crate::generated::types::Bool>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, write_allowed, bot, enabled })
+        Ok(Self { write_allowed, bot, enabled })
     }
 }
 impl crate::Function for ToggleBotInAttachMenu {
@@ -8101,10 +9542,8 @@ impl crate::Function for ToggleBotInAttachMenu {
     const ID: u32 = 0x69f59d69;
 }
 /// `messages.requestWebView` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct RequestWebView {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `from_bot_menu`.
     pub from_bot_menu: bool,
     /// Field `silent`.
@@ -8130,6 +9569,24 @@ pub struct RequestWebView {
     /// Field `send_as`.
     pub send_as: Option<crate::generated::types::InputPeer>,
 }
+impl std::fmt::Debug for RequestWebView {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RequestWebView")
+            .field("from_bot_menu", &self.from_bot_menu)
+            .field("silent", &self.silent)
+            .field("compact", &self.compact)
+            .field("fullscreen", &self.fullscreen)
+            .field("peer", &self.peer)
+            .field("bot", &self.bot)
+            .field("url", &self.url)
+            .field("start_param", &self.start_param)
+            .field("theme_params", &self.theme_params)
+            .field("platform", &self.platform)
+            .field("reply_to", &self.reply_to)
+            .field("send_as", &self.send_as)
+            .finish()
+    }
+}
 impl RequestWebView {
     /// Combinator number.
     pub const ID: u32 = 0x269dc2c1;
@@ -8140,7 +9597,7 @@ impl crate::Serialize for RequestWebView {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x000021bf) | if self.from_bot_menu { 1u32 << 4 } else { 0 } | if self.silent { 1u32 << 5 } else { 0 } | if self.compact { 1u32 << 7 } else { 0 } | if self.fullscreen { 1u32 << 8 } else { 0 } | if self.url.is_some() { 1u32 << 1 } else { 0 } | if self.start_param.is_some() { 1u32 << 3 } else { 0 } | if self.theme_params.is_some() { 1u32 << 2 } else { 0 } | if self.reply_to.is_some() { 1u32 << 0 } else { 0 } | if self.send_as.is_some() { 1u32 << 13 } else { 0 };
+        let flags_out: u32 = if self.from_bot_menu { 1u32 << 4 } else { 0 } | if self.silent { 1u32 << 5 } else { 0 } | if self.compact { 1u32 << 7 } else { 0 } | if self.fullscreen { 1u32 << 8 } else { 0 } | if self.url.is_some() { 1u32 << 1 } else { 0 } | if self.start_param.is_some() { 1u32 << 3 } else { 0 } | if self.theme_params.is_some() { 1u32 << 2 } else { 0 } | if self.reply_to.is_some() { 1u32 << 0 } else { 0 } | if self.send_as.is_some() { 1u32 << 13 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         self.bot.serialize(out);
@@ -8173,7 +9630,7 @@ impl crate::Deserialize for RequestWebView {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x000021bf != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x000021bf)); }
         let from_bot_menu = flags & (1u32 << 4) != 0;
         let silent = flags & (1u32 << 5) != 0;
         let compact = flags & (1u32 << 7) != 0;
@@ -8186,7 +9643,7 @@ impl crate::Deserialize for RequestWebView {
         let platform = <crate::ByteString>::deserialize_depth(input, depth)?;
         let reply_to = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::InputReplyTo>::deserialize_depth(input, depth)?) } else { None };
         let send_as = if flags & (1u32 << 13) != 0 { Some(<crate::generated::types::InputPeer>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, from_bot_menu, silent, compact, fullscreen, peer, bot, url, start_param, theme_params, platform, reply_to, send_as })
+        Ok(Self { from_bot_menu, silent, compact, fullscreen, peer, bot, url, start_param, theme_params, platform, reply_to, send_as })
     }
 }
 impl crate::Function for RequestWebView {
@@ -8194,10 +9651,8 @@ impl crate::Function for RequestWebView {
     const ID: u32 = 0x269dc2c1;
 }
 /// `messages.prolongWebView` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ProlongWebView {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `silent`.
     pub silent: bool,
     /// Field `peer`.
@@ -8211,6 +9666,18 @@ pub struct ProlongWebView {
     /// Field `send_as`.
     pub send_as: Option<crate::generated::types::InputPeer>,
 }
+impl std::fmt::Debug for ProlongWebView {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ProlongWebView")
+            .field("silent", &self.silent)
+            .field("peer", &self.peer)
+            .field("bot", &self.bot)
+            .field("query_id", &self.query_id)
+            .field("reply_to", &self.reply_to)
+            .field("send_as", &self.send_as)
+            .finish()
+    }
+}
 impl ProlongWebView {
     /// Combinator number.
     pub const ID: u32 = 0xb0d81a83;
@@ -8221,7 +9688,7 @@ impl crate::Serialize for ProlongWebView {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00002021) | if self.silent { 1u32 << 5 } else { 0 } | if self.reply_to.is_some() { 1u32 << 0 } else { 0 } | if self.send_as.is_some() { 1u32 << 13 } else { 0 };
+        let flags_out: u32 = if self.silent { 1u32 << 5 } else { 0 } | if self.reply_to.is_some() { 1u32 << 0 } else { 0 } | if self.send_as.is_some() { 1u32 << 13 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         self.bot.serialize(out);
@@ -8245,14 +9712,14 @@ impl crate::Deserialize for ProlongWebView {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00002021 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00002021)); }
         let silent = flags & (1u32 << 5) != 0;
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let bot = <crate::generated::types::InputUser>::deserialize_depth(input, depth)?;
         let query_id = <i64>::deserialize_depth(input, depth)?;
         let reply_to = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::InputReplyTo>::deserialize_depth(input, depth)?) } else { None };
         let send_as = if flags & (1u32 << 13) != 0 { Some(<crate::generated::types::InputPeer>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, silent, peer, bot, query_id, reply_to, send_as })
+        Ok(Self { silent, peer, bot, query_id, reply_to, send_as })
     }
 }
 impl crate::Function for ProlongWebView {
@@ -8260,10 +9727,8 @@ impl crate::Function for ProlongWebView {
     const ID: u32 = 0xb0d81a83;
 }
 /// `messages.requestSimpleWebView` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct RequestSimpleWebView {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `from_switch_webview`.
     pub from_switch_webview: bool,
     /// Field `from_side_menu`.
@@ -8283,6 +9748,21 @@ pub struct RequestSimpleWebView {
     /// Field `platform`.
     pub platform: crate::ByteString,
 }
+impl std::fmt::Debug for RequestSimpleWebView {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RequestSimpleWebView")
+            .field("from_switch_webview", &self.from_switch_webview)
+            .field("from_side_menu", &self.from_side_menu)
+            .field("compact", &self.compact)
+            .field("fullscreen", &self.fullscreen)
+            .field("bot", &self.bot)
+            .field("url", &self.url)
+            .field("start_param", &self.start_param)
+            .field("theme_params", &self.theme_params)
+            .field("platform", &self.platform)
+            .finish()
+    }
+}
 impl RequestSimpleWebView {
     /// Combinator number.
     pub const ID: u32 = 0x413a3e73;
@@ -8293,7 +9773,7 @@ impl crate::Serialize for RequestSimpleWebView {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x0000019f) | if self.from_switch_webview { 1u32 << 1 } else { 0 } | if self.from_side_menu { 1u32 << 2 } else { 0 } | if self.compact { 1u32 << 7 } else { 0 } | if self.fullscreen { 1u32 << 8 } else { 0 } | if self.url.is_some() { 1u32 << 3 } else { 0 } | if self.start_param.is_some() { 1u32 << 4 } else { 0 } | if self.theme_params.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.from_switch_webview { 1u32 << 1 } else { 0 } | if self.from_side_menu { 1u32 << 2 } else { 0 } | if self.compact { 1u32 << 7 } else { 0 } | if self.fullscreen { 1u32 << 8 } else { 0 } | if self.url.is_some() { 1u32 << 3 } else { 0 } | if self.start_param.is_some() { 1u32 << 4 } else { 0 } | if self.theme_params.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.bot.serialize(out);
         if let Some(v) = &self.url {
@@ -8319,7 +9799,7 @@ impl crate::Deserialize for RequestSimpleWebView {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x0000019f != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000019f)); }
         let from_switch_webview = flags & (1u32 << 1) != 0;
         let from_side_menu = flags & (1u32 << 2) != 0;
         let compact = flags & (1u32 << 7) != 0;
@@ -8329,7 +9809,7 @@ impl crate::Deserialize for RequestSimpleWebView {
         let start_param = if flags & (1u32 << 4) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let theme_params = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::DataJSON>::deserialize_depth(input, depth)?) } else { None };
         let platform = <crate::ByteString>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, from_switch_webview, from_side_menu, compact, fullscreen, bot, url, start_param, theme_params, platform })
+        Ok(Self { from_switch_webview, from_side_menu, compact, fullscreen, bot, url, start_param, theme_params, platform })
     }
 }
 impl crate::Function for RequestSimpleWebView {
@@ -8337,12 +9817,20 @@ impl crate::Function for RequestSimpleWebView {
     const ID: u32 = 0x413a3e73;
 }
 /// `messages.sendWebViewResultMessage` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SendWebViewResultMessage {
     /// Field `bot_query_id`.
     pub bot_query_id: crate::ByteString,
     /// Field `result`.
     pub result: crate::generated::types::InputBotInlineResult,
+}
+impl std::fmt::Debug for SendWebViewResultMessage {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SendWebViewResultMessage")
+            .field("bot_query_id", &self.bot_query_id)
+            .field("result", &self.result)
+            .finish()
+    }
 }
 impl SendWebViewResultMessage {
     /// Combinator number.
@@ -8378,7 +9866,7 @@ impl crate::Function for SendWebViewResultMessage {
     const ID: u32 = 0x0a4314f5;
 }
 /// `messages.sendWebViewData` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SendWebViewData {
     /// Field `bot`.
     pub bot: crate::generated::types::InputUser,
@@ -8388,6 +9876,16 @@ pub struct SendWebViewData {
     pub button_text: crate::ByteString,
     /// Field `data`.
     pub data: crate::ByteString,
+}
+impl std::fmt::Debug for SendWebViewData {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SendWebViewData")
+            .field("bot", &self.bot)
+            .field("random_id", &self.random_id)
+            .field("button_text", &self.button_text)
+            .field("data", &self.data)
+            .finish()
+    }
 }
 impl SendWebViewData {
     /// Combinator number.
@@ -8427,12 +9925,20 @@ impl crate::Function for SendWebViewData {
     const ID: u32 = 0xdc0242c8;
 }
 /// `messages.transcribeAudio` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct TranscribeAudio {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `msg_id`.
     pub msg_id: i32,
+}
+impl std::fmt::Debug for TranscribeAudio {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("TranscribeAudio")
+            .field("peer", &self.peer)
+            .field("msg_id", &self.msg_id)
+            .finish()
+    }
 }
 impl TranscribeAudio {
     /// Combinator number.
@@ -8468,7 +9974,7 @@ impl crate::Function for TranscribeAudio {
     const ID: u32 = 0x269e9a49;
 }
 /// `messages.rateTranscribedAudio` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct RateTranscribedAudio {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
@@ -8478,6 +9984,16 @@ pub struct RateTranscribedAudio {
     pub transcription_id: i64,
     /// Field `good`.
     pub good: crate::generated::types::Bool,
+}
+impl std::fmt::Debug for RateTranscribedAudio {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RateTranscribedAudio")
+            .field("peer", &self.peer)
+            .field("msg_id", &self.msg_id)
+            .field("transcription_id", &self.transcription_id)
+            .field("good", &self.good)
+            .finish()
+    }
 }
 impl RateTranscribedAudio {
     /// Combinator number.
@@ -8517,10 +10033,17 @@ impl crate::Function for RateTranscribedAudio {
     const ID: u32 = 0x7f1d072f;
 }
 /// `messages.getCustomEmojiDocuments` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetCustomEmojiDocuments {
     /// Field `document_id`.
     pub document_id: Vec<i64>,
+}
+impl std::fmt::Debug for GetCustomEmojiDocuments {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetCustomEmojiDocuments")
+            .field("document_id", &self.document_id)
+            .finish()
+    }
 }
 impl GetCustomEmojiDocuments {
     /// Combinator number.
@@ -8554,10 +10077,17 @@ impl crate::Function for GetCustomEmojiDocuments {
     const ID: u32 = 0xd9ab0f54;
 }
 /// `messages.getEmojiStickers` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetEmojiStickers {
     /// Field `hash`.
     pub hash: i64,
+}
+impl std::fmt::Debug for GetEmojiStickers {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetEmojiStickers")
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetEmojiStickers {
     /// Combinator number.
@@ -8591,10 +10121,17 @@ impl crate::Function for GetEmojiStickers {
     const ID: u32 = 0xfbfca18f;
 }
 /// `messages.getFeaturedEmojiStickers` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetFeaturedEmojiStickers {
     /// Field `hash`.
     pub hash: i64,
+}
+impl std::fmt::Debug for GetFeaturedEmojiStickers {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetFeaturedEmojiStickers")
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetFeaturedEmojiStickers {
     /// Combinator number.
@@ -8628,7 +10165,7 @@ impl crate::Function for GetFeaturedEmojiStickers {
     const ID: u32 = 0x0ecf6736;
 }
 /// `messages.reportReaction` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ReportReaction {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
@@ -8636,6 +10173,15 @@ pub struct ReportReaction {
     pub id: i32,
     /// Field `reaction_peer`.
     pub reaction_peer: crate::generated::types::InputPeer,
+}
+impl std::fmt::Debug for ReportReaction {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReportReaction")
+            .field("peer", &self.peer)
+            .field("id", &self.id)
+            .field("reaction_peer", &self.reaction_peer)
+            .finish()
+    }
 }
 impl ReportReaction {
     /// Combinator number.
@@ -8673,12 +10219,20 @@ impl crate::Function for ReportReaction {
     const ID: u32 = 0x3f64c076;
 }
 /// `messages.getTopReactions` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetTopReactions {
     /// Field `limit`.
     pub limit: i32,
     /// Field `hash`.
     pub hash: i64,
+}
+impl std::fmt::Debug for GetTopReactions {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetTopReactions")
+            .field("limit", &self.limit)
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetTopReactions {
     /// Combinator number.
@@ -8714,12 +10268,20 @@ impl crate::Function for GetTopReactions {
     const ID: u32 = 0xbb8125ba;
 }
 /// `messages.getRecentReactions` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetRecentReactions {
     /// Field `limit`.
     pub limit: i32,
     /// Field `hash`.
     pub hash: i64,
+}
+impl std::fmt::Debug for GetRecentReactions {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetRecentReactions")
+            .field("limit", &self.limit)
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetRecentReactions {
     /// Combinator number.
@@ -8755,8 +10317,14 @@ impl crate::Function for GetRecentReactions {
     const ID: u32 = 0x39461db2;
 }
 /// `messages.clearRecentReactions` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ClearRecentReactions {
+}
+impl std::fmt::Debug for ClearRecentReactions {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ClearRecentReactions")
+            .finish()
+    }
 }
 impl ClearRecentReactions {
     /// Combinator number.
@@ -8788,12 +10356,20 @@ impl crate::Function for ClearRecentReactions {
     const ID: u32 = 0x9dfeefb4;
 }
 /// `messages.getExtendedMedia` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetExtendedMedia {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `id`.
     pub id: Vec<i32>,
+}
+impl std::fmt::Debug for GetExtendedMedia {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetExtendedMedia")
+            .field("peer", &self.peer)
+            .field("id", &self.id)
+            .finish()
+    }
 }
 impl GetExtendedMedia {
     /// Combinator number.
@@ -8829,10 +10405,17 @@ impl crate::Function for GetExtendedMedia {
     const ID: u32 = 0x84f80814;
 }
 /// `messages.setDefaultHistoryTTL` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SetDefaultHistoryTTL {
     /// Field `period`.
     pub period: i32,
+}
+impl std::fmt::Debug for SetDefaultHistoryTTL {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SetDefaultHistoryTTL")
+            .field("period", &self.period)
+            .finish()
+    }
 }
 impl SetDefaultHistoryTTL {
     /// Combinator number.
@@ -8866,8 +10449,14 @@ impl crate::Function for SetDefaultHistoryTTL {
     const ID: u32 = 0x9eb51445;
 }
 /// `messages.getDefaultHistoryTTL` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetDefaultHistoryTTL {
+}
+impl std::fmt::Debug for GetDefaultHistoryTTL {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetDefaultHistoryTTL")
+            .finish()
+    }
 }
 impl GetDefaultHistoryTTL {
     /// Combinator number.
@@ -8899,10 +10488,8 @@ impl crate::Function for GetDefaultHistoryTTL {
     const ID: u32 = 0x658b7188;
 }
 /// `messages.sendBotRequestedPeer` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SendBotRequestedPeer {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `msg_id`.
@@ -8914,6 +10501,17 @@ pub struct SendBotRequestedPeer {
     /// Field `requested_peers`.
     pub requested_peers: Vec<crate::generated::types::InputPeer>,
 }
+impl std::fmt::Debug for SendBotRequestedPeer {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SendBotRequestedPeer")
+            .field("peer", &self.peer)
+            .field("msg_id", &self.msg_id)
+            .field("webapp_req_id", &self.webapp_req_id)
+            .field("button_id", &self.button_id)
+            .field("requested_peers", &self.requested_peers)
+            .finish()
+    }
+}
 impl SendBotRequestedPeer {
     /// Combinator number.
     pub const ID: u32 = 0x6c5cf2a7;
@@ -8924,7 +10522,7 @@ impl crate::Serialize for SendBotRequestedPeer {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.msg_id.is_some() { 1u32 << 0 } else { 0 } | if self.webapp_req_id.is_some() { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.msg_id.is_some() { 1u32 << 0 } else { 0 } | if self.webapp_req_id.is_some() { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         if let Some(v) = &self.msg_id {
@@ -8948,13 +10546,13 @@ impl crate::Deserialize for SendBotRequestedPeer {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let msg_id = if flags & (1u32 << 0) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
         let webapp_req_id = if flags & (1u32 << 1) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let button_id = <i32>::deserialize_depth(input, depth)?;
         let requested_peers = <Vec<crate::generated::types::InputPeer>>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, peer, msg_id, webapp_req_id, button_id, requested_peers })
+        Ok(Self { peer, msg_id, webapp_req_id, button_id, requested_peers })
     }
 }
 impl crate::Function for SendBotRequestedPeer {
@@ -8962,10 +10560,17 @@ impl crate::Function for SendBotRequestedPeer {
     const ID: u32 = 0x6c5cf2a7;
 }
 /// `messages.getEmojiGroups` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetEmojiGroups {
     /// Field `hash`.
     pub hash: i32,
+}
+impl std::fmt::Debug for GetEmojiGroups {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetEmojiGroups")
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetEmojiGroups {
     /// Combinator number.
@@ -8999,10 +10604,17 @@ impl crate::Function for GetEmojiGroups {
     const ID: u32 = 0x7488ce5b;
 }
 /// `messages.getEmojiStatusGroups` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetEmojiStatusGroups {
     /// Field `hash`.
     pub hash: i32,
+}
+impl std::fmt::Debug for GetEmojiStatusGroups {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetEmojiStatusGroups")
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetEmojiStatusGroups {
     /// Combinator number.
@@ -9036,10 +10648,17 @@ impl crate::Function for GetEmojiStatusGroups {
     const ID: u32 = 0x2ecd56cd;
 }
 /// `messages.getEmojiProfilePhotoGroups` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetEmojiProfilePhotoGroups {
     /// Field `hash`.
     pub hash: i32,
+}
+impl std::fmt::Debug for GetEmojiProfilePhotoGroups {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetEmojiProfilePhotoGroups")
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetEmojiProfilePhotoGroups {
     /// Combinator number.
@@ -9073,12 +10692,20 @@ impl crate::Function for GetEmojiProfilePhotoGroups {
     const ID: u32 = 0x21a548f3;
 }
 /// `messages.searchCustomEmoji` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SearchCustomEmoji {
     /// Field `emoticon`.
     pub emoticon: crate::ByteString,
     /// Field `hash`.
     pub hash: i64,
+}
+impl std::fmt::Debug for SearchCustomEmoji {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SearchCustomEmoji")
+            .field("emoticon", &self.emoticon)
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl SearchCustomEmoji {
     /// Combinator number.
@@ -9114,14 +10741,20 @@ impl crate::Function for SearchCustomEmoji {
     const ID: u32 = 0x2c11c0d7;
 }
 /// `messages.togglePeerTranslations` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct TogglePeerTranslations {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `disabled`.
     pub disabled: bool,
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
+}
+impl std::fmt::Debug for TogglePeerTranslations {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("TogglePeerTranslations")
+            .field("disabled", &self.disabled)
+            .field("peer", &self.peer)
+            .finish()
+    }
 }
 impl TogglePeerTranslations {
     /// Combinator number.
@@ -9133,7 +10766,7 @@ impl crate::Serialize for TogglePeerTranslations {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.disabled { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.disabled { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
     }
@@ -9149,10 +10782,10 @@ impl crate::Deserialize for TogglePeerTranslations {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let disabled = flags & (1u32 << 0) != 0;
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, disabled, peer })
+        Ok(Self { disabled, peer })
     }
 }
 impl crate::Function for TogglePeerTranslations {
@@ -9160,12 +10793,20 @@ impl crate::Function for TogglePeerTranslations {
     const ID: u32 = 0xe47cb579;
 }
 /// `messages.getBotApp` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetBotApp {
     /// Field `app`.
     pub app: crate::generated::types::InputBotApp,
     /// Field `hash`.
     pub hash: i64,
+}
+impl std::fmt::Debug for GetBotApp {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetBotApp")
+            .field("app", &self.app)
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetBotApp {
     /// Combinator number.
@@ -9201,10 +10842,8 @@ impl crate::Function for GetBotApp {
     const ID: u32 = 0x34fdc5c3;
 }
 /// `messages.requestAppWebView` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct RequestAppWebView {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `write_allowed`.
     pub write_allowed: bool,
     /// Field `compact`.
@@ -9222,6 +10861,20 @@ pub struct RequestAppWebView {
     /// Field `platform`.
     pub platform: crate::ByteString,
 }
+impl std::fmt::Debug for RequestAppWebView {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RequestAppWebView")
+            .field("write_allowed", &self.write_allowed)
+            .field("compact", &self.compact)
+            .field("fullscreen", &self.fullscreen)
+            .field("peer", &self.peer)
+            .field("app", &self.app)
+            .field("start_param", &self.start_param)
+            .field("theme_params", &self.theme_params)
+            .field("platform", &self.platform)
+            .finish()
+    }
+}
 impl RequestAppWebView {
     /// Combinator number.
     pub const ID: u32 = 0x53618bce;
@@ -9232,7 +10885,7 @@ impl crate::Serialize for RequestAppWebView {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000187) | if self.write_allowed { 1u32 << 0 } else { 0 } | if self.compact { 1u32 << 7 } else { 0 } | if self.fullscreen { 1u32 << 8 } else { 0 } | if self.start_param.is_some() { 1u32 << 1 } else { 0 } | if self.theme_params.is_some() { 1u32 << 2 } else { 0 };
+        let flags_out: u32 = if self.write_allowed { 1u32 << 0 } else { 0 } | if self.compact { 1u32 << 7 } else { 0 } | if self.fullscreen { 1u32 << 8 } else { 0 } | if self.start_param.is_some() { 1u32 << 1 } else { 0 } | if self.theme_params.is_some() { 1u32 << 2 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         self.app.serialize(out);
@@ -9256,7 +10909,7 @@ impl crate::Deserialize for RequestAppWebView {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000187 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000187)); }
         let write_allowed = flags & (1u32 << 0) != 0;
         let compact = flags & (1u32 << 7) != 0;
         let fullscreen = flags & (1u32 << 8) != 0;
@@ -9265,7 +10918,7 @@ impl crate::Deserialize for RequestAppWebView {
         let start_param = if flags & (1u32 << 1) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let theme_params = if flags & (1u32 << 2) != 0 { Some(<crate::generated::types::DataJSON>::deserialize_depth(input, depth)?) } else { None };
         let platform = <crate::ByteString>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, write_allowed, compact, fullscreen, peer, app, start_param, theme_params, platform })
+        Ok(Self { write_allowed, compact, fullscreen, peer, app, start_param, theme_params, platform })
     }
 }
 impl crate::Function for RequestAppWebView {
@@ -9273,10 +10926,8 @@ impl crate::Function for RequestAppWebView {
     const ID: u32 = 0x53618bce;
 }
 /// `messages.setChatWallPaper` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SetChatWallPaper {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `for_both`.
     pub for_both: bool,
     /// Field `revert`.
@@ -9290,6 +10941,18 @@ pub struct SetChatWallPaper {
     /// Field `id`.
     pub id: Option<i32>,
 }
+impl std::fmt::Debug for SetChatWallPaper {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SetChatWallPaper")
+            .field("for_both", &self.for_both)
+            .field("revert", &self.revert)
+            .field("peer", &self.peer)
+            .field("wallpaper", &self.wallpaper)
+            .field("settings", &self.settings)
+            .field("id", &self.id)
+            .finish()
+    }
+}
 impl SetChatWallPaper {
     /// Combinator number.
     pub const ID: u32 = 0x8ffacae1;
@@ -9300,7 +10963,7 @@ impl crate::Serialize for SetChatWallPaper {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x0000001f) | if self.for_both { 1u32 << 3 } else { 0 } | if self.revert { 1u32 << 4 } else { 0 } | if self.wallpaper.is_some() { 1u32 << 0 } else { 0 } | if self.settings.is_some() { 1u32 << 2 } else { 0 } | if self.id.is_some() { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.for_both { 1u32 << 3 } else { 0 } | if self.revert { 1u32 << 4 } else { 0 } | if self.wallpaper.is_some() { 1u32 << 0 } else { 0 } | if self.settings.is_some() { 1u32 << 2 } else { 0 } | if self.id.is_some() { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         if let Some(v) = &self.wallpaper {
@@ -9325,14 +10988,14 @@ impl crate::Deserialize for SetChatWallPaper {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x0000001f != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000001f)); }
         let for_both = flags & (1u32 << 3) != 0;
         let revert = flags & (1u32 << 4) != 0;
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let wallpaper = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::InputWallPaper>::deserialize_depth(input, depth)?) } else { None };
         let settings = if flags & (1u32 << 2) != 0 { Some(<crate::generated::types::WallPaperSettings>::deserialize_depth(input, depth)?) } else { None };
         let id = if flags & (1u32 << 1) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, for_both, revert, peer, wallpaper, settings, id })
+        Ok(Self { for_both, revert, peer, wallpaper, settings, id })
     }
 }
 impl crate::Function for SetChatWallPaper {
@@ -9340,16 +11003,23 @@ impl crate::Function for SetChatWallPaper {
     const ID: u32 = 0x8ffacae1;
 }
 /// `messages.searchEmojiStickerSets` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SearchEmojiStickerSets {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `exclude_featured`.
     pub exclude_featured: bool,
     /// Field `q`.
     pub q: crate::ByteString,
     /// Field `hash`.
     pub hash: i64,
+}
+impl std::fmt::Debug for SearchEmojiStickerSets {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SearchEmojiStickerSets")
+            .field("exclude_featured", &self.exclude_featured)
+            .field("q", &self.q)
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl SearchEmojiStickerSets {
     /// Combinator number.
@@ -9361,7 +11031,7 @@ impl crate::Serialize for SearchEmojiStickerSets {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.exclude_featured { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.exclude_featured { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.q.serialize(out);
         self.hash.serialize(out);
@@ -9378,11 +11048,11 @@ impl crate::Deserialize for SearchEmojiStickerSets {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let exclude_featured = flags & (1u32 << 0) != 0;
         let q = <crate::ByteString>::deserialize_depth(input, depth)?;
         let hash = <i64>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, exclude_featured, q, hash })
+        Ok(Self { exclude_featured, q, hash })
     }
 }
 impl crate::Function for SearchEmojiStickerSets {
@@ -9390,10 +11060,8 @@ impl crate::Function for SearchEmojiStickerSets {
     const ID: u32 = 0x92b4494c;
 }
 /// `messages.getSavedDialogs` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetSavedDialogs {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `exclude_pinned`.
     pub exclude_pinned: bool,
     /// Field `parent_peer`.
@@ -9409,6 +11077,19 @@ pub struct GetSavedDialogs {
     /// Field `hash`.
     pub hash: i64,
 }
+impl std::fmt::Debug for GetSavedDialogs {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetSavedDialogs")
+            .field("exclude_pinned", &self.exclude_pinned)
+            .field("parent_peer", &self.parent_peer)
+            .field("offset_date", &self.offset_date)
+            .field("offset_id", &self.offset_id)
+            .field("offset_peer", &self.offset_peer)
+            .field("limit", &self.limit)
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
+}
 impl GetSavedDialogs {
     /// Combinator number.
     pub const ID: u32 = 0x1e91fc99;
@@ -9419,7 +11100,7 @@ impl crate::Serialize for GetSavedDialogs {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.exclude_pinned { 1u32 << 0 } else { 0 } | if self.parent_peer.is_some() { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.exclude_pinned { 1u32 << 0 } else { 0 } | if self.parent_peer.is_some() { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         if let Some(v) = &self.parent_peer {
             v.serialize(out);
@@ -9442,7 +11123,7 @@ impl crate::Deserialize for GetSavedDialogs {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let exclude_pinned = flags & (1u32 << 0) != 0;
         let parent_peer = if flags & (1u32 << 1) != 0 { Some(<crate::generated::types::InputPeer>::deserialize_depth(input, depth)?) } else { None };
         let offset_date = <i32>::deserialize_depth(input, depth)?;
@@ -9450,7 +11131,7 @@ impl crate::Deserialize for GetSavedDialogs {
         let offset_peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let limit = <i32>::deserialize_depth(input, depth)?;
         let hash = <i64>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, exclude_pinned, parent_peer, offset_date, offset_id, offset_peer, limit, hash })
+        Ok(Self { exclude_pinned, parent_peer, offset_date, offset_id, offset_peer, limit, hash })
     }
 }
 impl crate::Function for GetSavedDialogs {
@@ -9458,10 +11139,8 @@ impl crate::Function for GetSavedDialogs {
     const ID: u32 = 0x1e91fc99;
 }
 /// `messages.getSavedHistory` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetSavedHistory {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `parent_peer`.
     pub parent_peer: Option<crate::generated::types::InputPeer>,
     /// Field `peer`.
@@ -9481,6 +11160,21 @@ pub struct GetSavedHistory {
     /// Field `hash`.
     pub hash: i64,
 }
+impl std::fmt::Debug for GetSavedHistory {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetSavedHistory")
+            .field("parent_peer", &self.parent_peer)
+            .field("peer", &self.peer)
+            .field("offset_id", &self.offset_id)
+            .field("offset_date", &self.offset_date)
+            .field("add_offset", &self.add_offset)
+            .field("limit", &self.limit)
+            .field("max_id", &self.max_id)
+            .field("min_id", &self.min_id)
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
+}
 impl GetSavedHistory {
     /// Combinator number.
     pub const ID: u32 = 0x998ab009;
@@ -9491,7 +11185,7 @@ impl crate::Serialize for GetSavedHistory {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.parent_peer.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.parent_peer.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         if let Some(v) = &self.parent_peer {
             v.serialize(out);
@@ -9517,7 +11211,7 @@ impl crate::Deserialize for GetSavedHistory {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let parent_peer = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::InputPeer>::deserialize_depth(input, depth)?) } else { None };
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let offset_id = <i32>::deserialize_depth(input, depth)?;
@@ -9527,7 +11221,7 @@ impl crate::Deserialize for GetSavedHistory {
         let max_id = <i32>::deserialize_depth(input, depth)?;
         let min_id = <i32>::deserialize_depth(input, depth)?;
         let hash = <i64>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, parent_peer, peer, offset_id, offset_date, add_offset, limit, max_id, min_id, hash })
+        Ok(Self { parent_peer, peer, offset_id, offset_date, add_offset, limit, max_id, min_id, hash })
     }
 }
 impl crate::Function for GetSavedHistory {
@@ -9535,10 +11229,8 @@ impl crate::Function for GetSavedHistory {
     const ID: u32 = 0x998ab009;
 }
 /// `messages.deleteSavedHistory` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct DeleteSavedHistory {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `parent_peer`.
     pub parent_peer: Option<crate::generated::types::InputPeer>,
     /// Field `peer`.
@@ -9550,6 +11242,17 @@ pub struct DeleteSavedHistory {
     /// Field `max_date`.
     pub max_date: Option<i32>,
 }
+impl std::fmt::Debug for DeleteSavedHistory {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DeleteSavedHistory")
+            .field("parent_peer", &self.parent_peer)
+            .field("peer", &self.peer)
+            .field("max_id", &self.max_id)
+            .field("min_date", &self.min_date)
+            .field("max_date", &self.max_date)
+            .finish()
+    }
+}
 impl DeleteSavedHistory {
     /// Combinator number.
     pub const ID: u32 = 0x4dc5085f;
@@ -9560,7 +11263,7 @@ impl crate::Serialize for DeleteSavedHistory {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x0000000d) | if self.parent_peer.is_some() { 1u32 << 0 } else { 0 } | if self.min_date.is_some() { 1u32 << 2 } else { 0 } | if self.max_date.is_some() { 1u32 << 3 } else { 0 };
+        let flags_out: u32 = if self.parent_peer.is_some() { 1u32 << 0 } else { 0 } | if self.min_date.is_some() { 1u32 << 2 } else { 0 } | if self.max_date.is_some() { 1u32 << 3 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         if let Some(v) = &self.parent_peer {
             v.serialize(out);
@@ -9586,13 +11289,13 @@ impl crate::Deserialize for DeleteSavedHistory {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x0000000d != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000000d)); }
         let parent_peer = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::InputPeer>::deserialize_depth(input, depth)?) } else { None };
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let max_id = <i32>::deserialize_depth(input, depth)?;
         let min_date = if flags & (1u32 << 2) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
         let max_date = if flags & (1u32 << 3) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, parent_peer, peer, max_id, min_date, max_date })
+        Ok(Self { parent_peer, peer, max_id, min_date, max_date })
     }
 }
 impl crate::Function for DeleteSavedHistory {
@@ -9600,8 +11303,14 @@ impl crate::Function for DeleteSavedHistory {
     const ID: u32 = 0x4dc5085f;
 }
 /// `messages.getPinnedSavedDialogs` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetPinnedSavedDialogs {
+}
+impl std::fmt::Debug for GetPinnedSavedDialogs {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetPinnedSavedDialogs")
+            .finish()
+    }
 }
 impl GetPinnedSavedDialogs {
     /// Combinator number.
@@ -9633,14 +11342,20 @@ impl crate::Function for GetPinnedSavedDialogs {
     const ID: u32 = 0xd63d94e0;
 }
 /// `messages.toggleSavedDialogPin` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ToggleSavedDialogPin {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `pinned`.
     pub pinned: bool,
     /// Field `peer`.
     pub peer: crate::generated::types::InputDialogPeer,
+}
+impl std::fmt::Debug for ToggleSavedDialogPin {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ToggleSavedDialogPin")
+            .field("pinned", &self.pinned)
+            .field("peer", &self.peer)
+            .finish()
+    }
 }
 impl ToggleSavedDialogPin {
     /// Combinator number.
@@ -9652,7 +11367,7 @@ impl crate::Serialize for ToggleSavedDialogPin {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.pinned { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.pinned { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
     }
@@ -9668,10 +11383,10 @@ impl crate::Deserialize for ToggleSavedDialogPin {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let pinned = flags & (1u32 << 0) != 0;
         let peer = <crate::generated::types::InputDialogPeer>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, pinned, peer })
+        Ok(Self { pinned, peer })
     }
 }
 impl crate::Function for ToggleSavedDialogPin {
@@ -9679,14 +11394,20 @@ impl crate::Function for ToggleSavedDialogPin {
     const ID: u32 = 0xac81bbde;
 }
 /// `messages.reorderPinnedSavedDialogs` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ReorderPinnedSavedDialogs {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `force`.
     pub force: bool,
     /// Field `order`.
     pub order: Vec<crate::generated::types::InputDialogPeer>,
+}
+impl std::fmt::Debug for ReorderPinnedSavedDialogs {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReorderPinnedSavedDialogs")
+            .field("force", &self.force)
+            .field("order", &self.order)
+            .finish()
+    }
 }
 impl ReorderPinnedSavedDialogs {
     /// Combinator number.
@@ -9698,7 +11419,7 @@ impl crate::Serialize for ReorderPinnedSavedDialogs {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.force { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.force { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.order.serialize(out);
     }
@@ -9714,10 +11435,10 @@ impl crate::Deserialize for ReorderPinnedSavedDialogs {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let force = flags & (1u32 << 0) != 0;
         let order = <Vec<crate::generated::types::InputDialogPeer>>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, force, order })
+        Ok(Self { force, order })
     }
 }
 impl crate::Function for ReorderPinnedSavedDialogs {
@@ -9725,14 +11446,20 @@ impl crate::Function for ReorderPinnedSavedDialogs {
     const ID: u32 = 0x8b716587;
 }
 /// `messages.getSavedReactionTags` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetSavedReactionTags {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `peer`.
     pub peer: Option<crate::generated::types::InputPeer>,
     /// Field `hash`.
     pub hash: i64,
+}
+impl std::fmt::Debug for GetSavedReactionTags {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetSavedReactionTags")
+            .field("peer", &self.peer)
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetSavedReactionTags {
     /// Combinator number.
@@ -9744,7 +11471,7 @@ impl crate::Serialize for GetSavedReactionTags {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.peer.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.peer.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         if let Some(v) = &self.peer {
             v.serialize(out);
@@ -9763,10 +11490,10 @@ impl crate::Deserialize for GetSavedReactionTags {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let peer = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::InputPeer>::deserialize_depth(input, depth)?) } else { None };
         let hash = <i64>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, peer, hash })
+        Ok(Self { peer, hash })
     }
 }
 impl crate::Function for GetSavedReactionTags {
@@ -9774,14 +11501,20 @@ impl crate::Function for GetSavedReactionTags {
     const ID: u32 = 0x3637e05b;
 }
 /// `messages.updateSavedReactionTag` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct UpdateSavedReactionTag {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `reaction`.
     pub reaction: crate::generated::types::Reaction,
     /// Field `title`.
     pub title: Option<crate::ByteString>,
+}
+impl std::fmt::Debug for UpdateSavedReactionTag {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("UpdateSavedReactionTag")
+            .field("reaction", &self.reaction)
+            .field("title", &self.title)
+            .finish()
+    }
 }
 impl UpdateSavedReactionTag {
     /// Combinator number.
@@ -9793,7 +11526,7 @@ impl crate::Serialize for UpdateSavedReactionTag {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.title.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.title.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.reaction.serialize(out);
         if let Some(v) = &self.title {
@@ -9812,10 +11545,10 @@ impl crate::Deserialize for UpdateSavedReactionTag {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let reaction = <crate::generated::types::Reaction>::deserialize_depth(input, depth)?;
         let title = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, reaction, title })
+        Ok(Self { reaction, title })
     }
 }
 impl crate::Function for UpdateSavedReactionTag {
@@ -9823,10 +11556,17 @@ impl crate::Function for UpdateSavedReactionTag {
     const ID: u32 = 0x60297dec;
 }
 /// `messages.getDefaultTagReactions` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetDefaultTagReactions {
     /// Field `hash`.
     pub hash: i64,
+}
+impl std::fmt::Debug for GetDefaultTagReactions {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetDefaultTagReactions")
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetDefaultTagReactions {
     /// Combinator number.
@@ -9860,12 +11600,20 @@ impl crate::Function for GetDefaultTagReactions {
     const ID: u32 = 0xbdf93428;
 }
 /// `messages.getOutboxReadDate` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetOutboxReadDate {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `msg_id`.
     pub msg_id: i32,
+}
+impl std::fmt::Debug for GetOutboxReadDate {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetOutboxReadDate")
+            .field("peer", &self.peer)
+            .field("msg_id", &self.msg_id)
+            .finish()
+    }
 }
 impl GetOutboxReadDate {
     /// Combinator number.
@@ -9901,10 +11649,17 @@ impl crate::Function for GetOutboxReadDate {
     const ID: u32 = 0x8c4bfe5d;
 }
 /// `messages.getQuickReplies` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetQuickReplies {
     /// Field `hash`.
     pub hash: i64,
+}
+impl std::fmt::Debug for GetQuickReplies {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetQuickReplies")
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetQuickReplies {
     /// Combinator number.
@@ -9938,10 +11693,17 @@ impl crate::Function for GetQuickReplies {
     const ID: u32 = 0xd483f2a8;
 }
 /// `messages.reorderQuickReplies` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ReorderQuickReplies {
     /// Field `order`.
     pub order: Vec<i32>,
+}
+impl std::fmt::Debug for ReorderQuickReplies {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReorderQuickReplies")
+            .field("order", &self.order)
+            .finish()
+    }
 }
 impl ReorderQuickReplies {
     /// Combinator number.
@@ -9975,10 +11737,17 @@ impl crate::Function for ReorderQuickReplies {
     const ID: u32 = 0x60331907;
 }
 /// `messages.checkQuickReplyShortcut` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct CheckQuickReplyShortcut {
     /// Field `shortcut`.
     pub shortcut: crate::ByteString,
+}
+impl std::fmt::Debug for CheckQuickReplyShortcut {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CheckQuickReplyShortcut")
+            .field("shortcut", &self.shortcut)
+            .finish()
+    }
 }
 impl CheckQuickReplyShortcut {
     /// Combinator number.
@@ -10012,12 +11781,20 @@ impl crate::Function for CheckQuickReplyShortcut {
     const ID: u32 = 0xf1d0fbd3;
 }
 /// `messages.editQuickReplyShortcut` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct EditQuickReplyShortcut {
     /// Field `shortcut_id`.
     pub shortcut_id: i32,
     /// Field `shortcut`.
     pub shortcut: crate::ByteString,
+}
+impl std::fmt::Debug for EditQuickReplyShortcut {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EditQuickReplyShortcut")
+            .field("shortcut_id", &self.shortcut_id)
+            .field("shortcut", &self.shortcut)
+            .finish()
+    }
 }
 impl EditQuickReplyShortcut {
     /// Combinator number.
@@ -10053,10 +11830,17 @@ impl crate::Function for EditQuickReplyShortcut {
     const ID: u32 = 0x5c003cef;
 }
 /// `messages.deleteQuickReplyShortcut` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct DeleteQuickReplyShortcut {
     /// Field `shortcut_id`.
     pub shortcut_id: i32,
+}
+impl std::fmt::Debug for DeleteQuickReplyShortcut {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DeleteQuickReplyShortcut")
+            .field("shortcut_id", &self.shortcut_id)
+            .finish()
+    }
 }
 impl DeleteQuickReplyShortcut {
     /// Combinator number.
@@ -10090,16 +11874,23 @@ impl crate::Function for DeleteQuickReplyShortcut {
     const ID: u32 = 0x3cc04740;
 }
 /// `messages.getQuickReplyMessages` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetQuickReplyMessages {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `shortcut_id`.
     pub shortcut_id: i32,
     /// Field `id`.
     pub id: Option<Vec<i32>>,
     /// Field `hash`.
     pub hash: i64,
+}
+impl std::fmt::Debug for GetQuickReplyMessages {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetQuickReplyMessages")
+            .field("shortcut_id", &self.shortcut_id)
+            .field("id", &self.id)
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetQuickReplyMessages {
     /// Combinator number.
@@ -10111,7 +11902,7 @@ impl crate::Serialize for GetQuickReplyMessages {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.id.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.id.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.shortcut_id.serialize(out);
         if let Some(v) = &self.id {
@@ -10131,11 +11922,11 @@ impl crate::Deserialize for GetQuickReplyMessages {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let shortcut_id = <i32>::deserialize_depth(input, depth)?;
         let id = if flags & (1u32 << 0) != 0 { Some(<Vec<i32>>::deserialize_depth(input, depth)?) } else { None };
         let hash = <i64>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, shortcut_id, id, hash })
+        Ok(Self { shortcut_id, id, hash })
     }
 }
 impl crate::Function for GetQuickReplyMessages {
@@ -10143,7 +11934,7 @@ impl crate::Function for GetQuickReplyMessages {
     const ID: u32 = 0x94a495c3;
 }
 /// `messages.sendQuickReplyMessages` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SendQuickReplyMessages {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
@@ -10153,6 +11944,16 @@ pub struct SendQuickReplyMessages {
     pub id: Vec<i32>,
     /// Field `random_id`.
     pub random_id: Vec<i64>,
+}
+impl std::fmt::Debug for SendQuickReplyMessages {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SendQuickReplyMessages")
+            .field("peer", &self.peer)
+            .field("shortcut_id", &self.shortcut_id)
+            .field("id", &self.id)
+            .field("random_id", &self.random_id)
+            .finish()
+    }
 }
 impl SendQuickReplyMessages {
     /// Combinator number.
@@ -10192,12 +11993,20 @@ impl crate::Function for SendQuickReplyMessages {
     const ID: u32 = 0x6c750de1;
 }
 /// `messages.deleteQuickReplyMessages` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct DeleteQuickReplyMessages {
     /// Field `shortcut_id`.
     pub shortcut_id: i32,
     /// Field `id`.
     pub id: Vec<i32>,
+}
+impl std::fmt::Debug for DeleteQuickReplyMessages {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DeleteQuickReplyMessages")
+            .field("shortcut_id", &self.shortcut_id)
+            .field("id", &self.id)
+            .finish()
+    }
 }
 impl DeleteQuickReplyMessages {
     /// Combinator number.
@@ -10233,10 +12042,17 @@ impl crate::Function for DeleteQuickReplyMessages {
     const ID: u32 = 0xe105e910;
 }
 /// `messages.toggleDialogFilterTags` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ToggleDialogFilterTags {
     /// Field `enabled`.
     pub enabled: crate::generated::types::Bool,
+}
+impl std::fmt::Debug for ToggleDialogFilterTags {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ToggleDialogFilterTags")
+            .field("enabled", &self.enabled)
+            .finish()
+    }
 }
 impl ToggleDialogFilterTags {
     /// Combinator number.
@@ -10270,12 +12086,20 @@ impl crate::Function for ToggleDialogFilterTags {
     const ID: u32 = 0xfd2dda49;
 }
 /// `messages.getMyStickers` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetMyStickers {
     /// Field `offset_id`.
     pub offset_id: i64,
     /// Field `limit`.
     pub limit: i32,
+}
+impl std::fmt::Debug for GetMyStickers {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetMyStickers")
+            .field("offset_id", &self.offset_id)
+            .field("limit", &self.limit)
+            .finish()
+    }
 }
 impl GetMyStickers {
     /// Combinator number.
@@ -10311,10 +12135,17 @@ impl crate::Function for GetMyStickers {
     const ID: u32 = 0xd0b5e1fc;
 }
 /// `messages.getEmojiStickerGroups` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetEmojiStickerGroups {
     /// Field `hash`.
     pub hash: i32,
+}
+impl std::fmt::Debug for GetEmojiStickerGroups {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetEmojiStickerGroups")
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetEmojiStickerGroups {
     /// Combinator number.
@@ -10348,10 +12179,17 @@ impl crate::Function for GetEmojiStickerGroups {
     const ID: u32 = 0x1dd840f5;
 }
 /// `messages.getAvailableEffects` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetAvailableEffects {
     /// Field `hash`.
     pub hash: i32,
+}
+impl std::fmt::Debug for GetAvailableEffects {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetAvailableEffects")
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetAvailableEffects {
     /// Combinator number.
@@ -10385,7 +12223,7 @@ impl crate::Function for GetAvailableEffects {
     const ID: u32 = 0xdea20a39;
 }
 /// `messages.editFactCheck` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct EditFactCheck {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
@@ -10393,6 +12231,15 @@ pub struct EditFactCheck {
     pub msg_id: i32,
     /// Field `text`.
     pub text: crate::generated::types::TextWithEntities,
+}
+impl std::fmt::Debug for EditFactCheck {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EditFactCheck")
+            .field("peer", &self.peer)
+            .field("msg_id", &self.msg_id)
+            .field("text", &self.text)
+            .finish()
+    }
 }
 impl EditFactCheck {
     /// Combinator number.
@@ -10430,12 +12277,20 @@ impl crate::Function for EditFactCheck {
     const ID: u32 = 0x0589ee75;
 }
 /// `messages.deleteFactCheck` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct DeleteFactCheck {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `msg_id`.
     pub msg_id: i32,
+}
+impl std::fmt::Debug for DeleteFactCheck {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DeleteFactCheck")
+            .field("peer", &self.peer)
+            .field("msg_id", &self.msg_id)
+            .finish()
+    }
 }
 impl DeleteFactCheck {
     /// Combinator number.
@@ -10471,12 +12326,20 @@ impl crate::Function for DeleteFactCheck {
     const ID: u32 = 0xd1da940c;
 }
 /// `messages.getFactCheck` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetFactCheck {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `msg_id`.
     pub msg_id: Vec<i32>,
+}
+impl std::fmt::Debug for GetFactCheck {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetFactCheck")
+            .field("peer", &self.peer)
+            .field("msg_id", &self.msg_id)
+            .finish()
+    }
 }
 impl GetFactCheck {
     /// Combinator number.
@@ -10512,10 +12375,8 @@ impl crate::Function for GetFactCheck {
     const ID: u32 = 0xb9cdc5ee;
 }
 /// `messages.requestMainWebView` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct RequestMainWebView {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `compact`.
     pub compact: bool,
     /// Field `fullscreen`.
@@ -10531,6 +12392,19 @@ pub struct RequestMainWebView {
     /// Field `platform`.
     pub platform: crate::ByteString,
 }
+impl std::fmt::Debug for RequestMainWebView {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RequestMainWebView")
+            .field("compact", &self.compact)
+            .field("fullscreen", &self.fullscreen)
+            .field("peer", &self.peer)
+            .field("bot", &self.bot)
+            .field("start_param", &self.start_param)
+            .field("theme_params", &self.theme_params)
+            .field("platform", &self.platform)
+            .finish()
+    }
+}
 impl RequestMainWebView {
     /// Combinator number.
     pub const ID: u32 = 0xc9e01e7b;
@@ -10541,7 +12415,7 @@ impl crate::Serialize for RequestMainWebView {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000183) | if self.compact { 1u32 << 7 } else { 0 } | if self.fullscreen { 1u32 << 8 } else { 0 } | if self.start_param.is_some() { 1u32 << 1 } else { 0 } | if self.theme_params.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.compact { 1u32 << 7 } else { 0 } | if self.fullscreen { 1u32 << 8 } else { 0 } | if self.start_param.is_some() { 1u32 << 1 } else { 0 } | if self.theme_params.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         self.bot.serialize(out);
@@ -10565,7 +12439,7 @@ impl crate::Deserialize for RequestMainWebView {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000183 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000183)); }
         let compact = flags & (1u32 << 7) != 0;
         let fullscreen = flags & (1u32 << 8) != 0;
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
@@ -10573,7 +12447,7 @@ impl crate::Deserialize for RequestMainWebView {
         let start_param = if flags & (1u32 << 1) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let theme_params = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::DataJSON>::deserialize_depth(input, depth)?) } else { None };
         let platform = <crate::ByteString>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, compact, fullscreen, peer, bot, start_param, theme_params, platform })
+        Ok(Self { compact, fullscreen, peer, bot, start_param, theme_params, platform })
     }
 }
 impl crate::Function for RequestMainWebView {
@@ -10581,10 +12455,8 @@ impl crate::Function for RequestMainWebView {
     const ID: u32 = 0xc9e01e7b;
 }
 /// `messages.sendPaidReaction` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SendPaidReaction {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `msg_id`.
@@ -10596,6 +12468,17 @@ pub struct SendPaidReaction {
     /// Field `private`.
     pub private: Option<crate::generated::types::PaidReactionPrivacy>,
 }
+impl std::fmt::Debug for SendPaidReaction {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SendPaidReaction")
+            .field("peer", &self.peer)
+            .field("msg_id", &self.msg_id)
+            .field("count", &self.count)
+            .field("random_id", &self.random_id)
+            .field("private", &self.private)
+            .finish()
+    }
+}
 impl SendPaidReaction {
     /// Combinator number.
     pub const ID: u32 = 0x58bbcb50;
@@ -10606,7 +12489,7 @@ impl crate::Serialize for SendPaidReaction {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.private.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.private.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         self.msg_id.serialize(out);
@@ -10628,13 +12511,13 @@ impl crate::Deserialize for SendPaidReaction {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let msg_id = <i32>::deserialize_depth(input, depth)?;
         let count = <i32>::deserialize_depth(input, depth)?;
         let random_id = <i64>::deserialize_depth(input, depth)?;
         let private = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::PaidReactionPrivacy>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, peer, msg_id, count, random_id, private })
+        Ok(Self { peer, msg_id, count, random_id, private })
     }
 }
 impl crate::Function for SendPaidReaction {
@@ -10642,7 +12525,7 @@ impl crate::Function for SendPaidReaction {
     const ID: u32 = 0x58bbcb50;
 }
 /// `messages.togglePaidReactionPrivacy` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct TogglePaidReactionPrivacy {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
@@ -10650,6 +12533,15 @@ pub struct TogglePaidReactionPrivacy {
     pub msg_id: i32,
     /// Field `private`.
     pub private: crate::generated::types::PaidReactionPrivacy,
+}
+impl std::fmt::Debug for TogglePaidReactionPrivacy {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("TogglePaidReactionPrivacy")
+            .field("peer", &self.peer)
+            .field("msg_id", &self.msg_id)
+            .field("private", &self.private)
+            .finish()
+    }
 }
 impl TogglePaidReactionPrivacy {
     /// Combinator number.
@@ -10687,8 +12579,14 @@ impl crate::Function for TogglePaidReactionPrivacy {
     const ID: u32 = 0x435885b5;
 }
 /// `messages.getPaidReactionPrivacy` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetPaidReactionPrivacy {
+}
+impl std::fmt::Debug for GetPaidReactionPrivacy {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetPaidReactionPrivacy")
+            .finish()
+    }
 }
 impl GetPaidReactionPrivacy {
     /// Combinator number.
@@ -10720,10 +12618,17 @@ impl crate::Function for GetPaidReactionPrivacy {
     const ID: u32 = 0x472455aa;
 }
 /// `messages.viewSponsoredMessage` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ViewSponsoredMessage {
     /// Field `random_id`.
     pub random_id: crate::Bytes,
+}
+impl std::fmt::Debug for ViewSponsoredMessage {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ViewSponsoredMessage")
+            .field("random_id", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl ViewSponsoredMessage {
     /// Combinator number.
@@ -10757,16 +12662,23 @@ impl crate::Function for ViewSponsoredMessage {
     const ID: u32 = 0x269e3643;
 }
 /// `messages.clickSponsoredMessage` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ClickSponsoredMessage {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `media`.
     pub media: bool,
     /// Field `fullscreen`.
     pub fullscreen: bool,
     /// Field `random_id`.
     pub random_id: crate::Bytes,
+}
+impl std::fmt::Debug for ClickSponsoredMessage {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ClickSponsoredMessage")
+            .field("media", &self.media)
+            .field("fullscreen", &self.fullscreen)
+            .field("random_id", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl ClickSponsoredMessage {
     /// Combinator number.
@@ -10778,7 +12690,7 @@ impl crate::Serialize for ClickSponsoredMessage {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.media { 1u32 << 0 } else { 0 } | if self.fullscreen { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.media { 1u32 << 0 } else { 0 } | if self.fullscreen { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.random_id.serialize(out);
     }
@@ -10794,11 +12706,11 @@ impl crate::Deserialize for ClickSponsoredMessage {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let media = flags & (1u32 << 0) != 0;
         let fullscreen = flags & (1u32 << 1) != 0;
         let random_id = <crate::Bytes>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, media, fullscreen, random_id })
+        Ok(Self { media, fullscreen, random_id })
     }
 }
 impl crate::Function for ClickSponsoredMessage {
@@ -10806,12 +12718,20 @@ impl crate::Function for ClickSponsoredMessage {
     const ID: u32 = 0x8235057e;
 }
 /// `messages.reportSponsoredMessage` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ReportSponsoredMessage {
     /// Field `random_id`.
     pub random_id: crate::Bytes,
     /// Field `option`.
     pub option: crate::Bytes,
+}
+impl std::fmt::Debug for ReportSponsoredMessage {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReportSponsoredMessage")
+            .field("random_id", &format_args!("<redacted>"))
+            .field("option", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl ReportSponsoredMessage {
     /// Combinator number.
@@ -10847,14 +12767,20 @@ impl crate::Function for ReportSponsoredMessage {
     const ID: u32 = 0x12cbf0c4;
 }
 /// `messages.getSponsoredMessages` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetSponsoredMessages {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `msg_id`.
     pub msg_id: Option<i32>,
+}
+impl std::fmt::Debug for GetSponsoredMessages {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetSponsoredMessages")
+            .field("peer", &self.peer)
+            .field("msg_id", &self.msg_id)
+            .finish()
+    }
 }
 impl GetSponsoredMessages {
     /// Combinator number.
@@ -10866,7 +12792,7 @@ impl crate::Serialize for GetSponsoredMessages {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.msg_id.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.msg_id.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         if let Some(v) = &self.msg_id {
@@ -10885,10 +12811,10 @@ impl crate::Deserialize for GetSponsoredMessages {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let msg_id = if flags & (1u32 << 0) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, peer, msg_id })
+        Ok(Self { peer, msg_id })
     }
 }
 impl crate::Function for GetSponsoredMessages {
@@ -10896,16 +12822,23 @@ impl crate::Function for GetSponsoredMessages {
     const ID: u32 = 0x3d6ce850;
 }
 /// `messages.savePreparedInlineMessage` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SavePreparedInlineMessage {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `result`.
     pub result: crate::generated::types::InputBotInlineResult,
     /// Field `user_id`.
     pub user_id: crate::generated::types::InputUser,
     /// Field `peer_types`.
     pub peer_types: Option<Vec<crate::generated::types::InlineQueryPeerType>>,
+}
+impl std::fmt::Debug for SavePreparedInlineMessage {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SavePreparedInlineMessage")
+            .field("result", &self.result)
+            .field("user_id", &self.user_id)
+            .field("peer_types", &self.peer_types)
+            .finish()
+    }
 }
 impl SavePreparedInlineMessage {
     /// Combinator number.
@@ -10917,7 +12850,7 @@ impl crate::Serialize for SavePreparedInlineMessage {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.peer_types.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.peer_types.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.result.serialize(out);
         self.user_id.serialize(out);
@@ -10937,11 +12870,11 @@ impl crate::Deserialize for SavePreparedInlineMessage {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let result = <crate::generated::types::InputBotInlineResult>::deserialize_depth(input, depth)?;
         let user_id = <crate::generated::types::InputUser>::deserialize_depth(input, depth)?;
         let peer_types = if flags & (1u32 << 0) != 0 { Some(<Vec<crate::generated::types::InlineQueryPeerType>>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, result, user_id, peer_types })
+        Ok(Self { result, user_id, peer_types })
     }
 }
 impl crate::Function for SavePreparedInlineMessage {
@@ -10949,12 +12882,20 @@ impl crate::Function for SavePreparedInlineMessage {
     const ID: u32 = 0xf21f7f2f;
 }
 /// `messages.getPreparedInlineMessage` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetPreparedInlineMessage {
     /// Field `bot`.
     pub bot: crate::generated::types::InputUser,
     /// Field `id`.
     pub id: crate::ByteString,
+}
+impl std::fmt::Debug for GetPreparedInlineMessage {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetPreparedInlineMessage")
+            .field("bot", &self.bot)
+            .field("id", &self.id)
+            .finish()
+    }
 }
 impl GetPreparedInlineMessage {
     /// Combinator number.
@@ -10990,10 +12931,8 @@ impl crate::Function for GetPreparedInlineMessage {
     const ID: u32 = 0x857ebdb8;
 }
 /// `messages.searchStickers` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SearchStickers {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `emojis`.
     pub emojis: bool,
     /// Field `q`.
@@ -11009,6 +12948,19 @@ pub struct SearchStickers {
     /// Field `hash`.
     pub hash: i64,
 }
+impl std::fmt::Debug for SearchStickers {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SearchStickers")
+            .field("emojis", &self.emojis)
+            .field("q", &self.q)
+            .field("emoticon", &self.emoticon)
+            .field("lang_code", &format_args!("<redacted>"))
+            .field("offset", &self.offset)
+            .field("limit", &self.limit)
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
+}
 impl SearchStickers {
     /// Combinator number.
     pub const ID: u32 = 0x29b1c66a;
@@ -11019,7 +12971,7 @@ impl crate::Serialize for SearchStickers {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.emojis { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.emojis { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.q.serialize(out);
         self.emoticon.serialize(out);
@@ -11040,7 +12992,7 @@ impl crate::Deserialize for SearchStickers {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let emojis = flags & (1u32 << 0) != 0;
         let q = <crate::ByteString>::deserialize_depth(input, depth)?;
         let emoticon = <crate::ByteString>::deserialize_depth(input, depth)?;
@@ -11048,7 +13000,7 @@ impl crate::Deserialize for SearchStickers {
         let offset = <i32>::deserialize_depth(input, depth)?;
         let limit = <i32>::deserialize_depth(input, depth)?;
         let hash = <i64>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, emojis, q, emoticon, lang_code, offset, limit, hash })
+        Ok(Self { emojis, q, emoticon, lang_code, offset, limit, hash })
     }
 }
 impl crate::Function for SearchStickers {
@@ -11056,16 +13008,23 @@ impl crate::Function for SearchStickers {
     const ID: u32 = 0x29b1c66a;
 }
 /// `messages.reportMessagesDelivery` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ReportMessagesDelivery {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `push`.
     pub push: bool,
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `id`.
     pub id: Vec<i32>,
+}
+impl std::fmt::Debug for ReportMessagesDelivery {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReportMessagesDelivery")
+            .field("push", &self.push)
+            .field("peer", &self.peer)
+            .field("id", &self.id)
+            .finish()
+    }
 }
 impl ReportMessagesDelivery {
     /// Combinator number.
@@ -11077,7 +13036,7 @@ impl crate::Serialize for ReportMessagesDelivery {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.push { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.push { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         self.id.serialize(out);
@@ -11094,11 +13053,11 @@ impl crate::Deserialize for ReportMessagesDelivery {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let push = flags & (1u32 << 0) != 0;
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let id = <Vec<i32>>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, push, peer, id })
+        Ok(Self { push, peer, id })
     }
 }
 impl crate::Function for ReportMessagesDelivery {
@@ -11106,14 +13065,20 @@ impl crate::Function for ReportMessagesDelivery {
     const ID: u32 = 0x5a6d7395;
 }
 /// `messages.getSavedDialogsByID` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetSavedDialogsByID {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `parent_peer`.
     pub parent_peer: Option<crate::generated::types::InputPeer>,
     /// Field `ids`.
     pub ids: Vec<crate::generated::types::InputPeer>,
+}
+impl std::fmt::Debug for GetSavedDialogsByID {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetSavedDialogsByID")
+            .field("parent_peer", &self.parent_peer)
+            .field("ids", &self.ids)
+            .finish()
+    }
 }
 impl GetSavedDialogsByID {
     /// Combinator number.
@@ -11125,7 +13090,7 @@ impl crate::Serialize for GetSavedDialogsByID {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000002) | if self.parent_peer.is_some() { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.parent_peer.is_some() { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         if let Some(v) = &self.parent_peer {
             v.serialize(out);
@@ -11144,10 +13109,10 @@ impl crate::Deserialize for GetSavedDialogsByID {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000002 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000002)); }
         let parent_peer = if flags & (1u32 << 1) != 0 { Some(<crate::generated::types::InputPeer>::deserialize_depth(input, depth)?) } else { None };
         let ids = <Vec<crate::generated::types::InputPeer>>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, parent_peer, ids })
+        Ok(Self { parent_peer, ids })
     }
 }
 impl crate::Function for GetSavedDialogsByID {
@@ -11155,7 +13120,7 @@ impl crate::Function for GetSavedDialogsByID {
     const ID: u32 = 0x6f6f9c96;
 }
 /// `messages.readSavedHistory` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ReadSavedHistory {
     /// Field `parent_peer`.
     pub parent_peer: crate::generated::types::InputPeer,
@@ -11163,6 +13128,15 @@ pub struct ReadSavedHistory {
     pub peer: crate::generated::types::InputPeer,
     /// Field `max_id`.
     pub max_id: i32,
+}
+impl std::fmt::Debug for ReadSavedHistory {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReadSavedHistory")
+            .field("parent_peer", &self.parent_peer)
+            .field("peer", &self.peer)
+            .field("max_id", &self.max_id)
+            .finish()
+    }
 }
 impl ReadSavedHistory {
     /// Combinator number.
@@ -11200,7 +13174,7 @@ impl crate::Function for ReadSavedHistory {
     const ID: u32 = 0xba4a3b5b;
 }
 /// `messages.toggleTodoCompleted` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ToggleTodoCompleted {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
@@ -11210,6 +13184,16 @@ pub struct ToggleTodoCompleted {
     pub completed: Vec<i32>,
     /// Field `incompleted`.
     pub incompleted: Vec<i32>,
+}
+impl std::fmt::Debug for ToggleTodoCompleted {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ToggleTodoCompleted")
+            .field("peer", &self.peer)
+            .field("msg_id", &self.msg_id)
+            .field("completed", &self.completed)
+            .field("incompleted", &self.incompleted)
+            .finish()
+    }
 }
 impl ToggleTodoCompleted {
     /// Combinator number.
@@ -11249,7 +13233,7 @@ impl crate::Function for ToggleTodoCompleted {
     const ID: u32 = 0xd3e03124;
 }
 /// `messages.appendTodoList` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct AppendTodoList {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
@@ -11257,6 +13241,15 @@ pub struct AppendTodoList {
     pub msg_id: i32,
     /// Field `list`.
     pub list: Vec<crate::generated::types::TodoItem>,
+}
+impl std::fmt::Debug for AppendTodoList {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AppendTodoList")
+            .field("peer", &self.peer)
+            .field("msg_id", &self.msg_id)
+            .field("list", &self.list)
+            .finish()
+    }
 }
 impl AppendTodoList {
     /// Combinator number.
@@ -11294,10 +13287,8 @@ impl crate::Function for AppendTodoList {
     const ID: u32 = 0x21a61057;
 }
 /// `messages.toggleSuggestedPostApproval` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ToggleSuggestedPostApproval {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `reject`.
     pub reject: bool,
     /// Field `peer`.
@@ -11309,6 +13300,17 @@ pub struct ToggleSuggestedPostApproval {
     /// Field `reject_comment`.
     pub reject_comment: Option<crate::ByteString>,
 }
+impl std::fmt::Debug for ToggleSuggestedPostApproval {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ToggleSuggestedPostApproval")
+            .field("reject", &self.reject)
+            .field("peer", &self.peer)
+            .field("msg_id", &self.msg_id)
+            .field("schedule_date", &self.schedule_date)
+            .field("reject_comment", &self.reject_comment)
+            .finish()
+    }
+}
 impl ToggleSuggestedPostApproval {
     /// Combinator number.
     pub const ID: u32 = 0x8107455c;
@@ -11319,7 +13321,7 @@ impl crate::Serialize for ToggleSuggestedPostApproval {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000007) | if self.reject { 1u32 << 1 } else { 0 } | if self.schedule_date.is_some() { 1u32 << 0 } else { 0 } | if self.reject_comment.is_some() { 1u32 << 2 } else { 0 };
+        let flags_out: u32 = if self.reject { 1u32 << 1 } else { 0 } | if self.schedule_date.is_some() { 1u32 << 0 } else { 0 } | if self.reject_comment.is_some() { 1u32 << 2 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         self.msg_id.serialize(out);
@@ -11342,13 +13344,13 @@ impl crate::Deserialize for ToggleSuggestedPostApproval {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000007 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000007)); }
         let reject = flags & (1u32 << 1) != 0;
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let msg_id = <i32>::deserialize_depth(input, depth)?;
         let schedule_date = if flags & (1u32 << 0) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
         let reject_comment = if flags & (1u32 << 2) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, reject, peer, msg_id, schedule_date, reject_comment })
+        Ok(Self { reject, peer, msg_id, schedule_date, reject_comment })
     }
 }
 impl crate::Function for ToggleSuggestedPostApproval {
@@ -11356,10 +13358,8 @@ impl crate::Function for ToggleSuggestedPostApproval {
     const ID: u32 = 0x8107455c;
 }
 /// `messages.getForumTopics` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetForumTopics {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `q`.
@@ -11373,6 +13373,18 @@ pub struct GetForumTopics {
     /// Field `limit`.
     pub limit: i32,
 }
+impl std::fmt::Debug for GetForumTopics {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetForumTopics")
+            .field("peer", &self.peer)
+            .field("q", &self.q)
+            .field("offset_date", &self.offset_date)
+            .field("offset_id", &self.offset_id)
+            .field("offset_topic", &self.offset_topic)
+            .field("limit", &self.limit)
+            .finish()
+    }
+}
 impl GetForumTopics {
     /// Combinator number.
     pub const ID: u32 = 0x3ba47bff;
@@ -11383,7 +13395,7 @@ impl crate::Serialize for GetForumTopics {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.q.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.q.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         if let Some(v) = &self.q {
@@ -11406,14 +13418,14 @@ impl crate::Deserialize for GetForumTopics {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let q = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let offset_date = <i32>::deserialize_depth(input, depth)?;
         let offset_id = <i32>::deserialize_depth(input, depth)?;
         let offset_topic = <i32>::deserialize_depth(input, depth)?;
         let limit = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, peer, q, offset_date, offset_id, offset_topic, limit })
+        Ok(Self { peer, q, offset_date, offset_id, offset_topic, limit })
     }
 }
 impl crate::Function for GetForumTopics {
@@ -11421,12 +13433,20 @@ impl crate::Function for GetForumTopics {
     const ID: u32 = 0x3ba47bff;
 }
 /// `messages.getForumTopicsByID` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetForumTopicsByID {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `topics`.
     pub topics: Vec<i32>,
+}
+impl std::fmt::Debug for GetForumTopicsByID {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetForumTopicsByID")
+            .field("peer", &self.peer)
+            .field("topics", &self.topics)
+            .finish()
+    }
 }
 impl GetForumTopicsByID {
     /// Combinator number.
@@ -11462,10 +13482,8 @@ impl crate::Function for GetForumTopicsByID {
     const ID: u32 = 0xaf0a4a08;
 }
 /// `messages.editForumTopic` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct EditForumTopic {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `topic_id`.
@@ -11479,6 +13497,18 @@ pub struct EditForumTopic {
     /// Field `hidden`.
     pub hidden: Option<crate::generated::types::Bool>,
 }
+impl std::fmt::Debug for EditForumTopic {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EditForumTopic")
+            .field("peer", &self.peer)
+            .field("topic_id", &self.topic_id)
+            .field("title", &self.title)
+            .field("icon_emoji_id", &self.icon_emoji_id)
+            .field("closed", &self.closed)
+            .field("hidden", &self.hidden)
+            .finish()
+    }
+}
 impl EditForumTopic {
     /// Combinator number.
     pub const ID: u32 = 0xcecc1134;
@@ -11489,7 +13519,7 @@ impl crate::Serialize for EditForumTopic {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x0000000f) | if self.title.is_some() { 1u32 << 0 } else { 0 } | if self.icon_emoji_id.is_some() { 1u32 << 1 } else { 0 } | if self.closed.is_some() { 1u32 << 2 } else { 0 } | if self.hidden.is_some() { 1u32 << 3 } else { 0 };
+        let flags_out: u32 = if self.title.is_some() { 1u32 << 0 } else { 0 } | if self.icon_emoji_id.is_some() { 1u32 << 1 } else { 0 } | if self.closed.is_some() { 1u32 << 2 } else { 0 } | if self.hidden.is_some() { 1u32 << 3 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         self.topic_id.serialize(out);
@@ -11518,14 +13548,14 @@ impl crate::Deserialize for EditForumTopic {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x0000000f != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000000f)); }
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let topic_id = <i32>::deserialize_depth(input, depth)?;
         let title = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let icon_emoji_id = if flags & (1u32 << 1) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
         let closed = if flags & (1u32 << 2) != 0 { Some(<crate::generated::types::Bool>::deserialize_depth(input, depth)?) } else { None };
         let hidden = if flags & (1u32 << 3) != 0 { Some(<crate::generated::types::Bool>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, peer, topic_id, title, icon_emoji_id, closed, hidden })
+        Ok(Self { peer, topic_id, title, icon_emoji_id, closed, hidden })
     }
 }
 impl crate::Function for EditForumTopic {
@@ -11533,7 +13563,7 @@ impl crate::Function for EditForumTopic {
     const ID: u32 = 0xcecc1134;
 }
 /// `messages.updatePinnedForumTopic` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct UpdatePinnedForumTopic {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
@@ -11541,6 +13571,15 @@ pub struct UpdatePinnedForumTopic {
     pub topic_id: i32,
     /// Field `pinned`.
     pub pinned: crate::generated::types::Bool,
+}
+impl std::fmt::Debug for UpdatePinnedForumTopic {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("UpdatePinnedForumTopic")
+            .field("peer", &self.peer)
+            .field("topic_id", &self.topic_id)
+            .field("pinned", &self.pinned)
+            .finish()
+    }
 }
 impl UpdatePinnedForumTopic {
     /// Combinator number.
@@ -11578,16 +13617,23 @@ impl crate::Function for UpdatePinnedForumTopic {
     const ID: u32 = 0x175df251;
 }
 /// `messages.reorderPinnedForumTopics` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ReorderPinnedForumTopics {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `force`.
     pub force: bool,
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `order`.
     pub order: Vec<i32>,
+}
+impl std::fmt::Debug for ReorderPinnedForumTopics {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReorderPinnedForumTopics")
+            .field("force", &self.force)
+            .field("peer", &self.peer)
+            .field("order", &self.order)
+            .finish()
+    }
 }
 impl ReorderPinnedForumTopics {
     /// Combinator number.
@@ -11599,7 +13645,7 @@ impl crate::Serialize for ReorderPinnedForumTopics {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.force { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.force { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         self.order.serialize(out);
@@ -11616,11 +13662,11 @@ impl crate::Deserialize for ReorderPinnedForumTopics {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let force = flags & (1u32 << 0) != 0;
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let order = <Vec<i32>>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, force, peer, order })
+        Ok(Self { force, peer, order })
     }
 }
 impl crate::Function for ReorderPinnedForumTopics {
@@ -11628,10 +13674,8 @@ impl crate::Function for ReorderPinnedForumTopics {
     const ID: u32 = 0x0e7841f0;
 }
 /// `messages.createForumTopic` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct CreateForumTopic {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `title_missing`.
     pub title_missing: bool,
     /// Field `peer`.
@@ -11647,6 +13691,19 @@ pub struct CreateForumTopic {
     /// Field `send_as`.
     pub send_as: Option<crate::generated::types::InputPeer>,
 }
+impl std::fmt::Debug for CreateForumTopic {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CreateForumTopic")
+            .field("title_missing", &self.title_missing)
+            .field("peer", &self.peer)
+            .field("title", &self.title)
+            .field("icon_color", &self.icon_color)
+            .field("icon_emoji_id", &self.icon_emoji_id)
+            .field("random_id", &self.random_id)
+            .field("send_as", &self.send_as)
+            .finish()
+    }
+}
 impl CreateForumTopic {
     /// Combinator number.
     pub const ID: u32 = 0x2f98c3d5;
@@ -11657,7 +13714,7 @@ impl crate::Serialize for CreateForumTopic {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x0000001d) | if self.title_missing { 1u32 << 4 } else { 0 } | if self.icon_color.is_some() { 1u32 << 0 } else { 0 } | if self.icon_emoji_id.is_some() { 1u32 << 3 } else { 0 } | if self.send_as.is_some() { 1u32 << 2 } else { 0 };
+        let flags_out: u32 = if self.title_missing { 1u32 << 4 } else { 0 } | if self.icon_color.is_some() { 1u32 << 0 } else { 0 } | if self.icon_emoji_id.is_some() { 1u32 << 3 } else { 0 } | if self.send_as.is_some() { 1u32 << 2 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         self.title.serialize(out);
@@ -11684,7 +13741,7 @@ impl crate::Deserialize for CreateForumTopic {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x0000001d != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000001d)); }
         let title_missing = flags & (1u32 << 4) != 0;
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let title = <crate::ByteString>::deserialize_depth(input, depth)?;
@@ -11692,7 +13749,7 @@ impl crate::Deserialize for CreateForumTopic {
         let icon_emoji_id = if flags & (1u32 << 3) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
         let random_id = <i64>::deserialize_depth(input, depth)?;
         let send_as = if flags & (1u32 << 2) != 0 { Some(<crate::generated::types::InputPeer>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, title_missing, peer, title, icon_color, icon_emoji_id, random_id, send_as })
+        Ok(Self { title_missing, peer, title, icon_color, icon_emoji_id, random_id, send_as })
     }
 }
 impl crate::Function for CreateForumTopic {
@@ -11700,12 +13757,20 @@ impl crate::Function for CreateForumTopic {
     const ID: u32 = 0x2f98c3d5;
 }
 /// `messages.deleteTopicHistory` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct DeleteTopicHistory {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `top_msg_id`.
     pub top_msg_id: i32,
+}
+impl std::fmt::Debug for DeleteTopicHistory {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DeleteTopicHistory")
+            .field("peer", &self.peer)
+            .field("top_msg_id", &self.top_msg_id)
+            .finish()
+    }
 }
 impl DeleteTopicHistory {
     /// Combinator number.
@@ -11741,8 +13806,14 @@ impl crate::Function for DeleteTopicHistory {
     const ID: u32 = 0xd2816f10;
 }
 /// `messages.getEmojiGameInfo` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetEmojiGameInfo {
+}
+impl std::fmt::Debug for GetEmojiGameInfo {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetEmojiGameInfo")
+            .finish()
+    }
 }
 impl GetEmojiGameInfo {
     /// Combinator number.
@@ -11774,10 +13845,8 @@ impl crate::Function for GetEmojiGameInfo {
     const ID: u32 = 0xfb7e8ca7;
 }
 /// `messages.summarizeText` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SummarizeText {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `id`.
@@ -11786,6 +13855,16 @@ pub struct SummarizeText {
     pub to_lang: Option<crate::ByteString>,
     /// Field `tone`.
     pub tone: Option<crate::ByteString>,
+}
+impl std::fmt::Debug for SummarizeText {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SummarizeText")
+            .field("peer", &self.peer)
+            .field("id", &self.id)
+            .field("to_lang", &self.to_lang)
+            .field("tone", &self.tone)
+            .finish()
+    }
 }
 impl SummarizeText {
     /// Combinator number.
@@ -11797,7 +13876,7 @@ impl crate::Serialize for SummarizeText {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000005) | if self.to_lang.is_some() { 1u32 << 0 } else { 0 } | if self.tone.is_some() { 1u32 << 2 } else { 0 };
+        let flags_out: u32 = if self.to_lang.is_some() { 1u32 << 0 } else { 0 } | if self.tone.is_some() { 1u32 << 2 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         self.id.serialize(out);
@@ -11820,12 +13899,12 @@ impl crate::Deserialize for SummarizeText {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000005 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000005)); }
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let id = <i32>::deserialize_depth(input, depth)?;
         let to_lang = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let tone = if flags & (1u32 << 2) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, peer, id, to_lang, tone })
+        Ok(Self { peer, id, to_lang, tone })
     }
 }
 impl crate::Function for SummarizeText {
@@ -11833,7 +13912,7 @@ impl crate::Function for SummarizeText {
     const ID: u32 = 0xabbbd346;
 }
 /// `messages.editChatCreator` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct EditChatCreator {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
@@ -11841,6 +13920,15 @@ pub struct EditChatCreator {
     pub user_id: crate::generated::types::InputUser,
     /// Field `password`.
     pub password: crate::generated::types::InputCheckPasswordSRP,
+}
+impl std::fmt::Debug for EditChatCreator {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EditChatCreator")
+            .field("peer", &self.peer)
+            .field("user_id", &self.user_id)
+            .field("password", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl EditChatCreator {
     /// Combinator number.
@@ -11878,10 +13966,17 @@ impl crate::Function for EditChatCreator {
     const ID: u32 = 0xf743b857;
 }
 /// `messages.getFutureChatCreatorAfterLeave` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetFutureChatCreatorAfterLeave {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
+}
+impl std::fmt::Debug for GetFutureChatCreatorAfterLeave {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetFutureChatCreatorAfterLeave")
+            .field("peer", &self.peer)
+            .finish()
+    }
 }
 impl GetFutureChatCreatorAfterLeave {
     /// Combinator number.
@@ -11915,7 +14010,7 @@ impl crate::Function for GetFutureChatCreatorAfterLeave {
     const ID: u32 = 0x3b7d0ea6;
 }
 /// `messages.editChatParticipantRank` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct EditChatParticipantRank {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
@@ -11923,6 +14018,15 @@ pub struct EditChatParticipantRank {
     pub participant: crate::generated::types::InputPeer,
     /// Field `rank`.
     pub rank: crate::ByteString,
+}
+impl std::fmt::Debug for EditChatParticipantRank {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EditChatParticipantRank")
+            .field("peer", &self.peer)
+            .field("participant", &self.participant)
+            .field("rank", &self.rank)
+            .finish()
+    }
 }
 impl EditChatParticipantRank {
     /// Combinator number.
@@ -11960,10 +14064,17 @@ impl crate::Function for EditChatParticipantRank {
     const ID: u32 = 0xa00f32b0;
 }
 /// `messages.declineUrlAuth` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct DeclineUrlAuth {
     /// Field `url`.
     pub url: crate::ByteString,
+}
+impl std::fmt::Debug for DeclineUrlAuth {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DeclineUrlAuth")
+            .field("url", &self.url)
+            .finish()
+    }
 }
 impl DeclineUrlAuth {
     /// Combinator number.
@@ -11997,12 +14108,20 @@ impl crate::Function for DeclineUrlAuth {
     const ID: u32 = 0x35436bbc;
 }
 /// `messages.checkUrlAuthMatchCode` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct CheckUrlAuthMatchCode {
     /// Field `url`.
     pub url: crate::ByteString,
     /// Field `match_code`.
     pub match_code: crate::ByteString,
+}
+impl std::fmt::Debug for CheckUrlAuthMatchCode {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CheckUrlAuthMatchCode")
+            .field("url", &self.url)
+            .field("match_code", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl CheckUrlAuthMatchCode {
     /// Combinator number.
@@ -12038,10 +14157,8 @@ impl crate::Function for CheckUrlAuthMatchCode {
     const ID: u32 = 0xc9a47b0b;
 }
 /// `messages.composeMessageWithAI` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ComposeMessageWithAI {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `proofread`.
     pub proofread: bool,
     /// Field `emojify`.
@@ -12053,6 +14170,17 @@ pub struct ComposeMessageWithAI {
     /// Field `tone`.
     pub tone: Option<crate::generated::types::InputAiComposeTone>,
 }
+impl std::fmt::Debug for ComposeMessageWithAI {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ComposeMessageWithAI")
+            .field("proofread", &self.proofread)
+            .field("emojify", &self.emojify)
+            .field("text", &self.text)
+            .field("translate_to_lang", &self.translate_to_lang)
+            .field("tone", &self.tone)
+            .finish()
+    }
+}
 impl ComposeMessageWithAI {
     /// Combinator number.
     pub const ID: u32 = 0xdaecc589;
@@ -12063,7 +14191,7 @@ impl crate::Serialize for ComposeMessageWithAI {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x0000000f) | if self.proofread { 1u32 << 0 } else { 0 } | if self.emojify { 1u32 << 3 } else { 0 } | if self.translate_to_lang.is_some() { 1u32 << 1 } else { 0 } | if self.tone.is_some() { 1u32 << 2 } else { 0 };
+        let flags_out: u32 = if self.proofread { 1u32 << 0 } else { 0 } | if self.emojify { 1u32 << 3 } else { 0 } | if self.translate_to_lang.is_some() { 1u32 << 1 } else { 0 } | if self.tone.is_some() { 1u32 << 2 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.text.serialize(out);
         if let Some(v) = &self.translate_to_lang {
@@ -12085,13 +14213,13 @@ impl crate::Deserialize for ComposeMessageWithAI {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x0000000f != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000000f)); }
         let proofread = flags & (1u32 << 0) != 0;
         let emojify = flags & (1u32 << 3) != 0;
         let text = <crate::generated::types::TextWithEntities>::deserialize_depth(input, depth)?;
         let translate_to_lang = if flags & (1u32 << 1) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let tone = if flags & (1u32 << 2) != 0 { Some(<crate::generated::types::InputAiComposeTone>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, proofread, emojify, text, translate_to_lang, tone })
+        Ok(Self { proofread, emojify, text, translate_to_lang, tone })
     }
 }
 impl crate::Function for ComposeMessageWithAI {
@@ -12099,12 +14227,20 @@ impl crate::Function for ComposeMessageWithAI {
     const ID: u32 = 0xdaecc589;
 }
 /// `messages.reportReadMetrics` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ReportReadMetrics {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `metrics`.
     pub metrics: Vec<crate::generated::types::InputMessageReadMetric>,
+}
+impl std::fmt::Debug for ReportReadMetrics {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReportReadMetrics")
+            .field("peer", &self.peer)
+            .field("metrics", &self.metrics)
+            .finish()
+    }
 }
 impl ReportReadMetrics {
     /// Combinator number.
@@ -12140,12 +14276,20 @@ impl crate::Function for ReportReadMetrics {
     const ID: u32 = 0x4067c5e6;
 }
 /// `messages.reportMusicListen` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ReportMusicListen {
     /// Field `id`.
     pub id: crate::generated::types::InputDocument,
     /// Field `listened_duration`.
     pub listened_duration: i32,
+}
+impl std::fmt::Debug for ReportMusicListen {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReportMusicListen")
+            .field("id", &self.id)
+            .field("listened_duration", &self.listened_duration)
+            .finish()
+    }
 }
 impl ReportMusicListen {
     /// Combinator number.
@@ -12181,7 +14325,7 @@ impl crate::Function for ReportMusicListen {
     const ID: u32 = 0xddbcd819;
 }
 /// `messages.addPollAnswer` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct AddPollAnswer {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
@@ -12189,6 +14333,15 @@ pub struct AddPollAnswer {
     pub msg_id: i32,
     /// Field `answer`.
     pub answer: crate::generated::types::PollAnswer,
+}
+impl std::fmt::Debug for AddPollAnswer {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AddPollAnswer")
+            .field("peer", &self.peer)
+            .field("msg_id", &self.msg_id)
+            .field("answer", &self.answer)
+            .finish()
+    }
 }
 impl AddPollAnswer {
     /// Combinator number.
@@ -12226,7 +14379,7 @@ impl crate::Function for AddPollAnswer {
     const ID: u32 = 0x19bc4b6d;
 }
 /// `messages.deletePollAnswer` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct DeletePollAnswer {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
@@ -12234,6 +14387,15 @@ pub struct DeletePollAnswer {
     pub msg_id: i32,
     /// Field `option`.
     pub option: crate::Bytes,
+}
+impl std::fmt::Debug for DeletePollAnswer {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DeletePollAnswer")
+            .field("peer", &self.peer)
+            .field("msg_id", &self.msg_id)
+            .field("option", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl DeletePollAnswer {
     /// Combinator number.
@@ -12271,10 +14433,8 @@ impl crate::Function for DeletePollAnswer {
     const ID: u32 = 0xac8505a5;
 }
 /// `messages.getUnreadPollVotes` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetUnreadPollVotes {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `top_msg_id`.
@@ -12290,6 +14450,19 @@ pub struct GetUnreadPollVotes {
     /// Field `min_id`.
     pub min_id: i32,
 }
+impl std::fmt::Debug for GetUnreadPollVotes {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetUnreadPollVotes")
+            .field("peer", &self.peer)
+            .field("top_msg_id", &self.top_msg_id)
+            .field("offset_id", &self.offset_id)
+            .field("add_offset", &self.add_offset)
+            .field("limit", &self.limit)
+            .field("max_id", &self.max_id)
+            .field("min_id", &self.min_id)
+            .finish()
+    }
+}
 impl GetUnreadPollVotes {
     /// Combinator number.
     pub const ID: u32 = 0x43286cf2;
@@ -12300,7 +14473,7 @@ impl crate::Serialize for GetUnreadPollVotes {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.top_msg_id.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.top_msg_id.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         if let Some(v) = &self.top_msg_id {
@@ -12324,7 +14497,7 @@ impl crate::Deserialize for GetUnreadPollVotes {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let top_msg_id = if flags & (1u32 << 0) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
         let offset_id = <i32>::deserialize_depth(input, depth)?;
@@ -12332,7 +14505,7 @@ impl crate::Deserialize for GetUnreadPollVotes {
         let limit = <i32>::deserialize_depth(input, depth)?;
         let max_id = <i32>::deserialize_depth(input, depth)?;
         let min_id = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, peer, top_msg_id, offset_id, add_offset, limit, max_id, min_id })
+        Ok(Self { peer, top_msg_id, offset_id, add_offset, limit, max_id, min_id })
     }
 }
 impl crate::Function for GetUnreadPollVotes {
@@ -12340,14 +14513,20 @@ impl crate::Function for GetUnreadPollVotes {
     const ID: u32 = 0x43286cf2;
 }
 /// `messages.readPollVotes` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ReadPollVotes {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `top_msg_id`.
     pub top_msg_id: Option<i32>,
+}
+impl std::fmt::Debug for ReadPollVotes {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReadPollVotes")
+            .field("peer", &self.peer)
+            .field("top_msg_id", &self.top_msg_id)
+            .finish()
+    }
 }
 impl ReadPollVotes {
     /// Combinator number.
@@ -12359,7 +14538,7 @@ impl crate::Serialize for ReadPollVotes {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.top_msg_id.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.top_msg_id.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         if let Some(v) = &self.top_msg_id {
@@ -12378,10 +14557,10 @@ impl crate::Deserialize for ReadPollVotes {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let top_msg_id = if flags & (1u32 << 0) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, peer, top_msg_id })
+        Ok(Self { peer, top_msg_id })
     }
 }
 impl crate::Function for ReadPollVotes {
@@ -12389,12 +14568,20 @@ impl crate::Function for ReadPollVotes {
     const ID: u32 = 0x1720b4d8;
 }
 /// `messages.setBotGuestChatResult` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SetBotGuestChatResult {
     /// Field `query_id`.
     pub query_id: i64,
     /// Field `result`.
     pub result: crate::generated::types::InputBotInlineResult,
+}
+impl std::fmt::Debug for SetBotGuestChatResult {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SetBotGuestChatResult")
+            .field("query_id", &self.query_id)
+            .field("result", &self.result)
+            .finish()
+    }
 }
 impl SetBotGuestChatResult {
     /// Combinator number.
@@ -12430,12 +14617,20 @@ impl crate::Function for SetBotGuestChatResult {
     const ID: u32 = 0xb8f106e3;
 }
 /// `messages.deleteParticipantReactions` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct DeleteParticipantReactions {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `participant`.
     pub participant: crate::generated::types::InputPeer,
+}
+impl std::fmt::Debug for DeleteParticipantReactions {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DeleteParticipantReactions")
+            .field("peer", &self.peer)
+            .field("participant", &self.participant)
+            .finish()
+    }
 }
 impl DeleteParticipantReactions {
     /// Combinator number.
@@ -12471,7 +14666,7 @@ impl crate::Function for DeleteParticipantReactions {
     const ID: u32 = 0xa0b80cf8;
 }
 /// `messages.deleteParticipantReaction` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct DeleteParticipantReaction {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
@@ -12479,6 +14674,15 @@ pub struct DeleteParticipantReaction {
     pub msg_id: i32,
     /// Field `participant`.
     pub participant: crate::generated::types::InputPeer,
+}
+impl std::fmt::Debug for DeleteParticipantReaction {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DeleteParticipantReaction")
+            .field("peer", &self.peer)
+            .field("msg_id", &self.msg_id)
+            .field("participant", &self.participant)
+            .finish()
+    }
 }
 impl DeleteParticipantReaction {
     /// Combinator number.
@@ -12516,7 +14720,7 @@ impl crate::Function for DeleteParticipantReaction {
     const ID: u32 = 0xe3b7f82c;
 }
 /// `messages.getPersonalChannelHistory` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetPersonalChannelHistory {
     /// Field `user_id`.
     pub user_id: crate::generated::types::InputUser,
@@ -12528,6 +14732,17 @@ pub struct GetPersonalChannelHistory {
     pub min_id: i32,
     /// Field `hash`.
     pub hash: i64,
+}
+impl std::fmt::Debug for GetPersonalChannelHistory {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetPersonalChannelHistory")
+            .field("user_id", &self.user_id)
+            .field("limit", &self.limit)
+            .field("max_id", &self.max_id)
+            .field("min_id", &self.min_id)
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetPersonalChannelHistory {
     /// Combinator number.

@@ -2,10 +2,17 @@
 use crate::{Deserialize as _, Serialize as _};
 
 /// `req_pq_multi` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ReqPqMulti {
     /// Field `nonce`.
     pub nonce: [u8; 16],
+}
+impl std::fmt::Debug for ReqPqMulti {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReqPqMulti")
+            .field("nonce", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl ReqPqMulti {
     /// Combinator number.
@@ -39,7 +46,7 @@ impl crate::Function for ReqPqMulti {
     const ID: u32 = 0xbe7e8ef1;
 }
 /// `req_DH_params` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ReqDHParams {
     /// Field `nonce`.
     pub nonce: [u8; 16],
@@ -53,6 +60,18 @@ pub struct ReqDHParams {
     pub public_key_fingerprint: i64,
     /// Field `encrypted_data`.
     pub encrypted_data: crate::Bytes,
+}
+impl std::fmt::Debug for ReqDHParams {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReqDHParams")
+            .field("nonce", &format_args!("<redacted>"))
+            .field("server_nonce", &format_args!("<redacted>"))
+            .field("p", &format_args!("<redacted>"))
+            .field("q", &format_args!("<redacted>"))
+            .field("public_key_fingerprint", &format_args!("<redacted>"))
+            .field("encrypted_data", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl ReqDHParams {
     /// Combinator number.
@@ -96,7 +115,7 @@ impl crate::Function for ReqDHParams {
     const ID: u32 = 0xd712e4be;
 }
 /// `set_client_DH_params` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SetClientDHParams {
     /// Field `nonce`.
     pub nonce: [u8; 16],
@@ -104,6 +123,15 @@ pub struct SetClientDHParams {
     pub server_nonce: [u8; 16],
     /// Field `encrypted_data`.
     pub encrypted_data: crate::Bytes,
+}
+impl std::fmt::Debug for SetClientDHParams {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SetClientDHParams")
+            .field("nonce", &format_args!("<redacted>"))
+            .field("server_nonce", &format_args!("<redacted>"))
+            .field("encrypted_data", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl SetClientDHParams {
     /// Combinator number.
@@ -141,10 +169,17 @@ impl crate::Function for SetClientDHParams {
     const ID: u32 = 0xf5045f1f;
 }
 /// `rpc_drop_answer` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct RpcDropAnswer {
     /// Field `req_msg_id`.
     pub req_msg_id: i64,
+}
+impl std::fmt::Debug for RpcDropAnswer {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RpcDropAnswer")
+            .field("req_msg_id", &self.req_msg_id)
+            .finish()
+    }
 }
 impl RpcDropAnswer {
     /// Combinator number.
@@ -178,10 +213,17 @@ impl crate::Function for RpcDropAnswer {
     const ID: u32 = 0x58e4a740;
 }
 /// `get_future_salts` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetFutureSalts {
     /// Field `num`.
     pub num: i32,
+}
+impl std::fmt::Debug for GetFutureSalts {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetFutureSalts")
+            .field("num", &self.num)
+            .finish()
+    }
 }
 impl GetFutureSalts {
     /// Combinator number.
@@ -215,10 +257,17 @@ impl crate::Function for GetFutureSalts {
     const ID: u32 = 0xb921bd04;
 }
 /// `ping` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct Ping {
     /// Field `ping_id`.
     pub ping_id: i64,
+}
+impl std::fmt::Debug for Ping {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Ping")
+            .field("ping_id", &self.ping_id)
+            .finish()
+    }
 }
 impl Ping {
     /// Combinator number.
@@ -252,12 +301,20 @@ impl crate::Function for Ping {
     const ID: u32 = 0x7abe77ec;
 }
 /// `ping_delay_disconnect` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct PingDelayDisconnect {
     /// Field `ping_id`.
     pub ping_id: i64,
     /// Field `disconnect_delay`.
     pub disconnect_delay: i32,
+}
+impl std::fmt::Debug for PingDelayDisconnect {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PingDelayDisconnect")
+            .field("ping_id", &self.ping_id)
+            .field("disconnect_delay", &self.disconnect_delay)
+            .finish()
+    }
 }
 impl PingDelayDisconnect {
     /// Combinator number.
@@ -293,10 +350,17 @@ impl crate::Function for PingDelayDisconnect {
     const ID: u32 = 0xf3427b8c;
 }
 /// `destroy_session` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct DestroySession {
     /// Field `session_id`.
     pub session_id: i64,
+}
+impl std::fmt::Debug for DestroySession {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DestroySession")
+            .field("session_id", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl DestroySession {
     /// Combinator number.
@@ -330,8 +394,14 @@ impl crate::Function for DestroySession {
     const ID: u32 = 0xe7512126;
 }
 /// `destroy_auth_key` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct DestroyAuthKey {
+}
+impl std::fmt::Debug for DestroyAuthKey {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DestroyAuthKey")
+            .finish()
+    }
 }
 impl DestroyAuthKey {
     /// Combinator number.
