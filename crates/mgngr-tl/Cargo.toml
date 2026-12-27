@@ -6,7 +6,44 @@ rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 publish = false
-description = "mgngr phase 0 skeleton: mgngr-tl"
+description = "Generated Telegram TL types and wire runtime"
+
+[features]
+default = ["all-namespaces"]
+all-namespaces = []
+# xtask:features
+ns-account = ["ns-auth", "ns-messages"]
+ns-aicompose = ["ns-auth", "ns-messages"]
+ns-auth = ["ns-account", "ns-help", "ns-messages"]
+ns-bots = ["ns-auth", "ns-messages", "ns-users"]
+ns-channels = ["ns-auth", "ns-messages"]
+ns-chatlists = ["ns-auth", "ns-messages"]
+ns-contacts = ["ns-auth", "ns-messages"]
+ns-folders = ["ns-auth", "ns-messages"]
+ns-fragment = ["ns-auth", "ns-messages"]
+ns-help = ["ns-auth", "ns-messages"]
+ns-langpack = ["ns-auth", "ns-messages"]
+ns-messages = ["ns-auth", "ns-channels", "ns-updates"]
+ns-payments = ["ns-auth", "ns-messages"]
+ns-phone = ["ns-auth", "ns-messages"]
+ns-photos = ["ns-auth", "ns-messages"]
+ns-premium = ["ns-auth", "ns-messages"]
+ns-smsjobs = ["ns-auth", "ns-messages"]
+ns-stats = ["ns-auth", "ns-messages"]
+ns-stickers = ["ns-auth", "ns-messages"]
+ns-storage = ["ns-auth", "ns-messages"]
+ns-stories = ["ns-auth", "ns-messages"]
+ns-updates = ["ns-auth", "ns-messages"]
+ns-upload = ["ns-auth", "ns-messages", "ns-storage"]
+ns-users = ["ns-auth", "ns-messages"]
+# /xtask:features
+
+[dependencies]
+bytes = "1.12.2"
+bytestring = "1.6.1"
+
+[dev-dependencies]
+proptest = "1.12.0"
 
 [lints]
 workspace = true
