@@ -7,6 +7,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/mgnegypt/mgngr/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/mgnegypt/mgngr/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="الرخصة: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-blue"></a>
   <img alt="MSRV: Rust 1.101.0" src="https://img.shields.io/badge/MSRV-1.101.0-orange">
 </p>
@@ -18,11 +19,8 @@
 لتيليجرام ولا مرتبطة به.
 
 > **الحالة بصدق: المرحلة 0.** هذا الريبو يحتوي حاليًا على هيكل
-> الـworkspace فقط (سبعة crates فارغة زائد `xtask`) والتوثيق.
-> workflow الـCI مكتوب لكنه لم يدخل الريبو بعد: تطبيق GitHub الذي
-> يستخدمه الـagents بلا صلاحية workflows على هذا الريبو، فلا يوجد
-> بادج CI ولا run نشير إليه. يعود البادج في نفس التغيير الذي يدخل
-> الـworkflow. لا يوجد client يعمل بعد، ولا شيء منشور على
+> الـworkspace فقط (سبعة crates فارغة زائد `xtask`) والـCI
+> والتوثيق. لا يوجد client يعمل بعد، ولا شيء منشور على
 > crates.io،
 > ولا توجد أي أرقام أداء. كل ما لم يُبنَ بعد موسوم **planned**
 > (مخطط).
@@ -124,7 +122,7 @@ cargo deny check   # يحتاج cargo-deny 0.22.3
 ```
 
 لا يوجد client يُشغَّل بعد؛ الأوامر أعلاه تتحقق من الـworkspace
-الفاضي محليًا، وهي نفس أوامر workflow الـCI المنتظر.
+الفاضي كما يفعل الـCI بالضبط.
 
 ## الرخصة
 

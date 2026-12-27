@@ -7,6 +7,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/mgnegypt/mgngr/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/mgnegypt/mgngr/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-blue"></a>
   <img alt="MSRV: Rust 1.101.0" src="https://img.shields.io/badge/MSRV-1.101.0-orange">
 </p>
@@ -18,12 +19,8 @@ MTProto and TL from the official protocol documentation, for both bots and
 userbots. It is not affiliated with Telegram.
 
 > **Honest status: phase 0.** This repository currently contains only the
-> workspace skeleton (seven empty crates plus `xtask`) and
-> documentation. The CI workflow is written but not landed yet: the
-> GitHub App used by the agents has no workflows permission for this
-> repository, so there is no CI badge and no CI run to point at. The
-> badge returns in the same change that lands the workflow. There is
-> no working client yet, nothing is published on
+> workspace skeleton (seven empty crates plus `xtask`), CI, and
+> documentation. There is no working client yet, nothing is published on
 > crates.io, and no performance numbers exist. Everything below that is
 > not built yet is marked **planned**.
 
@@ -126,8 +123,7 @@ cargo deny check   # needs cargo-deny 0.22.3
 ```
 
 There is nothing to run as a client yet; the commands above verify the
-empty workspace locally, with the same commands the pending CI
-workflow will run.
+empty workspace exactly as CI does.
 
 ## License
 

@@ -60,3 +60,10 @@ public بملف `LICENSE` بنص Apache License 2.0 في الـinitial commit.
 يدخل الـworkflow فعليًا، ويعود البادج في نفس التغيير. الـworkflow
 جاهز نصيًا في تعليق PR #1 ليضيفه محمود أو يمنح الصلاحية، وبوابة
 المرحلة 0 لا تُعد معبورة قبل CI أخضر وAnnotations مقروءة.
+
+## 2026-12-27: workflow الـCI دخل وبادج CI عاد
+
+محمود أضاف `.github/workflows/ci.yml` يدويًا على `main` في commit
+`daa9137`، وحُدِّث فرع `phase0-foundation` منه في merge commit
+`b7caa89`. عاد بادج CI إلى READMEين في هذا التغيير، وسُجِّل دليل
+البوابة في `tasks/004.md`. بهذا يُستبدل قرار حذف البادج أعلاه.
