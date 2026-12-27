@@ -1,3 +1,2 @@
-//! Transports, proxy, reconnect (Phase 3, planned).
-//!
-//! Phase 0 skeleton: no functionality yet.
+//! mgngr-net: phase 0 skeleton. No functionality yet; see `docs/PLAN.md`.
+#![forbid(unsafe_code)]

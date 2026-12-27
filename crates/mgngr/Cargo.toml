@@ -5,6 +5,8 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Public API: Bot and Userbot clients (planned). Unofficial library, not affiliated with Telegram."
+publish = false
+description = "mgngr phase 0 skeleton: mgngr"
+
 [lints]
 workspace = true

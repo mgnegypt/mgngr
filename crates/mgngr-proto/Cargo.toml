@@ -5,6 +5,8 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Sans-IO MTProto logic: no I/O, no tokio (Phase 2, planned)."
+publish = false
+description = "mgngr phase 0 skeleton: mgngr-proto"
+
 [lints]
 workspace = true

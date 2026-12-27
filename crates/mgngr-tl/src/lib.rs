@@ -1,3 +1,2 @@
-//! Generated TL types with serialize/deserialize (Phase 1, planned).
-//!
-//! Phase 0 skeleton: no functionality yet.
+//! mgngr-tl: phase 0 skeleton. No functionality yet; see `docs/PLAN.md`.
+#![forbid(unsafe_code)]

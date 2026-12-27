@@ -5,6 +5,8 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "DCs, invoke, sessions, peers, updates, files (Phase 4, planned)."
+publish = false
+description = "mgngr phase 0 skeleton: mgngr-engine"
+
 [lints]
 workspace = true

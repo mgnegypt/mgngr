@@ -1,3 +1,2 @@
-//! Sans-IO MTProto logic: no I/O, no tokio (Phase 2, planned).
-//!
-//! Phase 0 skeleton: no functionality yet.
+//! mgngr-proto: phase 0 skeleton. No functionality yet; see `docs/PLAN.md`.
+#![forbid(unsafe_code)]

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-label="mgngr - a Rust MTProto library, phase 0">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220"/>
+      <stop offset="0.55" stop-color="#0d1626"/>
+      <stop offset="1" stop-color="#14102a"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#22d3ee"/>
+      <stop offset="1" stop-color="#a78bfa"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#e6edf3" stroke-opacity="0.05"/>
+    </pattern>
+  </defs>
+  <style>
+    .title { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 92px; font-weight: 800; letter-spacing: 2px; fill: #e6edf3; }
+    .tag { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 27px; fill: #9fb3c8; }
+    .chip { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 19px; fill: #c9d6e3; }
+    .wire { fill: none; stroke: url(#accent); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 7 9; opacity: 0.75; animation: flow 1.6s linear infinite; }
+    .node { fill: #0d1626; stroke: url(#accent); stroke-width: 3; }
+    .core { fill: url(#accent); }
+    .ring { fill: none; stroke: #22d3ee; stroke-width: 2; opacity: 0; transform-origin: 945px 160px; animation: pulse 3.2s ease-out infinite; }
+    .ring2 { animation-delay: 1.6s; }
+    .packet { fill: #22d3ee; animation: travel 3.2s ease-in-out infinite; }
+    .packet2 { fill: #a78bfa; animation: travel2 3.2s ease-in-out infinite; animation-delay: 1.6s; }
+    .blink { animation: blink 2.4s ease-in-out infinite; }
+    @keyframes flow { to { stroke-dashoffset: -32; } }
+    @keyframes pulse { 0% { transform: scale(0.35); opacity: 0.7; } 100% { transform: scale(1.5); opacity: 0; } }
+    @keyframes travel { 0% { transform: translate(0, 0); opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { transform: translate(190px, -72px); opacity: 0; } }
+    @keyframes travel2 { 0% { transform: translate(0, 0); opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { transform: translate(190px, 72px); opacity: 0; } }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+    @media (prefers-reduced-motion: reduce) {
+      .wire, .ring, .packet, .packet2, .blink { animation: none !important; }
+      .packet, .packet2, .ring { opacity: 0 !important; }
+    }
+  </style>
+  <rect width="1200" height="320" fill="url(#bg)"/>
+  <rect width="1200" height="320" fill="url(#grid)"/>
+  <rect x="0" y="316" width="1200" height="4" fill="url(#accent)"/>
+  <text class="title" x="76" y="152">mgngr<tspan fill="url(#accent)">.</tspan></text>
+  <text class="tag" x="80" y="204">A Rust MTProto library, written from the protocol up</text>
+  <g>
+    <rect x="80" y="232" width="118" height="38" rx="19" fill="none" stroke="#2b3a52"/>
+    <text class="chip" x="106" y="257">Rust</text>
+    <rect x="212" y="232" width="148" height="38" rx="19" fill="none" stroke="#2b3a52"/>
+    <text class="chip" x="238" y="257">MTProto</text>
+    <rect x="374" y="232" width="176" height="38" rx="19" fill="none" stroke="#2b3a52"/>
+    <circle class="blink" cx="398" cy="251" r="5" fill="#22d3ee"/>
+    <text class="chip" x="414" y="257">phase 0</text>
+  </g>
+  <g>
+    <path class="wire" d="M755 160 L945 88"/>
+    <path class="wire" d="M755 160 L945 232"/>
+    <path class="wire" d="M945 88 L1105 160"/>
+    <path class="wire" d="M945 232 L1105 160"/>
+    <circle class="ring" cx="945" cy="160" r="62"/>
+    <circle class="ring ring2" cx="945" cy="160" r="62"/>
+    <circle class="node" cx="755" cy="160" r="17"/>
+    <circle class="core" cx="755" cy="160" r="6"/>
+    <circle class="node" cx="945" cy="88" r="14"/>
+    <circle class="core" cx="945" cy="88" r="5"/>
+    <circle class="node" cx="945" cy="232" r="14"/>
+    <circle class="core" cx="945" cy="232" r="5"/>
+    <circle class="node" cx="1105" cy="160" r="17"/>
+    <circle class="core" cx="1105" cy="160" r="6"/>
+    <circle class="packet" cx="755" cy="160" r="6"/>
+    <circle class="packet2" cx="755" cy="160" r="6"/>
+  </g>
+</svg>

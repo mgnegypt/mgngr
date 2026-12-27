@@ -5,6 +5,8 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "TL schema parser. Used by xtask only (Phase 1, planned)."
+publish = false
+description = "mgngr phase 0 skeleton: mgngr-tl-parser"
+
 [lints]
 workspace = true

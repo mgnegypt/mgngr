@@ -1,64 +1,51 @@
-# Decisions
+# القرارات
 
-Every decision is recorded here or in tasks/NNN.md, otherwise it did not
-happen (PLAN section 6). Date: 2026-12-27 unless noted.
+سجل قرارات mgngr. أي قرار لا يُكتب هنا أو في `tasks/NNN.md` كأنه لم
+يحدث (قسم 6 من `docs/PLAN.md`). الأحدث في الأسفل.
 
-## D1. Repository visibility and license
-Mahmoud created mgnegypt/mgngr as a public repository with an
-Apache-2.0 LICENSE in the initial commit 7e75e9f on 2026-12-27. This
-supersedes the PLAN section 9 private/LGPL defaults. Cargo metadata
-carries Apache-2.0 to match the LICENSE file.
+## 2026-12-27: قرارات المرحلة 0
 
-## D2. README phase status vs task status
-PLAN section 6 bans status updates in README (merge conflicts), while
-section 8 requires a phase-status section. Resolution: README phase
-status changes only at phase gates, by the Lead, in the gate PR. Day to
-day status lives in tasks/NNN.md only.
+المصدر: `docs/research/001.md` (بحث قبل كود، قسم 7).
 
-## D3. Fuzz smoke in Phase 0
-PLAN Phase 0 CI includes fuzz smoke, but the first fuzz targets arrive in
-Phase 1 (TL decode) and Phase 2 (proto handle_input). Resolution: Phase 0
-CI runs a smoke job that verifies cargo-fuzz tooling is installable and
-skips cleanly with a printed reason while no fuzz/ directory exists; the
-job becomes a real target run in Phase 1. Owned by CI task 003.
+1. **الاسم والريبو:** `mgngr` في `mgnegypt/mgngr`. بحث crates.io
+   بتاريخ 2026-12-27 لم يُرجع نتائج؛ الاسم غير محجوز، ولا يُحجز
+   فعليًا إلا بأول نشر خارج المرحلة 0.
+2. **ظهور الريبو:** private افتراضيًا حتى قرار محمود (قسم 9).
+   الـbadges والـscreenshots تُكتب كما في قسم 8 الآن، ولن تظهر
+   علنًا ما دام الريبو private؛ لا تُستبدل بادعاءات.
+3. **Rust:** 1.101.0 (صدر 2026-12-24) مثبَّت في
+   `rust-toolchain.toml`، وهو نفسه `rust-version` (الـMSRV)،
+   edition 2024، `#![forbid(unsafe_code)]`. كل stable جديد في PR
+   لوحده.
+4. **CI:** `ubuntu-26.04` و`actions/checkout@v7` و`cargo-deny`
+   0.22.3 مثبَّت برقم صريح. الفحوص: fmt وclippy بـ`-D warnings`
+   وtest و`cargo deny check`.
+5. **fuzz smoke:** لا targets قبل المرحلة 1 و`cargo-fuzz` يحتاج
+   nightly ضد تثبيت stable، فالـjob الحالي موسوم proto-test smoke
+   ويشغّل اختبارات `mgngr-proto` فقط، بلا ادعاء تغطية fuzz.
+6. **الرخصة:** `LGPL-3.0-or-later` مطبَّقة مؤقتًا في `Cargo.toml`
+   و`deny.toml` والـREADME. only مقابل or-later، وLGPL مقابل
+   MIT/Apache-2.0، غير محسومين وبانتظار قرار محمود (قسم 9).
+7. **حالة README:** جدول مراحل ثابت يصف النطاق فقط، بلا عمود حالة
+   يُحدَّث مع المهام (قسم 6 ضد قسم 8)؛ الحالة الحية في
+   `tasks/NNN.md`، وسطر المرحلة الحالية يُراجع عند عبور بوابة فقط.
+8. **هيكل الـworkspace:** سبعة crates زائد `xtask` كهياكل فارغة بلا
+   وظيفة، تحقيقًا لبوابة «workspace فاضي» وهيكل قسم 2 معًا. اتجاه
+   الاعتماد من تحت لفوق فقط: `tl → proto → net → engine → mgngr`،
+   و`tl-parser` يستخدمه `xtask` بس.
+9. **Dependencies: صفر.** المرحلة 0 بلا أي dependency خارجي.
+   المسموح لاحقًا قائمة قسم 1 فقط، وأي إضافة تحتاج سطر تبرير هنا
+   قبل دخولها، وفحص رخصة وadvisories بـ`cargo-deny` (قسم 7).
+10. **الـREADME والبانرات:** إنجليزي وعربي برابط متبادل، بانرات SVG
+    متحركة أصلية (CSS، تحترم `prefers-reduced-motion`) بلا شعار
+    تيليجرام وبلا خطوط أو صور خارجية، وتصريح unofficial، وكل غير
+    منفذ موسوم planned، والمثال target API لا يُبنى بعد، ولا ادعاء
+    سرعة قبل benchmark.
 
-## D4. Big-integer crate unnamed
-PLAN section 1 allows "a big integer library" without naming it.
-Candidate recorded in research 000: num-bigint 0.5.1. Final choice,
-constant-time considerations for DH, and license check happen in Phase 2
-research before it is added.
+## 2026-12-27: حسم ظهور الريبو والرخصة
 
-## D5. ByteString and invalid UTF-8
-bytestring requires valid UTF-8. Per PLAN section 2, invalid UTF-8 from
-the wire becomes a lossy copy instead of dropping the message; the lossy
-conversion happens at TL decode time in Phase 1, documented on the type.
-
-## D6. Proto contract types undefined
-The section 2 proto contract names AuthKey, RequestId, Event, ProtoError
-without defining them. They are defined in Phase 2 research and a
-separate Lead contract PR before implementation (PLAN section 6).
-
-## D7. crates.io name availability is not a reservation
-`mgngr` appears free on 2026-12-27 (research 000). Nothing is published
-in Phase 0; if the name is taken before Phase 9, renaming is a Mahmoud
-decision.
-
-## D8. MSRV equals latest stable
-PLAN section 2 pins rust-version to the latest stable (1.101.0) and
-updates it in its own PR per release. Accepted as written; it trades
-downstream compatibility for language features, deliberately.
-
-## D9. grammers exception scope
-grammers is allowed only as a dependency of mgngr-bench for comparison,
-without reading its code (PLAN section 1). It is not added in Phase 0;
-the bench skeleton has no dependencies.
-
-## D10. Bench skeleton without criterion
-Phase 0 mgngr-bench is an empty crate with publish = false. criterion and
-the latency-budget harness arrive with the first measurable code
-(Phase 1 encode/decode), so Phase 0 stays dependency-free.
-
-## D11. Division of Phase 0 work
-Lead (this Muse): research, tasks, contracts, DECISIONS, repository and
-workspace creation. Second Muse: serious review, then CI and README
-after contracts are agreed. No merge without the other Muse review.
+محمود قرر الريبو **public** لا private، وأنشأ `mgnegypt/mgngr`
+public بملف `LICENSE` بنص Apache License 2.0 في الـinitial commit.
+بناءً عليه الرخصة **Apache-2.0** في `Cargo.toml` و`deny.toml`
+والـREADMEين، وبهذا يُحسم بندا قسم 9 (الظهور والرخصة) ويُستبدل
+بهذا القرار البندان 2 و6 أعلاه.

@@ -1,3 +1,2 @@
-//! DCs, invoke, sessions, peers, updates, files (Phase 4, planned).
-//!
-//! Phase 0 skeleton: no functionality yet.
+//! mgngr-engine: phase 0 skeleton. No functionality yet; see `docs/PLAN.md`.
+#![forbid(unsafe_code)]

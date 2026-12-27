@@ -1,5 +1,6 @@
-//! Code generation tasks (Phase 1, planned).
+//! Code generation entry point. Phase 0: no generators yet.
+#![forbid(unsafe_code)]
 
 fn main() {
-    eprintln!("xtask: no tasks implemented yet (Phase 0)");
+    println!("xtask: no generators in phase 0");
 }

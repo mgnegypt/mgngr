@@ -5,8 +5,12 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Benchmarks and comparisons. Not published (planned)."
 publish = false
+description = "mgngr phase 0 skeleton: mgngr-bench"
 
 [lints]
 workspace = true
+
+[[bench]]
+name = "latency"
+harness = false
