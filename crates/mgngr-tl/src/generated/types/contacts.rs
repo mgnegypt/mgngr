@@ -2,8 +2,14 @@
 use crate::{Deserialize as _, Serialize as _};
 
 /// `contacts.contactsNotModified` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ContactsNotModifiedConstructor {
+}
+impl std::fmt::Debug for ContactsNotModifiedConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ContactsNotModifiedConstructor")
+            .finish()
+    }
 }
 impl ContactsNotModifiedConstructor {
     /// Combinator number.
@@ -31,7 +37,7 @@ impl crate::Deserialize for ContactsNotModifiedConstructor {
     }
 }
 /// `contacts.contacts` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ContactsConstructor {
     /// Field `contacts`.
     pub contacts: Vec<crate::generated::types::Contact>,
@@ -39,6 +45,15 @@ pub struct ContactsConstructor {
     pub saved_count: i32,
     /// Field `users`.
     pub users: Vec<crate::generated::types::User>,
+}
+impl std::fmt::Debug for ContactsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ContactsConstructor")
+            .field("contacts", &self.contacts)
+            .field("saved_count", &self.saved_count)
+            .field("users", &self.users)
+            .finish()
+    }
 }
 impl ContactsConstructor {
     /// Combinator number.
@@ -72,7 +87,7 @@ impl crate::Deserialize for ContactsConstructor {
     }
 }
 /// `contacts.importedContacts` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ImportedContactsConstructor {
     /// Field `imported`.
     pub imported: Vec<crate::generated::types::ImportedContact>,
@@ -82,6 +97,16 @@ pub struct ImportedContactsConstructor {
     pub retry_contacts: Vec<i64>,
     /// Field `users`.
     pub users: Vec<crate::generated::types::User>,
+}
+impl std::fmt::Debug for ImportedContactsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ImportedContactsConstructor")
+            .field("imported", &self.imported)
+            .field("popular_invites", &self.popular_invites)
+            .field("retry_contacts", &self.retry_contacts)
+            .field("users", &self.users)
+            .finish()
+    }
 }
 impl ImportedContactsConstructor {
     /// Combinator number.
@@ -117,7 +142,7 @@ impl crate::Deserialize for ImportedContactsConstructor {
     }
 }
 /// `contacts.blocked` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct BlockedConstructor {
     /// Field `blocked`.
     pub blocked: Vec<crate::generated::types::PeerBlocked>,
@@ -125,6 +150,15 @@ pub struct BlockedConstructor {
     pub chats: Vec<crate::generated::types::Chat>,
     /// Field `users`.
     pub users: Vec<crate::generated::types::User>,
+}
+impl std::fmt::Debug for BlockedConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("BlockedConstructor")
+            .field("blocked", &self.blocked)
+            .field("chats", &self.chats)
+            .field("users", &self.users)
+            .finish()
+    }
 }
 impl BlockedConstructor {
     /// Combinator number.
@@ -158,7 +192,7 @@ impl crate::Deserialize for BlockedConstructor {
     }
 }
 /// `contacts.blockedSlice` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct BlockedSliceConstructor {
     /// Field `count`.
     pub count: i32,
@@ -168,6 +202,16 @@ pub struct BlockedSliceConstructor {
     pub chats: Vec<crate::generated::types::Chat>,
     /// Field `users`.
     pub users: Vec<crate::generated::types::User>,
+}
+impl std::fmt::Debug for BlockedSliceConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("BlockedSliceConstructor")
+            .field("count", &self.count)
+            .field("blocked", &self.blocked)
+            .field("chats", &self.chats)
+            .field("users", &self.users)
+            .finish()
+    }
 }
 impl BlockedSliceConstructor {
     /// Combinator number.
@@ -203,7 +247,7 @@ impl crate::Deserialize for BlockedSliceConstructor {
     }
 }
 /// `contacts.found` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct FoundConstructor {
     /// Field `my_results`.
     pub my_results: Vec<crate::generated::types::Peer>,
@@ -213,6 +257,16 @@ pub struct FoundConstructor {
     pub chats: Vec<crate::generated::types::Chat>,
     /// Field `users`.
     pub users: Vec<crate::generated::types::User>,
+}
+impl std::fmt::Debug for FoundConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("FoundConstructor")
+            .field("my_results", &self.my_results)
+            .field("results", &self.results)
+            .field("chats", &self.chats)
+            .field("users", &self.users)
+            .finish()
+    }
 }
 impl FoundConstructor {
     /// Combinator number.
@@ -248,7 +302,7 @@ impl crate::Deserialize for FoundConstructor {
     }
 }
 /// `contacts.resolvedPeer` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ResolvedPeerConstructor {
     /// Field `peer`.
     pub peer: crate::generated::types::Peer,
@@ -256,6 +310,15 @@ pub struct ResolvedPeerConstructor {
     pub chats: Vec<crate::generated::types::Chat>,
     /// Field `users`.
     pub users: Vec<crate::generated::types::User>,
+}
+impl std::fmt::Debug for ResolvedPeerConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ResolvedPeerConstructor")
+            .field("peer", &self.peer)
+            .field("chats", &self.chats)
+            .field("users", &self.users)
+            .finish()
+    }
 }
 impl ResolvedPeerConstructor {
     /// Combinator number.
@@ -289,8 +352,14 @@ impl crate::Deserialize for ResolvedPeerConstructor {
     }
 }
 /// `contacts.topPeersNotModified` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct TopPeersNotModifiedConstructor {
+}
+impl std::fmt::Debug for TopPeersNotModifiedConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("TopPeersNotModifiedConstructor")
+            .finish()
+    }
 }
 impl TopPeersNotModifiedConstructor {
     /// Combinator number.
@@ -318,7 +387,7 @@ impl crate::Deserialize for TopPeersNotModifiedConstructor {
     }
 }
 /// `contacts.topPeers` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct TopPeersConstructor {
     /// Field `categories`.
     pub categories: Vec<crate::generated::types::TopPeerCategoryPeers>,
@@ -326,6 +395,15 @@ pub struct TopPeersConstructor {
     pub chats: Vec<crate::generated::types::Chat>,
     /// Field `users`.
     pub users: Vec<crate::generated::types::User>,
+}
+impl std::fmt::Debug for TopPeersConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("TopPeersConstructor")
+            .field("categories", &self.categories)
+            .field("chats", &self.chats)
+            .field("users", &self.users)
+            .finish()
+    }
 }
 impl TopPeersConstructor {
     /// Combinator number.
@@ -359,8 +437,14 @@ impl crate::Deserialize for TopPeersConstructor {
     }
 }
 /// `contacts.topPeersDisabled` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct TopPeersDisabledConstructor {
+}
+impl std::fmt::Debug for TopPeersDisabledConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("TopPeersDisabledConstructor")
+            .finish()
+    }
 }
 impl TopPeersDisabledConstructor {
     /// Combinator number.
@@ -388,12 +472,20 @@ impl crate::Deserialize for TopPeersDisabledConstructor {
     }
 }
 /// `contacts.contactBirthdays` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ContactBirthdaysConstructor {
     /// Field `contacts`.
     pub contacts: Vec<crate::generated::types::ContactBirthday>,
     /// Field `users`.
     pub users: Vec<crate::generated::types::User>,
+}
+impl std::fmt::Debug for ContactBirthdaysConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ContactBirthdaysConstructor")
+            .field("contacts", &self.contacts)
+            .field("users", &self.users)
+            .finish()
+    }
 }
 impl ContactBirthdaysConstructor {
     /// Combinator number.
@@ -425,8 +517,14 @@ impl crate::Deserialize for ContactBirthdaysConstructor {
     }
 }
 /// `contacts.sponsoredPeersEmpty` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SponsoredPeersEmptyConstructor {
+}
+impl std::fmt::Debug for SponsoredPeersEmptyConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SponsoredPeersEmptyConstructor")
+            .finish()
+    }
 }
 impl SponsoredPeersEmptyConstructor {
     /// Combinator number.
@@ -454,7 +552,7 @@ impl crate::Deserialize for SponsoredPeersEmptyConstructor {
     }
 }
 /// `contacts.sponsoredPeers` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SponsoredPeersConstructor {
     /// Field `peers`.
     pub peers: Vec<crate::generated::types::SponsoredPeer>,
@@ -462,6 +560,15 @@ pub struct SponsoredPeersConstructor {
     pub chats: Vec<crate::generated::types::Chat>,
     /// Field `users`.
     pub users: Vec<crate::generated::types::User>,
+}
+impl std::fmt::Debug for SponsoredPeersConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SponsoredPeersConstructor")
+            .field("peers", &self.peers)
+            .field("chats", &self.chats)
+            .field("users", &self.users)
+            .finish()
+    }
 }
 impl SponsoredPeersConstructor {
     /// Combinator number.
@@ -495,12 +602,20 @@ impl crate::Deserialize for SponsoredPeersConstructor {
     }
 }
 /// `contacts.Blocked` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum Blocked {
     /// `contacts.blocked`.
     Blocked(Box<crate::generated::types::contacts::BlockedConstructor>),
     /// `contacts.blockedSlice`.
     BlockedSlice(Box<crate::generated::types::contacts::BlockedSliceConstructor>),
+}
+impl std::fmt::Debug for Blocked {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Blocked(v) => f.debug_tuple("Blocked").field(v).finish(),
+            Self::BlockedSlice(v) => f.debug_tuple("BlockedSlice").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for Blocked {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -523,10 +638,17 @@ impl crate::Deserialize for Blocked {
     }
 }
 /// `contacts.ContactBirthdays` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum ContactBirthdays {
     /// `contacts.contactBirthdays`.
     ContactBirthdays(Box<crate::generated::types::contacts::ContactBirthdaysConstructor>),
+}
+impl std::fmt::Debug for ContactBirthdays {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::ContactBirthdays(v) => f.debug_tuple("ContactBirthdays").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for ContactBirthdays {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -553,12 +675,20 @@ impl crate::Deserialize for ContactBirthdays {
     }
 }
 /// `contacts.Contacts` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum Contacts {
     /// `contacts.contactsNotModified`.
     ContactsNotModified(Box<crate::generated::types::contacts::ContactsNotModifiedConstructor>),
     /// `contacts.contacts`.
     Contacts(Box<crate::generated::types::contacts::ContactsConstructor>),
+}
+impl std::fmt::Debug for Contacts {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::ContactsNotModified(v) => f.debug_tuple("ContactsNotModified").field(v).finish(),
+            Self::Contacts(v) => f.debug_tuple("Contacts").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for Contacts {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -581,10 +711,17 @@ impl crate::Deserialize for Contacts {
     }
 }
 /// `contacts.Found` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum Found {
     /// `contacts.found`.
     Found(Box<crate::generated::types::contacts::FoundConstructor>),
+}
+impl std::fmt::Debug for Found {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Found(v) => f.debug_tuple("Found").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for Found {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -611,10 +748,17 @@ impl crate::Deserialize for Found {
     }
 }
 /// `contacts.ImportedContacts` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum ImportedContacts {
     /// `contacts.importedContacts`.
     ImportedContacts(Box<crate::generated::types::contacts::ImportedContactsConstructor>),
+}
+impl std::fmt::Debug for ImportedContacts {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::ImportedContacts(v) => f.debug_tuple("ImportedContacts").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for ImportedContacts {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -641,10 +785,17 @@ impl crate::Deserialize for ImportedContacts {
     }
 }
 /// `contacts.ResolvedPeer` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum ResolvedPeer {
     /// `contacts.resolvedPeer`.
     ResolvedPeer(Box<crate::generated::types::contacts::ResolvedPeerConstructor>),
+}
+impl std::fmt::Debug for ResolvedPeer {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::ResolvedPeer(v) => f.debug_tuple("ResolvedPeer").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for ResolvedPeer {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -671,12 +822,20 @@ impl crate::Deserialize for ResolvedPeer {
     }
 }
 /// `contacts.SponsoredPeers` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum SponsoredPeers {
     /// `contacts.sponsoredPeersEmpty`.
     SponsoredPeersEmpty(Box<crate::generated::types::contacts::SponsoredPeersEmptyConstructor>),
     /// `contacts.sponsoredPeers`.
     SponsoredPeers(Box<crate::generated::types::contacts::SponsoredPeersConstructor>),
+}
+impl std::fmt::Debug for SponsoredPeers {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::SponsoredPeersEmpty(v) => f.debug_tuple("SponsoredPeersEmpty").field(v).finish(),
+            Self::SponsoredPeers(v) => f.debug_tuple("SponsoredPeers").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for SponsoredPeers {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -699,7 +858,7 @@ impl crate::Deserialize for SponsoredPeers {
     }
 }
 /// `contacts.TopPeers` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum TopPeers {
     /// `contacts.topPeersNotModified`.
     TopPeersNotModified(Box<crate::generated::types::contacts::TopPeersNotModifiedConstructor>),
@@ -707,6 +866,15 @@ pub enum TopPeers {
     TopPeers(Box<crate::generated::types::contacts::TopPeersConstructor>),
     /// `contacts.topPeersDisabled`.
     TopPeersDisabled(Box<crate::generated::types::contacts::TopPeersDisabledConstructor>),
+}
+impl std::fmt::Debug for TopPeers {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::TopPeersNotModified(v) => f.debug_tuple("TopPeersNotModified").field(v).finish(),
+            Self::TopPeers(v) => f.debug_tuple("TopPeers").field(v).finish(),
+            Self::TopPeersDisabled(v) => f.debug_tuple("TopPeersDisabled").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for TopPeers {
     fn serialize(&self, out: &mut crate::BytesMut) {

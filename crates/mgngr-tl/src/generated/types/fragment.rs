@@ -2,7 +2,7 @@
 use crate::{Deserialize as _, Serialize as _};
 
 /// `fragment.collectibleInfo` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct CollectibleInfoConstructor {
     /// Field `purchase_date`.
     pub purchase_date: i32,
@@ -16,6 +16,18 @@ pub struct CollectibleInfoConstructor {
     pub crypto_amount: i64,
     /// Field `url`.
     pub url: crate::ByteString,
+}
+impl std::fmt::Debug for CollectibleInfoConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CollectibleInfoConstructor")
+            .field("purchase_date", &self.purchase_date)
+            .field("currency", &self.currency)
+            .field("amount", &self.amount)
+            .field("crypto_currency", &self.crypto_currency)
+            .field("crypto_amount", &self.crypto_amount)
+            .field("url", &self.url)
+            .finish()
+    }
 }
 impl CollectibleInfoConstructor {
     /// Combinator number.
@@ -55,10 +67,17 @@ impl crate::Deserialize for CollectibleInfoConstructor {
     }
 }
 /// `fragment.CollectibleInfo` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum CollectibleInfo {
     /// `fragment.collectibleInfo`.
     CollectibleInfo(Box<crate::generated::types::fragment::CollectibleInfoConstructor>),
+}
+impl std::fmt::Debug for CollectibleInfo {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::CollectibleInfo(v) => f.debug_tuple("CollectibleInfo").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for CollectibleInfo {
     fn serialize(&self, out: &mut crate::BytesMut) {
