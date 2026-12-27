@@ -10,5 +10,5 @@ publish = false
 workspace = true
 
 [dependencies]
-mgngr-tl-parser = { path = "../crates/mgngr-tl-parser" }
+mgngr-tl-parser = { version = "0.0.0", path = "../crates/mgngr-tl-parser" }
 crc32fast = "1.5.6"
