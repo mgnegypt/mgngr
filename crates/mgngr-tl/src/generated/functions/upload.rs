@@ -2,7 +2,7 @@
 use crate::{Deserialize as _, Serialize as _};
 
 /// `upload.saveFilePart` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SaveFilePart {
     /// Field `file_id`.
     pub file_id: i64,
@@ -10,6 +10,15 @@ pub struct SaveFilePart {
     pub file_part: i32,
     /// Field `bytes`.
     pub bytes: crate::Bytes,
+}
+impl std::fmt::Debug for SaveFilePart {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SaveFilePart")
+            .field("file_id", &self.file_id)
+            .field("file_part", &self.file_part)
+            .field("bytes", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl SaveFilePart {
     /// Combinator number.
@@ -47,10 +56,8 @@ impl crate::Function for SaveFilePart {
     const ID: u32 = 0xb304a621;
 }
 /// `upload.getFile` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetFile {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `precise`.
     pub precise: bool,
     /// Field `cdn_supported`.
@@ -62,6 +69,17 @@ pub struct GetFile {
     /// Field `limit`.
     pub limit: i32,
 }
+impl std::fmt::Debug for GetFile {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetFile")
+            .field("precise", &self.precise)
+            .field("cdn_supported", &self.cdn_supported)
+            .field("location", &self.location)
+            .field("offset", &self.offset)
+            .field("limit", &self.limit)
+            .finish()
+    }
+}
 impl GetFile {
     /// Combinator number.
     pub const ID: u32 = 0xbe5335be;
@@ -72,7 +90,7 @@ impl crate::Serialize for GetFile {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.precise { 1u32 << 0 } else { 0 } | if self.cdn_supported { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.precise { 1u32 << 0 } else { 0 } | if self.cdn_supported { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.location.serialize(out);
         self.offset.serialize(out);
@@ -90,13 +108,13 @@ impl crate::Deserialize for GetFile {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let precise = flags & (1u32 << 0) != 0;
         let cdn_supported = flags & (1u32 << 1) != 0;
         let location = <crate::generated::types::InputFileLocation>::deserialize_depth(input, depth)?;
         let offset = <i64>::deserialize_depth(input, depth)?;
         let limit = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, precise, cdn_supported, location, offset, limit })
+        Ok(Self { precise, cdn_supported, location, offset, limit })
     }
 }
 impl crate::Function for GetFile {
@@ -104,7 +122,7 @@ impl crate::Function for GetFile {
     const ID: u32 = 0xbe5335be;
 }
 /// `upload.saveBigFilePart` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SaveBigFilePart {
     /// Field `file_id`.
     pub file_id: i64,
@@ -114,6 +132,16 @@ pub struct SaveBigFilePart {
     pub file_total_parts: i32,
     /// Field `bytes`.
     pub bytes: crate::Bytes,
+}
+impl std::fmt::Debug for SaveBigFilePart {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SaveBigFilePart")
+            .field("file_id", &self.file_id)
+            .field("file_part", &self.file_part)
+            .field("file_total_parts", &self.file_total_parts)
+            .field("bytes", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl SaveBigFilePart {
     /// Combinator number.
@@ -153,7 +181,7 @@ impl crate::Function for SaveBigFilePart {
     const ID: u32 = 0xde7b673d;
 }
 /// `upload.getWebFile` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetWebFile {
     /// Field `location`.
     pub location: crate::generated::types::InputWebFileLocation,
@@ -161,6 +189,15 @@ pub struct GetWebFile {
     pub offset: i32,
     /// Field `limit`.
     pub limit: i32,
+}
+impl std::fmt::Debug for GetWebFile {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetWebFile")
+            .field("location", &self.location)
+            .field("offset", &self.offset)
+            .field("limit", &self.limit)
+            .finish()
+    }
 }
 impl GetWebFile {
     /// Combinator number.
@@ -198,7 +235,7 @@ impl crate::Function for GetWebFile {
     const ID: u32 = 0x24e6818d;
 }
 /// `upload.getCdnFile` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetCdnFile {
     /// Field `file_token`.
     pub file_token: crate::Bytes,
@@ -206,6 +243,15 @@ pub struct GetCdnFile {
     pub offset: i64,
     /// Field `limit`.
     pub limit: i32,
+}
+impl std::fmt::Debug for GetCdnFile {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetCdnFile")
+            .field("file_token", &format_args!("<redacted>"))
+            .field("offset", &self.offset)
+            .field("limit", &self.limit)
+            .finish()
+    }
 }
 impl GetCdnFile {
     /// Combinator number.
@@ -243,12 +289,20 @@ impl crate::Function for GetCdnFile {
     const ID: u32 = 0x395f69da;
 }
 /// `upload.reuploadCdnFile` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ReuploadCdnFile {
     /// Field `file_token`.
     pub file_token: crate::Bytes,
     /// Field `request_token`.
     pub request_token: crate::Bytes,
+}
+impl std::fmt::Debug for ReuploadCdnFile {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReuploadCdnFile")
+            .field("file_token", &format_args!("<redacted>"))
+            .field("request_token", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl ReuploadCdnFile {
     /// Combinator number.
@@ -284,12 +338,20 @@ impl crate::Function for ReuploadCdnFile {
     const ID: u32 = 0x9b2754a8;
 }
 /// `upload.getCdnFileHashes` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetCdnFileHashes {
     /// Field `file_token`.
     pub file_token: crate::Bytes,
     /// Field `offset`.
     pub offset: i64,
+}
+impl std::fmt::Debug for GetCdnFileHashes {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetCdnFileHashes")
+            .field("file_token", &format_args!("<redacted>"))
+            .field("offset", &self.offset)
+            .finish()
+    }
 }
 impl GetCdnFileHashes {
     /// Combinator number.
@@ -325,12 +387,20 @@ impl crate::Function for GetCdnFileHashes {
     const ID: u32 = 0x91dc3f31;
 }
 /// `upload.getFileHashes` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetFileHashes {
     /// Field `location`.
     pub location: crate::generated::types::InputFileLocation,
     /// Field `offset`.
     pub offset: i64,
+}
+impl std::fmt::Debug for GetFileHashes {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetFileHashes")
+            .field("location", &self.location)
+            .field("offset", &self.offset)
+            .finish()
+    }
 }
 impl GetFileHashes {
     /// Combinator number.

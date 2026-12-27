@@ -2,14 +2,20 @@
 use crate::{Deserialize as _, Serialize as _};
 
 /// `payments.getPaymentForm` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetPaymentForm {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `invoice`.
     pub invoice: crate::generated::types::InputInvoice,
     /// Field `theme_params`.
     pub theme_params: Option<crate::generated::types::DataJSON>,
+}
+impl std::fmt::Debug for GetPaymentForm {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetPaymentForm")
+            .field("invoice", &self.invoice)
+            .field("theme_params", &self.theme_params)
+            .finish()
+    }
 }
 impl GetPaymentForm {
     /// Combinator number.
@@ -21,7 +27,7 @@ impl crate::Serialize for GetPaymentForm {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.theme_params.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.theme_params.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.invoice.serialize(out);
         if let Some(v) = &self.theme_params {
@@ -40,10 +46,10 @@ impl crate::Deserialize for GetPaymentForm {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let invoice = <crate::generated::types::InputInvoice>::deserialize_depth(input, depth)?;
         let theme_params = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::DataJSON>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, invoice, theme_params })
+        Ok(Self { invoice, theme_params })
     }
 }
 impl crate::Function for GetPaymentForm {
@@ -51,12 +57,20 @@ impl crate::Function for GetPaymentForm {
     const ID: u32 = 0x37148dbb;
 }
 /// `payments.getPaymentReceipt` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetPaymentReceipt {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `msg_id`.
     pub msg_id: i32,
+}
+impl std::fmt::Debug for GetPaymentReceipt {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetPaymentReceipt")
+            .field("peer", &self.peer)
+            .field("msg_id", &self.msg_id)
+            .finish()
+    }
 }
 impl GetPaymentReceipt {
     /// Combinator number.
@@ -92,16 +106,23 @@ impl crate::Function for GetPaymentReceipt {
     const ID: u32 = 0x2478d1cc;
 }
 /// `payments.validateRequestedInfo` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ValidateRequestedInfo {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `save`.
     pub save: bool,
     /// Field `invoice`.
     pub invoice: crate::generated::types::InputInvoice,
     /// Field `info`.
     pub info: crate::generated::types::PaymentRequestedInfo,
+}
+impl std::fmt::Debug for ValidateRequestedInfo {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ValidateRequestedInfo")
+            .field("save", &self.save)
+            .field("invoice", &self.invoice)
+            .field("info", &self.info)
+            .finish()
+    }
 }
 impl ValidateRequestedInfo {
     /// Combinator number.
@@ -113,7 +134,7 @@ impl crate::Serialize for ValidateRequestedInfo {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.save { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.save { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.invoice.serialize(out);
         self.info.serialize(out);
@@ -130,11 +151,11 @@ impl crate::Deserialize for ValidateRequestedInfo {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let save = flags & (1u32 << 0) != 0;
         let invoice = <crate::generated::types::InputInvoice>::deserialize_depth(input, depth)?;
         let info = <crate::generated::types::PaymentRequestedInfo>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, save, invoice, info })
+        Ok(Self { save, invoice, info })
     }
 }
 impl crate::Function for ValidateRequestedInfo {
@@ -142,10 +163,8 @@ impl crate::Function for ValidateRequestedInfo {
     const ID: u32 = 0xb6c8f12b;
 }
 /// `payments.sendPaymentForm` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SendPaymentForm {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `form_id`.
     pub form_id: i64,
     /// Field `invoice`.
@@ -159,6 +178,18 @@ pub struct SendPaymentForm {
     /// Field `tip_amount`.
     pub tip_amount: Option<i64>,
 }
+impl std::fmt::Debug for SendPaymentForm {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SendPaymentForm")
+            .field("form_id", &self.form_id)
+            .field("invoice", &self.invoice)
+            .field("requested_info_id", &self.requested_info_id)
+            .field("shipping_option_id", &self.shipping_option_id)
+            .field("credentials", &self.credentials)
+            .field("tip_amount", &self.tip_amount)
+            .finish()
+    }
+}
 impl SendPaymentForm {
     /// Combinator number.
     pub const ID: u32 = 0x2d03522f;
@@ -169,7 +200,7 @@ impl crate::Serialize for SendPaymentForm {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000007) | if self.requested_info_id.is_some() { 1u32 << 0 } else { 0 } | if self.shipping_option_id.is_some() { 1u32 << 1 } else { 0 } | if self.tip_amount.is_some() { 1u32 << 2 } else { 0 };
+        let flags_out: u32 = if self.requested_info_id.is_some() { 1u32 << 0 } else { 0 } | if self.shipping_option_id.is_some() { 1u32 << 1 } else { 0 } | if self.tip_amount.is_some() { 1u32 << 2 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.form_id.serialize(out);
         self.invoice.serialize(out);
@@ -196,14 +227,14 @@ impl crate::Deserialize for SendPaymentForm {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000007 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000007)); }
         let form_id = <i64>::deserialize_depth(input, depth)?;
         let invoice = <crate::generated::types::InputInvoice>::deserialize_depth(input, depth)?;
         let requested_info_id = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let shipping_option_id = if flags & (1u32 << 1) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let credentials = <crate::generated::types::InputPaymentCredentials>::deserialize_depth(input, depth)?;
         let tip_amount = if flags & (1u32 << 2) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, form_id, invoice, requested_info_id, shipping_option_id, credentials, tip_amount })
+        Ok(Self { form_id, invoice, requested_info_id, shipping_option_id, credentials, tip_amount })
     }
 }
 impl crate::Function for SendPaymentForm {
@@ -211,8 +242,14 @@ impl crate::Function for SendPaymentForm {
     const ID: u32 = 0x2d03522f;
 }
 /// `payments.getSavedInfo` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetSavedInfo {
+}
+impl std::fmt::Debug for GetSavedInfo {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetSavedInfo")
+            .finish()
+    }
 }
 impl GetSavedInfo {
     /// Combinator number.
@@ -244,14 +281,20 @@ impl crate::Function for GetSavedInfo {
     const ID: u32 = 0x227d824b;
 }
 /// `payments.clearSavedInfo` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ClearSavedInfo {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `credentials`.
     pub credentials: bool,
     /// Field `info`.
     pub info: bool,
+}
+impl std::fmt::Debug for ClearSavedInfo {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ClearSavedInfo")
+            .field("credentials", &self.credentials)
+            .field("info", &self.info)
+            .finish()
+    }
 }
 impl ClearSavedInfo {
     /// Combinator number.
@@ -263,7 +306,7 @@ impl crate::Serialize for ClearSavedInfo {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.credentials { 1u32 << 0 } else { 0 } | if self.info { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.credentials { 1u32 << 0 } else { 0 } | if self.info { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
     }
 }
@@ -278,10 +321,10 @@ impl crate::Deserialize for ClearSavedInfo {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let credentials = flags & (1u32 << 0) != 0;
         let info = flags & (1u32 << 1) != 0;
-        Ok(Self { flags, credentials, info })
+        Ok(Self { credentials, info })
     }
 }
 impl crate::Function for ClearSavedInfo {
@@ -289,10 +332,17 @@ impl crate::Function for ClearSavedInfo {
     const ID: u32 = 0xd83d70c1;
 }
 /// `payments.getBankCardData` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetBankCardData {
     /// Field `number`.
     pub number: crate::ByteString,
+}
+impl std::fmt::Debug for GetBankCardData {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetBankCardData")
+            .field("number", &self.number)
+            .finish()
+    }
 }
 impl GetBankCardData {
     /// Combinator number.
@@ -326,10 +376,17 @@ impl crate::Function for GetBankCardData {
     const ID: u32 = 0x2e79d779;
 }
 /// `payments.exportInvoice` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ExportInvoice {
     /// Field `invoice_media`.
     pub invoice_media: crate::generated::types::InputMedia,
+}
+impl std::fmt::Debug for ExportInvoice {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ExportInvoice")
+            .field("invoice_media", &self.invoice_media)
+            .finish()
+    }
 }
 impl ExportInvoice {
     /// Combinator number.
@@ -363,12 +420,20 @@ impl crate::Function for ExportInvoice {
     const ID: u32 = 0x0f91b065;
 }
 /// `payments.assignAppStoreTransaction` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct AssignAppStoreTransaction {
     /// Field `receipt`.
     pub receipt: crate::Bytes,
     /// Field `purpose`.
     pub purpose: crate::generated::types::InputStorePaymentPurpose,
+}
+impl std::fmt::Debug for AssignAppStoreTransaction {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AssignAppStoreTransaction")
+            .field("receipt", &format_args!("<redacted>"))
+            .field("purpose", &self.purpose)
+            .finish()
+    }
 }
 impl AssignAppStoreTransaction {
     /// Combinator number.
@@ -404,12 +469,20 @@ impl crate::Function for AssignAppStoreTransaction {
     const ID: u32 = 0x80ed747d;
 }
 /// `payments.assignPlayMarketTransaction` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct AssignPlayMarketTransaction {
     /// Field `receipt`.
     pub receipt: crate::generated::types::DataJSON,
     /// Field `purpose`.
     pub purpose: crate::generated::types::InputStorePaymentPurpose,
+}
+impl std::fmt::Debug for AssignPlayMarketTransaction {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AssignPlayMarketTransaction")
+            .field("receipt", &self.receipt)
+            .field("purpose", &self.purpose)
+            .finish()
+    }
 }
 impl AssignPlayMarketTransaction {
     /// Combinator number.
@@ -445,12 +518,17 @@ impl crate::Function for AssignPlayMarketTransaction {
     const ID: u32 = 0xdffd50d3;
 }
 /// `payments.getPremiumGiftCodeOptions` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetPremiumGiftCodeOptions {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `boost_peer`.
     pub boost_peer: Option<crate::generated::types::InputPeer>,
+}
+impl std::fmt::Debug for GetPremiumGiftCodeOptions {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetPremiumGiftCodeOptions")
+            .field("boost_peer", &self.boost_peer)
+            .finish()
+    }
 }
 impl GetPremiumGiftCodeOptions {
     /// Combinator number.
@@ -462,7 +540,7 @@ impl crate::Serialize for GetPremiumGiftCodeOptions {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.boost_peer.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.boost_peer.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         if let Some(v) = &self.boost_peer {
             v.serialize(out);
@@ -480,9 +558,9 @@ impl crate::Deserialize for GetPremiumGiftCodeOptions {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let boost_peer = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::InputPeer>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, boost_peer })
+        Ok(Self { boost_peer })
     }
 }
 impl crate::Function for GetPremiumGiftCodeOptions {
@@ -490,10 +568,17 @@ impl crate::Function for GetPremiumGiftCodeOptions {
     const ID: u32 = 0x2757ba54;
 }
 /// `payments.checkGiftCode` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct CheckGiftCode {
     /// Field `slug`.
     pub slug: crate::ByteString,
+}
+impl std::fmt::Debug for CheckGiftCode {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CheckGiftCode")
+            .field("slug", &self.slug)
+            .finish()
+    }
 }
 impl CheckGiftCode {
     /// Combinator number.
@@ -527,10 +612,17 @@ impl crate::Function for CheckGiftCode {
     const ID: u32 = 0x8e51b4c1;
 }
 /// `payments.applyGiftCode` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ApplyGiftCode {
     /// Field `slug`.
     pub slug: crate::ByteString,
+}
+impl std::fmt::Debug for ApplyGiftCode {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ApplyGiftCode")
+            .field("slug", &self.slug)
+            .finish()
+    }
 }
 impl ApplyGiftCode {
     /// Combinator number.
@@ -564,12 +656,20 @@ impl crate::Function for ApplyGiftCode {
     const ID: u32 = 0xf6e26854;
 }
 /// `payments.getGiveawayInfo` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetGiveawayInfo {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `msg_id`.
     pub msg_id: i32,
+}
+impl std::fmt::Debug for GetGiveawayInfo {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetGiveawayInfo")
+            .field("peer", &self.peer)
+            .field("msg_id", &self.msg_id)
+            .finish()
+    }
 }
 impl GetGiveawayInfo {
     /// Combinator number.
@@ -605,7 +705,7 @@ impl crate::Function for GetGiveawayInfo {
     const ID: u32 = 0xf4239425;
 }
 /// `payments.launchPrepaidGiveaway` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct LaunchPrepaidGiveaway {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
@@ -613,6 +713,15 @@ pub struct LaunchPrepaidGiveaway {
     pub giveaway_id: i64,
     /// Field `purpose`.
     pub purpose: crate::generated::types::InputStorePaymentPurpose,
+}
+impl std::fmt::Debug for LaunchPrepaidGiveaway {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("LaunchPrepaidGiveaway")
+            .field("peer", &self.peer)
+            .field("giveaway_id", &self.giveaway_id)
+            .field("purpose", &self.purpose)
+            .finish()
+    }
 }
 impl LaunchPrepaidGiveaway {
     /// Combinator number.
@@ -650,8 +759,14 @@ impl crate::Function for LaunchPrepaidGiveaway {
     const ID: u32 = 0x5ff58f20;
 }
 /// `payments.getStarsTopupOptions` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetStarsTopupOptions {
+}
+impl std::fmt::Debug for GetStarsTopupOptions {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetStarsTopupOptions")
+            .finish()
+    }
 }
 impl GetStarsTopupOptions {
     /// Combinator number.
@@ -683,14 +798,20 @@ impl crate::Function for GetStarsTopupOptions {
     const ID: u32 = 0xc00ec7d3;
 }
 /// `payments.getStarsStatus` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetStarsStatus {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `ton`.
     pub ton: bool,
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
+}
+impl std::fmt::Debug for GetStarsStatus {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetStarsStatus")
+            .field("ton", &self.ton)
+            .field("peer", &self.peer)
+            .finish()
+    }
 }
 impl GetStarsStatus {
     /// Combinator number.
@@ -702,7 +823,7 @@ impl crate::Serialize for GetStarsStatus {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.ton { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.ton { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
     }
@@ -718,10 +839,10 @@ impl crate::Deserialize for GetStarsStatus {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let ton = flags & (1u32 << 0) != 0;
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, ton, peer })
+        Ok(Self { ton, peer })
     }
 }
 impl crate::Function for GetStarsStatus {
@@ -729,10 +850,8 @@ impl crate::Function for GetStarsStatus {
     const ID: u32 = 0x4ea9b3bf;
 }
 /// `payments.getStarsTransactions` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetStarsTransactions {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `inbound`.
     pub inbound: bool,
     /// Field `outbound`.
@@ -750,6 +869,20 @@ pub struct GetStarsTransactions {
     /// Field `limit`.
     pub limit: i32,
 }
+impl std::fmt::Debug for GetStarsTransactions {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetStarsTransactions")
+            .field("inbound", &self.inbound)
+            .field("outbound", &self.outbound)
+            .field("ascending", &self.ascending)
+            .field("ton", &self.ton)
+            .field("subscription_id", &self.subscription_id)
+            .field("peer", &self.peer)
+            .field("offset", &self.offset)
+            .field("limit", &self.limit)
+            .finish()
+    }
+}
 impl GetStarsTransactions {
     /// Combinator number.
     pub const ID: u32 = 0x69da4557;
@@ -760,7 +893,7 @@ impl crate::Serialize for GetStarsTransactions {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x0000001f) | if self.inbound { 1u32 << 0 } else { 0 } | if self.outbound { 1u32 << 1 } else { 0 } | if self.ascending { 1u32 << 2 } else { 0 } | if self.ton { 1u32 << 4 } else { 0 } | if self.subscription_id.is_some() { 1u32 << 3 } else { 0 };
+        let flags_out: u32 = if self.inbound { 1u32 << 0 } else { 0 } | if self.outbound { 1u32 << 1 } else { 0 } | if self.ascending { 1u32 << 2 } else { 0 } | if self.ton { 1u32 << 4 } else { 0 } | if self.subscription_id.is_some() { 1u32 << 3 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         if let Some(v) = &self.subscription_id {
             v.serialize(out);
@@ -781,7 +914,7 @@ impl crate::Deserialize for GetStarsTransactions {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x0000001f != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000001f)); }
         let inbound = flags & (1u32 << 0) != 0;
         let outbound = flags & (1u32 << 1) != 0;
         let ascending = flags & (1u32 << 2) != 0;
@@ -790,7 +923,7 @@ impl crate::Deserialize for GetStarsTransactions {
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let offset = <crate::ByteString>::deserialize_depth(input, depth)?;
         let limit = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, inbound, outbound, ascending, ton, subscription_id, peer, offset, limit })
+        Ok(Self { inbound, outbound, ascending, ton, subscription_id, peer, offset, limit })
     }
 }
 impl crate::Function for GetStarsTransactions {
@@ -798,12 +931,20 @@ impl crate::Function for GetStarsTransactions {
     const ID: u32 = 0x69da4557;
 }
 /// `payments.sendStarsForm` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SendStarsForm {
     /// Field `form_id`.
     pub form_id: i64,
     /// Field `invoice`.
     pub invoice: crate::generated::types::InputInvoice,
+}
+impl std::fmt::Debug for SendStarsForm {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SendStarsForm")
+            .field("form_id", &self.form_id)
+            .field("invoice", &self.invoice)
+            .finish()
+    }
 }
 impl SendStarsForm {
     /// Combinator number.
@@ -839,12 +980,20 @@ impl crate::Function for SendStarsForm {
     const ID: u32 = 0x7998c914;
 }
 /// `payments.refundStarsCharge` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct RefundStarsCharge {
     /// Field `user_id`.
     pub user_id: crate::generated::types::InputUser,
     /// Field `charge_id`.
     pub charge_id: crate::ByteString,
+}
+impl std::fmt::Debug for RefundStarsCharge {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RefundStarsCharge")
+            .field("user_id", &self.user_id)
+            .field("charge_id", &self.charge_id)
+            .finish()
+    }
 }
 impl RefundStarsCharge {
     /// Combinator number.
@@ -880,16 +1029,23 @@ impl crate::Function for RefundStarsCharge {
     const ID: u32 = 0x25ae8f4a;
 }
 /// `payments.getStarsRevenueStats` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetStarsRevenueStats {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `dark`.
     pub dark: bool,
     /// Field `ton`.
     pub ton: bool,
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
+}
+impl std::fmt::Debug for GetStarsRevenueStats {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetStarsRevenueStats")
+            .field("dark", &self.dark)
+            .field("ton", &self.ton)
+            .field("peer", &self.peer)
+            .finish()
+    }
 }
 impl GetStarsRevenueStats {
     /// Combinator number.
@@ -901,7 +1057,7 @@ impl crate::Serialize for GetStarsRevenueStats {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.dark { 1u32 << 0 } else { 0 } | if self.ton { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.dark { 1u32 << 0 } else { 0 } | if self.ton { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
     }
@@ -917,11 +1073,11 @@ impl crate::Deserialize for GetStarsRevenueStats {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let dark = flags & (1u32 << 0) != 0;
         let ton = flags & (1u32 << 1) != 0;
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, dark, ton, peer })
+        Ok(Self { dark, ton, peer })
     }
 }
 impl crate::Function for GetStarsRevenueStats {
@@ -929,10 +1085,8 @@ impl crate::Function for GetStarsRevenueStats {
     const ID: u32 = 0xd91ffad6;
 }
 /// `payments.getStarsRevenueWithdrawalUrl` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetStarsRevenueWithdrawalUrl {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `ton`.
     pub ton: bool,
     /// Field `peer`.
@@ -941,6 +1095,16 @@ pub struct GetStarsRevenueWithdrawalUrl {
     pub amount: Option<i64>,
     /// Field `password`.
     pub password: crate::generated::types::InputCheckPasswordSRP,
+}
+impl std::fmt::Debug for GetStarsRevenueWithdrawalUrl {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetStarsRevenueWithdrawalUrl")
+            .field("ton", &self.ton)
+            .field("peer", &self.peer)
+            .field("amount", &self.amount)
+            .field("password", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetStarsRevenueWithdrawalUrl {
     /// Combinator number.
@@ -952,7 +1116,7 @@ impl crate::Serialize for GetStarsRevenueWithdrawalUrl {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.ton { 1u32 << 0 } else { 0 } | if self.amount.is_some() { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.ton { 1u32 << 0 } else { 0 } | if self.amount.is_some() { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         if let Some(v) = &self.amount {
@@ -972,12 +1136,12 @@ impl crate::Deserialize for GetStarsRevenueWithdrawalUrl {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let ton = flags & (1u32 << 0) != 0;
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let amount = if flags & (1u32 << 1) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
         let password = <crate::generated::types::InputCheckPasswordSRP>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, ton, peer, amount, password })
+        Ok(Self { ton, peer, amount, password })
     }
 }
 impl crate::Function for GetStarsRevenueWithdrawalUrl {
@@ -985,10 +1149,17 @@ impl crate::Function for GetStarsRevenueWithdrawalUrl {
     const ID: u32 = 0x2433dc92;
 }
 /// `payments.getStarsRevenueAdsAccountUrl` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetStarsRevenueAdsAccountUrl {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
+}
+impl std::fmt::Debug for GetStarsRevenueAdsAccountUrl {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetStarsRevenueAdsAccountUrl")
+            .field("peer", &self.peer)
+            .finish()
+    }
 }
 impl GetStarsRevenueAdsAccountUrl {
     /// Combinator number.
@@ -1022,16 +1193,23 @@ impl crate::Function for GetStarsRevenueAdsAccountUrl {
     const ID: u32 = 0xd1d7efc5;
 }
 /// `payments.getStarsTransactionsByID` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetStarsTransactionsByID {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `ton`.
     pub ton: bool,
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `id`.
     pub id: Vec<crate::generated::types::InputStarsTransaction>,
+}
+impl std::fmt::Debug for GetStarsTransactionsByID {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetStarsTransactionsByID")
+            .field("ton", &self.ton)
+            .field("peer", &self.peer)
+            .field("id", &self.id)
+            .finish()
+    }
 }
 impl GetStarsTransactionsByID {
     /// Combinator number.
@@ -1043,7 +1221,7 @@ impl crate::Serialize for GetStarsTransactionsByID {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.ton { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.ton { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         self.id.serialize(out);
@@ -1060,11 +1238,11 @@ impl crate::Deserialize for GetStarsTransactionsByID {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let ton = flags & (1u32 << 0) != 0;
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let id = <Vec<crate::generated::types::InputStarsTransaction>>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, ton, peer, id })
+        Ok(Self { ton, peer, id })
     }
 }
 impl crate::Function for GetStarsTransactionsByID {
@@ -1072,12 +1250,17 @@ impl crate::Function for GetStarsTransactionsByID {
     const ID: u32 = 0x2dca16b8;
 }
 /// `payments.getStarsGiftOptions` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetStarsGiftOptions {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `user_id`.
     pub user_id: Option<crate::generated::types::InputUser>,
+}
+impl std::fmt::Debug for GetStarsGiftOptions {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetStarsGiftOptions")
+            .field("user_id", &self.user_id)
+            .finish()
+    }
 }
 impl GetStarsGiftOptions {
     /// Combinator number.
@@ -1089,7 +1272,7 @@ impl crate::Serialize for GetStarsGiftOptions {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.user_id.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.user_id.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         if let Some(v) = &self.user_id {
             v.serialize(out);
@@ -1107,9 +1290,9 @@ impl crate::Deserialize for GetStarsGiftOptions {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let user_id = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::InputUser>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, user_id })
+        Ok(Self { user_id })
     }
 }
 impl crate::Function for GetStarsGiftOptions {
@@ -1117,16 +1300,23 @@ impl crate::Function for GetStarsGiftOptions {
     const ID: u32 = 0xd3c96bc8;
 }
 /// `payments.getStarsSubscriptions` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetStarsSubscriptions {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `missing_balance`.
     pub missing_balance: bool,
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `offset`.
     pub offset: crate::ByteString,
+}
+impl std::fmt::Debug for GetStarsSubscriptions {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetStarsSubscriptions")
+            .field("missing_balance", &self.missing_balance)
+            .field("peer", &self.peer)
+            .field("offset", &self.offset)
+            .finish()
+    }
 }
 impl GetStarsSubscriptions {
     /// Combinator number.
@@ -1138,7 +1328,7 @@ impl crate::Serialize for GetStarsSubscriptions {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.missing_balance { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.missing_balance { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         self.offset.serialize(out);
@@ -1155,11 +1345,11 @@ impl crate::Deserialize for GetStarsSubscriptions {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let missing_balance = flags & (1u32 << 0) != 0;
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let offset = <crate::ByteString>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, missing_balance, peer, offset })
+        Ok(Self { missing_balance, peer, offset })
     }
 }
 impl crate::Function for GetStarsSubscriptions {
@@ -1167,16 +1357,23 @@ impl crate::Function for GetStarsSubscriptions {
     const ID: u32 = 0x032512c5;
 }
 /// `payments.changeStarsSubscription` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ChangeStarsSubscription {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `subscription_id`.
     pub subscription_id: crate::ByteString,
     /// Field `canceled`.
     pub canceled: Option<crate::generated::types::Bool>,
+}
+impl std::fmt::Debug for ChangeStarsSubscription {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ChangeStarsSubscription")
+            .field("peer", &self.peer)
+            .field("subscription_id", &self.subscription_id)
+            .field("canceled", &self.canceled)
+            .finish()
+    }
 }
 impl ChangeStarsSubscription {
     /// Combinator number.
@@ -1188,7 +1385,7 @@ impl crate::Serialize for ChangeStarsSubscription {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.canceled.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.canceled.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         self.subscription_id.serialize(out);
@@ -1208,11 +1405,11 @@ impl crate::Deserialize for ChangeStarsSubscription {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let subscription_id = <crate::ByteString>::deserialize_depth(input, depth)?;
         let canceled = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::Bool>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, peer, subscription_id, canceled })
+        Ok(Self { peer, subscription_id, canceled })
     }
 }
 impl crate::Function for ChangeStarsSubscription {
@@ -1220,12 +1417,20 @@ impl crate::Function for ChangeStarsSubscription {
     const ID: u32 = 0xc7770878;
 }
 /// `payments.fulfillStarsSubscription` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct FulfillStarsSubscription {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `subscription_id`.
     pub subscription_id: crate::ByteString,
+}
+impl std::fmt::Debug for FulfillStarsSubscription {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("FulfillStarsSubscription")
+            .field("peer", &self.peer)
+            .field("subscription_id", &self.subscription_id)
+            .finish()
+    }
 }
 impl FulfillStarsSubscription {
     /// Combinator number.
@@ -1261,8 +1466,14 @@ impl crate::Function for FulfillStarsSubscription {
     const ID: u32 = 0xcc5bebb3;
 }
 /// `payments.getStarsGiveawayOptions` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetStarsGiveawayOptions {
+}
+impl std::fmt::Debug for GetStarsGiveawayOptions {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetStarsGiveawayOptions")
+            .finish()
+    }
 }
 impl GetStarsGiveawayOptions {
     /// Combinator number.
@@ -1294,10 +1505,17 @@ impl crate::Function for GetStarsGiveawayOptions {
     const ID: u32 = 0xbd1efd3e;
 }
 /// `payments.getStarGifts` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetStarGifts {
     /// Field `hash`.
     pub hash: i32,
+}
+impl std::fmt::Debug for GetStarGifts {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetStarGifts")
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetStarGifts {
     /// Combinator number.
@@ -1331,14 +1549,20 @@ impl crate::Function for GetStarGifts {
     const ID: u32 = 0xc4563590;
 }
 /// `payments.saveStarGift` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SaveStarGift {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `unsave`.
     pub unsave: bool,
     /// Field `stargift`.
     pub stargift: crate::generated::types::InputSavedStarGift,
+}
+impl std::fmt::Debug for SaveStarGift {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SaveStarGift")
+            .field("unsave", &self.unsave)
+            .field("stargift", &self.stargift)
+            .finish()
+    }
 }
 impl SaveStarGift {
     /// Combinator number.
@@ -1350,7 +1574,7 @@ impl crate::Serialize for SaveStarGift {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.unsave { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.unsave { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.stargift.serialize(out);
     }
@@ -1366,10 +1590,10 @@ impl crate::Deserialize for SaveStarGift {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let unsave = flags & (1u32 << 0) != 0;
         let stargift = <crate::generated::types::InputSavedStarGift>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, unsave, stargift })
+        Ok(Self { unsave, stargift })
     }
 }
 impl crate::Function for SaveStarGift {
@@ -1377,10 +1601,17 @@ impl crate::Function for SaveStarGift {
     const ID: u32 = 0x2a2a697c;
 }
 /// `payments.convertStarGift` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ConvertStarGift {
     /// Field `stargift`.
     pub stargift: crate::generated::types::InputSavedStarGift,
+}
+impl std::fmt::Debug for ConvertStarGift {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ConvertStarGift")
+            .field("stargift", &self.stargift)
+            .finish()
+    }
 }
 impl ConvertStarGift {
     /// Combinator number.
@@ -1414,16 +1645,23 @@ impl crate::Function for ConvertStarGift {
     const ID: u32 = 0x74bf076b;
 }
 /// `payments.botCancelStarsSubscription` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct BotCancelStarsSubscription {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `restore`.
     pub restore: bool,
     /// Field `user_id`.
     pub user_id: crate::generated::types::InputUser,
     /// Field `charge_id`.
     pub charge_id: crate::ByteString,
+}
+impl std::fmt::Debug for BotCancelStarsSubscription {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("BotCancelStarsSubscription")
+            .field("restore", &self.restore)
+            .field("user_id", &self.user_id)
+            .field("charge_id", &self.charge_id)
+            .finish()
+    }
 }
 impl BotCancelStarsSubscription {
     /// Combinator number.
@@ -1435,7 +1673,7 @@ impl crate::Serialize for BotCancelStarsSubscription {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.restore { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.restore { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.user_id.serialize(out);
         self.charge_id.serialize(out);
@@ -1452,30 +1690,51 @@ impl crate::Deserialize for BotCancelStarsSubscription {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let restore = flags & (1u32 << 0) != 0;
         let user_id = <crate::generated::types::InputUser>::deserialize_depth(input, depth)?;
         let charge_id = <crate::ByteString>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, restore, user_id, charge_id })
+        Ok(Self { restore, user_id, charge_id })
     }
 }
 impl crate::Function for BotCancelStarsSubscription {
     type Response = crate::generated::types::Bool;
     const ID: u32 = 0x6dfa0622;
 }
+/// Fields sharing bit 2 of `flags` in `payments.getConnectedStarRefBots`; presence of the group is the bit.
+#[derive(Clone, PartialEq)]
+pub struct GetConnectedStarRefBotsFlags2 {
+    /// Field `offset_date`.
+    pub offset_date: i32,
+    /// Field `offset_link`.
+    pub offset_link: crate::ByteString,
+}
+impl std::fmt::Debug for GetConnectedStarRefBotsFlags2 {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetConnectedStarRefBotsFlags2")
+            .field("offset_date", &self.offset_date)
+            .field("offset_link", &self.offset_link)
+            .finish()
+    }
+}
 /// `payments.getConnectedStarRefBots` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetConnectedStarRefBots {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
-    /// Field `offset_date`.
-    pub offset_date: Option<i32>,
-    /// Field `offset_link`.
-    pub offset_link: Option<crate::ByteString>,
+    /// Shared-bit group for bit 2 of `flags`.
+    pub flags_bit2: Option<GetConnectedStarRefBotsFlags2>,
     /// Field `limit`.
     pub limit: i32,
+}
+impl std::fmt::Debug for GetConnectedStarRefBots {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetConnectedStarRefBots")
+            .field("peer", &self.peer)
+            .field("flags_bit2", &self.flags_bit2)
+            .field("limit", &self.limit)
+            .finish()
+    }
 }
 impl GetConnectedStarRefBots {
     /// Combinator number.
@@ -1487,14 +1746,14 @@ impl crate::Serialize for GetConnectedStarRefBots {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000004) | if self.offset_date.is_some() { 1u32 << 2 } else { 0 } | if self.offset_link.is_some() { 1u32 << 2 } else { 0 };
+        let flags_out: u32 = if self.flags_bit2.is_some() { 1u32 << 2 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
-        if let Some(v) = &self.offset_date {
-            v.serialize(out);
+        if let Some(g) = &self.flags_bit2 {
+            g.offset_date.serialize(out);
         }
-        if let Some(v) = &self.offset_link {
-            v.serialize(out);
+        if let Some(g) = &self.flags_bit2 {
+            g.offset_link.serialize(out);
         }
         self.limit.serialize(out);
     }
@@ -1510,12 +1769,12 @@ impl crate::Deserialize for GetConnectedStarRefBots {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000004 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000004)); }
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let offset_date = if flags & (1u32 << 2) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
         let offset_link = if flags & (1u32 << 2) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let limit = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, peer, offset_date, offset_link, limit })
+        Ok(Self { peer, flags_bit2: match (offset_date, offset_link) { (Some(offset_date), Some(offset_link)) => Some(GetConnectedStarRefBotsFlags2 { offset_date, offset_link }), _ => None }, limit })
     }
 }
 impl crate::Function for GetConnectedStarRefBots {
@@ -1523,12 +1782,20 @@ impl crate::Function for GetConnectedStarRefBots {
     const ID: u32 = 0x5869a553;
 }
 /// `payments.getConnectedStarRefBot` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetConnectedStarRefBot {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `bot`.
     pub bot: crate::generated::types::InputUser,
+}
+impl std::fmt::Debug for GetConnectedStarRefBot {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetConnectedStarRefBot")
+            .field("peer", &self.peer)
+            .field("bot", &self.bot)
+            .finish()
+    }
 }
 impl GetConnectedStarRefBot {
     /// Combinator number.
@@ -1564,10 +1831,8 @@ impl crate::Function for GetConnectedStarRefBot {
     const ID: u32 = 0xb7d998f0;
 }
 /// `payments.getSuggestedStarRefBots` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetSuggestedStarRefBots {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `order_by_revenue`.
     pub order_by_revenue: bool,
     /// Field `order_by_date`.
@@ -1579,6 +1844,17 @@ pub struct GetSuggestedStarRefBots {
     /// Field `limit`.
     pub limit: i32,
 }
+impl std::fmt::Debug for GetSuggestedStarRefBots {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetSuggestedStarRefBots")
+            .field("order_by_revenue", &self.order_by_revenue)
+            .field("order_by_date", &self.order_by_date)
+            .field("peer", &self.peer)
+            .field("offset", &self.offset)
+            .field("limit", &self.limit)
+            .finish()
+    }
+}
 impl GetSuggestedStarRefBots {
     /// Combinator number.
     pub const ID: u32 = 0x0d6b48f7;
@@ -1589,7 +1865,7 @@ impl crate::Serialize for GetSuggestedStarRefBots {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.order_by_revenue { 1u32 << 0 } else { 0 } | if self.order_by_date { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.order_by_revenue { 1u32 << 0 } else { 0 } | if self.order_by_date { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         self.offset.serialize(out);
@@ -1607,13 +1883,13 @@ impl crate::Deserialize for GetSuggestedStarRefBots {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let order_by_revenue = flags & (1u32 << 0) != 0;
         let order_by_date = flags & (1u32 << 1) != 0;
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let offset = <crate::ByteString>::deserialize_depth(input, depth)?;
         let limit = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, order_by_revenue, order_by_date, peer, offset, limit })
+        Ok(Self { order_by_revenue, order_by_date, peer, offset, limit })
     }
 }
 impl crate::Function for GetSuggestedStarRefBots {
@@ -1621,12 +1897,20 @@ impl crate::Function for GetSuggestedStarRefBots {
     const ID: u32 = 0x0d6b48f7;
 }
 /// `payments.connectStarRefBot` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ConnectStarRefBot {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `bot`.
     pub bot: crate::generated::types::InputUser,
+}
+impl std::fmt::Debug for ConnectStarRefBot {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ConnectStarRefBot")
+            .field("peer", &self.peer)
+            .field("bot", &self.bot)
+            .finish()
+    }
 }
 impl ConnectStarRefBot {
     /// Combinator number.
@@ -1662,16 +1946,23 @@ impl crate::Function for ConnectStarRefBot {
     const ID: u32 = 0x7ed5348a;
 }
 /// `payments.editConnectedStarRefBot` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct EditConnectedStarRefBot {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `revoked`.
     pub revoked: bool,
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `link`.
     pub link: crate::ByteString,
+}
+impl std::fmt::Debug for EditConnectedStarRefBot {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EditConnectedStarRefBot")
+            .field("revoked", &self.revoked)
+            .field("peer", &self.peer)
+            .field("link", &self.link)
+            .finish()
+    }
 }
 impl EditConnectedStarRefBot {
     /// Combinator number.
@@ -1683,7 +1974,7 @@ impl crate::Serialize for EditConnectedStarRefBot {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.revoked { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.revoked { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         self.link.serialize(out);
@@ -1700,11 +1991,11 @@ impl crate::Deserialize for EditConnectedStarRefBot {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let revoked = flags & (1u32 << 0) != 0;
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let link = <crate::ByteString>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, revoked, peer, link })
+        Ok(Self { revoked, peer, link })
     }
 }
 impl crate::Function for EditConnectedStarRefBot {
@@ -1712,10 +2003,17 @@ impl crate::Function for EditConnectedStarRefBot {
     const ID: u32 = 0xe4fca4a3;
 }
 /// `payments.getStarGiftUpgradePreview` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetStarGiftUpgradePreview {
     /// Field `gift_id`.
     pub gift_id: i64,
+}
+impl std::fmt::Debug for GetStarGiftUpgradePreview {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetStarGiftUpgradePreview")
+            .field("gift_id", &self.gift_id)
+            .finish()
+    }
 }
 impl GetStarGiftUpgradePreview {
     /// Combinator number.
@@ -1749,14 +2047,20 @@ impl crate::Function for GetStarGiftUpgradePreview {
     const ID: u32 = 0x9c9abcb1;
 }
 /// `payments.upgradeStarGift` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct UpgradeStarGift {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `keep_original_details`.
     pub keep_original_details: bool,
     /// Field `stargift`.
     pub stargift: crate::generated::types::InputSavedStarGift,
+}
+impl std::fmt::Debug for UpgradeStarGift {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("UpgradeStarGift")
+            .field("keep_original_details", &self.keep_original_details)
+            .field("stargift", &self.stargift)
+            .finish()
+    }
 }
 impl UpgradeStarGift {
     /// Combinator number.
@@ -1768,7 +2072,7 @@ impl crate::Serialize for UpgradeStarGift {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.keep_original_details { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.keep_original_details { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.stargift.serialize(out);
     }
@@ -1784,10 +2088,10 @@ impl crate::Deserialize for UpgradeStarGift {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let keep_original_details = flags & (1u32 << 0) != 0;
         let stargift = <crate::generated::types::InputSavedStarGift>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, keep_original_details, stargift })
+        Ok(Self { keep_original_details, stargift })
     }
 }
 impl crate::Function for UpgradeStarGift {
@@ -1795,12 +2099,20 @@ impl crate::Function for UpgradeStarGift {
     const ID: u32 = 0xaed6e4f5;
 }
 /// `payments.transferStarGift` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct TransferStarGift {
     /// Field `stargift`.
     pub stargift: crate::generated::types::InputSavedStarGift,
     /// Field `to_id`.
     pub to_id: crate::generated::types::InputPeer,
+}
+impl std::fmt::Debug for TransferStarGift {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("TransferStarGift")
+            .field("stargift", &self.stargift)
+            .field("to_id", &self.to_id)
+            .finish()
+    }
 }
 impl TransferStarGift {
     /// Combinator number.
@@ -1836,10 +2148,17 @@ impl crate::Function for TransferStarGift {
     const ID: u32 = 0x7f18176a;
 }
 /// `payments.getUniqueStarGift` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetUniqueStarGift {
     /// Field `slug`.
     pub slug: crate::ByteString,
+}
+impl std::fmt::Debug for GetUniqueStarGift {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetUniqueStarGift")
+            .field("slug", &self.slug)
+            .finish()
+    }
 }
 impl GetUniqueStarGift {
     /// Combinator number.
@@ -1873,10 +2192,8 @@ impl crate::Function for GetUniqueStarGift {
     const ID: u32 = 0xa1974d72;
 }
 /// `payments.getSavedStarGifts` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetSavedStarGifts {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `exclude_unsaved`.
     pub exclude_unsaved: bool,
     /// Field `exclude_saved`.
@@ -1904,6 +2221,25 @@ pub struct GetSavedStarGifts {
     /// Field `limit`.
     pub limit: i32,
 }
+impl std::fmt::Debug for GetSavedStarGifts {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetSavedStarGifts")
+            .field("exclude_unsaved", &self.exclude_unsaved)
+            .field("exclude_saved", &self.exclude_saved)
+            .field("exclude_unlimited", &self.exclude_unlimited)
+            .field("exclude_unique", &self.exclude_unique)
+            .field("sort_by_value", &self.sort_by_value)
+            .field("exclude_upgradable", &self.exclude_upgradable)
+            .field("exclude_unupgradable", &self.exclude_unupgradable)
+            .field("peer_color_available", &self.peer_color_available)
+            .field("exclude_hosted", &self.exclude_hosted)
+            .field("peer", &self.peer)
+            .field("collection_id", &self.collection_id)
+            .field("offset", &self.offset)
+            .field("limit", &self.limit)
+            .finish()
+    }
+}
 impl GetSavedStarGifts {
     /// Combinator number.
     pub const ID: u32 = 0xa319e569;
@@ -1914,7 +2250,7 @@ impl crate::Serialize for GetSavedStarGifts {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x000007f7) | if self.exclude_unsaved { 1u32 << 0 } else { 0 } | if self.exclude_saved { 1u32 << 1 } else { 0 } | if self.exclude_unlimited { 1u32 << 2 } else { 0 } | if self.exclude_unique { 1u32 << 4 } else { 0 } | if self.sort_by_value { 1u32 << 5 } else { 0 } | if self.exclude_upgradable { 1u32 << 7 } else { 0 } | if self.exclude_unupgradable { 1u32 << 8 } else { 0 } | if self.peer_color_available { 1u32 << 9 } else { 0 } | if self.exclude_hosted { 1u32 << 10 } else { 0 } | if self.collection_id.is_some() { 1u32 << 6 } else { 0 };
+        let flags_out: u32 = if self.exclude_unsaved { 1u32 << 0 } else { 0 } | if self.exclude_saved { 1u32 << 1 } else { 0 } | if self.exclude_unlimited { 1u32 << 2 } else { 0 } | if self.exclude_unique { 1u32 << 4 } else { 0 } | if self.sort_by_value { 1u32 << 5 } else { 0 } | if self.exclude_upgradable { 1u32 << 7 } else { 0 } | if self.exclude_unupgradable { 1u32 << 8 } else { 0 } | if self.peer_color_available { 1u32 << 9 } else { 0 } | if self.exclude_hosted { 1u32 << 10 } else { 0 } | if self.collection_id.is_some() { 1u32 << 6 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         if let Some(v) = &self.collection_id {
@@ -1935,7 +2271,7 @@ impl crate::Deserialize for GetSavedStarGifts {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x000007f7 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x000007f7)); }
         let exclude_unsaved = flags & (1u32 << 0) != 0;
         let exclude_saved = flags & (1u32 << 1) != 0;
         let exclude_unlimited = flags & (1u32 << 2) != 0;
@@ -1949,7 +2285,7 @@ impl crate::Deserialize for GetSavedStarGifts {
         let collection_id = if flags & (1u32 << 6) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
         let offset = <crate::ByteString>::deserialize_depth(input, depth)?;
         let limit = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, exclude_unsaved, exclude_saved, exclude_unlimited, exclude_unique, sort_by_value, exclude_upgradable, exclude_unupgradable, peer_color_available, exclude_hosted, peer, collection_id, offset, limit })
+        Ok(Self { exclude_unsaved, exclude_saved, exclude_unlimited, exclude_unique, sort_by_value, exclude_upgradable, exclude_unupgradable, peer_color_available, exclude_hosted, peer, collection_id, offset, limit })
     }
 }
 impl crate::Function for GetSavedStarGifts {
@@ -1957,10 +2293,17 @@ impl crate::Function for GetSavedStarGifts {
     const ID: u32 = 0xa319e569;
 }
 /// `payments.getSavedStarGift` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetSavedStarGift {
     /// Field `stargift`.
     pub stargift: Vec<crate::generated::types::InputSavedStarGift>,
+}
+impl std::fmt::Debug for GetSavedStarGift {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetSavedStarGift")
+            .field("stargift", &self.stargift)
+            .finish()
+    }
 }
 impl GetSavedStarGift {
     /// Combinator number.
@@ -1994,12 +2337,20 @@ impl crate::Function for GetSavedStarGift {
     const ID: u32 = 0xb455a106;
 }
 /// `payments.getStarGiftWithdrawalUrl` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetStarGiftWithdrawalUrl {
     /// Field `stargift`.
     pub stargift: crate::generated::types::InputSavedStarGift,
     /// Field `password`.
     pub password: crate::generated::types::InputCheckPasswordSRP,
+}
+impl std::fmt::Debug for GetStarGiftWithdrawalUrl {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetStarGiftWithdrawalUrl")
+            .field("stargift", &self.stargift)
+            .field("password", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetStarGiftWithdrawalUrl {
     /// Combinator number.
@@ -2035,14 +2386,20 @@ impl crate::Function for GetStarGiftWithdrawalUrl {
     const ID: u32 = 0xd06e93a8;
 }
 /// `payments.toggleChatStarGiftNotifications` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ToggleChatStarGiftNotifications {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `enabled`.
     pub enabled: bool,
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
+}
+impl std::fmt::Debug for ToggleChatStarGiftNotifications {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ToggleChatStarGiftNotifications")
+            .field("enabled", &self.enabled)
+            .field("peer", &self.peer)
+            .finish()
+    }
 }
 impl ToggleChatStarGiftNotifications {
     /// Combinator number.
@@ -2054,7 +2411,7 @@ impl crate::Serialize for ToggleChatStarGiftNotifications {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.enabled { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.enabled { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
     }
@@ -2070,10 +2427,10 @@ impl crate::Deserialize for ToggleChatStarGiftNotifications {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let enabled = flags & (1u32 << 0) != 0;
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, enabled, peer })
+        Ok(Self { enabled, peer })
     }
 }
 impl crate::Function for ToggleChatStarGiftNotifications {
@@ -2081,12 +2438,20 @@ impl crate::Function for ToggleChatStarGiftNotifications {
     const ID: u32 = 0x60eaefa1;
 }
 /// `payments.toggleStarGiftsPinnedToTop` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ToggleStarGiftsPinnedToTop {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `stargift`.
     pub stargift: Vec<crate::generated::types::InputSavedStarGift>,
+}
+impl std::fmt::Debug for ToggleStarGiftsPinnedToTop {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ToggleStarGiftsPinnedToTop")
+            .field("peer", &self.peer)
+            .field("stargift", &self.stargift)
+            .finish()
+    }
 }
 impl ToggleStarGiftsPinnedToTop {
     /// Combinator number.
@@ -2122,10 +2487,17 @@ impl crate::Function for ToggleStarGiftsPinnedToTop {
     const ID: u32 = 0x1513e7b0;
 }
 /// `payments.canPurchaseStore` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct CanPurchaseStore {
     /// Field `purpose`.
     pub purpose: crate::generated::types::InputStorePaymentPurpose,
+}
+impl std::fmt::Debug for CanPurchaseStore {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CanPurchaseStore")
+            .field("purpose", &self.purpose)
+            .finish()
+    }
 }
 impl CanPurchaseStore {
     /// Combinator number.
@@ -2159,10 +2531,8 @@ impl crate::Function for CanPurchaseStore {
     const ID: u32 = 0x4fdc5ea7;
 }
 /// `payments.getResaleStarGifts` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetResaleStarGifts {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `sort_by_price`.
     pub sort_by_price: bool,
     /// Field `sort_by_num`.
@@ -2182,6 +2552,21 @@ pub struct GetResaleStarGifts {
     /// Field `limit`.
     pub limit: i32,
 }
+impl std::fmt::Debug for GetResaleStarGifts {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetResaleStarGifts")
+            .field("sort_by_price", &self.sort_by_price)
+            .field("sort_by_num", &self.sort_by_num)
+            .field("for_craft", &self.for_craft)
+            .field("stars_only", &self.stars_only)
+            .field("attributes_hash", &format_args!("<redacted>"))
+            .field("gift_id", &self.gift_id)
+            .field("attributes", &self.attributes)
+            .field("offset", &self.offset)
+            .field("limit", &self.limit)
+            .finish()
+    }
+}
 impl GetResaleStarGifts {
     /// Combinator number.
     pub const ID: u32 = 0x7a5fa236;
@@ -2192,7 +2577,7 @@ impl crate::Serialize for GetResaleStarGifts {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x0000003f) | if self.sort_by_price { 1u32 << 1 } else { 0 } | if self.sort_by_num { 1u32 << 2 } else { 0 } | if self.for_craft { 1u32 << 4 } else { 0 } | if self.stars_only { 1u32 << 5 } else { 0 } | if self.attributes_hash.is_some() { 1u32 << 0 } else { 0 } | if self.attributes.is_some() { 1u32 << 3 } else { 0 };
+        let flags_out: u32 = if self.sort_by_price { 1u32 << 1 } else { 0 } | if self.sort_by_num { 1u32 << 2 } else { 0 } | if self.for_craft { 1u32 << 4 } else { 0 } | if self.stars_only { 1u32 << 5 } else { 0 } | if self.attributes_hash.is_some() { 1u32 << 0 } else { 0 } | if self.attributes.is_some() { 1u32 << 3 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         if let Some(v) = &self.attributes_hash {
             v.serialize(out);
@@ -2216,7 +2601,7 @@ impl crate::Deserialize for GetResaleStarGifts {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x0000003f != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000003f)); }
         let sort_by_price = flags & (1u32 << 1) != 0;
         let sort_by_num = flags & (1u32 << 2) != 0;
         let for_craft = flags & (1u32 << 4) != 0;
@@ -2226,7 +2611,7 @@ impl crate::Deserialize for GetResaleStarGifts {
         let attributes = if flags & (1u32 << 3) != 0 { Some(<Vec<crate::generated::types::StarGiftAttributeId>>::deserialize_depth(input, depth)?) } else { None };
         let offset = <crate::ByteString>::deserialize_depth(input, depth)?;
         let limit = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, sort_by_price, sort_by_num, for_craft, stars_only, attributes_hash, gift_id, attributes, offset, limit })
+        Ok(Self { sort_by_price, sort_by_num, for_craft, stars_only, attributes_hash, gift_id, attributes, offset, limit })
     }
 }
 impl crate::Function for GetResaleStarGifts {
@@ -2234,12 +2619,20 @@ impl crate::Function for GetResaleStarGifts {
     const ID: u32 = 0x7a5fa236;
 }
 /// `payments.updateStarGiftPrice` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct UpdateStarGiftPrice {
     /// Field `stargift`.
     pub stargift: crate::generated::types::InputSavedStarGift,
     /// Field `resell_amount`.
     pub resell_amount: crate::generated::types::StarsAmount,
+}
+impl std::fmt::Debug for UpdateStarGiftPrice {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("UpdateStarGiftPrice")
+            .field("stargift", &self.stargift)
+            .field("resell_amount", &self.resell_amount)
+            .finish()
+    }
 }
 impl UpdateStarGiftPrice {
     /// Combinator number.
@@ -2275,7 +2668,7 @@ impl crate::Function for UpdateStarGiftPrice {
     const ID: u32 = 0xedbe6ccb;
 }
 /// `payments.createStarGiftCollection` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct CreateStarGiftCollection {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
@@ -2283,6 +2676,15 @@ pub struct CreateStarGiftCollection {
     pub title: crate::ByteString,
     /// Field `stargift`.
     pub stargift: Vec<crate::generated::types::InputSavedStarGift>,
+}
+impl std::fmt::Debug for CreateStarGiftCollection {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CreateStarGiftCollection")
+            .field("peer", &self.peer)
+            .field("title", &self.title)
+            .field("stargift", &self.stargift)
+            .finish()
+    }
 }
 impl CreateStarGiftCollection {
     /// Combinator number.
@@ -2320,10 +2722,8 @@ impl crate::Function for CreateStarGiftCollection {
     const ID: u32 = 0x1f4a0e87;
 }
 /// `payments.updateStarGiftCollection` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct UpdateStarGiftCollection {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `collection_id`.
@@ -2337,6 +2737,18 @@ pub struct UpdateStarGiftCollection {
     /// Field `order`.
     pub order: Option<Vec<crate::generated::types::InputSavedStarGift>>,
 }
+impl std::fmt::Debug for UpdateStarGiftCollection {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("UpdateStarGiftCollection")
+            .field("peer", &self.peer)
+            .field("collection_id", &self.collection_id)
+            .field("title", &self.title)
+            .field("delete_stargift", &self.delete_stargift)
+            .field("add_stargift", &self.add_stargift)
+            .field("order", &self.order)
+            .finish()
+    }
+}
 impl UpdateStarGiftCollection {
     /// Combinator number.
     pub const ID: u32 = 0x4fddbee7;
@@ -2347,7 +2759,7 @@ impl crate::Serialize for UpdateStarGiftCollection {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x0000000f) | if self.title.is_some() { 1u32 << 0 } else { 0 } | if self.delete_stargift.is_some() { 1u32 << 1 } else { 0 } | if self.add_stargift.is_some() { 1u32 << 2 } else { 0 } | if self.order.is_some() { 1u32 << 3 } else { 0 };
+        let flags_out: u32 = if self.title.is_some() { 1u32 << 0 } else { 0 } | if self.delete_stargift.is_some() { 1u32 << 1 } else { 0 } | if self.add_stargift.is_some() { 1u32 << 2 } else { 0 } | if self.order.is_some() { 1u32 << 3 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         self.collection_id.serialize(out);
@@ -2376,14 +2788,14 @@ impl crate::Deserialize for UpdateStarGiftCollection {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x0000000f != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000000f)); }
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let collection_id = <i32>::deserialize_depth(input, depth)?;
         let title = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let delete_stargift = if flags & (1u32 << 1) != 0 { Some(<Vec<crate::generated::types::InputSavedStarGift>>::deserialize_depth(input, depth)?) } else { None };
         let add_stargift = if flags & (1u32 << 2) != 0 { Some(<Vec<crate::generated::types::InputSavedStarGift>>::deserialize_depth(input, depth)?) } else { None };
         let order = if flags & (1u32 << 3) != 0 { Some(<Vec<crate::generated::types::InputSavedStarGift>>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, peer, collection_id, title, delete_stargift, add_stargift, order })
+        Ok(Self { peer, collection_id, title, delete_stargift, add_stargift, order })
     }
 }
 impl crate::Function for UpdateStarGiftCollection {
@@ -2391,12 +2803,20 @@ impl crate::Function for UpdateStarGiftCollection {
     const ID: u32 = 0x4fddbee7;
 }
 /// `payments.reorderStarGiftCollections` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ReorderStarGiftCollections {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `order`.
     pub order: Vec<i32>,
+}
+impl std::fmt::Debug for ReorderStarGiftCollections {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReorderStarGiftCollections")
+            .field("peer", &self.peer)
+            .field("order", &self.order)
+            .finish()
+    }
 }
 impl ReorderStarGiftCollections {
     /// Combinator number.
@@ -2432,12 +2852,20 @@ impl crate::Function for ReorderStarGiftCollections {
     const ID: u32 = 0xc32af4cc;
 }
 /// `payments.deleteStarGiftCollection` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct DeleteStarGiftCollection {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `collection_id`.
     pub collection_id: i32,
+}
+impl std::fmt::Debug for DeleteStarGiftCollection {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DeleteStarGiftCollection")
+            .field("peer", &self.peer)
+            .field("collection_id", &self.collection_id)
+            .finish()
+    }
 }
 impl DeleteStarGiftCollection {
     /// Combinator number.
@@ -2473,12 +2901,20 @@ impl crate::Function for DeleteStarGiftCollection {
     const ID: u32 = 0xad5648e8;
 }
 /// `payments.getStarGiftCollections` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetStarGiftCollections {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `hash`.
     pub hash: i64,
+}
+impl std::fmt::Debug for GetStarGiftCollections {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetStarGiftCollections")
+            .field("peer", &self.peer)
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetStarGiftCollections {
     /// Combinator number.
@@ -2514,10 +2950,17 @@ impl crate::Function for GetStarGiftCollections {
     const ID: u32 = 0x981b91dd;
 }
 /// `payments.getUniqueStarGiftValueInfo` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetUniqueStarGiftValueInfo {
     /// Field `slug`.
     pub slug: crate::ByteString,
+}
+impl std::fmt::Debug for GetUniqueStarGiftValueInfo {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetUniqueStarGiftValueInfo")
+            .field("slug", &self.slug)
+            .finish()
+    }
 }
 impl GetUniqueStarGiftValueInfo {
     /// Combinator number.
@@ -2551,10 +2994,17 @@ impl crate::Function for GetUniqueStarGiftValueInfo {
     const ID: u32 = 0x4365af6b;
 }
 /// `payments.checkCanSendGift` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct CheckCanSendGift {
     /// Field `gift_id`.
     pub gift_id: i64,
+}
+impl std::fmt::Debug for CheckCanSendGift {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CheckCanSendGift")
+            .field("gift_id", &self.gift_id)
+            .finish()
+    }
 }
 impl CheckCanSendGift {
     /// Combinator number.
@@ -2588,12 +3038,20 @@ impl crate::Function for CheckCanSendGift {
     const ID: u32 = 0xc0c4edc9;
 }
 /// `payments.getStarGiftAuctionState` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetStarGiftAuctionState {
     /// Field `auction`.
     pub auction: crate::generated::types::InputStarGiftAuction,
     /// Field `version`.
     pub version: i32,
+}
+impl std::fmt::Debug for GetStarGiftAuctionState {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetStarGiftAuctionState")
+            .field("auction", &self.auction)
+            .field("version", &self.version)
+            .finish()
+    }
 }
 impl GetStarGiftAuctionState {
     /// Combinator number.
@@ -2629,10 +3087,17 @@ impl crate::Function for GetStarGiftAuctionState {
     const ID: u32 = 0x5c9ff4d6;
 }
 /// `payments.getStarGiftAuctionAcquiredGifts` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetStarGiftAuctionAcquiredGifts {
     /// Field `gift_id`.
     pub gift_id: i64,
+}
+impl std::fmt::Debug for GetStarGiftAuctionAcquiredGifts {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetStarGiftAuctionAcquiredGifts")
+            .field("gift_id", &self.gift_id)
+            .finish()
+    }
 }
 impl GetStarGiftAuctionAcquiredGifts {
     /// Combinator number.
@@ -2666,10 +3131,17 @@ impl crate::Function for GetStarGiftAuctionAcquiredGifts {
     const ID: u32 = 0x6ba2cbec;
 }
 /// `payments.getStarGiftActiveAuctions` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetStarGiftActiveAuctions {
     /// Field `hash`.
     pub hash: i64,
+}
+impl std::fmt::Debug for GetStarGiftActiveAuctions {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetStarGiftActiveAuctions")
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetStarGiftActiveAuctions {
     /// Combinator number.
@@ -2703,14 +3175,20 @@ impl crate::Function for GetStarGiftActiveAuctions {
     const ID: u32 = 0xa5d0514d;
 }
 /// `payments.resolveStarGiftOffer` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ResolveStarGiftOffer {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `decline`.
     pub decline: bool,
     /// Field `offer_msg_id`.
     pub offer_msg_id: i32,
+}
+impl std::fmt::Debug for ResolveStarGiftOffer {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ResolveStarGiftOffer")
+            .field("decline", &self.decline)
+            .field("offer_msg_id", &self.offer_msg_id)
+            .finish()
+    }
 }
 impl ResolveStarGiftOffer {
     /// Combinator number.
@@ -2722,7 +3200,7 @@ impl crate::Serialize for ResolveStarGiftOffer {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.decline { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.decline { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.offer_msg_id.serialize(out);
     }
@@ -2738,10 +3216,10 @@ impl crate::Deserialize for ResolveStarGiftOffer {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let decline = flags & (1u32 << 0) != 0;
         let offer_msg_id = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, decline, offer_msg_id })
+        Ok(Self { decline, offer_msg_id })
     }
 }
 impl crate::Function for ResolveStarGiftOffer {
@@ -2749,10 +3227,8 @@ impl crate::Function for ResolveStarGiftOffer {
     const ID: u32 = 0xe9ce781c;
 }
 /// `payments.sendStarGiftOffer` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SendStarGiftOffer {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `slug`.
@@ -2766,6 +3242,18 @@ pub struct SendStarGiftOffer {
     /// Field `allow_paid_stars`.
     pub allow_paid_stars: Option<i64>,
 }
+impl std::fmt::Debug for SendStarGiftOffer {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SendStarGiftOffer")
+            .field("peer", &self.peer)
+            .field("slug", &self.slug)
+            .field("price", &self.price)
+            .field("duration", &self.duration)
+            .field("random_id", &self.random_id)
+            .field("allow_paid_stars", &self.allow_paid_stars)
+            .finish()
+    }
+}
 impl SendStarGiftOffer {
     /// Combinator number.
     pub const ID: u32 = 0x8fb86b41;
@@ -2776,7 +3264,7 @@ impl crate::Serialize for SendStarGiftOffer {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.allow_paid_stars.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.allow_paid_stars.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         self.slug.serialize(out);
@@ -2799,14 +3287,14 @@ impl crate::Deserialize for SendStarGiftOffer {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let slug = <crate::ByteString>::deserialize_depth(input, depth)?;
         let price = <crate::generated::types::StarsAmount>::deserialize_depth(input, depth)?;
         let duration = <i32>::deserialize_depth(input, depth)?;
         let random_id = <i64>::deserialize_depth(input, depth)?;
         let allow_paid_stars = if flags & (1u32 << 0) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, peer, slug, price, duration, random_id, allow_paid_stars })
+        Ok(Self { peer, slug, price, duration, random_id, allow_paid_stars })
     }
 }
 impl crate::Function for SendStarGiftOffer {
@@ -2814,10 +3302,17 @@ impl crate::Function for SendStarGiftOffer {
     const ID: u32 = 0x8fb86b41;
 }
 /// `payments.getStarGiftUpgradeAttributes` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetStarGiftUpgradeAttributes {
     /// Field `gift_id`.
     pub gift_id: i64,
+}
+impl std::fmt::Debug for GetStarGiftUpgradeAttributes {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetStarGiftUpgradeAttributes")
+            .field("gift_id", &self.gift_id)
+            .finish()
+    }
 }
 impl GetStarGiftUpgradeAttributes {
     /// Combinator number.
@@ -2851,7 +3346,7 @@ impl crate::Function for GetStarGiftUpgradeAttributes {
     const ID: u32 = 0x6d038b58;
 }
 /// `payments.getCraftStarGifts` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetCraftStarGifts {
     /// Field `gift_id`.
     pub gift_id: i64,
@@ -2859,6 +3354,15 @@ pub struct GetCraftStarGifts {
     pub offset: crate::ByteString,
     /// Field `limit`.
     pub limit: i32,
+}
+impl std::fmt::Debug for GetCraftStarGifts {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetCraftStarGifts")
+            .field("gift_id", &self.gift_id)
+            .field("offset", &self.offset)
+            .field("limit", &self.limit)
+            .finish()
+    }
 }
 impl GetCraftStarGifts {
     /// Combinator number.
@@ -2896,10 +3400,17 @@ impl crate::Function for GetCraftStarGifts {
     const ID: u32 = 0xfd05dd00;
 }
 /// `payments.craftStarGift` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct CraftStarGift {
     /// Field `stargift`.
     pub stargift: Vec<crate::generated::types::InputSavedStarGift>,
+}
+impl std::fmt::Debug for CraftStarGift {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CraftStarGift")
+            .field("stargift", &self.stargift)
+            .finish()
+    }
 }
 impl CraftStarGift {
     /// Combinator number.

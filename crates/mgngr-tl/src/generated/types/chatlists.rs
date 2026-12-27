@@ -2,12 +2,20 @@
 use crate::{Deserialize as _, Serialize as _};
 
 /// `chatlists.exportedChatlistInvite` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ExportedChatlistInviteConstructor {
     /// Field `filter`.
     pub filter: crate::generated::types::DialogFilter,
     /// Field `invite`.
     pub invite: crate::generated::types::ExportedChatlistInvite,
+}
+impl std::fmt::Debug for ExportedChatlistInviteConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ExportedChatlistInviteConstructor")
+            .field("filter", &self.filter)
+            .field("invite", &self.invite)
+            .finish()
+    }
 }
 impl ExportedChatlistInviteConstructor {
     /// Combinator number.
@@ -39,7 +47,7 @@ impl crate::Deserialize for ExportedChatlistInviteConstructor {
     }
 }
 /// `chatlists.exportedInvites` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ExportedInvitesConstructor {
     /// Field `invites`.
     pub invites: Vec<crate::generated::types::ExportedChatlistInvite>,
@@ -47,6 +55,15 @@ pub struct ExportedInvitesConstructor {
     pub chats: Vec<crate::generated::types::Chat>,
     /// Field `users`.
     pub users: Vec<crate::generated::types::User>,
+}
+impl std::fmt::Debug for ExportedInvitesConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ExportedInvitesConstructor")
+            .field("invites", &self.invites)
+            .field("chats", &self.chats)
+            .field("users", &self.users)
+            .finish()
+    }
 }
 impl ExportedInvitesConstructor {
     /// Combinator number.
@@ -80,7 +97,7 @@ impl crate::Deserialize for ExportedInvitesConstructor {
     }
 }
 /// `chatlists.chatlistInviteAlready` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ChatlistInviteAlreadyConstructor {
     /// Field `filter_id`.
     pub filter_id: i32,
@@ -92,6 +109,17 @@ pub struct ChatlistInviteAlreadyConstructor {
     pub chats: Vec<crate::generated::types::Chat>,
     /// Field `users`.
     pub users: Vec<crate::generated::types::User>,
+}
+impl std::fmt::Debug for ChatlistInviteAlreadyConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ChatlistInviteAlreadyConstructor")
+            .field("filter_id", &self.filter_id)
+            .field("missing_peers", &self.missing_peers)
+            .field("already_peers", &self.already_peers)
+            .field("chats", &self.chats)
+            .field("users", &self.users)
+            .finish()
+    }
 }
 impl ChatlistInviteAlreadyConstructor {
     /// Combinator number.
@@ -129,10 +157,8 @@ impl crate::Deserialize for ChatlistInviteAlreadyConstructor {
     }
 }
 /// `chatlists.chatlistInvite` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ChatlistInviteConstructor {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `title_noanimate`.
     pub title_noanimate: bool,
     /// Field `title`.
@@ -146,6 +172,18 @@ pub struct ChatlistInviteConstructor {
     /// Field `users`.
     pub users: Vec<crate::generated::types::User>,
 }
+impl std::fmt::Debug for ChatlistInviteConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ChatlistInviteConstructor")
+            .field("title_noanimate", &self.title_noanimate)
+            .field("title", &self.title)
+            .field("emoticon", &self.emoticon)
+            .field("peers", &self.peers)
+            .field("chats", &self.chats)
+            .field("users", &self.users)
+            .finish()
+    }
+}
 impl ChatlistInviteConstructor {
     /// Combinator number.
     pub const ID: u32 = 0xf10ece2f;
@@ -156,7 +194,7 @@ impl crate::Serialize for ChatlistInviteConstructor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.title_noanimate { 1u32 << 1 } else { 0 } | if self.emoticon.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.title_noanimate { 1u32 << 1 } else { 0 } | if self.emoticon.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.title.serialize(out);
         if let Some(v) = &self.emoticon {
@@ -178,18 +216,18 @@ impl crate::Deserialize for ChatlistInviteConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let title_noanimate = flags & (1u32 << 1) != 0;
         let title = <crate::generated::types::TextWithEntities>::deserialize_depth(input, depth)?;
         let emoticon = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let peers = <Vec<crate::generated::types::Peer>>::deserialize_depth(input, depth)?;
         let chats = <Vec<crate::generated::types::Chat>>::deserialize_depth(input, depth)?;
         let users = <Vec<crate::generated::types::User>>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, title_noanimate, title, emoticon, peers, chats, users })
+        Ok(Self { title_noanimate, title, emoticon, peers, chats, users })
     }
 }
 /// `chatlists.chatlistUpdates` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ChatlistUpdatesConstructor {
     /// Field `missing_peers`.
     pub missing_peers: Vec<crate::generated::types::Peer>,
@@ -197,6 +235,15 @@ pub struct ChatlistUpdatesConstructor {
     pub chats: Vec<crate::generated::types::Chat>,
     /// Field `users`.
     pub users: Vec<crate::generated::types::User>,
+}
+impl std::fmt::Debug for ChatlistUpdatesConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ChatlistUpdatesConstructor")
+            .field("missing_peers", &self.missing_peers)
+            .field("chats", &self.chats)
+            .field("users", &self.users)
+            .finish()
+    }
 }
 impl ChatlistUpdatesConstructor {
     /// Combinator number.
@@ -230,12 +277,20 @@ impl crate::Deserialize for ChatlistUpdatesConstructor {
     }
 }
 /// `chatlists.ChatlistInvite` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum ChatlistInvite {
     /// `chatlists.chatlistInviteAlready`.
     ChatlistInviteAlready(Box<crate::generated::types::chatlists::ChatlistInviteAlreadyConstructor>),
     /// `chatlists.chatlistInvite`.
     ChatlistInvite(Box<crate::generated::types::chatlists::ChatlistInviteConstructor>),
+}
+impl std::fmt::Debug for ChatlistInvite {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::ChatlistInviteAlready(v) => f.debug_tuple("ChatlistInviteAlready").field(v).finish(),
+            Self::ChatlistInvite(v) => f.debug_tuple("ChatlistInvite").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for ChatlistInvite {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -258,10 +313,17 @@ impl crate::Deserialize for ChatlistInvite {
     }
 }
 /// `chatlists.ChatlistUpdates` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum ChatlistUpdates {
     /// `chatlists.chatlistUpdates`.
     ChatlistUpdates(Box<crate::generated::types::chatlists::ChatlistUpdatesConstructor>),
+}
+impl std::fmt::Debug for ChatlistUpdates {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::ChatlistUpdates(v) => f.debug_tuple("ChatlistUpdates").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for ChatlistUpdates {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -288,10 +350,17 @@ impl crate::Deserialize for ChatlistUpdates {
     }
 }
 /// `chatlists.ExportedChatlistInvite` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum ExportedChatlistInvite {
     /// `chatlists.exportedChatlistInvite`.
     ExportedChatlistInvite(Box<crate::generated::types::chatlists::ExportedChatlistInviteConstructor>),
+}
+impl std::fmt::Debug for ExportedChatlistInvite {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::ExportedChatlistInvite(v) => f.debug_tuple("ExportedChatlistInvite").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for ExportedChatlistInvite {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -318,10 +387,17 @@ impl crate::Deserialize for ExportedChatlistInvite {
     }
 }
 /// `chatlists.ExportedInvites` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum ExportedInvites {
     /// `chatlists.exportedInvites`.
     ExportedInvites(Box<crate::generated::types::chatlists::ExportedInvitesConstructor>),
+}
+impl std::fmt::Debug for ExportedInvites {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::ExportedInvites(v) => f.debug_tuple("ExportedInvites").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for ExportedInvites {
     fn serialize(&self, out: &mut crate::BytesMut) {

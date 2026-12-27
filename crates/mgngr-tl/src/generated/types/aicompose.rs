@@ -2,8 +2,14 @@
 use crate::{Deserialize as _, Serialize as _};
 
 /// `aicompose.tonesNotModified` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct TonesNotModifiedConstructor {
+}
+impl std::fmt::Debug for TonesNotModifiedConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("TonesNotModifiedConstructor")
+            .finish()
+    }
 }
 impl TonesNotModifiedConstructor {
     /// Combinator number.
@@ -31,7 +37,7 @@ impl crate::Deserialize for TonesNotModifiedConstructor {
     }
 }
 /// `aicompose.tones` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct TonesConstructor {
     /// Field `hash`.
     pub hash: i64,
@@ -39,6 +45,15 @@ pub struct TonesConstructor {
     pub tones: Vec<crate::generated::types::AiComposeTone>,
     /// Field `users`.
     pub users: Vec<crate::generated::types::User>,
+}
+impl std::fmt::Debug for TonesConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("TonesConstructor")
+            .field("hash", &format_args!("<redacted>"))
+            .field("tones", &self.tones)
+            .field("users", &self.users)
+            .finish()
+    }
 }
 impl TonesConstructor {
     /// Combinator number.
@@ -72,12 +87,20 @@ impl crate::Deserialize for TonesConstructor {
     }
 }
 /// `aicompose.Tones` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum Tones {
     /// `aicompose.tonesNotModified`.
     TonesNotModified(Box<crate::generated::types::aicompose::TonesNotModifiedConstructor>),
     /// `aicompose.tones`.
     Tones(Box<crate::generated::types::aicompose::TonesConstructor>),
+}
+impl std::fmt::Debug for Tones {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::TonesNotModified(v) => f.debug_tuple("TonesNotModified").field(v).finish(),
+            Self::Tones(v) => f.debug_tuple("Tones").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for Tones {
     fn serialize(&self, out: &mut crate::BytesMut) {

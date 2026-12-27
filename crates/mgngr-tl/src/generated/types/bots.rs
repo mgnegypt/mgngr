@@ -2,7 +2,7 @@
 use crate::{Deserialize as _, Serialize as _};
 
 /// `bots.botInfo` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct BotInfoConstructor {
     /// Field `name`.
     pub name: crate::ByteString,
@@ -10,6 +10,15 @@ pub struct BotInfoConstructor {
     pub about: crate::ByteString,
     /// Field `description`.
     pub description: crate::ByteString,
+}
+impl std::fmt::Debug for BotInfoConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("BotInfoConstructor")
+            .field("name", &self.name)
+            .field("about", &self.about)
+            .field("description", &self.description)
+            .finish()
+    }
 }
 impl BotInfoConstructor {
     /// Combinator number.
@@ -43,14 +52,20 @@ impl crate::Deserialize for BotInfoConstructor {
     }
 }
 /// `bots.popularAppBots` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct PopularAppBotsConstructor {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `next_offset`.
     pub next_offset: Option<crate::ByteString>,
     /// Field `users`.
     pub users: Vec<crate::generated::types::User>,
+}
+impl std::fmt::Debug for PopularAppBotsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PopularAppBotsConstructor")
+            .field("next_offset", &self.next_offset)
+            .field("users", &self.users)
+            .finish()
+    }
 }
 impl PopularAppBotsConstructor {
     /// Combinator number.
@@ -62,7 +77,7 @@ impl crate::Serialize for PopularAppBotsConstructor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.next_offset.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.next_offset.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         if let Some(v) = &self.next_offset {
             v.serialize(out);
@@ -81,19 +96,27 @@ impl crate::Deserialize for PopularAppBotsConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let next_offset = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let users = <Vec<crate::generated::types::User>>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, next_offset, users })
+        Ok(Self { next_offset, users })
     }
 }
 /// `bots.previewInfo` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct PreviewInfoConstructor {
     /// Field `media`.
     pub media: Vec<crate::generated::types::BotPreviewMedia>,
     /// Field `lang_codes`.
     pub lang_codes: Vec<crate::ByteString>,
+}
+impl std::fmt::Debug for PreviewInfoConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PreviewInfoConstructor")
+            .field("media", &self.media)
+            .field("lang_codes", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl PreviewInfoConstructor {
     /// Combinator number.
@@ -125,10 +148,17 @@ impl crate::Deserialize for PreviewInfoConstructor {
     }
 }
 /// `bots.exportedBotToken` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ExportedBotTokenConstructor {
     /// Field `token`.
     pub token: crate::ByteString,
+}
+impl std::fmt::Debug for ExportedBotTokenConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ExportedBotTokenConstructor")
+            .field("token", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl ExportedBotTokenConstructor {
     /// Combinator number.
@@ -158,10 +188,17 @@ impl crate::Deserialize for ExportedBotTokenConstructor {
     }
 }
 /// `bots.requestedButton` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct RequestedButtonConstructor {
     /// Field `webapp_req_id`.
     pub webapp_req_id: crate::ByteString,
+}
+impl std::fmt::Debug for RequestedButtonConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RequestedButtonConstructor")
+            .field("webapp_req_id", &self.webapp_req_id)
+            .finish()
+    }
 }
 impl RequestedButtonConstructor {
     /// Combinator number.
@@ -191,14 +228,20 @@ impl crate::Deserialize for RequestedButtonConstructor {
     }
 }
 /// `bots.accessSettings` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct AccessSettingsConstructor {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `restricted`.
     pub restricted: bool,
     /// Field `add_users`.
     pub add_users: Option<Vec<crate::generated::types::User>>,
+}
+impl std::fmt::Debug for AccessSettingsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AccessSettingsConstructor")
+            .field("restricted", &self.restricted)
+            .field("add_users", &self.add_users)
+            .finish()
+    }
 }
 impl AccessSettingsConstructor {
     /// Combinator number.
@@ -210,7 +253,7 @@ impl crate::Serialize for AccessSettingsConstructor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.restricted { 1u32 << 0 } else { 0 } | if self.add_users.is_some() { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.restricted { 1u32 << 0 } else { 0 } | if self.add_users.is_some() { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         if let Some(v) = &self.add_users {
             v.serialize(out);
@@ -228,17 +271,24 @@ impl crate::Deserialize for AccessSettingsConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let restricted = flags & (1u32 << 0) != 0;
         let add_users = if flags & (1u32 << 1) != 0 { Some(<Vec<crate::generated::types::User>>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, restricted, add_users })
+        Ok(Self { restricted, add_users })
     }
 }
 /// `bots.AccessSettings` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum AccessSettings {
     /// `bots.accessSettings`.
     AccessSettings(Box<crate::generated::types::bots::AccessSettingsConstructor>),
+}
+impl std::fmt::Debug for AccessSettings {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::AccessSettings(v) => f.debug_tuple("AccessSettings").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for AccessSettings {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -265,10 +315,17 @@ impl crate::Deserialize for AccessSettings {
     }
 }
 /// `bots.BotInfo` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum BotInfo {
     /// `bots.botInfo`.
     BotInfo(Box<crate::generated::types::bots::BotInfoConstructor>),
+}
+impl std::fmt::Debug for BotInfo {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::BotInfo(v) => f.debug_tuple("BotInfo").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for BotInfo {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -295,10 +352,17 @@ impl crate::Deserialize for BotInfo {
     }
 }
 /// `bots.ExportedBotToken` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum ExportedBotToken {
     /// `bots.exportedBotToken`.
     ExportedBotToken(Box<crate::generated::types::bots::ExportedBotTokenConstructor>),
+}
+impl std::fmt::Debug for ExportedBotToken {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::ExportedBotToken(v) => f.debug_tuple("ExportedBotToken").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for ExportedBotToken {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -325,10 +389,17 @@ impl crate::Deserialize for ExportedBotToken {
     }
 }
 /// `bots.PopularAppBots` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum PopularAppBots {
     /// `bots.popularAppBots`.
     PopularAppBots(Box<crate::generated::types::bots::PopularAppBotsConstructor>),
+}
+impl std::fmt::Debug for PopularAppBots {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::PopularAppBots(v) => f.debug_tuple("PopularAppBots").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for PopularAppBots {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -355,10 +426,17 @@ impl crate::Deserialize for PopularAppBots {
     }
 }
 /// `bots.PreviewInfo` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum PreviewInfo {
     /// `bots.previewInfo`.
     PreviewInfo(Box<crate::generated::types::bots::PreviewInfoConstructor>),
+}
+impl std::fmt::Debug for PreviewInfo {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::PreviewInfo(v) => f.debug_tuple("PreviewInfo").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for PreviewInfo {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -385,10 +463,17 @@ impl crate::Deserialize for PreviewInfo {
     }
 }
 /// `bots.RequestedButton` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum RequestedButton {
     /// `bots.requestedButton`.
     RequestedButton(Box<crate::generated::types::bots::RequestedButtonConstructor>),
+}
+impl std::fmt::Debug for RequestedButton {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::RequestedButton(v) => f.debug_tuple("RequestedButton").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for RequestedButton {
     fn serialize(&self, out: &mut crate::BytesMut) {

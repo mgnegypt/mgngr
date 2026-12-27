@@ -2,10 +2,8 @@
 use crate::{Deserialize as _, Serialize as _};
 
 /// `stickers.createStickerSet` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct CreateStickerSet {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `masks`.
     pub masks: bool,
     /// Field `emojis`.
@@ -25,6 +23,21 @@ pub struct CreateStickerSet {
     /// Field `software`.
     pub software: Option<crate::ByteString>,
 }
+impl std::fmt::Debug for CreateStickerSet {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CreateStickerSet")
+            .field("masks", &self.masks)
+            .field("emojis", &self.emojis)
+            .field("text_color", &self.text_color)
+            .field("user_id", &self.user_id)
+            .field("title", &self.title)
+            .field("short_name", &self.short_name)
+            .field("thumb", &self.thumb)
+            .field("stickers", &self.stickers)
+            .field("software", &self.software)
+            .finish()
+    }
+}
 impl CreateStickerSet {
     /// Combinator number.
     pub const ID: u32 = 0x9021ab67;
@@ -35,7 +48,7 @@ impl crate::Serialize for CreateStickerSet {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x0000006d) | if self.masks { 1u32 << 0 } else { 0 } | if self.emojis { 1u32 << 5 } else { 0 } | if self.text_color { 1u32 << 6 } else { 0 } | if self.thumb.is_some() { 1u32 << 2 } else { 0 } | if self.software.is_some() { 1u32 << 3 } else { 0 };
+        let flags_out: u32 = if self.masks { 1u32 << 0 } else { 0 } | if self.emojis { 1u32 << 5 } else { 0 } | if self.text_color { 1u32 << 6 } else { 0 } | if self.thumb.is_some() { 1u32 << 2 } else { 0 } | if self.software.is_some() { 1u32 << 3 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.user_id.serialize(out);
         self.title.serialize(out);
@@ -60,7 +73,7 @@ impl crate::Deserialize for CreateStickerSet {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x0000006d != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000006d)); }
         let masks = flags & (1u32 << 0) != 0;
         let emojis = flags & (1u32 << 5) != 0;
         let text_color = flags & (1u32 << 6) != 0;
@@ -70,7 +83,7 @@ impl crate::Deserialize for CreateStickerSet {
         let thumb = if flags & (1u32 << 2) != 0 { Some(<crate::generated::types::InputDocument>::deserialize_depth(input, depth)?) } else { None };
         let stickers = <Vec<crate::generated::types::InputStickerSetItem>>::deserialize_depth(input, depth)?;
         let software = if flags & (1u32 << 3) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, masks, emojis, text_color, user_id, title, short_name, thumb, stickers, software })
+        Ok(Self { masks, emojis, text_color, user_id, title, short_name, thumb, stickers, software })
     }
 }
 impl crate::Function for CreateStickerSet {
@@ -78,10 +91,17 @@ impl crate::Function for CreateStickerSet {
     const ID: u32 = 0x9021ab67;
 }
 /// `stickers.removeStickerFromSet` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct RemoveStickerFromSet {
     /// Field `sticker`.
     pub sticker: crate::generated::types::InputDocument,
+}
+impl std::fmt::Debug for RemoveStickerFromSet {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RemoveStickerFromSet")
+            .field("sticker", &self.sticker)
+            .finish()
+    }
 }
 impl RemoveStickerFromSet {
     /// Combinator number.
@@ -115,12 +135,20 @@ impl crate::Function for RemoveStickerFromSet {
     const ID: u32 = 0xf7760f51;
 }
 /// `stickers.changeStickerPosition` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ChangeStickerPosition {
     /// Field `sticker`.
     pub sticker: crate::generated::types::InputDocument,
     /// Field `position`.
     pub position: i32,
+}
+impl std::fmt::Debug for ChangeStickerPosition {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ChangeStickerPosition")
+            .field("sticker", &self.sticker)
+            .field("position", &self.position)
+            .finish()
+    }
 }
 impl ChangeStickerPosition {
     /// Combinator number.
@@ -156,12 +184,20 @@ impl crate::Function for ChangeStickerPosition {
     const ID: u32 = 0xffb6d4ca;
 }
 /// `stickers.addStickerToSet` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct AddStickerToSet {
     /// Field `stickerset`.
     pub stickerset: crate::generated::types::InputStickerSet,
     /// Field `sticker`.
     pub sticker: crate::generated::types::InputStickerSetItem,
+}
+impl std::fmt::Debug for AddStickerToSet {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AddStickerToSet")
+            .field("stickerset", &self.stickerset)
+            .field("sticker", &self.sticker)
+            .finish()
+    }
 }
 impl AddStickerToSet {
     /// Combinator number.
@@ -197,16 +233,23 @@ impl crate::Function for AddStickerToSet {
     const ID: u32 = 0x8653febe;
 }
 /// `stickers.setStickerSetThumb` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SetStickerSetThumb {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `stickerset`.
     pub stickerset: crate::generated::types::InputStickerSet,
     /// Field `thumb`.
     pub thumb: Option<crate::generated::types::InputDocument>,
     /// Field `thumb_document_id`.
     pub thumb_document_id: Option<i64>,
+}
+impl std::fmt::Debug for SetStickerSetThumb {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SetStickerSetThumb")
+            .field("stickerset", &self.stickerset)
+            .field("thumb", &self.thumb)
+            .field("thumb_document_id", &self.thumb_document_id)
+            .finish()
+    }
 }
 impl SetStickerSetThumb {
     /// Combinator number.
@@ -218,7 +261,7 @@ impl crate::Serialize for SetStickerSetThumb {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.thumb.is_some() { 1u32 << 0 } else { 0 } | if self.thumb_document_id.is_some() { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.thumb.is_some() { 1u32 << 0 } else { 0 } | if self.thumb_document_id.is_some() { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.stickerset.serialize(out);
         if let Some(v) = &self.thumb {
@@ -240,11 +283,11 @@ impl crate::Deserialize for SetStickerSetThumb {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let stickerset = <crate::generated::types::InputStickerSet>::deserialize_depth(input, depth)?;
         let thumb = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::InputDocument>::deserialize_depth(input, depth)?) } else { None };
         let thumb_document_id = if flags & (1u32 << 1) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, stickerset, thumb, thumb_document_id })
+        Ok(Self { stickerset, thumb, thumb_document_id })
     }
 }
 impl crate::Function for SetStickerSetThumb {
@@ -252,10 +295,17 @@ impl crate::Function for SetStickerSetThumb {
     const ID: u32 = 0xa76a5392;
 }
 /// `stickers.checkShortName` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct CheckShortName {
     /// Field `short_name`.
     pub short_name: crate::ByteString,
+}
+impl std::fmt::Debug for CheckShortName {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CheckShortName")
+            .field("short_name", &self.short_name)
+            .finish()
+    }
 }
 impl CheckShortName {
     /// Combinator number.
@@ -289,10 +339,17 @@ impl crate::Function for CheckShortName {
     const ID: u32 = 0x284b3639;
 }
 /// `stickers.suggestShortName` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SuggestShortName {
     /// Field `title`.
     pub title: crate::ByteString,
+}
+impl std::fmt::Debug for SuggestShortName {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SuggestShortName")
+            .field("title", &self.title)
+            .finish()
+    }
 }
 impl SuggestShortName {
     /// Combinator number.
@@ -326,10 +383,8 @@ impl crate::Function for SuggestShortName {
     const ID: u32 = 0x4dafc503;
 }
 /// `stickers.changeSticker` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ChangeSticker {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `sticker`.
     pub sticker: crate::generated::types::InputDocument,
     /// Field `emoji`.
@@ -338,6 +393,16 @@ pub struct ChangeSticker {
     pub mask_coords: Option<crate::generated::types::MaskCoords>,
     /// Field `keywords`.
     pub keywords: Option<crate::ByteString>,
+}
+impl std::fmt::Debug for ChangeSticker {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ChangeSticker")
+            .field("sticker", &self.sticker)
+            .field("emoji", &self.emoji)
+            .field("mask_coords", &self.mask_coords)
+            .field("keywords", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl ChangeSticker {
     /// Combinator number.
@@ -349,7 +414,7 @@ impl crate::Serialize for ChangeSticker {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000007) | if self.emoji.is_some() { 1u32 << 0 } else { 0 } | if self.mask_coords.is_some() { 1u32 << 1 } else { 0 } | if self.keywords.is_some() { 1u32 << 2 } else { 0 };
+        let flags_out: u32 = if self.emoji.is_some() { 1u32 << 0 } else { 0 } | if self.mask_coords.is_some() { 1u32 << 1 } else { 0 } | if self.keywords.is_some() { 1u32 << 2 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.sticker.serialize(out);
         if let Some(v) = &self.emoji {
@@ -374,12 +439,12 @@ impl crate::Deserialize for ChangeSticker {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000007 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000007)); }
         let sticker = <crate::generated::types::InputDocument>::deserialize_depth(input, depth)?;
         let emoji = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let mask_coords = if flags & (1u32 << 1) != 0 { Some(<crate::generated::types::MaskCoords>::deserialize_depth(input, depth)?) } else { None };
         let keywords = if flags & (1u32 << 2) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, sticker, emoji, mask_coords, keywords })
+        Ok(Self { sticker, emoji, mask_coords, keywords })
     }
 }
 impl crate::Function for ChangeSticker {
@@ -387,12 +452,20 @@ impl crate::Function for ChangeSticker {
     const ID: u32 = 0xf5537ebc;
 }
 /// `stickers.renameStickerSet` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct RenameStickerSet {
     /// Field `stickerset`.
     pub stickerset: crate::generated::types::InputStickerSet,
     /// Field `title`.
     pub title: crate::ByteString,
+}
+impl std::fmt::Debug for RenameStickerSet {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RenameStickerSet")
+            .field("stickerset", &self.stickerset)
+            .field("title", &self.title)
+            .finish()
+    }
 }
 impl RenameStickerSet {
     /// Combinator number.
@@ -428,10 +501,17 @@ impl crate::Function for RenameStickerSet {
     const ID: u32 = 0x124b1c00;
 }
 /// `stickers.deleteStickerSet` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct DeleteStickerSet {
     /// Field `stickerset`.
     pub stickerset: crate::generated::types::InputStickerSet,
+}
+impl std::fmt::Debug for DeleteStickerSet {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DeleteStickerSet")
+            .field("stickerset", &self.stickerset)
+            .finish()
+    }
 }
 impl DeleteStickerSet {
     /// Combinator number.
@@ -465,12 +545,20 @@ impl crate::Function for DeleteStickerSet {
     const ID: u32 = 0x87704394;
 }
 /// `stickers.replaceSticker` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ReplaceSticker {
     /// Field `sticker`.
     pub sticker: crate::generated::types::InputDocument,
     /// Field `new_sticker`.
     pub new_sticker: crate::generated::types::InputStickerSetItem,
+}
+impl std::fmt::Debug for ReplaceSticker {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReplaceSticker")
+            .field("sticker", &self.sticker)
+            .field("new_sticker", &self.new_sticker)
+            .finish()
+    }
 }
 impl ReplaceSticker {
     /// Combinator number.

@@ -2,8 +2,14 @@
 use crate::{Deserialize as _, Serialize as _};
 
 /// `phone.getCallConfig` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetCallConfig {
+}
+impl std::fmt::Debug for GetCallConfig {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetCallConfig")
+            .finish()
+    }
 }
 impl GetCallConfig {
     /// Combinator number.
@@ -35,10 +41,8 @@ impl crate::Function for GetCallConfig {
     const ID: u32 = 0x55451fa9;
 }
 /// `phone.requestCall` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct RequestCall {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `video`.
     pub video: bool,
     /// Field `user_id`.
@@ -50,6 +54,17 @@ pub struct RequestCall {
     /// Field `protocol`.
     pub protocol: crate::generated::types::PhoneCallProtocol,
 }
+impl std::fmt::Debug for RequestCall {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RequestCall")
+            .field("video", &self.video)
+            .field("user_id", &self.user_id)
+            .field("random_id", &self.random_id)
+            .field("g_a_hash", &format_args!("<redacted>"))
+            .field("protocol", &self.protocol)
+            .finish()
+    }
+}
 impl RequestCall {
     /// Combinator number.
     pub const ID: u32 = 0x42ff96ed;
@@ -60,7 +75,7 @@ impl crate::Serialize for RequestCall {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.video { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.video { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.user_id.serialize(out);
         self.random_id.serialize(out);
@@ -79,13 +94,13 @@ impl crate::Deserialize for RequestCall {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let video = flags & (1u32 << 0) != 0;
         let user_id = <crate::generated::types::InputUser>::deserialize_depth(input, depth)?;
         let random_id = <i32>::deserialize_depth(input, depth)?;
         let g_a_hash = <crate::Bytes>::deserialize_depth(input, depth)?;
         let protocol = <crate::generated::types::PhoneCallProtocol>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, video, user_id, random_id, g_a_hash, protocol })
+        Ok(Self { video, user_id, random_id, g_a_hash, protocol })
     }
 }
 impl crate::Function for RequestCall {
@@ -93,7 +108,7 @@ impl crate::Function for RequestCall {
     const ID: u32 = 0x42ff96ed;
 }
 /// `phone.acceptCall` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct AcceptCall {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPhoneCall,
@@ -101,6 +116,15 @@ pub struct AcceptCall {
     pub g_b: crate::Bytes,
     /// Field `protocol`.
     pub protocol: crate::generated::types::PhoneCallProtocol,
+}
+impl std::fmt::Debug for AcceptCall {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AcceptCall")
+            .field("peer", &self.peer)
+            .field("g_b", &format_args!("<redacted>"))
+            .field("protocol", &self.protocol)
+            .finish()
+    }
 }
 impl AcceptCall {
     /// Combinator number.
@@ -138,7 +162,7 @@ impl crate::Function for AcceptCall {
     const ID: u32 = 0x3bd2b4a0;
 }
 /// `phone.confirmCall` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ConfirmCall {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPhoneCall,
@@ -148,6 +172,16 @@ pub struct ConfirmCall {
     pub key_fingerprint: i64,
     /// Field `protocol`.
     pub protocol: crate::generated::types::PhoneCallProtocol,
+}
+impl std::fmt::Debug for ConfirmCall {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ConfirmCall")
+            .field("peer", &self.peer)
+            .field("g_a", &format_args!("<redacted>"))
+            .field("key_fingerprint", &format_args!("<redacted>"))
+            .field("protocol", &self.protocol)
+            .finish()
+    }
 }
 impl ConfirmCall {
     /// Combinator number.
@@ -187,10 +221,17 @@ impl crate::Function for ConfirmCall {
     const ID: u32 = 0x2efe1722;
 }
 /// `phone.receivedCall` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ReceivedCall {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPhoneCall,
+}
+impl std::fmt::Debug for ReceivedCall {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ReceivedCall")
+            .field("peer", &self.peer)
+            .finish()
+    }
 }
 impl ReceivedCall {
     /// Combinator number.
@@ -224,10 +265,8 @@ impl crate::Function for ReceivedCall {
     const ID: u32 = 0x17d54f61;
 }
 /// `phone.discardCall` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct DiscardCall {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `video`.
     pub video: bool,
     /// Field `peer`.
@@ -239,6 +278,17 @@ pub struct DiscardCall {
     /// Field `connection_id`.
     pub connection_id: i64,
 }
+impl std::fmt::Debug for DiscardCall {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DiscardCall")
+            .field("video", &self.video)
+            .field("peer", &self.peer)
+            .field("duration", &self.duration)
+            .field("reason", &self.reason)
+            .field("connection_id", &self.connection_id)
+            .finish()
+    }
+}
 impl DiscardCall {
     /// Combinator number.
     pub const ID: u32 = 0xb2cbc1c0;
@@ -249,7 +299,7 @@ impl crate::Serialize for DiscardCall {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.video { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.video { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         self.duration.serialize(out);
@@ -268,13 +318,13 @@ impl crate::Deserialize for DiscardCall {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let video = flags & (1u32 << 0) != 0;
         let peer = <crate::generated::types::InputPhoneCall>::deserialize_depth(input, depth)?;
         let duration = <i32>::deserialize_depth(input, depth)?;
         let reason = <crate::generated::types::PhoneCallDiscardReason>::deserialize_depth(input, depth)?;
         let connection_id = <i64>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, video, peer, duration, reason, connection_id })
+        Ok(Self { video, peer, duration, reason, connection_id })
     }
 }
 impl crate::Function for DiscardCall {
@@ -282,10 +332,8 @@ impl crate::Function for DiscardCall {
     const ID: u32 = 0xb2cbc1c0;
 }
 /// `phone.setCallRating` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SetCallRating {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `user_initiative`.
     pub user_initiative: bool,
     /// Field `peer`.
@@ -294,6 +342,16 @@ pub struct SetCallRating {
     pub rating: i32,
     /// Field `comment`.
     pub comment: crate::ByteString,
+}
+impl std::fmt::Debug for SetCallRating {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SetCallRating")
+            .field("user_initiative", &self.user_initiative)
+            .field("peer", &self.peer)
+            .field("rating", &self.rating)
+            .field("comment", &self.comment)
+            .finish()
+    }
 }
 impl SetCallRating {
     /// Combinator number.
@@ -305,7 +363,7 @@ impl crate::Serialize for SetCallRating {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.user_initiative { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.user_initiative { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         self.rating.serialize(out);
@@ -323,12 +381,12 @@ impl crate::Deserialize for SetCallRating {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let user_initiative = flags & (1u32 << 0) != 0;
         let peer = <crate::generated::types::InputPhoneCall>::deserialize_depth(input, depth)?;
         let rating = <i32>::deserialize_depth(input, depth)?;
         let comment = <crate::ByteString>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, user_initiative, peer, rating, comment })
+        Ok(Self { user_initiative, peer, rating, comment })
     }
 }
 impl crate::Function for SetCallRating {
@@ -336,12 +394,20 @@ impl crate::Function for SetCallRating {
     const ID: u32 = 0x59ead627;
 }
 /// `phone.saveCallDebug` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SaveCallDebug {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPhoneCall,
     /// Field `debug`.
     pub debug: crate::generated::types::DataJSON,
+}
+impl std::fmt::Debug for SaveCallDebug {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SaveCallDebug")
+            .field("peer", &self.peer)
+            .field("debug", &self.debug)
+            .finish()
+    }
 }
 impl SaveCallDebug {
     /// Combinator number.
@@ -377,12 +443,20 @@ impl crate::Function for SaveCallDebug {
     const ID: u32 = 0x277add7e;
 }
 /// `phone.sendSignalingData` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SendSignalingData {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPhoneCall,
     /// Field `data`.
     pub data: crate::Bytes,
+}
+impl std::fmt::Debug for SendSignalingData {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SendSignalingData")
+            .field("peer", &self.peer)
+            .field("data", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl SendSignalingData {
     /// Combinator number.
@@ -418,10 +492,8 @@ impl crate::Function for SendSignalingData {
     const ID: u32 = 0xff7a9383;
 }
 /// `phone.createGroupCall` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct CreateGroupCall {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `rtmp_stream`.
     pub rtmp_stream: bool,
     /// Field `peer`.
@@ -433,6 +505,17 @@ pub struct CreateGroupCall {
     /// Field `schedule_date`.
     pub schedule_date: Option<i32>,
 }
+impl std::fmt::Debug for CreateGroupCall {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CreateGroupCall")
+            .field("rtmp_stream", &self.rtmp_stream)
+            .field("peer", &self.peer)
+            .field("random_id", &self.random_id)
+            .field("title", &self.title)
+            .field("schedule_date", &self.schedule_date)
+            .finish()
+    }
+}
 impl CreateGroupCall {
     /// Combinator number.
     pub const ID: u32 = 0x48cdc6d8;
@@ -443,7 +526,7 @@ impl crate::Serialize for CreateGroupCall {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000007) | if self.rtmp_stream { 1u32 << 2 } else { 0 } | if self.title.is_some() { 1u32 << 0 } else { 0 } | if self.schedule_date.is_some() { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.rtmp_stream { 1u32 << 2 } else { 0 } | if self.title.is_some() { 1u32 << 0 } else { 0 } | if self.schedule_date.is_some() { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         self.random_id.serialize(out);
@@ -466,24 +549,38 @@ impl crate::Deserialize for CreateGroupCall {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000007 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000007)); }
         let rtmp_stream = flags & (1u32 << 2) != 0;
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let random_id = <i32>::deserialize_depth(input, depth)?;
         let title = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let schedule_date = if flags & (1u32 << 1) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, rtmp_stream, peer, random_id, title, schedule_date })
+        Ok(Self { rtmp_stream, peer, random_id, title, schedule_date })
     }
 }
 impl crate::Function for CreateGroupCall {
     type Response = crate::generated::types::Updates;
     const ID: u32 = 0x48cdc6d8;
 }
+/// Fields sharing bit 3 of `flags` in `phone.joinGroupCall`; presence of the group is the bit.
+#[derive(Clone, PartialEq)]
+pub struct JoinGroupCallFlags3 {
+    /// Field `public_key`.
+    pub public_key: [u8; 32],
+    /// Field `block`.
+    pub block: crate::Bytes,
+}
+impl std::fmt::Debug for JoinGroupCallFlags3 {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("JoinGroupCallFlags3")
+            .field("public_key", &format_args!("<redacted>"))
+            .field("block", &format_args!("<redacted>"))
+            .finish()
+    }
+}
 /// `phone.joinGroupCall` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct JoinGroupCall {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `muted`.
     pub muted: bool,
     /// Field `video_stopped`.
@@ -494,12 +591,23 @@ pub struct JoinGroupCall {
     pub join_as: crate::generated::types::InputPeer,
     /// Field `invite_hash`.
     pub invite_hash: Option<crate::ByteString>,
-    /// Field `public_key`.
-    pub public_key: Option<[u8; 32]>,
-    /// Field `block`.
-    pub block: Option<crate::Bytes>,
+    /// Shared-bit group for bit 3 of `flags`.
+    pub flags_bit3: Option<JoinGroupCallFlags3>,
     /// Field `params`.
     pub params: crate::generated::types::DataJSON,
+}
+impl std::fmt::Debug for JoinGroupCall {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("JoinGroupCall")
+            .field("muted", &self.muted)
+            .field("video_stopped", &self.video_stopped)
+            .field("call", &self.call)
+            .field("join_as", &self.join_as)
+            .field("invite_hash", &format_args!("<redacted>"))
+            .field("flags_bit3", &self.flags_bit3)
+            .field("params", &self.params)
+            .finish()
+    }
 }
 impl JoinGroupCall {
     /// Combinator number.
@@ -511,18 +619,18 @@ impl crate::Serialize for JoinGroupCall {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x0000000f) | if self.muted { 1u32 << 0 } else { 0 } | if self.video_stopped { 1u32 << 2 } else { 0 } | if self.invite_hash.is_some() { 1u32 << 1 } else { 0 } | if self.public_key.is_some() { 1u32 << 3 } else { 0 } | if self.block.is_some() { 1u32 << 3 } else { 0 };
+        let flags_out: u32 = if self.muted { 1u32 << 0 } else { 0 } | if self.video_stopped { 1u32 << 2 } else { 0 } | if self.invite_hash.is_some() { 1u32 << 1 } else { 0 } | if self.flags_bit3.is_some() { 1u32 << 3 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.call.serialize(out);
         self.join_as.serialize(out);
         if let Some(v) = &self.invite_hash {
             v.serialize(out);
         }
-        if let Some(v) = &self.public_key {
-            v.serialize(out);
+        if let Some(g) = &self.flags_bit3 {
+            g.public_key.serialize(out);
         }
-        if let Some(v) = &self.block {
-            v.serialize(out);
+        if let Some(g) = &self.flags_bit3 {
+            g.block.serialize(out);
         }
         self.params.serialize(out);
     }
@@ -538,7 +646,7 @@ impl crate::Deserialize for JoinGroupCall {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x0000000f != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000000f)); }
         let muted = flags & (1u32 << 0) != 0;
         let video_stopped = flags & (1u32 << 2) != 0;
         let call = <crate::generated::types::InputGroupCall>::deserialize_depth(input, depth)?;
@@ -547,7 +655,7 @@ impl crate::Deserialize for JoinGroupCall {
         let public_key = if flags & (1u32 << 3) != 0 { Some(<[u8; 32]>::deserialize_depth(input, depth)?) } else { None };
         let block = if flags & (1u32 << 3) != 0 { Some(<crate::Bytes>::deserialize_depth(input, depth)?) } else { None };
         let params = <crate::generated::types::DataJSON>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, muted, video_stopped, call, join_as, invite_hash, public_key, block, params })
+        Ok(Self { muted, video_stopped, call, join_as, invite_hash, flags_bit3: match (public_key, block) { (Some(public_key), Some(block)) => Some(JoinGroupCallFlags3 { public_key, block }), _ => None }, params })
     }
 }
 impl crate::Function for JoinGroupCall {
@@ -555,12 +663,20 @@ impl crate::Function for JoinGroupCall {
     const ID: u32 = 0x8fb53057;
 }
 /// `phone.leaveGroupCall` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct LeaveGroupCall {
     /// Field `call`.
     pub call: crate::generated::types::InputGroupCall,
     /// Field `source`.
     pub source: i32,
+}
+impl std::fmt::Debug for LeaveGroupCall {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("LeaveGroupCall")
+            .field("call", &self.call)
+            .field("source", &self.source)
+            .finish()
+    }
 }
 impl LeaveGroupCall {
     /// Combinator number.
@@ -596,12 +712,20 @@ impl crate::Function for LeaveGroupCall {
     const ID: u32 = 0x500377f9;
 }
 /// `phone.inviteToGroupCall` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct InviteToGroupCall {
     /// Field `call`.
     pub call: crate::generated::types::InputGroupCall,
     /// Field `users`.
     pub users: Vec<crate::generated::types::InputUser>,
+}
+impl std::fmt::Debug for InviteToGroupCall {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InviteToGroupCall")
+            .field("call", &self.call)
+            .field("users", &self.users)
+            .finish()
+    }
 }
 impl InviteToGroupCall {
     /// Combinator number.
@@ -637,10 +761,17 @@ impl crate::Function for InviteToGroupCall {
     const ID: u32 = 0x7b393160;
 }
 /// `phone.discardGroupCall` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct DiscardGroupCall {
     /// Field `call`.
     pub call: crate::generated::types::InputGroupCall,
+}
+impl std::fmt::Debug for DiscardGroupCall {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DiscardGroupCall")
+            .field("call", &self.call)
+            .finish()
+    }
 }
 impl DiscardGroupCall {
     /// Combinator number.
@@ -674,10 +805,8 @@ impl crate::Function for DiscardGroupCall {
     const ID: u32 = 0x7a777135;
 }
 /// `phone.toggleGroupCallSettings` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ToggleGroupCallSettings {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `reset_invite_hash`.
     pub reset_invite_hash: bool,
     /// Field `call`.
@@ -689,6 +818,17 @@ pub struct ToggleGroupCallSettings {
     /// Field `send_paid_messages_stars`.
     pub send_paid_messages_stars: Option<i64>,
 }
+impl std::fmt::Debug for ToggleGroupCallSettings {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ToggleGroupCallSettings")
+            .field("reset_invite_hash", &format_args!("<redacted>"))
+            .field("call", &self.call)
+            .field("join_muted", &self.join_muted)
+            .field("messages_enabled", &self.messages_enabled)
+            .field("send_paid_messages_stars", &self.send_paid_messages_stars)
+            .finish()
+    }
+}
 impl ToggleGroupCallSettings {
     /// Combinator number.
     pub const ID: u32 = 0x974392f2;
@@ -699,7 +839,7 @@ impl crate::Serialize for ToggleGroupCallSettings {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x0000000f) | if self.reset_invite_hash { 1u32 << 1 } else { 0 } | if self.join_muted.is_some() { 1u32 << 0 } else { 0 } | if self.messages_enabled.is_some() { 1u32 << 2 } else { 0 } | if self.send_paid_messages_stars.is_some() { 1u32 << 3 } else { 0 };
+        let flags_out: u32 = if self.reset_invite_hash { 1u32 << 1 } else { 0 } | if self.join_muted.is_some() { 1u32 << 0 } else { 0 } | if self.messages_enabled.is_some() { 1u32 << 2 } else { 0 } | if self.send_paid_messages_stars.is_some() { 1u32 << 3 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.call.serialize(out);
         if let Some(v) = &self.join_muted {
@@ -724,13 +864,13 @@ impl crate::Deserialize for ToggleGroupCallSettings {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x0000000f != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000000f)); }
         let reset_invite_hash = flags & (1u32 << 1) != 0;
         let call = <crate::generated::types::InputGroupCall>::deserialize_depth(input, depth)?;
         let join_muted = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::Bool>::deserialize_depth(input, depth)?) } else { None };
         let messages_enabled = if flags & (1u32 << 2) != 0 { Some(<crate::generated::types::Bool>::deserialize_depth(input, depth)?) } else { None };
         let send_paid_messages_stars = if flags & (1u32 << 3) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, reset_invite_hash, call, join_muted, messages_enabled, send_paid_messages_stars })
+        Ok(Self { reset_invite_hash, call, join_muted, messages_enabled, send_paid_messages_stars })
     }
 }
 impl crate::Function for ToggleGroupCallSettings {
@@ -738,12 +878,20 @@ impl crate::Function for ToggleGroupCallSettings {
     const ID: u32 = 0x974392f2;
 }
 /// `phone.getGroupCall` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetGroupCall {
     /// Field `call`.
     pub call: crate::generated::types::InputGroupCall,
     /// Field `limit`.
     pub limit: i32,
+}
+impl std::fmt::Debug for GetGroupCall {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetGroupCall")
+            .field("call", &self.call)
+            .field("limit", &self.limit)
+            .finish()
+    }
 }
 impl GetGroupCall {
     /// Combinator number.
@@ -779,7 +927,7 @@ impl crate::Function for GetGroupCall {
     const ID: u32 = 0x041845db;
 }
 /// `phone.getGroupParticipants` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetGroupParticipants {
     /// Field `call`.
     pub call: crate::generated::types::InputGroupCall,
@@ -791,6 +939,17 @@ pub struct GetGroupParticipants {
     pub offset: crate::ByteString,
     /// Field `limit`.
     pub limit: i32,
+}
+impl std::fmt::Debug for GetGroupParticipants {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetGroupParticipants")
+            .field("call", &self.call)
+            .field("ids", &self.ids)
+            .field("sources", &self.sources)
+            .field("offset", &self.offset)
+            .field("limit", &self.limit)
+            .finish()
+    }
 }
 impl GetGroupParticipants {
     /// Combinator number.
@@ -832,12 +991,20 @@ impl crate::Function for GetGroupParticipants {
     const ID: u32 = 0xc558d8ab;
 }
 /// `phone.checkGroupCall` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct CheckGroupCall {
     /// Field `call`.
     pub call: crate::generated::types::InputGroupCall,
     /// Field `sources`.
     pub sources: Vec<i32>,
+}
+impl std::fmt::Debug for CheckGroupCall {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CheckGroupCall")
+            .field("call", &self.call)
+            .field("sources", &self.sources)
+            .finish()
+    }
 }
 impl CheckGroupCall {
     /// Combinator number.
@@ -872,21 +1039,40 @@ impl crate::Function for CheckGroupCall {
     type Response = Vec<i32>;
     const ID: u32 = 0xb59cf977;
 }
+/// Fields sharing bit 2 of `flags` in `phone.toggleGroupCallRecord`; presence of the group is the bit.
+#[derive(Clone, PartialEq)]
+pub struct ToggleGroupCallRecordFlags2 {
+    /// Field `video_portrait`.
+    pub video_portrait: crate::generated::types::Bool,
+}
+impl std::fmt::Debug for ToggleGroupCallRecordFlags2 {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ToggleGroupCallRecordFlags2")
+            .field("video_portrait", &self.video_portrait)
+            .finish()
+    }
+}
 /// `phone.toggleGroupCallRecord` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ToggleGroupCallRecord {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `start`.
     pub start: bool,
-    /// Field `video`.
-    pub video: bool,
+    /// Shared-bit group for bit 2 of `flags`.
+    pub video: Option<ToggleGroupCallRecordFlags2>,
     /// Field `call`.
     pub call: crate::generated::types::InputGroupCall,
     /// Field `title`.
     pub title: Option<crate::ByteString>,
-    /// Field `video_portrait`.
-    pub video_portrait: Option<crate::generated::types::Bool>,
+}
+impl std::fmt::Debug for ToggleGroupCallRecord {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ToggleGroupCallRecord")
+            .field("start", &self.start)
+            .field("video", &self.video)
+            .field("call", &self.call)
+            .field("title", &self.title)
+            .finish()
+    }
 }
 impl ToggleGroupCallRecord {
     /// Combinator number.
@@ -898,14 +1084,14 @@ impl crate::Serialize for ToggleGroupCallRecord {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000007) | if self.start { 1u32 << 0 } else { 0 } | if self.video { 1u32 << 2 } else { 0 } | if self.title.is_some() { 1u32 << 1 } else { 0 } | if self.video_portrait.is_some() { 1u32 << 2 } else { 0 };
+        let flags_out: u32 = if self.start { 1u32 << 0 } else { 0 } | if self.video.is_some() { 1u32 << 2 } else { 0 } | if self.title.is_some() { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.call.serialize(out);
         if let Some(v) = &self.title {
             v.serialize(out);
         }
-        if let Some(v) = &self.video_portrait {
-            v.serialize(out);
+        if let Some(g) = &self.video {
+            g.video_portrait.serialize(out);
         }
     }
 }
@@ -920,13 +1106,12 @@ impl crate::Deserialize for ToggleGroupCallRecord {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000007 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000007)); }
         let start = flags & (1u32 << 0) != 0;
-        let video = flags & (1u32 << 2) != 0;
         let call = <crate::generated::types::InputGroupCall>::deserialize_depth(input, depth)?;
         let title = if flags & (1u32 << 1) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let video_portrait = if flags & (1u32 << 2) != 0 { Some(<crate::generated::types::Bool>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, start, video, call, title, video_portrait })
+        Ok(Self { start, video: video_portrait.map(|video_portrait| ToggleGroupCallRecordFlags2 { video_portrait }), call, title })
     }
 }
 impl crate::Function for ToggleGroupCallRecord {
@@ -934,10 +1119,8 @@ impl crate::Function for ToggleGroupCallRecord {
     const ID: u32 = 0xf128c708;
 }
 /// `phone.editGroupCallParticipant` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct EditGroupCallParticipant {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `call`.
     pub call: crate::generated::types::InputGroupCall,
     /// Field `participant`.
@@ -955,6 +1138,20 @@ pub struct EditGroupCallParticipant {
     /// Field `presentation_paused`.
     pub presentation_paused: Option<crate::generated::types::Bool>,
 }
+impl std::fmt::Debug for EditGroupCallParticipant {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EditGroupCallParticipant")
+            .field("call", &self.call)
+            .field("participant", &self.participant)
+            .field("muted", &self.muted)
+            .field("volume", &self.volume)
+            .field("raise_hand", &self.raise_hand)
+            .field("video_stopped", &self.video_stopped)
+            .field("video_paused", &self.video_paused)
+            .field("presentation_paused", &self.presentation_paused)
+            .finish()
+    }
+}
 impl EditGroupCallParticipant {
     /// Combinator number.
     pub const ID: u32 = 0xa5273abf;
@@ -965,7 +1162,7 @@ impl crate::Serialize for EditGroupCallParticipant {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x0000003f) | if self.muted.is_some() { 1u32 << 0 } else { 0 } | if self.volume.is_some() { 1u32 << 1 } else { 0 } | if self.raise_hand.is_some() { 1u32 << 2 } else { 0 } | if self.video_stopped.is_some() { 1u32 << 3 } else { 0 } | if self.video_paused.is_some() { 1u32 << 4 } else { 0 } | if self.presentation_paused.is_some() { 1u32 << 5 } else { 0 };
+        let flags_out: u32 = if self.muted.is_some() { 1u32 << 0 } else { 0 } | if self.volume.is_some() { 1u32 << 1 } else { 0 } | if self.raise_hand.is_some() { 1u32 << 2 } else { 0 } | if self.video_stopped.is_some() { 1u32 << 3 } else { 0 } | if self.video_paused.is_some() { 1u32 << 4 } else { 0 } | if self.presentation_paused.is_some() { 1u32 << 5 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.call.serialize(out);
         self.participant.serialize(out);
@@ -1000,7 +1197,7 @@ impl crate::Deserialize for EditGroupCallParticipant {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x0000003f != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000003f)); }
         let call = <crate::generated::types::InputGroupCall>::deserialize_depth(input, depth)?;
         let participant = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let muted = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::Bool>::deserialize_depth(input, depth)?) } else { None };
@@ -1009,7 +1206,7 @@ impl crate::Deserialize for EditGroupCallParticipant {
         let video_stopped = if flags & (1u32 << 3) != 0 { Some(<crate::generated::types::Bool>::deserialize_depth(input, depth)?) } else { None };
         let video_paused = if flags & (1u32 << 4) != 0 { Some(<crate::generated::types::Bool>::deserialize_depth(input, depth)?) } else { None };
         let presentation_paused = if flags & (1u32 << 5) != 0 { Some(<crate::generated::types::Bool>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, call, participant, muted, volume, raise_hand, video_stopped, video_paused, presentation_paused })
+        Ok(Self { call, participant, muted, volume, raise_hand, video_stopped, video_paused, presentation_paused })
     }
 }
 impl crate::Function for EditGroupCallParticipant {
@@ -1017,12 +1214,20 @@ impl crate::Function for EditGroupCallParticipant {
     const ID: u32 = 0xa5273abf;
 }
 /// `phone.editGroupCallTitle` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct EditGroupCallTitle {
     /// Field `call`.
     pub call: crate::generated::types::InputGroupCall,
     /// Field `title`.
     pub title: crate::ByteString,
+}
+impl std::fmt::Debug for EditGroupCallTitle {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EditGroupCallTitle")
+            .field("call", &self.call)
+            .field("title", &self.title)
+            .finish()
+    }
 }
 impl EditGroupCallTitle {
     /// Combinator number.
@@ -1058,10 +1263,17 @@ impl crate::Function for EditGroupCallTitle {
     const ID: u32 = 0x1ca6ac0a;
 }
 /// `phone.getGroupCallJoinAs` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetGroupCallJoinAs {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
+}
+impl std::fmt::Debug for GetGroupCallJoinAs {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetGroupCallJoinAs")
+            .field("peer", &self.peer)
+            .finish()
+    }
 }
 impl GetGroupCallJoinAs {
     /// Combinator number.
@@ -1095,14 +1307,20 @@ impl crate::Function for GetGroupCallJoinAs {
     const ID: u32 = 0xef7c213a;
 }
 /// `phone.exportGroupCallInvite` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ExportGroupCallInvite {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `can_self_unmute`.
     pub can_self_unmute: bool,
     /// Field `call`.
     pub call: crate::generated::types::InputGroupCall,
+}
+impl std::fmt::Debug for ExportGroupCallInvite {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ExportGroupCallInvite")
+            .field("can_self_unmute", &self.can_self_unmute)
+            .field("call", &self.call)
+            .finish()
+    }
 }
 impl ExportGroupCallInvite {
     /// Combinator number.
@@ -1114,7 +1332,7 @@ impl crate::Serialize for ExportGroupCallInvite {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.can_self_unmute { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.can_self_unmute { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.call.serialize(out);
     }
@@ -1130,10 +1348,10 @@ impl crate::Deserialize for ExportGroupCallInvite {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let can_self_unmute = flags & (1u32 << 0) != 0;
         let call = <crate::generated::types::InputGroupCall>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, can_self_unmute, call })
+        Ok(Self { can_self_unmute, call })
     }
 }
 impl crate::Function for ExportGroupCallInvite {
@@ -1141,12 +1359,20 @@ impl crate::Function for ExportGroupCallInvite {
     const ID: u32 = 0xe6aa647f;
 }
 /// `phone.toggleGroupCallStartSubscription` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ToggleGroupCallStartSubscription {
     /// Field `call`.
     pub call: crate::generated::types::InputGroupCall,
     /// Field `subscribed`.
     pub subscribed: crate::generated::types::Bool,
+}
+impl std::fmt::Debug for ToggleGroupCallStartSubscription {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ToggleGroupCallStartSubscription")
+            .field("call", &self.call)
+            .field("subscribed", &self.subscribed)
+            .finish()
+    }
 }
 impl ToggleGroupCallStartSubscription {
     /// Combinator number.
@@ -1182,10 +1408,17 @@ impl crate::Function for ToggleGroupCallStartSubscription {
     const ID: u32 = 0x219c34e6;
 }
 /// `phone.startScheduledGroupCall` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct StartScheduledGroupCall {
     /// Field `call`.
     pub call: crate::generated::types::InputGroupCall,
+}
+impl std::fmt::Debug for StartScheduledGroupCall {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("StartScheduledGroupCall")
+            .field("call", &self.call)
+            .finish()
+    }
 }
 impl StartScheduledGroupCall {
     /// Combinator number.
@@ -1219,12 +1452,20 @@ impl crate::Function for StartScheduledGroupCall {
     const ID: u32 = 0x5680e342;
 }
 /// `phone.saveDefaultGroupCallJoinAs` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SaveDefaultGroupCallJoinAs {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `join_as`.
     pub join_as: crate::generated::types::InputPeer,
+}
+impl std::fmt::Debug for SaveDefaultGroupCallJoinAs {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SaveDefaultGroupCallJoinAs")
+            .field("peer", &self.peer)
+            .field("join_as", &self.join_as)
+            .finish()
+    }
 }
 impl SaveDefaultGroupCallJoinAs {
     /// Combinator number.
@@ -1260,12 +1501,20 @@ impl crate::Function for SaveDefaultGroupCallJoinAs {
     const ID: u32 = 0x575e1f8c;
 }
 /// `phone.joinGroupCallPresentation` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct JoinGroupCallPresentation {
     /// Field `call`.
     pub call: crate::generated::types::InputGroupCall,
     /// Field `params`.
     pub params: crate::generated::types::DataJSON,
+}
+impl std::fmt::Debug for JoinGroupCallPresentation {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("JoinGroupCallPresentation")
+            .field("call", &self.call)
+            .field("params", &self.params)
+            .finish()
+    }
 }
 impl JoinGroupCallPresentation {
     /// Combinator number.
@@ -1301,10 +1550,17 @@ impl crate::Function for JoinGroupCallPresentation {
     const ID: u32 = 0xcbea6bc4;
 }
 /// `phone.leaveGroupCallPresentation` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct LeaveGroupCallPresentation {
     /// Field `call`.
     pub call: crate::generated::types::InputGroupCall,
+}
+impl std::fmt::Debug for LeaveGroupCallPresentation {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("LeaveGroupCallPresentation")
+            .field("call", &self.call)
+            .finish()
+    }
 }
 impl LeaveGroupCallPresentation {
     /// Combinator number.
@@ -1338,10 +1594,17 @@ impl crate::Function for LeaveGroupCallPresentation {
     const ID: u32 = 0x1c50d144;
 }
 /// `phone.getGroupCallStreamChannels` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetGroupCallStreamChannels {
     /// Field `call`.
     pub call: crate::generated::types::InputGroupCall,
+}
+impl std::fmt::Debug for GetGroupCallStreamChannels {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetGroupCallStreamChannels")
+            .field("call", &self.call)
+            .finish()
+    }
 }
 impl GetGroupCallStreamChannels {
     /// Combinator number.
@@ -1375,16 +1638,23 @@ impl crate::Function for GetGroupCallStreamChannels {
     const ID: u32 = 0x1ab21940;
 }
 /// `phone.getGroupCallStreamRtmpUrl` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetGroupCallStreamRtmpUrl {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `live_story`.
     pub live_story: bool,
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `revoke`.
     pub revoke: crate::generated::types::Bool,
+}
+impl std::fmt::Debug for GetGroupCallStreamRtmpUrl {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetGroupCallStreamRtmpUrl")
+            .field("live_story", &self.live_story)
+            .field("peer", &self.peer)
+            .field("revoke", &self.revoke)
+            .finish()
+    }
 }
 impl GetGroupCallStreamRtmpUrl {
     /// Combinator number.
@@ -1396,7 +1666,7 @@ impl crate::Serialize for GetGroupCallStreamRtmpUrl {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.live_story { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.live_story { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         self.revoke.serialize(out);
@@ -1413,11 +1683,11 @@ impl crate::Deserialize for GetGroupCallStreamRtmpUrl {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let live_story = flags & (1u32 << 0) != 0;
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let revoke = <crate::generated::types::Bool>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, live_story, peer, revoke })
+        Ok(Self { live_story, peer, revoke })
     }
 }
 impl crate::Function for GetGroupCallStreamRtmpUrl {
@@ -1425,12 +1695,20 @@ impl crate::Function for GetGroupCallStreamRtmpUrl {
     const ID: u32 = 0x5af4c73a;
 }
 /// `phone.saveCallLog` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SaveCallLog {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPhoneCall,
     /// Field `file`.
     pub file: crate::generated::types::InputFile,
+}
+impl std::fmt::Debug for SaveCallLog {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SaveCallLog")
+            .field("peer", &self.peer)
+            .field("file", &self.file)
+            .finish()
+    }
 }
 impl SaveCallLog {
     /// Combinator number.
@@ -1465,25 +1743,46 @@ impl crate::Function for SaveCallLog {
     type Response = crate::generated::types::Bool;
     const ID: u32 = 0x41248786;
 }
+/// Fields sharing bit 3 of `flags` in `phone.createConferenceCall`; presence of the group is the bit.
+#[derive(Clone, PartialEq)]
+pub struct CreateConferenceCallFlags3 {
+    /// Field `public_key`.
+    pub public_key: [u8; 32],
+    /// Field `block`.
+    pub block: crate::Bytes,
+    /// Field `params`.
+    pub params: crate::generated::types::DataJSON,
+}
+impl std::fmt::Debug for CreateConferenceCallFlags3 {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CreateConferenceCallFlags3")
+            .field("public_key", &format_args!("<redacted>"))
+            .field("block", &format_args!("<redacted>"))
+            .field("params", &self.params)
+            .finish()
+    }
+}
 /// `phone.createConferenceCall` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct CreateConferenceCall {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `muted`.
     pub muted: bool,
     /// Field `video_stopped`.
     pub video_stopped: bool,
-    /// Field `join`.
-    pub join: bool,
+    /// Shared-bit group for bit 3 of `flags`.
+    pub join: Option<CreateConferenceCallFlags3>,
     /// Field `random_id`.
     pub random_id: i32,
-    /// Field `public_key`.
-    pub public_key: Option<[u8; 32]>,
-    /// Field `block`.
-    pub block: Option<crate::Bytes>,
-    /// Field `params`.
-    pub params: Option<crate::generated::types::DataJSON>,
+}
+impl std::fmt::Debug for CreateConferenceCall {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CreateConferenceCall")
+            .field("muted", &self.muted)
+            .field("video_stopped", &self.video_stopped)
+            .field("join", &self.join)
+            .field("random_id", &self.random_id)
+            .finish()
+    }
 }
 impl CreateConferenceCall {
     /// Combinator number.
@@ -1495,17 +1794,17 @@ impl crate::Serialize for CreateConferenceCall {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x0000000d) | if self.muted { 1u32 << 0 } else { 0 } | if self.video_stopped { 1u32 << 2 } else { 0 } | if self.join { 1u32 << 3 } else { 0 } | if self.public_key.is_some() { 1u32 << 3 } else { 0 } | if self.block.is_some() { 1u32 << 3 } else { 0 } | if self.params.is_some() { 1u32 << 3 } else { 0 };
+        let flags_out: u32 = if self.muted { 1u32 << 0 } else { 0 } | if self.video_stopped { 1u32 << 2 } else { 0 } | if self.join.is_some() { 1u32 << 3 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.random_id.serialize(out);
-        if let Some(v) = &self.public_key {
-            v.serialize(out);
+        if let Some(g) = &self.join {
+            g.public_key.serialize(out);
         }
-        if let Some(v) = &self.block {
-            v.serialize(out);
+        if let Some(g) = &self.join {
+            g.block.serialize(out);
         }
-        if let Some(v) = &self.params {
-            v.serialize(out);
+        if let Some(g) = &self.join {
+            g.params.serialize(out);
         }
     }
 }
@@ -1520,15 +1819,14 @@ impl crate::Deserialize for CreateConferenceCall {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x0000000d != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000000d)); }
         let muted = flags & (1u32 << 0) != 0;
         let video_stopped = flags & (1u32 << 2) != 0;
-        let join = flags & (1u32 << 3) != 0;
         let random_id = <i32>::deserialize_depth(input, depth)?;
         let public_key = if flags & (1u32 << 3) != 0 { Some(<[u8; 32]>::deserialize_depth(input, depth)?) } else { None };
         let block = if flags & (1u32 << 3) != 0 { Some(<crate::Bytes>::deserialize_depth(input, depth)?) } else { None };
         let params = if flags & (1u32 << 3) != 0 { Some(<crate::generated::types::DataJSON>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, muted, video_stopped, join, random_id, public_key, block, params })
+        Ok(Self { muted, video_stopped, join: match (public_key, block, params) { (Some(public_key), Some(block), Some(params)) => Some(CreateConferenceCallFlags3 { public_key, block, params }), _ => None }, random_id })
     }
 }
 impl crate::Function for CreateConferenceCall {
@@ -1536,10 +1834,8 @@ impl crate::Function for CreateConferenceCall {
     const ID: u32 = 0x7d0444bb;
 }
 /// `phone.deleteConferenceCallParticipants` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct DeleteConferenceCallParticipants {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `only_left`.
     pub only_left: bool,
     /// Field `kick`.
@@ -1551,6 +1847,17 @@ pub struct DeleteConferenceCallParticipants {
     /// Field `block`.
     pub block: crate::Bytes,
 }
+impl std::fmt::Debug for DeleteConferenceCallParticipants {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DeleteConferenceCallParticipants")
+            .field("only_left", &self.only_left)
+            .field("kick", &self.kick)
+            .field("call", &self.call)
+            .field("ids", &self.ids)
+            .field("block", &format_args!("<redacted>"))
+            .finish()
+    }
+}
 impl DeleteConferenceCallParticipants {
     /// Combinator number.
     pub const ID: u32 = 0x8ca60525;
@@ -1561,7 +1868,7 @@ impl crate::Serialize for DeleteConferenceCallParticipants {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.only_left { 1u32 << 0 } else { 0 } | if self.kick { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.only_left { 1u32 << 0 } else { 0 } | if self.kick { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.call.serialize(out);
         self.ids.serialize(out);
@@ -1579,13 +1886,13 @@ impl crate::Deserialize for DeleteConferenceCallParticipants {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let only_left = flags & (1u32 << 0) != 0;
         let kick = flags & (1u32 << 1) != 0;
         let call = <crate::generated::types::InputGroupCall>::deserialize_depth(input, depth)?;
         let ids = <Vec<i64>>::deserialize_depth(input, depth)?;
         let block = <crate::Bytes>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, only_left, kick, call, ids, block })
+        Ok(Self { only_left, kick, call, ids, block })
     }
 }
 impl crate::Function for DeleteConferenceCallParticipants {
@@ -1593,12 +1900,20 @@ impl crate::Function for DeleteConferenceCallParticipants {
     const ID: u32 = 0x8ca60525;
 }
 /// `phone.sendConferenceCallBroadcast` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SendConferenceCallBroadcast {
     /// Field `call`.
     pub call: crate::generated::types::InputGroupCall,
     /// Field `block`.
     pub block: crate::Bytes,
+}
+impl std::fmt::Debug for SendConferenceCallBroadcast {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SendConferenceCallBroadcast")
+            .field("call", &self.call)
+            .field("block", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl SendConferenceCallBroadcast {
     /// Combinator number.
@@ -1634,16 +1949,23 @@ impl crate::Function for SendConferenceCallBroadcast {
     const ID: u32 = 0xc6701900;
 }
 /// `phone.inviteConferenceCallParticipant` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct InviteConferenceCallParticipant {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `video`.
     pub video: bool,
     /// Field `call`.
     pub call: crate::generated::types::InputGroupCall,
     /// Field `user_id`.
     pub user_id: crate::generated::types::InputUser,
+}
+impl std::fmt::Debug for InviteConferenceCallParticipant {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("InviteConferenceCallParticipant")
+            .field("video", &self.video)
+            .field("call", &self.call)
+            .field("user_id", &self.user_id)
+            .finish()
+    }
 }
 impl InviteConferenceCallParticipant {
     /// Combinator number.
@@ -1655,7 +1977,7 @@ impl crate::Serialize for InviteConferenceCallParticipant {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.video { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.video { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.call.serialize(out);
         self.user_id.serialize(out);
@@ -1672,11 +1994,11 @@ impl crate::Deserialize for InviteConferenceCallParticipant {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let video = flags & (1u32 << 0) != 0;
         let call = <crate::generated::types::InputGroupCall>::deserialize_depth(input, depth)?;
         let user_id = <crate::generated::types::InputUser>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, video, call, user_id })
+        Ok(Self { video, call, user_id })
     }
 }
 impl crate::Function for InviteConferenceCallParticipant {
@@ -1684,10 +2006,17 @@ impl crate::Function for InviteConferenceCallParticipant {
     const ID: u32 = 0xbcf22685;
 }
 /// `phone.declineConferenceCallInvite` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct DeclineConferenceCallInvite {
     /// Field `msg_id`.
     pub msg_id: i32,
+}
+impl std::fmt::Debug for DeclineConferenceCallInvite {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DeclineConferenceCallInvite")
+            .field("msg_id", &self.msg_id)
+            .finish()
+    }
 }
 impl DeclineConferenceCallInvite {
     /// Combinator number.
@@ -1721,7 +2050,7 @@ impl crate::Function for DeclineConferenceCallInvite {
     const ID: u32 = 0x3c479971;
 }
 /// `phone.getGroupCallChainBlocks` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetGroupCallChainBlocks {
     /// Field `call`.
     pub call: crate::generated::types::InputGroupCall,
@@ -1731,6 +2060,16 @@ pub struct GetGroupCallChainBlocks {
     pub offset: i32,
     /// Field `limit`.
     pub limit: i32,
+}
+impl std::fmt::Debug for GetGroupCallChainBlocks {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetGroupCallChainBlocks")
+            .field("call", &self.call)
+            .field("sub_chain_id", &self.sub_chain_id)
+            .field("offset", &self.offset)
+            .field("limit", &self.limit)
+            .finish()
+    }
 }
 impl GetGroupCallChainBlocks {
     /// Combinator number.
@@ -1770,10 +2109,8 @@ impl crate::Function for GetGroupCallChainBlocks {
     const ID: u32 = 0xee9f88a6;
 }
 /// `phone.sendGroupCallMessage` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SendGroupCallMessage {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `call`.
     pub call: crate::generated::types::InputGroupCall,
     /// Field `random_id`.
@@ -1785,6 +2122,17 @@ pub struct SendGroupCallMessage {
     /// Field `send_as`.
     pub send_as: Option<crate::generated::types::InputPeer>,
 }
+impl std::fmt::Debug for SendGroupCallMessage {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SendGroupCallMessage")
+            .field("call", &self.call)
+            .field("random_id", &self.random_id)
+            .field("message", &self.message)
+            .field("allow_paid_stars", &self.allow_paid_stars)
+            .field("send_as", &self.send_as)
+            .finish()
+    }
+}
 impl SendGroupCallMessage {
     /// Combinator number.
     pub const ID: u32 = 0xb1d11410;
@@ -1795,7 +2143,7 @@ impl crate::Serialize for SendGroupCallMessage {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.allow_paid_stars.is_some() { 1u32 << 0 } else { 0 } | if self.send_as.is_some() { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.allow_paid_stars.is_some() { 1u32 << 0 } else { 0 } | if self.send_as.is_some() { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.call.serialize(out);
         self.random_id.serialize(out);
@@ -1819,13 +2167,13 @@ impl crate::Deserialize for SendGroupCallMessage {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let call = <crate::generated::types::InputGroupCall>::deserialize_depth(input, depth)?;
         let random_id = <i64>::deserialize_depth(input, depth)?;
         let message = <crate::generated::types::TextWithEntities>::deserialize_depth(input, depth)?;
         let allow_paid_stars = if flags & (1u32 << 0) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
         let send_as = if flags & (1u32 << 1) != 0 { Some(<crate::generated::types::InputPeer>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, call, random_id, message, allow_paid_stars, send_as })
+        Ok(Self { call, random_id, message, allow_paid_stars, send_as })
     }
 }
 impl crate::Function for SendGroupCallMessage {
@@ -1833,12 +2181,20 @@ impl crate::Function for SendGroupCallMessage {
     const ID: u32 = 0xb1d11410;
 }
 /// `phone.sendGroupCallEncryptedMessage` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SendGroupCallEncryptedMessage {
     /// Field `call`.
     pub call: crate::generated::types::InputGroupCall,
     /// Field `encrypted_message`.
     pub encrypted_message: crate::Bytes,
+}
+impl std::fmt::Debug for SendGroupCallEncryptedMessage {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SendGroupCallEncryptedMessage")
+            .field("call", &self.call)
+            .field("encrypted_message", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl SendGroupCallEncryptedMessage {
     /// Combinator number.
@@ -1874,16 +2230,23 @@ impl crate::Function for SendGroupCallEncryptedMessage {
     const ID: u32 = 0xe5afa56d;
 }
 /// `phone.deleteGroupCallMessages` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct DeleteGroupCallMessages {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `report_spam`.
     pub report_spam: bool,
     /// Field `call`.
     pub call: crate::generated::types::InputGroupCall,
     /// Field `messages`.
     pub messages: Vec<i32>,
+}
+impl std::fmt::Debug for DeleteGroupCallMessages {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DeleteGroupCallMessages")
+            .field("report_spam", &self.report_spam)
+            .field("call", &self.call)
+            .field("messages", &self.messages)
+            .finish()
+    }
 }
 impl DeleteGroupCallMessages {
     /// Combinator number.
@@ -1895,7 +2258,7 @@ impl crate::Serialize for DeleteGroupCallMessages {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.report_spam { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.report_spam { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.call.serialize(out);
         self.messages.serialize(out);
@@ -1912,11 +2275,11 @@ impl crate::Deserialize for DeleteGroupCallMessages {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let report_spam = flags & (1u32 << 0) != 0;
         let call = <crate::generated::types::InputGroupCall>::deserialize_depth(input, depth)?;
         let messages = <Vec<i32>>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, report_spam, call, messages })
+        Ok(Self { report_spam, call, messages })
     }
 }
 impl crate::Function for DeleteGroupCallMessages {
@@ -1924,16 +2287,23 @@ impl crate::Function for DeleteGroupCallMessages {
     const ID: u32 = 0xf64f54f7;
 }
 /// `phone.deleteGroupCallParticipantMessages` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct DeleteGroupCallParticipantMessages {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `report_spam`.
     pub report_spam: bool,
     /// Field `call`.
     pub call: crate::generated::types::InputGroupCall,
     /// Field `participant`.
     pub participant: crate::generated::types::InputPeer,
+}
+impl std::fmt::Debug for DeleteGroupCallParticipantMessages {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DeleteGroupCallParticipantMessages")
+            .field("report_spam", &self.report_spam)
+            .field("call", &self.call)
+            .field("participant", &self.participant)
+            .finish()
+    }
 }
 impl DeleteGroupCallParticipantMessages {
     /// Combinator number.
@@ -1945,7 +2315,7 @@ impl crate::Serialize for DeleteGroupCallParticipantMessages {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.report_spam { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.report_spam { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.call.serialize(out);
         self.participant.serialize(out);
@@ -1962,11 +2332,11 @@ impl crate::Deserialize for DeleteGroupCallParticipantMessages {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let report_spam = flags & (1u32 << 0) != 0;
         let call = <crate::generated::types::InputGroupCall>::deserialize_depth(input, depth)?;
         let participant = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, report_spam, call, participant })
+        Ok(Self { report_spam, call, participant })
     }
 }
 impl crate::Function for DeleteGroupCallParticipantMessages {
@@ -1974,10 +2344,17 @@ impl crate::Function for DeleteGroupCallParticipantMessages {
     const ID: u32 = 0x1dbfeca0;
 }
 /// `phone.getGroupCallStars` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetGroupCallStars {
     /// Field `call`.
     pub call: crate::generated::types::InputGroupCall,
+}
+impl std::fmt::Debug for GetGroupCallStars {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetGroupCallStars")
+            .field("call", &self.call)
+            .finish()
+    }
 }
 impl GetGroupCallStars {
     /// Combinator number.
@@ -2011,12 +2388,20 @@ impl crate::Function for GetGroupCallStars {
     const ID: u32 = 0x6f636302;
 }
 /// `phone.saveDefaultSendAs` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SaveDefaultSendAs {
     /// Field `call`.
     pub call: crate::generated::types::InputGroupCall,
     /// Field `send_as`.
     pub send_as: crate::generated::types::InputPeer,
+}
+impl std::fmt::Debug for SaveDefaultSendAs {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SaveDefaultSendAs")
+            .field("call", &self.call)
+            .field("send_as", &self.send_as)
+            .finish()
+    }
 }
 impl SaveDefaultSendAs {
     /// Combinator number.

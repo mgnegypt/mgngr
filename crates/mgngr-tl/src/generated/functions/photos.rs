@@ -2,16 +2,23 @@
 use crate::{Deserialize as _, Serialize as _};
 
 /// `photos.updateProfilePhoto` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct UpdateProfilePhoto {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `fallback`.
     pub fallback: bool,
     /// Field `bot`.
     pub bot: Option<crate::generated::types::InputUser>,
     /// Field `id`.
     pub id: crate::generated::types::InputPhoto,
+}
+impl std::fmt::Debug for UpdateProfilePhoto {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("UpdateProfilePhoto")
+            .field("fallback", &self.fallback)
+            .field("bot", &self.bot)
+            .field("id", &self.id)
+            .finish()
+    }
 }
 impl UpdateProfilePhoto {
     /// Combinator number.
@@ -23,7 +30,7 @@ impl crate::Serialize for UpdateProfilePhoto {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.fallback { 1u32 << 0 } else { 0 } | if self.bot.is_some() { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.fallback { 1u32 << 0 } else { 0 } | if self.bot.is_some() { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         if let Some(v) = &self.bot {
             v.serialize(out);
@@ -42,11 +49,11 @@ impl crate::Deserialize for UpdateProfilePhoto {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let fallback = flags & (1u32 << 0) != 0;
         let bot = if flags & (1u32 << 1) != 0 { Some(<crate::generated::types::InputUser>::deserialize_depth(input, depth)?) } else { None };
         let id = <crate::generated::types::InputPhoto>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, fallback, bot, id })
+        Ok(Self { fallback, bot, id })
     }
 }
 impl crate::Function for UpdateProfilePhoto {
@@ -54,10 +61,8 @@ impl crate::Function for UpdateProfilePhoto {
     const ID: u32 = 0x09e82039;
 }
 /// `photos.uploadProfilePhoto` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct UploadProfilePhoto {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `fallback`.
     pub fallback: bool,
     /// Field `bot`.
@@ -71,6 +76,18 @@ pub struct UploadProfilePhoto {
     /// Field `video_emoji_markup`.
     pub video_emoji_markup: Option<crate::generated::types::VideoSize>,
 }
+impl std::fmt::Debug for UploadProfilePhoto {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("UploadProfilePhoto")
+            .field("fallback", &self.fallback)
+            .field("bot", &self.bot)
+            .field("file", &self.file)
+            .field("video", &self.video)
+            .field("video_start_ts", &self.video_start_ts)
+            .field("video_emoji_markup", &self.video_emoji_markup)
+            .finish()
+    }
+}
 impl UploadProfilePhoto {
     /// Combinator number.
     pub const ID: u32 = 0x0388a3b5;
@@ -81,7 +98,7 @@ impl crate::Serialize for UploadProfilePhoto {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x0000003f) | if self.fallback { 1u32 << 3 } else { 0 } | if self.bot.is_some() { 1u32 << 5 } else { 0 } | if self.file.is_some() { 1u32 << 0 } else { 0 } | if self.video.is_some() { 1u32 << 1 } else { 0 } | if self.video_start_ts.is_some() { 1u32 << 2 } else { 0 } | if self.video_emoji_markup.is_some() { 1u32 << 4 } else { 0 };
+        let flags_out: u32 = if self.fallback { 1u32 << 3 } else { 0 } | if self.bot.is_some() { 1u32 << 5 } else { 0 } | if self.file.is_some() { 1u32 << 0 } else { 0 } | if self.video.is_some() { 1u32 << 1 } else { 0 } | if self.video_start_ts.is_some() { 1u32 << 2 } else { 0 } | if self.video_emoji_markup.is_some() { 1u32 << 4 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         if let Some(v) = &self.bot {
             v.serialize(out);
@@ -111,14 +128,14 @@ impl crate::Deserialize for UploadProfilePhoto {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x0000003f != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000003f)); }
         let fallback = flags & (1u32 << 3) != 0;
         let bot = if flags & (1u32 << 5) != 0 { Some(<crate::generated::types::InputUser>::deserialize_depth(input, depth)?) } else { None };
         let file = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::InputFile>::deserialize_depth(input, depth)?) } else { None };
         let video = if flags & (1u32 << 1) != 0 { Some(<crate::generated::types::InputFile>::deserialize_depth(input, depth)?) } else { None };
         let video_start_ts = if flags & (1u32 << 2) != 0 { Some(<f64>::deserialize_depth(input, depth)?) } else { None };
         let video_emoji_markup = if flags & (1u32 << 4) != 0 { Some(<crate::generated::types::VideoSize>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, fallback, bot, file, video, video_start_ts, video_emoji_markup })
+        Ok(Self { fallback, bot, file, video, video_start_ts, video_emoji_markup })
     }
 }
 impl crate::Function for UploadProfilePhoto {
@@ -126,10 +143,17 @@ impl crate::Function for UploadProfilePhoto {
     const ID: u32 = 0x0388a3b5;
 }
 /// `photos.deletePhotos` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct DeletePhotos {
     /// Field `id`.
     pub id: Vec<crate::generated::types::InputPhoto>,
+}
+impl std::fmt::Debug for DeletePhotos {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DeletePhotos")
+            .field("id", &self.id)
+            .finish()
+    }
 }
 impl DeletePhotos {
     /// Combinator number.
@@ -163,7 +187,7 @@ impl crate::Function for DeletePhotos {
     const ID: u32 = 0x87cf7f2f;
 }
 /// `photos.getUserPhotos` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetUserPhotos {
     /// Field `user_id`.
     pub user_id: crate::generated::types::InputUser,
@@ -173,6 +197,16 @@ pub struct GetUserPhotos {
     pub max_id: i64,
     /// Field `limit`.
     pub limit: i32,
+}
+impl std::fmt::Debug for GetUserPhotos {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetUserPhotos")
+            .field("user_id", &self.user_id)
+            .field("offset", &self.offset)
+            .field("max_id", &self.max_id)
+            .field("limit", &self.limit)
+            .finish()
+    }
 }
 impl GetUserPhotos {
     /// Combinator number.
@@ -212,10 +246,8 @@ impl crate::Function for GetUserPhotos {
     const ID: u32 = 0x91cd32a8;
 }
 /// `photos.uploadContactProfilePhoto` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct UploadContactProfilePhoto {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `suggest`.
     pub suggest: bool,
     /// Field `save`.
@@ -231,6 +263,19 @@ pub struct UploadContactProfilePhoto {
     /// Field `video_emoji_markup`.
     pub video_emoji_markup: Option<crate::generated::types::VideoSize>,
 }
+impl std::fmt::Debug for UploadContactProfilePhoto {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("UploadContactProfilePhoto")
+            .field("suggest", &self.suggest)
+            .field("save", &self.save)
+            .field("user_id", &self.user_id)
+            .field("file", &self.file)
+            .field("video", &self.video)
+            .field("video_start_ts", &self.video_start_ts)
+            .field("video_emoji_markup", &self.video_emoji_markup)
+            .finish()
+    }
+}
 impl UploadContactProfilePhoto {
     /// Combinator number.
     pub const ID: u32 = 0xe14c4a71;
@@ -241,7 +286,7 @@ impl crate::Serialize for UploadContactProfilePhoto {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x0000003f) | if self.suggest { 1u32 << 3 } else { 0 } | if self.save { 1u32 << 4 } else { 0 } | if self.file.is_some() { 1u32 << 0 } else { 0 } | if self.video.is_some() { 1u32 << 1 } else { 0 } | if self.video_start_ts.is_some() { 1u32 << 2 } else { 0 } | if self.video_emoji_markup.is_some() { 1u32 << 5 } else { 0 };
+        let flags_out: u32 = if self.suggest { 1u32 << 3 } else { 0 } | if self.save { 1u32 << 4 } else { 0 } | if self.file.is_some() { 1u32 << 0 } else { 0 } | if self.video.is_some() { 1u32 << 1 } else { 0 } | if self.video_start_ts.is_some() { 1u32 << 2 } else { 0 } | if self.video_emoji_markup.is_some() { 1u32 << 5 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.user_id.serialize(out);
         if let Some(v) = &self.file {
@@ -269,7 +314,7 @@ impl crate::Deserialize for UploadContactProfilePhoto {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x0000003f != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000003f)); }
         let suggest = flags & (1u32 << 3) != 0;
         let save = flags & (1u32 << 4) != 0;
         let user_id = <crate::generated::types::InputUser>::deserialize_depth(input, depth)?;
@@ -277,7 +322,7 @@ impl crate::Deserialize for UploadContactProfilePhoto {
         let video = if flags & (1u32 << 1) != 0 { Some(<crate::generated::types::InputFile>::deserialize_depth(input, depth)?) } else { None };
         let video_start_ts = if flags & (1u32 << 2) != 0 { Some(<f64>::deserialize_depth(input, depth)?) } else { None };
         let video_emoji_markup = if flags & (1u32 << 5) != 0 { Some(<crate::generated::types::VideoSize>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, suggest, save, user_id, file, video, video_start_ts, video_emoji_markup })
+        Ok(Self { suggest, save, user_id, file, video, video_start_ts, video_emoji_markup })
     }
 }
 impl crate::Function for UploadContactProfilePhoto {

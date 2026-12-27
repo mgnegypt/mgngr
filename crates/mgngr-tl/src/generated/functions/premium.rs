@@ -2,10 +2,8 @@
 use crate::{Deserialize as _, Serialize as _};
 
 /// `premium.getBoostsList` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetBoostsList {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `gifts`.
     pub gifts: bool,
     /// Field `peer`.
@@ -14,6 +12,16 @@ pub struct GetBoostsList {
     pub offset: crate::ByteString,
     /// Field `limit`.
     pub limit: i32,
+}
+impl std::fmt::Debug for GetBoostsList {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetBoostsList")
+            .field("gifts", &self.gifts)
+            .field("peer", &self.peer)
+            .field("offset", &self.offset)
+            .field("limit", &self.limit)
+            .finish()
+    }
 }
 impl GetBoostsList {
     /// Combinator number.
@@ -25,7 +33,7 @@ impl crate::Serialize for GetBoostsList {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.gifts { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.gifts { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         self.offset.serialize(out);
@@ -43,12 +51,12 @@ impl crate::Deserialize for GetBoostsList {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let gifts = flags & (1u32 << 0) != 0;
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let offset = <crate::ByteString>::deserialize_depth(input, depth)?;
         let limit = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, gifts, peer, offset, limit })
+        Ok(Self { gifts, peer, offset, limit })
     }
 }
 impl crate::Function for GetBoostsList {
@@ -56,8 +64,14 @@ impl crate::Function for GetBoostsList {
     const ID: u32 = 0x60f67660;
 }
 /// `premium.getMyBoosts` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetMyBoosts {
+}
+impl std::fmt::Debug for GetMyBoosts {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetMyBoosts")
+            .finish()
+    }
 }
 impl GetMyBoosts {
     /// Combinator number.
@@ -89,14 +103,20 @@ impl crate::Function for GetMyBoosts {
     const ID: u32 = 0x0be77b4a;
 }
 /// `premium.applyBoost` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ApplyBoost {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `slots`.
     pub slots: Option<Vec<i32>>,
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
+}
+impl std::fmt::Debug for ApplyBoost {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ApplyBoost")
+            .field("slots", &self.slots)
+            .field("peer", &self.peer)
+            .finish()
+    }
 }
 impl ApplyBoost {
     /// Combinator number.
@@ -108,7 +128,7 @@ impl crate::Serialize for ApplyBoost {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.slots.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.slots.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         if let Some(v) = &self.slots {
             v.serialize(out);
@@ -127,10 +147,10 @@ impl crate::Deserialize for ApplyBoost {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let slots = if flags & (1u32 << 0) != 0 { Some(<Vec<i32>>::deserialize_depth(input, depth)?) } else { None };
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, slots, peer })
+        Ok(Self { slots, peer })
     }
 }
 impl crate::Function for ApplyBoost {
@@ -138,10 +158,17 @@ impl crate::Function for ApplyBoost {
     const ID: u32 = 0x6b7da746;
 }
 /// `premium.getBoostsStatus` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetBoostsStatus {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
+}
+impl std::fmt::Debug for GetBoostsStatus {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetBoostsStatus")
+            .field("peer", &self.peer)
+            .finish()
+    }
 }
 impl GetBoostsStatus {
     /// Combinator number.
@@ -175,12 +202,20 @@ impl crate::Function for GetBoostsStatus {
     const ID: u32 = 0x042f1f61;
 }
 /// `premium.getUserBoosts` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetUserBoosts {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `user_id`.
     pub user_id: crate::generated::types::InputUser,
+}
+impl std::fmt::Debug for GetUserBoosts {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetUserBoosts")
+            .field("peer", &self.peer)
+            .field("user_id", &self.user_id)
+            .finish()
+    }
 }
 impl GetUserBoosts {
     /// Combinator number.

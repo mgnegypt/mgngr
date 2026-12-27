@@ -2,8 +2,14 @@
 use crate::{Deserialize as _, Serialize as _};
 
 /// `smsjobs.isEligibleToJoin` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct IsEligibleToJoin {
+}
+impl std::fmt::Debug for IsEligibleToJoin {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("IsEligibleToJoin")
+            .finish()
+    }
 }
 impl IsEligibleToJoin {
     /// Combinator number.
@@ -35,8 +41,14 @@ impl crate::Function for IsEligibleToJoin {
     const ID: u32 = 0x0edc39d0;
 }
 /// `smsjobs.join` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct Join {
+}
+impl std::fmt::Debug for Join {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Join")
+            .finish()
+    }
 }
 impl Join {
     /// Combinator number.
@@ -68,8 +80,14 @@ impl crate::Function for Join {
     const ID: u32 = 0xa74ece2d;
 }
 /// `smsjobs.leave` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct Leave {
+}
+impl std::fmt::Debug for Leave {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Leave")
+            .finish()
+    }
 }
 impl Leave {
     /// Combinator number.
@@ -101,12 +119,17 @@ impl crate::Function for Leave {
     const ID: u32 = 0x9898ad73;
 }
 /// `smsjobs.updateSettings` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct UpdateSettings {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `allow_international`.
     pub allow_international: bool,
+}
+impl std::fmt::Debug for UpdateSettings {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("UpdateSettings")
+            .field("allow_international", &self.allow_international)
+            .finish()
+    }
 }
 impl UpdateSettings {
     /// Combinator number.
@@ -118,7 +141,7 @@ impl crate::Serialize for UpdateSettings {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.allow_international { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.allow_international { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
     }
 }
@@ -133,9 +156,9 @@ impl crate::Deserialize for UpdateSettings {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let allow_international = flags & (1u32 << 0) != 0;
-        Ok(Self { flags, allow_international })
+        Ok(Self { allow_international })
     }
 }
 impl crate::Function for UpdateSettings {
@@ -143,8 +166,14 @@ impl crate::Function for UpdateSettings {
     const ID: u32 = 0x093fa0bf;
 }
 /// `smsjobs.getStatus` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetStatus {
+}
+impl std::fmt::Debug for GetStatus {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetStatus")
+            .finish()
+    }
 }
 impl GetStatus {
     /// Combinator number.
@@ -176,10 +205,17 @@ impl crate::Function for GetStatus {
     const ID: u32 = 0x10a698e8;
 }
 /// `smsjobs.getSmsJob` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetSmsJob {
     /// Field `job_id`.
     pub job_id: crate::ByteString,
+}
+impl std::fmt::Debug for GetSmsJob {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetSmsJob")
+            .field("job_id", &self.job_id)
+            .finish()
+    }
 }
 impl GetSmsJob {
     /// Combinator number.
@@ -213,14 +249,20 @@ impl crate::Function for GetSmsJob {
     const ID: u32 = 0x778d902f;
 }
 /// `smsjobs.finishJob` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct FinishJob {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `job_id`.
     pub job_id: crate::ByteString,
     /// Field `error`.
     pub error: Option<crate::ByteString>,
+}
+impl std::fmt::Debug for FinishJob {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("FinishJob")
+            .field("job_id", &self.job_id)
+            .field("error", &self.error)
+            .finish()
+    }
 }
 impl FinishJob {
     /// Combinator number.
@@ -232,7 +274,7 @@ impl crate::Serialize for FinishJob {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.error.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.error.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.job_id.serialize(out);
         if let Some(v) = &self.error {
@@ -251,10 +293,10 @@ impl crate::Deserialize for FinishJob {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let job_id = <crate::ByteString>::deserialize_depth(input, depth)?;
         let error = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, job_id, error })
+        Ok(Self { job_id, error })
     }
 }
 impl crate::Function for FinishJob {

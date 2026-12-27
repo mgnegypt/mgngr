@@ -2,7 +2,7 @@
 use crate::{Deserialize as _, Serialize as _};
 
 /// `channels.channelParticipants` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ChannelParticipantsConstructor {
     /// Field `count`.
     pub count: i32,
@@ -12,6 +12,16 @@ pub struct ChannelParticipantsConstructor {
     pub chats: Vec<crate::generated::types::Chat>,
     /// Field `users`.
     pub users: Vec<crate::generated::types::User>,
+}
+impl std::fmt::Debug for ChannelParticipantsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ChannelParticipantsConstructor")
+            .field("count", &self.count)
+            .field("participants", &self.participants)
+            .field("chats", &self.chats)
+            .field("users", &self.users)
+            .finish()
+    }
 }
 impl ChannelParticipantsConstructor {
     /// Combinator number.
@@ -47,8 +57,14 @@ impl crate::Deserialize for ChannelParticipantsConstructor {
     }
 }
 /// `channels.channelParticipantsNotModified` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ChannelParticipantsNotModifiedConstructor {
+}
+impl std::fmt::Debug for ChannelParticipantsNotModifiedConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ChannelParticipantsNotModifiedConstructor")
+            .finish()
+    }
 }
 impl ChannelParticipantsNotModifiedConstructor {
     /// Combinator number.
@@ -76,7 +92,7 @@ impl crate::Deserialize for ChannelParticipantsNotModifiedConstructor {
     }
 }
 /// `channels.channelParticipant` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ChannelParticipantConstructor {
     /// Field `participant`.
     pub participant: crate::generated::types::ChannelParticipant,
@@ -84,6 +100,15 @@ pub struct ChannelParticipantConstructor {
     pub chats: Vec<crate::generated::types::Chat>,
     /// Field `users`.
     pub users: Vec<crate::generated::types::User>,
+}
+impl std::fmt::Debug for ChannelParticipantConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ChannelParticipantConstructor")
+            .field("participant", &self.participant)
+            .field("chats", &self.chats)
+            .field("users", &self.users)
+            .finish()
+    }
 }
 impl ChannelParticipantConstructor {
     /// Combinator number.
@@ -117,7 +142,7 @@ impl crate::Deserialize for ChannelParticipantConstructor {
     }
 }
 /// `channels.adminLogResults` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct AdminLogResultsConstructor {
     /// Field `events`.
     pub events: Vec<crate::generated::types::ChannelAdminLogEvent>,
@@ -125,6 +150,15 @@ pub struct AdminLogResultsConstructor {
     pub chats: Vec<crate::generated::types::Chat>,
     /// Field `users`.
     pub users: Vec<crate::generated::types::User>,
+}
+impl std::fmt::Debug for AdminLogResultsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AdminLogResultsConstructor")
+            .field("events", &self.events)
+            .field("chats", &self.chats)
+            .field("users", &self.users)
+            .finish()
+    }
 }
 impl AdminLogResultsConstructor {
     /// Combinator number.
@@ -158,7 +192,7 @@ impl crate::Deserialize for AdminLogResultsConstructor {
     }
 }
 /// `channels.sendAsPeers` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SendAsPeersConstructor {
     /// Field `peers`.
     pub peers: Vec<crate::generated::types::SendAsPeer>,
@@ -166,6 +200,15 @@ pub struct SendAsPeersConstructor {
     pub chats: Vec<crate::generated::types::Chat>,
     /// Field `users`.
     pub users: Vec<crate::generated::types::User>,
+}
+impl std::fmt::Debug for SendAsPeersConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SendAsPeersConstructor")
+            .field("peers", &self.peers)
+            .field("chats", &self.chats)
+            .field("users", &self.users)
+            .finish()
+    }
 }
 impl SendAsPeersConstructor {
     /// Combinator number.
@@ -199,12 +242,20 @@ impl crate::Deserialize for SendAsPeersConstructor {
     }
 }
 /// `channels.sponsoredMessageReportResultChooseOption` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SponsoredMessageReportResultChooseOptionConstructor {
     /// Field `title`.
     pub title: crate::ByteString,
     /// Field `options`.
     pub options: Vec<crate::generated::types::SponsoredMessageReportOption>,
+}
+impl std::fmt::Debug for SponsoredMessageReportResultChooseOptionConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SponsoredMessageReportResultChooseOptionConstructor")
+            .field("title", &self.title)
+            .field("options", &self.options)
+            .finish()
+    }
 }
 impl SponsoredMessageReportResultChooseOptionConstructor {
     /// Combinator number.
@@ -236,8 +287,14 @@ impl crate::Deserialize for SponsoredMessageReportResultChooseOptionConstructor 
     }
 }
 /// `channels.sponsoredMessageReportResultAdsHidden` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SponsoredMessageReportResultAdsHiddenConstructor {
+}
+impl std::fmt::Debug for SponsoredMessageReportResultAdsHiddenConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SponsoredMessageReportResultAdsHiddenConstructor")
+            .finish()
+    }
 }
 impl SponsoredMessageReportResultAdsHiddenConstructor {
     /// Combinator number.
@@ -265,8 +322,14 @@ impl crate::Deserialize for SponsoredMessageReportResultAdsHiddenConstructor {
     }
 }
 /// `channels.sponsoredMessageReportResultReported` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SponsoredMessageReportResultReportedConstructor {
+}
+impl std::fmt::Debug for SponsoredMessageReportResultReportedConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SponsoredMessageReportResultReportedConstructor")
+            .finish()
+    }
 }
 impl SponsoredMessageReportResultReportedConstructor {
     /// Combinator number.
@@ -294,10 +357,17 @@ impl crate::Deserialize for SponsoredMessageReportResultReportedConstructor {
     }
 }
 /// `channels.AdminLogResults` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum AdminLogResults {
     /// `channels.adminLogResults`.
     AdminLogResults(Box<crate::generated::types::channels::AdminLogResultsConstructor>),
+}
+impl std::fmt::Debug for AdminLogResults {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::AdminLogResults(v) => f.debug_tuple("AdminLogResults").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for AdminLogResults {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -324,10 +394,17 @@ impl crate::Deserialize for AdminLogResults {
     }
 }
 /// `channels.ChannelParticipant` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum ChannelParticipant {
     /// `channels.channelParticipant`.
     ChannelParticipant(Box<crate::generated::types::channels::ChannelParticipantConstructor>),
+}
+impl std::fmt::Debug for ChannelParticipant {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::ChannelParticipant(v) => f.debug_tuple("ChannelParticipant").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for ChannelParticipant {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -354,12 +431,20 @@ impl crate::Deserialize for ChannelParticipant {
     }
 }
 /// `channels.ChannelParticipants` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum ChannelParticipants {
     /// `channels.channelParticipants`.
     ChannelParticipants(Box<crate::generated::types::channels::ChannelParticipantsConstructor>),
     /// `channels.channelParticipantsNotModified`.
     ChannelParticipantsNotModified(Box<crate::generated::types::channels::ChannelParticipantsNotModifiedConstructor>),
+}
+impl std::fmt::Debug for ChannelParticipants {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::ChannelParticipants(v) => f.debug_tuple("ChannelParticipants").field(v).finish(),
+            Self::ChannelParticipantsNotModified(v) => f.debug_tuple("ChannelParticipantsNotModified").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for ChannelParticipants {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -382,10 +467,17 @@ impl crate::Deserialize for ChannelParticipants {
     }
 }
 /// `channels.SendAsPeers` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum SendAsPeers {
     /// `channels.sendAsPeers`.
     SendAsPeers(Box<crate::generated::types::channels::SendAsPeersConstructor>),
+}
+impl std::fmt::Debug for SendAsPeers {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::SendAsPeers(v) => f.debug_tuple("SendAsPeers").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for SendAsPeers {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -412,7 +504,7 @@ impl crate::Deserialize for SendAsPeers {
     }
 }
 /// `channels.SponsoredMessageReportResult` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum SponsoredMessageReportResult {
     /// `channels.sponsoredMessageReportResultChooseOption`.
     SponsoredMessageReportResultChooseOption(Box<crate::generated::types::channels::SponsoredMessageReportResultChooseOptionConstructor>),
@@ -420,6 +512,15 @@ pub enum SponsoredMessageReportResult {
     SponsoredMessageReportResultAdsHidden(Box<crate::generated::types::channels::SponsoredMessageReportResultAdsHiddenConstructor>),
     /// `channels.sponsoredMessageReportResultReported`.
     SponsoredMessageReportResultReported(Box<crate::generated::types::channels::SponsoredMessageReportResultReportedConstructor>),
+}
+impl std::fmt::Debug for SponsoredMessageReportResult {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::SponsoredMessageReportResultChooseOption(v) => f.debug_tuple("SponsoredMessageReportResultChooseOption").field(v).finish(),
+            Self::SponsoredMessageReportResultAdsHidden(v) => f.debug_tuple("SponsoredMessageReportResultAdsHidden").field(v).finish(),
+            Self::SponsoredMessageReportResultReported(v) => f.debug_tuple("SponsoredMessageReportResultReported").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for SponsoredMessageReportResult {
     fn serialize(&self, out: &mut crate::BytesMut) {

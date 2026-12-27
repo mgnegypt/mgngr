@@ -2,14 +2,20 @@
 use crate::{Deserialize as _, Serialize as _};
 
 /// `stats.getBroadcastStats` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetBroadcastStats {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `dark`.
     pub dark: bool,
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
+}
+impl std::fmt::Debug for GetBroadcastStats {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetBroadcastStats")
+            .field("dark", &self.dark)
+            .field("channel", &self.channel)
+            .finish()
+    }
 }
 impl GetBroadcastStats {
     /// Combinator number.
@@ -21,7 +27,7 @@ impl crate::Serialize for GetBroadcastStats {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.dark { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.dark { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.channel.serialize(out);
     }
@@ -37,10 +43,10 @@ impl crate::Deserialize for GetBroadcastStats {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let dark = flags & (1u32 << 0) != 0;
         let channel = <crate::generated::types::InputChannel>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, dark, channel })
+        Ok(Self { dark, channel })
     }
 }
 impl crate::Function for GetBroadcastStats {
@@ -48,14 +54,20 @@ impl crate::Function for GetBroadcastStats {
     const ID: u32 = 0xab42441a;
 }
 /// `stats.loadAsyncGraph` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct LoadAsyncGraph {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `token`.
     pub token: crate::ByteString,
     /// Field `x`.
     pub x: Option<i64>,
+}
+impl std::fmt::Debug for LoadAsyncGraph {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("LoadAsyncGraph")
+            .field("token", &format_args!("<redacted>"))
+            .field("x", &self.x)
+            .finish()
+    }
 }
 impl LoadAsyncGraph {
     /// Combinator number.
@@ -67,7 +79,7 @@ impl crate::Serialize for LoadAsyncGraph {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.x.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.x.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.token.serialize(out);
         if let Some(v) = &self.x {
@@ -86,10 +98,10 @@ impl crate::Deserialize for LoadAsyncGraph {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let token = <crate::ByteString>::deserialize_depth(input, depth)?;
         let x = if flags & (1u32 << 0) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, token, x })
+        Ok(Self { token, x })
     }
 }
 impl crate::Function for LoadAsyncGraph {
@@ -97,14 +109,20 @@ impl crate::Function for LoadAsyncGraph {
     const ID: u32 = 0x621d5fa0;
 }
 /// `stats.getMegagroupStats` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetMegagroupStats {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `dark`.
     pub dark: bool,
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
+}
+impl std::fmt::Debug for GetMegagroupStats {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetMegagroupStats")
+            .field("dark", &self.dark)
+            .field("channel", &self.channel)
+            .finish()
+    }
 }
 impl GetMegagroupStats {
     /// Combinator number.
@@ -116,7 +134,7 @@ impl crate::Serialize for GetMegagroupStats {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.dark { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.dark { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.channel.serialize(out);
     }
@@ -132,10 +150,10 @@ impl crate::Deserialize for GetMegagroupStats {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let dark = flags & (1u32 << 0) != 0;
         let channel = <crate::generated::types::InputChannel>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, dark, channel })
+        Ok(Self { dark, channel })
     }
 }
 impl crate::Function for GetMegagroupStats {
@@ -143,7 +161,7 @@ impl crate::Function for GetMegagroupStats {
     const ID: u32 = 0xdcdf8607;
 }
 /// `stats.getMessagePublicForwards` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetMessagePublicForwards {
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
@@ -153,6 +171,16 @@ pub struct GetMessagePublicForwards {
     pub offset: crate::ByteString,
     /// Field `limit`.
     pub limit: i32,
+}
+impl std::fmt::Debug for GetMessagePublicForwards {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetMessagePublicForwards")
+            .field("channel", &self.channel)
+            .field("msg_id", &self.msg_id)
+            .field("offset", &self.offset)
+            .field("limit", &self.limit)
+            .finish()
+    }
 }
 impl GetMessagePublicForwards {
     /// Combinator number.
@@ -192,16 +220,23 @@ impl crate::Function for GetMessagePublicForwards {
     const ID: u32 = 0x5f150144;
 }
 /// `stats.getMessageStats` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetMessageStats {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `dark`.
     pub dark: bool,
     /// Field `channel`.
     pub channel: crate::generated::types::InputChannel,
     /// Field `msg_id`.
     pub msg_id: i32,
+}
+impl std::fmt::Debug for GetMessageStats {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetMessageStats")
+            .field("dark", &self.dark)
+            .field("channel", &self.channel)
+            .field("msg_id", &self.msg_id)
+            .finish()
+    }
 }
 impl GetMessageStats {
     /// Combinator number.
@@ -213,7 +248,7 @@ impl crate::Serialize for GetMessageStats {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.dark { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.dark { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.channel.serialize(out);
         self.msg_id.serialize(out);
@@ -230,11 +265,11 @@ impl crate::Deserialize for GetMessageStats {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let dark = flags & (1u32 << 0) != 0;
         let channel = <crate::generated::types::InputChannel>::deserialize_depth(input, depth)?;
         let msg_id = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, dark, channel, msg_id })
+        Ok(Self { dark, channel, msg_id })
     }
 }
 impl crate::Function for GetMessageStats {
@@ -242,16 +277,23 @@ impl crate::Function for GetMessageStats {
     const ID: u32 = 0xb6e0a3f5;
 }
 /// `stats.getStoryStats` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetStoryStats {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `dark`.
     pub dark: bool,
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `id`.
     pub id: i32,
+}
+impl std::fmt::Debug for GetStoryStats {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetStoryStats")
+            .field("dark", &self.dark)
+            .field("peer", &self.peer)
+            .field("id", &self.id)
+            .finish()
+    }
 }
 impl GetStoryStats {
     /// Combinator number.
@@ -263,7 +305,7 @@ impl crate::Serialize for GetStoryStats {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.dark { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.dark { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         self.id.serialize(out);
@@ -280,11 +322,11 @@ impl crate::Deserialize for GetStoryStats {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let dark = flags & (1u32 << 0) != 0;
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let id = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, dark, peer, id })
+        Ok(Self { dark, peer, id })
     }
 }
 impl crate::Function for GetStoryStats {
@@ -292,7 +334,7 @@ impl crate::Function for GetStoryStats {
     const ID: u32 = 0x374fef40;
 }
 /// `stats.getStoryPublicForwards` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetStoryPublicForwards {
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
@@ -302,6 +344,16 @@ pub struct GetStoryPublicForwards {
     pub offset: crate::ByteString,
     /// Field `limit`.
     pub limit: i32,
+}
+impl std::fmt::Debug for GetStoryPublicForwards {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetStoryPublicForwards")
+            .field("peer", &self.peer)
+            .field("id", &self.id)
+            .field("offset", &self.offset)
+            .field("limit", &self.limit)
+            .finish()
+    }
 }
 impl GetStoryPublicForwards {
     /// Combinator number.
@@ -341,16 +393,23 @@ impl crate::Function for GetStoryPublicForwards {
     const ID: u32 = 0xa6437ef6;
 }
 /// `stats.getPollStats` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetPollStats {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `dark`.
     pub dark: bool,
     /// Field `peer`.
     pub peer: crate::generated::types::InputPeer,
     /// Field `msg_id`.
     pub msg_id: i32,
+}
+impl std::fmt::Debug for GetPollStats {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetPollStats")
+            .field("dark", &self.dark)
+            .field("peer", &self.peer)
+            .field("msg_id", &self.msg_id)
+            .finish()
+    }
 }
 impl GetPollStats {
     /// Combinator number.
@@ -362,7 +421,7 @@ impl crate::Serialize for GetPollStats {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.dark { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.dark { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         self.msg_id.serialize(out);
@@ -379,11 +438,11 @@ impl crate::Deserialize for GetPollStats {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let dark = flags & (1u32 << 0) != 0;
         let peer = <crate::generated::types::InputPeer>::deserialize_depth(input, depth)?;
         let msg_id = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, dark, peer, msg_id })
+        Ok(Self { dark, peer, msg_id })
     }
 }
 impl crate::Function for GetPollStats {

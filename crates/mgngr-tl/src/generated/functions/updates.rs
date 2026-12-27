@@ -2,8 +2,14 @@
 use crate::{Deserialize as _, Serialize as _};
 
 /// `updates.getState` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetState {
+}
+impl std::fmt::Debug for GetState {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetState")
+            .finish()
+    }
 }
 impl GetState {
     /// Combinator number.
@@ -35,10 +41,8 @@ impl crate::Function for GetState {
     const ID: u32 = 0xedd4882a;
 }
 /// `updates.getDifference` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetDifference {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `pts`.
     pub pts: i32,
     /// Field `pts_limit`.
@@ -52,6 +56,18 @@ pub struct GetDifference {
     /// Field `qts_limit`.
     pub qts_limit: Option<i32>,
 }
+impl std::fmt::Debug for GetDifference {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetDifference")
+            .field("pts", &self.pts)
+            .field("pts_limit", &self.pts_limit)
+            .field("pts_total_limit", &self.pts_total_limit)
+            .field("date", &self.date)
+            .field("qts", &self.qts)
+            .field("qts_limit", &self.qts_limit)
+            .finish()
+    }
+}
 impl GetDifference {
     /// Combinator number.
     pub const ID: u32 = 0x19c2f763;
@@ -62,7 +78,7 @@ impl crate::Serialize for GetDifference {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000007) | if self.pts_limit.is_some() { 1u32 << 1 } else { 0 } | if self.pts_total_limit.is_some() { 1u32 << 0 } else { 0 } | if self.qts_limit.is_some() { 1u32 << 2 } else { 0 };
+        let flags_out: u32 = if self.pts_limit.is_some() { 1u32 << 1 } else { 0 } | if self.pts_total_limit.is_some() { 1u32 << 0 } else { 0 } | if self.qts_limit.is_some() { 1u32 << 2 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.pts.serialize(out);
         if let Some(v) = &self.pts_limit {
@@ -89,14 +105,14 @@ impl crate::Deserialize for GetDifference {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000007 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000007)); }
         let pts = <i32>::deserialize_depth(input, depth)?;
         let pts_limit = if flags & (1u32 << 1) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
         let pts_total_limit = if flags & (1u32 << 0) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
         let date = <i32>::deserialize_depth(input, depth)?;
         let qts = <i32>::deserialize_depth(input, depth)?;
         let qts_limit = if flags & (1u32 << 2) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, pts, pts_limit, pts_total_limit, date, qts, qts_limit })
+        Ok(Self { pts, pts_limit, pts_total_limit, date, qts, qts_limit })
     }
 }
 impl crate::Function for GetDifference {
@@ -104,10 +120,8 @@ impl crate::Function for GetDifference {
     const ID: u32 = 0x19c2f763;
 }
 /// `updates.getChannelDifference` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetChannelDifference {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `force`.
     pub force: bool,
     /// Field `channel`.
@@ -119,6 +133,17 @@ pub struct GetChannelDifference {
     /// Field `limit`.
     pub limit: i32,
 }
+impl std::fmt::Debug for GetChannelDifference {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetChannelDifference")
+            .field("force", &self.force)
+            .field("channel", &self.channel)
+            .field("filter", &self.filter)
+            .field("pts", &self.pts)
+            .field("limit", &self.limit)
+            .finish()
+    }
+}
 impl GetChannelDifference {
     /// Combinator number.
     pub const ID: u32 = 0x03173d78;
@@ -129,7 +154,7 @@ impl crate::Serialize for GetChannelDifference {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.force { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.force { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.channel.serialize(out);
         self.filter.serialize(out);
@@ -148,13 +173,13 @@ impl crate::Deserialize for GetChannelDifference {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let force = flags & (1u32 << 0) != 0;
         let channel = <crate::generated::types::InputChannel>::deserialize_depth(input, depth)?;
         let filter = <crate::generated::types::ChannelMessagesFilter>::deserialize_depth(input, depth)?;
         let pts = <i32>::deserialize_depth(input, depth)?;
         let limit = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, force, channel, filter, pts, limit })
+        Ok(Self { force, channel, filter, pts, limit })
     }
 }
 impl crate::Function for GetChannelDifference {

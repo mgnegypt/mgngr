@@ -2,10 +2,8 @@
 use crate::{Deserialize as _, Serialize as _};
 
 /// `auth.sentCode` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SentCodeConstructor {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `type`.
     pub type_: crate::generated::types::auth::SentCodeType,
     /// Field `phone_code_hash`.
@@ -14,6 +12,16 @@ pub struct SentCodeConstructor {
     pub next_type: Option<crate::generated::types::auth::CodeType>,
     /// Field `timeout`.
     pub timeout: Option<i32>,
+}
+impl std::fmt::Debug for SentCodeConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SentCodeConstructor")
+            .field("type_", &self.type_)
+            .field("phone_code_hash", &format_args!("<redacted>"))
+            .field("next_type", &self.next_type)
+            .field("timeout", &self.timeout)
+            .finish()
+    }
 }
 impl SentCodeConstructor {
     /// Combinator number.
@@ -25,7 +33,7 @@ impl crate::Serialize for SentCodeConstructor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000006) | if self.next_type.is_some() { 1u32 << 1 } else { 0 } | if self.timeout.is_some() { 1u32 << 2 } else { 0 };
+        let flags_out: u32 = if self.next_type.is_some() { 1u32 << 1 } else { 0 } | if self.timeout.is_some() { 1u32 << 2 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.type_.serialize(out);
         self.phone_code_hash.serialize(out);
@@ -48,19 +56,26 @@ impl crate::Deserialize for SentCodeConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000006 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000006)); }
         let type_ = <crate::generated::types::auth::SentCodeType>::deserialize_depth(input, depth)?;
         let phone_code_hash = <crate::ByteString>::deserialize_depth(input, depth)?;
         let next_type = if flags & (1u32 << 1) != 0 { Some(<crate::generated::types::auth::CodeType>::deserialize_depth(input, depth)?) } else { None };
         let timeout = if flags & (1u32 << 2) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, type_, phone_code_hash, next_type, timeout })
+        Ok(Self { type_, phone_code_hash, next_type, timeout })
     }
 }
 /// `auth.sentCodeSuccess` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SentCodeSuccessConstructor {
     /// Field `authorization`.
     pub authorization: crate::generated::types::auth::Authorization,
+}
+impl std::fmt::Debug for SentCodeSuccessConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SentCodeSuccessConstructor")
+            .field("authorization", &self.authorization)
+            .finish()
+    }
 }
 impl SentCodeSuccessConstructor {
     /// Combinator number.
@@ -90,7 +105,7 @@ impl crate::Deserialize for SentCodeSuccessConstructor {
     }
 }
 /// `auth.sentCodePaymentRequired` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SentCodePaymentRequiredConstructor {
     /// Field `store_product`.
     pub store_product: crate::ByteString,
@@ -106,6 +121,19 @@ pub struct SentCodePaymentRequiredConstructor {
     pub currency: crate::ByteString,
     /// Field `amount`.
     pub amount: i64,
+}
+impl std::fmt::Debug for SentCodePaymentRequiredConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SentCodePaymentRequiredConstructor")
+            .field("store_product", &self.store_product)
+            .field("phone_code_hash", &format_args!("<redacted>"))
+            .field("support_email_address", &self.support_email_address)
+            .field("support_email_subject", &self.support_email_subject)
+            .field("premium_days", &self.premium_days)
+            .field("currency", &self.currency)
+            .field("amount", &self.amount)
+            .finish()
+    }
 }
 impl SentCodePaymentRequiredConstructor {
     /// Combinator number.
@@ -146,21 +174,40 @@ impl crate::Deserialize for SentCodePaymentRequiredConstructor {
         Ok(Self { store_product, phone_code_hash, support_email_address, support_email_subject, premium_days, currency, amount })
     }
 }
-/// `auth.authorization` combinator.
-#[derive(Debug, Clone, PartialEq)]
-pub struct AuthorizationConstructor {
-    /// Field `flags`.
-    pub flags: u32,
-    /// Field `setup_password_required`.
-    pub setup_password_required: bool,
+/// Fields sharing bit 1 of `flags` in `auth.authorization`; presence of the group is the bit.
+#[derive(Clone, PartialEq)]
+pub struct AuthorizationConstructorFlags1 {
     /// Field `otherwise_relogin_days`.
-    pub otherwise_relogin_days: Option<i32>,
+    pub otherwise_relogin_days: i32,
+}
+impl std::fmt::Debug for AuthorizationConstructorFlags1 {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AuthorizationConstructorFlags1")
+            .field("otherwise_relogin_days", &self.otherwise_relogin_days)
+            .finish()
+    }
+}
+/// `auth.authorization` combinator.
+#[derive(Clone, PartialEq)]
+pub struct AuthorizationConstructor {
+    /// Shared-bit group for bit 1 of `flags`.
+    pub setup_password_required: Option<AuthorizationConstructorFlags1>,
     /// Field `tmp_sessions`.
     pub tmp_sessions: Option<i32>,
     /// Field `future_auth_token`.
     pub future_auth_token: Option<crate::Bytes>,
     /// Field `user`.
     pub user: crate::generated::types::User,
+}
+impl std::fmt::Debug for AuthorizationConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AuthorizationConstructor")
+            .field("setup_password_required", &self.setup_password_required)
+            .field("tmp_sessions", &format_args!("<redacted>"))
+            .field("future_auth_token", &format_args!("<redacted>"))
+            .field("user", &self.user)
+            .finish()
+    }
 }
 impl AuthorizationConstructor {
     /// Combinator number.
@@ -172,10 +219,10 @@ impl crate::Serialize for AuthorizationConstructor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000007) | if self.setup_password_required { 1u32 << 1 } else { 0 } | if self.otherwise_relogin_days.is_some() { 1u32 << 1 } else { 0 } | if self.tmp_sessions.is_some() { 1u32 << 0 } else { 0 } | if self.future_auth_token.is_some() { 1u32 << 2 } else { 0 };
+        let flags_out: u32 = if self.setup_password_required.is_some() { 1u32 << 1 } else { 0 } | if self.tmp_sessions.is_some() { 1u32 << 0 } else { 0 } | if self.future_auth_token.is_some() { 1u32 << 2 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
-        if let Some(v) = &self.otherwise_relogin_days {
-            v.serialize(out);
+        if let Some(g) = &self.setup_password_required {
+            g.otherwise_relogin_days.serialize(out);
         }
         if let Some(v) = &self.tmp_sessions {
             v.serialize(out);
@@ -197,22 +244,26 @@ impl crate::Deserialize for AuthorizationConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
-        let setup_password_required = flags & (1u32 << 1) != 0;
+        if flags & !0x00000007 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000007)); }
         let otherwise_relogin_days = if flags & (1u32 << 1) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
         let tmp_sessions = if flags & (1u32 << 0) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
         let future_auth_token = if flags & (1u32 << 2) != 0 { Some(<crate::Bytes>::deserialize_depth(input, depth)?) } else { None };
         let user = <crate::generated::types::User>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, setup_password_required, otherwise_relogin_days, tmp_sessions, future_auth_token, user })
+        Ok(Self { setup_password_required: otherwise_relogin_days.map(|otherwise_relogin_days| AuthorizationConstructorFlags1 { otherwise_relogin_days }), tmp_sessions, future_auth_token, user })
     }
 }
 /// `auth.authorizationSignUpRequired` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct AuthorizationSignUpRequiredConstructor {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `terms_of_service`.
     pub terms_of_service: Option<crate::generated::types::help::TermsOfService>,
+}
+impl std::fmt::Debug for AuthorizationSignUpRequiredConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AuthorizationSignUpRequiredConstructor")
+            .field("terms_of_service", &self.terms_of_service)
+            .finish()
+    }
 }
 impl AuthorizationSignUpRequiredConstructor {
     /// Combinator number.
@@ -224,7 +275,7 @@ impl crate::Serialize for AuthorizationSignUpRequiredConstructor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.terms_of_service.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.terms_of_service.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         if let Some(v) = &self.terms_of_service {
             v.serialize(out);
@@ -242,18 +293,26 @@ impl crate::Deserialize for AuthorizationSignUpRequiredConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let terms_of_service = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::help::TermsOfService>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, terms_of_service })
+        Ok(Self { terms_of_service })
     }
 }
 /// `auth.exportedAuthorization` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ExportedAuthorizationConstructor {
     /// Field `id`.
     pub id: i64,
     /// Field `bytes`.
     pub bytes: crate::Bytes,
+}
+impl std::fmt::Debug for ExportedAuthorizationConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ExportedAuthorizationConstructor")
+            .field("id", &self.id)
+            .field("bytes", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl ExportedAuthorizationConstructor {
     /// Combinator number.
@@ -285,10 +344,17 @@ impl crate::Deserialize for ExportedAuthorizationConstructor {
     }
 }
 /// `auth.passwordRecovery` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct PasswordRecoveryConstructor {
     /// Field `email_pattern`.
     pub email_pattern: crate::ByteString,
+}
+impl std::fmt::Debug for PasswordRecoveryConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PasswordRecoveryConstructor")
+            .field("email_pattern", &self.email_pattern)
+            .finish()
+    }
 }
 impl PasswordRecoveryConstructor {
     /// Combinator number.
@@ -318,8 +384,14 @@ impl crate::Deserialize for PasswordRecoveryConstructor {
     }
 }
 /// `auth.codeTypeSms` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct CodeTypeSmsConstructor {
+}
+impl std::fmt::Debug for CodeTypeSmsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CodeTypeSmsConstructor")
+            .finish()
+    }
 }
 impl CodeTypeSmsConstructor {
     /// Combinator number.
@@ -347,8 +419,14 @@ impl crate::Deserialize for CodeTypeSmsConstructor {
     }
 }
 /// `auth.codeTypeCall` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct CodeTypeCallConstructor {
+}
+impl std::fmt::Debug for CodeTypeCallConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CodeTypeCallConstructor")
+            .finish()
+    }
 }
 impl CodeTypeCallConstructor {
     /// Combinator number.
@@ -376,8 +454,14 @@ impl crate::Deserialize for CodeTypeCallConstructor {
     }
 }
 /// `auth.codeTypeFlashCall` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct CodeTypeFlashCallConstructor {
+}
+impl std::fmt::Debug for CodeTypeFlashCallConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CodeTypeFlashCallConstructor")
+            .finish()
+    }
 }
 impl CodeTypeFlashCallConstructor {
     /// Combinator number.
@@ -405,8 +489,14 @@ impl crate::Deserialize for CodeTypeFlashCallConstructor {
     }
 }
 /// `auth.codeTypeMissedCall` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct CodeTypeMissedCallConstructor {
+}
+impl std::fmt::Debug for CodeTypeMissedCallConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CodeTypeMissedCallConstructor")
+            .finish()
+    }
 }
 impl CodeTypeMissedCallConstructor {
     /// Combinator number.
@@ -434,8 +524,14 @@ impl crate::Deserialize for CodeTypeMissedCallConstructor {
     }
 }
 /// `auth.codeTypeFragmentSms` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct CodeTypeFragmentSmsConstructor {
+}
+impl std::fmt::Debug for CodeTypeFragmentSmsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CodeTypeFragmentSmsConstructor")
+            .finish()
+    }
 }
 impl CodeTypeFragmentSmsConstructor {
     /// Combinator number.
@@ -463,10 +559,17 @@ impl crate::Deserialize for CodeTypeFragmentSmsConstructor {
     }
 }
 /// `auth.sentCodeTypeApp` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SentCodeTypeAppConstructor {
     /// Field `length`.
     pub length: i32,
+}
+impl std::fmt::Debug for SentCodeTypeAppConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SentCodeTypeAppConstructor")
+            .field("length", &self.length)
+            .finish()
+    }
 }
 impl SentCodeTypeAppConstructor {
     /// Combinator number.
@@ -496,10 +599,17 @@ impl crate::Deserialize for SentCodeTypeAppConstructor {
     }
 }
 /// `auth.sentCodeTypeSms` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SentCodeTypeSmsConstructor {
     /// Field `length`.
     pub length: i32,
+}
+impl std::fmt::Debug for SentCodeTypeSmsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SentCodeTypeSmsConstructor")
+            .field("length", &self.length)
+            .finish()
+    }
 }
 impl SentCodeTypeSmsConstructor {
     /// Combinator number.
@@ -529,10 +639,17 @@ impl crate::Deserialize for SentCodeTypeSmsConstructor {
     }
 }
 /// `auth.sentCodeTypeCall` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SentCodeTypeCallConstructor {
     /// Field `length`.
     pub length: i32,
+}
+impl std::fmt::Debug for SentCodeTypeCallConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SentCodeTypeCallConstructor")
+            .field("length", &self.length)
+            .finish()
+    }
 }
 impl SentCodeTypeCallConstructor {
     /// Combinator number.
@@ -562,10 +679,17 @@ impl crate::Deserialize for SentCodeTypeCallConstructor {
     }
 }
 /// `auth.sentCodeTypeFlashCall` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SentCodeTypeFlashCallConstructor {
     /// Field `pattern`.
     pub pattern: crate::ByteString,
+}
+impl std::fmt::Debug for SentCodeTypeFlashCallConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SentCodeTypeFlashCallConstructor")
+            .field("pattern", &self.pattern)
+            .finish()
+    }
 }
 impl SentCodeTypeFlashCallConstructor {
     /// Combinator number.
@@ -595,12 +719,20 @@ impl crate::Deserialize for SentCodeTypeFlashCallConstructor {
     }
 }
 /// `auth.sentCodeTypeMissedCall` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SentCodeTypeMissedCallConstructor {
     /// Field `prefix`.
     pub prefix: crate::ByteString,
     /// Field `length`.
     pub length: i32,
+}
+impl std::fmt::Debug for SentCodeTypeMissedCallConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SentCodeTypeMissedCallConstructor")
+            .field("prefix", &self.prefix)
+            .field("length", &self.length)
+            .finish()
+    }
 }
 impl SentCodeTypeMissedCallConstructor {
     /// Combinator number.
@@ -632,10 +764,8 @@ impl crate::Deserialize for SentCodeTypeMissedCallConstructor {
     }
 }
 /// `auth.sentCodeTypeEmailCode` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SentCodeTypeEmailCodeConstructor {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `apple_signin_allowed`.
     pub apple_signin_allowed: bool,
     /// Field `google_signin_allowed`.
@@ -649,6 +779,18 @@ pub struct SentCodeTypeEmailCodeConstructor {
     /// Field `reset_pending_date`.
     pub reset_pending_date: Option<i32>,
 }
+impl std::fmt::Debug for SentCodeTypeEmailCodeConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SentCodeTypeEmailCodeConstructor")
+            .field("apple_signin_allowed", &self.apple_signin_allowed)
+            .field("google_signin_allowed", &self.google_signin_allowed)
+            .field("email_pattern", &self.email_pattern)
+            .field("length", &self.length)
+            .field("reset_available_period", &self.reset_available_period)
+            .field("reset_pending_date", &self.reset_pending_date)
+            .finish()
+    }
+}
 impl SentCodeTypeEmailCodeConstructor {
     /// Combinator number.
     pub const ID: u32 = 0xf450f59b;
@@ -659,7 +801,7 @@ impl crate::Serialize for SentCodeTypeEmailCodeConstructor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x0000001b) | if self.apple_signin_allowed { 1u32 << 0 } else { 0 } | if self.google_signin_allowed { 1u32 << 1 } else { 0 } | if self.reset_available_period.is_some() { 1u32 << 3 } else { 0 } | if self.reset_pending_date.is_some() { 1u32 << 4 } else { 0 };
+        let flags_out: u32 = if self.apple_signin_allowed { 1u32 << 0 } else { 0 } | if self.google_signin_allowed { 1u32 << 1 } else { 0 } | if self.reset_available_period.is_some() { 1u32 << 3 } else { 0 } | if self.reset_pending_date.is_some() { 1u32 << 4 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.email_pattern.serialize(out);
         self.length.serialize(out);
@@ -682,25 +824,31 @@ impl crate::Deserialize for SentCodeTypeEmailCodeConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x0000001b != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000001b)); }
         let apple_signin_allowed = flags & (1u32 << 0) != 0;
         let google_signin_allowed = flags & (1u32 << 1) != 0;
         let email_pattern = <crate::ByteString>::deserialize_depth(input, depth)?;
         let length = <i32>::deserialize_depth(input, depth)?;
         let reset_available_period = if flags & (1u32 << 3) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
         let reset_pending_date = if flags & (1u32 << 4) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, apple_signin_allowed, google_signin_allowed, email_pattern, length, reset_available_period, reset_pending_date })
+        Ok(Self { apple_signin_allowed, google_signin_allowed, email_pattern, length, reset_available_period, reset_pending_date })
     }
 }
 /// `auth.sentCodeTypeSetUpEmailRequired` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SentCodeTypeSetUpEmailRequiredConstructor {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `apple_signin_allowed`.
     pub apple_signin_allowed: bool,
     /// Field `google_signin_allowed`.
     pub google_signin_allowed: bool,
+}
+impl std::fmt::Debug for SentCodeTypeSetUpEmailRequiredConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SentCodeTypeSetUpEmailRequiredConstructor")
+            .field("apple_signin_allowed", &self.apple_signin_allowed)
+            .field("google_signin_allowed", &self.google_signin_allowed)
+            .finish()
+    }
 }
 impl SentCodeTypeSetUpEmailRequiredConstructor {
     /// Combinator number.
@@ -712,7 +860,7 @@ impl crate::Serialize for SentCodeTypeSetUpEmailRequiredConstructor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.apple_signin_allowed { 1u32 << 0 } else { 0 } | if self.google_signin_allowed { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.apple_signin_allowed { 1u32 << 0 } else { 0 } | if self.google_signin_allowed { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
     }
 }
@@ -727,19 +875,27 @@ impl crate::Deserialize for SentCodeTypeSetUpEmailRequiredConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let apple_signin_allowed = flags & (1u32 << 0) != 0;
         let google_signin_allowed = flags & (1u32 << 1) != 0;
-        Ok(Self { flags, apple_signin_allowed, google_signin_allowed })
+        Ok(Self { apple_signin_allowed, google_signin_allowed })
     }
 }
 /// `auth.sentCodeTypeFragmentSms` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SentCodeTypeFragmentSmsConstructor {
     /// Field `url`.
     pub url: crate::ByteString,
     /// Field `length`.
     pub length: i32,
+}
+impl std::fmt::Debug for SentCodeTypeFragmentSmsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SentCodeTypeFragmentSmsConstructor")
+            .field("url", &self.url)
+            .field("length", &self.length)
+            .finish()
+    }
 }
 impl SentCodeTypeFragmentSmsConstructor {
     /// Combinator number.
@@ -770,23 +926,59 @@ impl crate::Deserialize for SentCodeTypeFragmentSmsConstructor {
         Ok(Self { url, length })
     }
 }
+/// Fields sharing bit 1 of `flags` in `auth.sentCodeTypeFirebaseSms`; presence of the group is the bit.
+#[derive(Clone, PartialEq)]
+pub struct SentCodeTypeFirebaseSmsConstructorFlags1 {
+    /// Field `receipt`.
+    pub receipt: crate::ByteString,
+    /// Field `push_timeout`.
+    pub push_timeout: i32,
+}
+impl std::fmt::Debug for SentCodeTypeFirebaseSmsConstructorFlags1 {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SentCodeTypeFirebaseSmsConstructorFlags1")
+            .field("receipt", &self.receipt)
+            .field("push_timeout", &self.push_timeout)
+            .finish()
+    }
+}
+/// Fields sharing bit 2 of `flags` in `auth.sentCodeTypeFirebaseSms`; presence of the group is the bit.
+#[derive(Clone, PartialEq)]
+pub struct SentCodeTypeFirebaseSmsConstructorFlags2 {
+    /// Field `play_integrity_project_id`.
+    pub play_integrity_project_id: i64,
+    /// Field `play_integrity_nonce`.
+    pub play_integrity_nonce: crate::Bytes,
+}
+impl std::fmt::Debug for SentCodeTypeFirebaseSmsConstructorFlags2 {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SentCodeTypeFirebaseSmsConstructorFlags2")
+            .field("play_integrity_project_id", &self.play_integrity_project_id)
+            .field("play_integrity_nonce", &format_args!("<redacted>"))
+            .finish()
+    }
+}
 /// `auth.sentCodeTypeFirebaseSms` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SentCodeTypeFirebaseSmsConstructor {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `nonce`.
     pub nonce: Option<crate::Bytes>,
-    /// Field `play_integrity_project_id`.
-    pub play_integrity_project_id: Option<i64>,
-    /// Field `play_integrity_nonce`.
-    pub play_integrity_nonce: Option<crate::Bytes>,
-    /// Field `receipt`.
-    pub receipt: Option<crate::ByteString>,
-    /// Field `push_timeout`.
-    pub push_timeout: Option<i32>,
+    /// Shared-bit group for bit 2 of `flags`.
+    pub flags_bit2: Option<SentCodeTypeFirebaseSmsConstructorFlags2>,
+    /// Shared-bit group for bit 1 of `flags`.
+    pub flags_bit1: Option<SentCodeTypeFirebaseSmsConstructorFlags1>,
     /// Field `length`.
     pub length: i32,
+}
+impl std::fmt::Debug for SentCodeTypeFirebaseSmsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SentCodeTypeFirebaseSmsConstructor")
+            .field("nonce", &format_args!("<redacted>"))
+            .field("flags_bit2", &self.flags_bit2)
+            .field("flags_bit1", &self.flags_bit1)
+            .field("length", &self.length)
+            .finish()
+    }
 }
 impl SentCodeTypeFirebaseSmsConstructor {
     /// Combinator number.
@@ -798,22 +990,22 @@ impl crate::Serialize for SentCodeTypeFirebaseSmsConstructor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000007) | if self.nonce.is_some() { 1u32 << 0 } else { 0 } | if self.play_integrity_project_id.is_some() { 1u32 << 2 } else { 0 } | if self.play_integrity_nonce.is_some() { 1u32 << 2 } else { 0 } | if self.receipt.is_some() { 1u32 << 1 } else { 0 } | if self.push_timeout.is_some() { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.nonce.is_some() { 1u32 << 0 } else { 0 } | if self.flags_bit2.is_some() { 1u32 << 2 } else { 0 } | if self.flags_bit1.is_some() { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         if let Some(v) = &self.nonce {
             v.serialize(out);
         }
-        if let Some(v) = &self.play_integrity_project_id {
-            v.serialize(out);
+        if let Some(g) = &self.flags_bit2 {
+            g.play_integrity_project_id.serialize(out);
         }
-        if let Some(v) = &self.play_integrity_nonce {
-            v.serialize(out);
+        if let Some(g) = &self.flags_bit2 {
+            g.play_integrity_nonce.serialize(out);
         }
-        if let Some(v) = &self.receipt {
-            v.serialize(out);
+        if let Some(g) = &self.flags_bit1 {
+            g.receipt.serialize(out);
         }
-        if let Some(v) = &self.push_timeout {
-            v.serialize(out);
+        if let Some(g) = &self.flags_bit1 {
+            g.push_timeout.serialize(out);
         }
         self.length.serialize(out);
     }
@@ -829,23 +1021,28 @@ impl crate::Deserialize for SentCodeTypeFirebaseSmsConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000007 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000007)); }
         let nonce = if flags & (1u32 << 0) != 0 { Some(<crate::Bytes>::deserialize_depth(input, depth)?) } else { None };
         let play_integrity_project_id = if flags & (1u32 << 2) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
         let play_integrity_nonce = if flags & (1u32 << 2) != 0 { Some(<crate::Bytes>::deserialize_depth(input, depth)?) } else { None };
         let receipt = if flags & (1u32 << 1) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let push_timeout = if flags & (1u32 << 1) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
         let length = <i32>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, nonce, play_integrity_project_id, play_integrity_nonce, receipt, push_timeout, length })
+        Ok(Self { nonce, flags_bit2: match (play_integrity_project_id, play_integrity_nonce) { (Some(play_integrity_project_id), Some(play_integrity_nonce)) => Some(SentCodeTypeFirebaseSmsConstructorFlags2 { play_integrity_project_id, play_integrity_nonce }), _ => None }, flags_bit1: match (receipt, push_timeout) { (Some(receipt), Some(push_timeout)) => Some(SentCodeTypeFirebaseSmsConstructorFlags1 { receipt, push_timeout }), _ => None }, length })
     }
 }
 /// `auth.sentCodeTypeSmsWord` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SentCodeTypeSmsWordConstructor {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `beginning`.
     pub beginning: Option<crate::ByteString>,
+}
+impl std::fmt::Debug for SentCodeTypeSmsWordConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SentCodeTypeSmsWordConstructor")
+            .field("beginning", &self.beginning)
+            .finish()
+    }
 }
 impl SentCodeTypeSmsWordConstructor {
     /// Combinator number.
@@ -857,7 +1054,7 @@ impl crate::Serialize for SentCodeTypeSmsWordConstructor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.beginning.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.beginning.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         if let Some(v) = &self.beginning {
             v.serialize(out);
@@ -875,18 +1072,23 @@ impl crate::Deserialize for SentCodeTypeSmsWordConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let beginning = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, beginning })
+        Ok(Self { beginning })
     }
 }
 /// `auth.sentCodeTypeSmsPhrase` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SentCodeTypeSmsPhraseConstructor {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `beginning`.
     pub beginning: Option<crate::ByteString>,
+}
+impl std::fmt::Debug for SentCodeTypeSmsPhraseConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SentCodeTypeSmsPhraseConstructor")
+            .field("beginning", &self.beginning)
+            .finish()
+    }
 }
 impl SentCodeTypeSmsPhraseConstructor {
     /// Combinator number.
@@ -898,7 +1100,7 @@ impl crate::Serialize for SentCodeTypeSmsPhraseConstructor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.beginning.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.beginning.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         if let Some(v) = &self.beginning {
             v.serialize(out);
@@ -916,18 +1118,26 @@ impl crate::Deserialize for SentCodeTypeSmsPhraseConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let beginning = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, beginning })
+        Ok(Self { beginning })
     }
 }
 /// `auth.loginToken` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct LoginTokenConstructor {
     /// Field `expires`.
     pub expires: i32,
     /// Field `token`.
     pub token: crate::Bytes,
+}
+impl std::fmt::Debug for LoginTokenConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("LoginTokenConstructor")
+            .field("expires", &self.expires)
+            .field("token", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl LoginTokenConstructor {
     /// Combinator number.
@@ -959,12 +1169,20 @@ impl crate::Deserialize for LoginTokenConstructor {
     }
 }
 /// `auth.loginTokenMigrateTo` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct LoginTokenMigrateToConstructor {
     /// Field `dc_id`.
     pub dc_id: i32,
     /// Field `token`.
     pub token: crate::Bytes,
+}
+impl std::fmt::Debug for LoginTokenMigrateToConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("LoginTokenMigrateToConstructor")
+            .field("dc_id", &self.dc_id)
+            .field("token", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl LoginTokenMigrateToConstructor {
     /// Combinator number.
@@ -996,10 +1214,17 @@ impl crate::Deserialize for LoginTokenMigrateToConstructor {
     }
 }
 /// `auth.loginTokenSuccess` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct LoginTokenSuccessConstructor {
     /// Field `authorization`.
     pub authorization: crate::generated::types::auth::Authorization,
+}
+impl std::fmt::Debug for LoginTokenSuccessConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("LoginTokenSuccessConstructor")
+            .field("authorization", &self.authorization)
+            .finish()
+    }
 }
 impl LoginTokenSuccessConstructor {
     /// Combinator number.
@@ -1029,12 +1254,17 @@ impl crate::Deserialize for LoginTokenSuccessConstructor {
     }
 }
 /// `auth.loggedOut` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct LoggedOutConstructor {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `future_auth_token`.
     pub future_auth_token: Option<crate::Bytes>,
+}
+impl std::fmt::Debug for LoggedOutConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("LoggedOutConstructor")
+            .field("future_auth_token", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl LoggedOutConstructor {
     /// Combinator number.
@@ -1046,7 +1276,7 @@ impl crate::Serialize for LoggedOutConstructor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.future_auth_token.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.future_auth_token.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         if let Some(v) = &self.future_auth_token {
             v.serialize(out);
@@ -1064,16 +1294,23 @@ impl crate::Deserialize for LoggedOutConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let future_auth_token = if flags & (1u32 << 0) != 0 { Some(<crate::Bytes>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, future_auth_token })
+        Ok(Self { future_auth_token })
     }
 }
 /// `auth.passkeyLoginOptions` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct PasskeyLoginOptionsConstructor {
     /// Field `options`.
     pub options: crate::generated::types::DataJSON,
+}
+impl std::fmt::Debug for PasskeyLoginOptionsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PasskeyLoginOptionsConstructor")
+            .field("options", &self.options)
+            .finish()
+    }
 }
 impl PasskeyLoginOptionsConstructor {
     /// Combinator number.
@@ -1103,12 +1340,20 @@ impl crate::Deserialize for PasskeyLoginOptionsConstructor {
     }
 }
 /// `auth.Authorization` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum Authorization {
     /// `auth.authorization`.
     Authorization(Box<crate::generated::types::auth::AuthorizationConstructor>),
     /// `auth.authorizationSignUpRequired`.
     AuthorizationSignUpRequired(Box<crate::generated::types::auth::AuthorizationSignUpRequiredConstructor>),
+}
+impl std::fmt::Debug for Authorization {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Authorization(v) => f.debug_tuple("Authorization").field(v).finish(),
+            Self::AuthorizationSignUpRequired(v) => f.debug_tuple("AuthorizationSignUpRequired").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for Authorization {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -1131,7 +1376,7 @@ impl crate::Deserialize for Authorization {
     }
 }
 /// `auth.CodeType` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum CodeType {
     /// `auth.codeTypeSms`.
     CodeTypeSms(Box<crate::generated::types::auth::CodeTypeSmsConstructor>),
@@ -1143,6 +1388,17 @@ pub enum CodeType {
     CodeTypeMissedCall(Box<crate::generated::types::auth::CodeTypeMissedCallConstructor>),
     /// `auth.codeTypeFragmentSms`.
     CodeTypeFragmentSms(Box<crate::generated::types::auth::CodeTypeFragmentSmsConstructor>),
+}
+impl std::fmt::Debug for CodeType {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::CodeTypeSms(v) => f.debug_tuple("CodeTypeSms").field(v).finish(),
+            Self::CodeTypeCall(v) => f.debug_tuple("CodeTypeCall").field(v).finish(),
+            Self::CodeTypeFlashCall(v) => f.debug_tuple("CodeTypeFlashCall").field(v).finish(),
+            Self::CodeTypeMissedCall(v) => f.debug_tuple("CodeTypeMissedCall").field(v).finish(),
+            Self::CodeTypeFragmentSms(v) => f.debug_tuple("CodeTypeFragmentSms").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for CodeType {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -1171,10 +1427,17 @@ impl crate::Deserialize for CodeType {
     }
 }
 /// `auth.ExportedAuthorization` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum ExportedAuthorization {
     /// `auth.exportedAuthorization`.
     ExportedAuthorization(Box<crate::generated::types::auth::ExportedAuthorizationConstructor>),
+}
+impl std::fmt::Debug for ExportedAuthorization {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::ExportedAuthorization(v) => f.debug_tuple("ExportedAuthorization").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for ExportedAuthorization {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -1201,10 +1464,17 @@ impl crate::Deserialize for ExportedAuthorization {
     }
 }
 /// `auth.LoggedOut` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum LoggedOut {
     /// `auth.loggedOut`.
     LoggedOut(Box<crate::generated::types::auth::LoggedOutConstructor>),
+}
+impl std::fmt::Debug for LoggedOut {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::LoggedOut(v) => f.debug_tuple("LoggedOut").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for LoggedOut {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -1231,7 +1501,7 @@ impl crate::Deserialize for LoggedOut {
     }
 }
 /// `auth.LoginToken` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum LoginToken {
     /// `auth.loginToken`.
     LoginToken(Box<crate::generated::types::auth::LoginTokenConstructor>),
@@ -1239,6 +1509,15 @@ pub enum LoginToken {
     LoginTokenMigrateTo(Box<crate::generated::types::auth::LoginTokenMigrateToConstructor>),
     /// `auth.loginTokenSuccess`.
     LoginTokenSuccess(Box<crate::generated::types::auth::LoginTokenSuccessConstructor>),
+}
+impl std::fmt::Debug for LoginToken {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::LoginToken(v) => f.debug_tuple("LoginToken").field(v).finish(),
+            Self::LoginTokenMigrateTo(v) => f.debug_tuple("LoginTokenMigrateTo").field(v).finish(),
+            Self::LoginTokenSuccess(v) => f.debug_tuple("LoginTokenSuccess").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for LoginToken {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -1263,10 +1542,17 @@ impl crate::Deserialize for LoginToken {
     }
 }
 /// `auth.PasskeyLoginOptions` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum PasskeyLoginOptions {
     /// `auth.passkeyLoginOptions`.
     PasskeyLoginOptions(Box<crate::generated::types::auth::PasskeyLoginOptionsConstructor>),
+}
+impl std::fmt::Debug for PasskeyLoginOptions {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::PasskeyLoginOptions(v) => f.debug_tuple("PasskeyLoginOptions").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for PasskeyLoginOptions {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -1293,10 +1579,17 @@ impl crate::Deserialize for PasskeyLoginOptions {
     }
 }
 /// `auth.PasswordRecovery` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum PasswordRecovery {
     /// `auth.passwordRecovery`.
     PasswordRecovery(Box<crate::generated::types::auth::PasswordRecoveryConstructor>),
+}
+impl std::fmt::Debug for PasswordRecovery {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::PasswordRecovery(v) => f.debug_tuple("PasswordRecovery").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for PasswordRecovery {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -1323,7 +1616,7 @@ impl crate::Deserialize for PasswordRecovery {
     }
 }
 /// `auth.SentCode` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum SentCode {
     /// `auth.sentCode`.
     SentCode(Box<crate::generated::types::auth::SentCodeConstructor>),
@@ -1331,6 +1624,15 @@ pub enum SentCode {
     SentCodeSuccess(Box<crate::generated::types::auth::SentCodeSuccessConstructor>),
     /// `auth.sentCodePaymentRequired`.
     SentCodePaymentRequired(Box<crate::generated::types::auth::SentCodePaymentRequiredConstructor>),
+}
+impl std::fmt::Debug for SentCode {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::SentCode(v) => f.debug_tuple("SentCode").field(v).finish(),
+            Self::SentCodeSuccess(v) => f.debug_tuple("SentCodeSuccess").field(v).finish(),
+            Self::SentCodePaymentRequired(v) => f.debug_tuple("SentCodePaymentRequired").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for SentCode {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -1355,7 +1657,7 @@ impl crate::Deserialize for SentCode {
     }
 }
 /// `auth.SentCodeType` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum SentCodeType {
     /// `auth.sentCodeTypeApp`.
     SentCodeTypeApp(Box<crate::generated::types::auth::SentCodeTypeAppConstructor>),
@@ -1379,6 +1681,23 @@ pub enum SentCodeType {
     SentCodeTypeSmsWord(Box<crate::generated::types::auth::SentCodeTypeSmsWordConstructor>),
     /// `auth.sentCodeTypeSmsPhrase`.
     SentCodeTypeSmsPhrase(Box<crate::generated::types::auth::SentCodeTypeSmsPhraseConstructor>),
+}
+impl std::fmt::Debug for SentCodeType {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::SentCodeTypeApp(v) => f.debug_tuple("SentCodeTypeApp").field(v).finish(),
+            Self::SentCodeTypeSms(v) => f.debug_tuple("SentCodeTypeSms").field(v).finish(),
+            Self::SentCodeTypeCall(v) => f.debug_tuple("SentCodeTypeCall").field(v).finish(),
+            Self::SentCodeTypeFlashCall(v) => f.debug_tuple("SentCodeTypeFlashCall").field(v).finish(),
+            Self::SentCodeTypeMissedCall(v) => f.debug_tuple("SentCodeTypeMissedCall").field(v).finish(),
+            Self::SentCodeTypeEmailCode(v) => f.debug_tuple("SentCodeTypeEmailCode").field(v).finish(),
+            Self::SentCodeTypeSetUpEmailRequired(v) => f.debug_tuple("SentCodeTypeSetUpEmailRequired").field(v).finish(),
+            Self::SentCodeTypeFragmentSms(v) => f.debug_tuple("SentCodeTypeFragmentSms").field(v).finish(),
+            Self::SentCodeTypeFirebaseSms(v) => f.debug_tuple("SentCodeTypeFirebaseSms").field(v).finish(),
+            Self::SentCodeTypeSmsWord(v) => f.debug_tuple("SentCodeTypeSmsWord").field(v).finish(),
+            Self::SentCodeTypeSmsPhrase(v) => f.debug_tuple("SentCodeTypeSmsPhrase").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for SentCodeType {
     fn serialize(&self, out: &mut crate::BytesMut) {

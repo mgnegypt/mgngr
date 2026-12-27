@@ -2,7 +2,7 @@
 use crate::{Deserialize as _, Serialize as _};
 
 /// `account.privacyRules` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct PrivacyRulesConstructor {
     /// Field `rules`.
     pub rules: Vec<crate::generated::types::PrivacyRule>,
@@ -10,6 +10,15 @@ pub struct PrivacyRulesConstructor {
     pub chats: Vec<crate::generated::types::Chat>,
     /// Field `users`.
     pub users: Vec<crate::generated::types::User>,
+}
+impl std::fmt::Debug for PrivacyRulesConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PrivacyRulesConstructor")
+            .field("rules", &self.rules)
+            .field("chats", &self.chats)
+            .field("users", &self.users)
+            .finish()
+    }
 }
 impl PrivacyRulesConstructor {
     /// Combinator number.
@@ -43,12 +52,20 @@ impl crate::Deserialize for PrivacyRulesConstructor {
     }
 }
 /// `account.authorizations` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct AuthorizationsConstructor {
     /// Field `authorization_ttl_days`.
     pub authorization_ttl_days: i32,
     /// Field `authorizations`.
     pub authorizations: Vec<crate::generated::types::Authorization>,
+}
+impl std::fmt::Debug for AuthorizationsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AuthorizationsConstructor")
+            .field("authorization_ttl_days", &self.authorization_ttl_days)
+            .field("authorizations", &self.authorizations)
+            .finish()
+    }
 }
 impl AuthorizationsConstructor {
     /// Combinator number.
@@ -79,23 +96,34 @@ impl crate::Deserialize for AuthorizationsConstructor {
         Ok(Self { authorization_ttl_days, authorizations })
     }
 }
+/// Fields sharing bit 2 of `flags` in `account.password`; presence of the group is the bit.
+#[derive(Clone, PartialEq)]
+pub struct PasswordConstructorFlags2 {
+    /// Field `current_algo`.
+    pub current_algo: crate::generated::types::PasswordKdfAlgo,
+    /// Field `srp_B`.
+    pub srp__b: crate::Bytes,
+    /// Field `srp_id`.
+    pub srp_id: i64,
+}
+impl std::fmt::Debug for PasswordConstructorFlags2 {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PasswordConstructorFlags2")
+            .field("current_algo", &self.current_algo)
+            .field("srp__b", &format_args!("<redacted>"))
+            .field("srp_id", &self.srp_id)
+            .finish()
+    }
+}
 /// `account.password` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct PasswordConstructor {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `has_recovery`.
     pub has_recovery: bool,
     /// Field `has_secure_values`.
     pub has_secure_values: bool,
-    /// Field `has_password`.
-    pub has_password: bool,
-    /// Field `current_algo`.
-    pub current_algo: Option<crate::generated::types::PasswordKdfAlgo>,
-    /// Field `srp_B`.
-    pub srp__b: Option<crate::Bytes>,
-    /// Field `srp_id`.
-    pub srp_id: Option<i64>,
+    /// Shared-bit group for bit 2 of `flags`.
+    pub has_password: Option<PasswordConstructorFlags2>,
     /// Field `hint`.
     pub hint: Option<crate::ByteString>,
     /// Field `email_unconfirmed_pattern`.
@@ -111,6 +139,22 @@ pub struct PasswordConstructor {
     /// Field `login_email_pattern`.
     pub login_email_pattern: Option<crate::ByteString>,
 }
+impl std::fmt::Debug for PasswordConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PasswordConstructor")
+            .field("has_recovery", &self.has_recovery)
+            .field("has_secure_values", &self.has_secure_values)
+            .field("has_password", &self.has_password)
+            .field("hint", &self.hint)
+            .field("email_unconfirmed_pattern", &self.email_unconfirmed_pattern)
+            .field("new_algo", &self.new_algo)
+            .field("new_secure_algo", &self.new_secure_algo)
+            .field("secure_random", &format_args!("<redacted>"))
+            .field("pending_reset_date", &self.pending_reset_date)
+            .field("login_email_pattern", &self.login_email_pattern)
+            .finish()
+    }
+}
 impl PasswordConstructor {
     /// Combinator number.
     pub const ID: u32 = 0x957b50fb;
@@ -121,16 +165,16 @@ impl crate::Serialize for PasswordConstructor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x0000007f) | if self.has_recovery { 1u32 << 0 } else { 0 } | if self.has_secure_values { 1u32 << 1 } else { 0 } | if self.has_password { 1u32 << 2 } else { 0 } | if self.current_algo.is_some() { 1u32 << 2 } else { 0 } | if self.srp__b.is_some() { 1u32 << 2 } else { 0 } | if self.srp_id.is_some() { 1u32 << 2 } else { 0 } | if self.hint.is_some() { 1u32 << 3 } else { 0 } | if self.email_unconfirmed_pattern.is_some() { 1u32 << 4 } else { 0 } | if self.pending_reset_date.is_some() { 1u32 << 5 } else { 0 } | if self.login_email_pattern.is_some() { 1u32 << 6 } else { 0 };
+        let flags_out: u32 = if self.has_recovery { 1u32 << 0 } else { 0 } | if self.has_secure_values { 1u32 << 1 } else { 0 } | if self.has_password.is_some() { 1u32 << 2 } else { 0 } | if self.hint.is_some() { 1u32 << 3 } else { 0 } | if self.email_unconfirmed_pattern.is_some() { 1u32 << 4 } else { 0 } | if self.pending_reset_date.is_some() { 1u32 << 5 } else { 0 } | if self.login_email_pattern.is_some() { 1u32 << 6 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
-        if let Some(v) = &self.current_algo {
-            v.serialize(out);
+        if let Some(g) = &self.has_password {
+            g.current_algo.serialize(out);
         }
-        if let Some(v) = &self.srp__b {
-            v.serialize(out);
+        if let Some(g) = &self.has_password {
+            g.srp__b.serialize(out);
         }
-        if let Some(v) = &self.srp_id {
-            v.serialize(out);
+        if let Some(g) = &self.has_password {
+            g.srp_id.serialize(out);
         }
         if let Some(v) = &self.hint {
             v.serialize(out);
@@ -160,10 +204,9 @@ impl crate::Deserialize for PasswordConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x0000007f != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000007f)); }
         let has_recovery = flags & (1u32 << 0) != 0;
         let has_secure_values = flags & (1u32 << 1) != 0;
-        let has_password = flags & (1u32 << 2) != 0;
         let current_algo = if flags & (1u32 << 2) != 0 { Some(<crate::generated::types::PasswordKdfAlgo>::deserialize_depth(input, depth)?) } else { None };
         let srp__b = if flags & (1u32 << 2) != 0 { Some(<crate::Bytes>::deserialize_depth(input, depth)?) } else { None };
         let srp_id = if flags & (1u32 << 2) != 0 { Some(<i64>::deserialize_depth(input, depth)?) } else { None };
@@ -174,18 +217,24 @@ impl crate::Deserialize for PasswordConstructor {
         let secure_random = <crate::Bytes>::deserialize_depth(input, depth)?;
         let pending_reset_date = if flags & (1u32 << 5) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
         let login_email_pattern = if flags & (1u32 << 6) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, has_recovery, has_secure_values, has_password, current_algo, srp__b, srp_id, hint, email_unconfirmed_pattern, new_algo, new_secure_algo, secure_random, pending_reset_date, login_email_pattern })
+        Ok(Self { has_recovery, has_secure_values, has_password: match (current_algo, srp__b, srp_id) { (Some(current_algo), Some(srp__b), Some(srp_id)) => Some(PasswordConstructorFlags2 { current_algo, srp__b, srp_id }), _ => None }, hint, email_unconfirmed_pattern, new_algo, new_secure_algo, secure_random, pending_reset_date, login_email_pattern })
     }
 }
 /// `account.passwordSettings` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct PasswordSettingsConstructor {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `email`.
     pub email: Option<crate::ByteString>,
     /// Field `secure_settings`.
     pub secure_settings: Option<crate::generated::types::SecureSecretSettings>,
+}
+impl std::fmt::Debug for PasswordSettingsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PasswordSettingsConstructor")
+            .field("email", &self.email)
+            .field("secure_settings", &self.secure_settings)
+            .finish()
+    }
 }
 impl PasswordSettingsConstructor {
     /// Combinator number.
@@ -197,7 +246,7 @@ impl crate::Serialize for PasswordSettingsConstructor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.email.is_some() { 1u32 << 0 } else { 0 } | if self.secure_settings.is_some() { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.email.is_some() { 1u32 << 0 } else { 0 } | if self.secure_settings.is_some() { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         if let Some(v) = &self.email {
             v.serialize(out);
@@ -218,27 +267,49 @@ impl crate::Deserialize for PasswordSettingsConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let email = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let secure_settings = if flags & (1u32 << 1) != 0 { Some(<crate::generated::types::SecureSecretSettings>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, email, secure_settings })
+        Ok(Self { email, secure_settings })
+    }
+}
+/// Fields sharing bit 0 of `flags` in `account.passwordInputSettings`; presence of the group is the bit.
+#[derive(Clone, PartialEq)]
+pub struct PasswordInputSettingsConstructorFlags0 {
+    /// Field `new_algo`.
+    pub new_algo: crate::generated::types::PasswordKdfAlgo,
+    /// Field `new_password_hash`.
+    pub new_password_hash: crate::Bytes,
+    /// Field `hint`.
+    pub hint: crate::ByteString,
+}
+impl std::fmt::Debug for PasswordInputSettingsConstructorFlags0 {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PasswordInputSettingsConstructorFlags0")
+            .field("new_algo", &self.new_algo)
+            .field("new_password_hash", &format_args!("<redacted>"))
+            .field("hint", &self.hint)
+            .finish()
     }
 }
 /// `account.passwordInputSettings` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct PasswordInputSettingsConstructor {
-    /// Field `flags`.
-    pub flags: u32,
-    /// Field `new_algo`.
-    pub new_algo: Option<crate::generated::types::PasswordKdfAlgo>,
-    /// Field `new_password_hash`.
-    pub new_password_hash: Option<crate::Bytes>,
-    /// Field `hint`.
-    pub hint: Option<crate::ByteString>,
+    /// Shared-bit group for bit 0 of `flags`.
+    pub flags_bit0: Option<PasswordInputSettingsConstructorFlags0>,
     /// Field `email`.
     pub email: Option<crate::ByteString>,
     /// Field `new_secure_settings`.
     pub new_secure_settings: Option<crate::generated::types::SecureSecretSettings>,
+}
+impl std::fmt::Debug for PasswordInputSettingsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PasswordInputSettingsConstructor")
+            .field("flags_bit0", &self.flags_bit0)
+            .field("email", &self.email)
+            .field("new_secure_settings", &self.new_secure_settings)
+            .finish()
+    }
 }
 impl PasswordInputSettingsConstructor {
     /// Combinator number.
@@ -250,16 +321,16 @@ impl crate::Serialize for PasswordInputSettingsConstructor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000007) | if self.new_algo.is_some() { 1u32 << 0 } else { 0 } | if self.new_password_hash.is_some() { 1u32 << 0 } else { 0 } | if self.hint.is_some() { 1u32 << 0 } else { 0 } | if self.email.is_some() { 1u32 << 1 } else { 0 } | if self.new_secure_settings.is_some() { 1u32 << 2 } else { 0 };
+        let flags_out: u32 = if self.flags_bit0.is_some() { 1u32 << 0 } else { 0 } | if self.email.is_some() { 1u32 << 1 } else { 0 } | if self.new_secure_settings.is_some() { 1u32 << 2 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
-        if let Some(v) = &self.new_algo {
-            v.serialize(out);
+        if let Some(g) = &self.flags_bit0 {
+            g.new_algo.serialize(out);
         }
-        if let Some(v) = &self.new_password_hash {
-            v.serialize(out);
+        if let Some(g) = &self.flags_bit0 {
+            g.new_password_hash.serialize(out);
         }
-        if let Some(v) = &self.hint {
-            v.serialize(out);
+        if let Some(g) = &self.flags_bit0 {
+            g.hint.serialize(out);
         }
         if let Some(v) = &self.email {
             v.serialize(out);
@@ -280,22 +351,30 @@ impl crate::Deserialize for PasswordInputSettingsConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000007 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000007)); }
         let new_algo = if flags & (1u32 << 0) != 0 { Some(<crate::generated::types::PasswordKdfAlgo>::deserialize_depth(input, depth)?) } else { None };
         let new_password_hash = if flags & (1u32 << 0) != 0 { Some(<crate::Bytes>::deserialize_depth(input, depth)?) } else { None };
         let hint = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let email = if flags & (1u32 << 1) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let new_secure_settings = if flags & (1u32 << 2) != 0 { Some(<crate::generated::types::SecureSecretSettings>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, new_algo, new_password_hash, hint, email, new_secure_settings })
+        Ok(Self { flags_bit0: match (new_algo, new_password_hash, hint) { (Some(new_algo), Some(new_password_hash), Some(hint)) => Some(PasswordInputSettingsConstructorFlags0 { new_algo, new_password_hash, hint }), _ => None }, email, new_secure_settings })
     }
 }
 /// `account.tmpPassword` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct TmpPasswordConstructor {
     /// Field `tmp_password`.
     pub tmp_password: crate::Bytes,
     /// Field `valid_until`.
     pub valid_until: i32,
+}
+impl std::fmt::Debug for TmpPasswordConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("TmpPasswordConstructor")
+            .field("tmp_password", &format_args!("<redacted>"))
+            .field("valid_until", &self.valid_until)
+            .finish()
+    }
 }
 impl TmpPasswordConstructor {
     /// Combinator number.
@@ -327,12 +406,20 @@ impl crate::Deserialize for TmpPasswordConstructor {
     }
 }
 /// `account.webAuthorizations` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct WebAuthorizationsConstructor {
     /// Field `authorizations`.
     pub authorizations: Vec<crate::generated::types::WebAuthorization>,
     /// Field `users`.
     pub users: Vec<crate::generated::types::User>,
+}
+impl std::fmt::Debug for WebAuthorizationsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("WebAuthorizationsConstructor")
+            .field("authorizations", &self.authorizations)
+            .field("users", &self.users)
+            .finish()
+    }
 }
 impl WebAuthorizationsConstructor {
     /// Combinator number.
@@ -364,10 +451,8 @@ impl crate::Deserialize for WebAuthorizationsConstructor {
     }
 }
 /// `account.authorizationForm` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct AuthorizationFormConstructor {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `required_types`.
     pub required_types: Vec<crate::generated::types::SecureRequiredType>,
     /// Field `values`.
@@ -379,6 +464,17 @@ pub struct AuthorizationFormConstructor {
     /// Field `privacy_policy_url`.
     pub privacy_policy_url: Option<crate::ByteString>,
 }
+impl std::fmt::Debug for AuthorizationFormConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AuthorizationFormConstructor")
+            .field("required_types", &self.required_types)
+            .field("values", &self.values)
+            .field("errors", &self.errors)
+            .field("users", &self.users)
+            .field("privacy_policy_url", &self.privacy_policy_url)
+            .finish()
+    }
+}
 impl AuthorizationFormConstructor {
     /// Combinator number.
     pub const ID: u32 = 0xad2e1cd8;
@@ -389,7 +485,7 @@ impl crate::Serialize for AuthorizationFormConstructor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.privacy_policy_url.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.privacy_policy_url.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.required_types.serialize(out);
         self.values.serialize(out);
@@ -411,22 +507,30 @@ impl crate::Deserialize for AuthorizationFormConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let required_types = <Vec<crate::generated::types::SecureRequiredType>>::deserialize_depth(input, depth)?;
         let values = <Vec<crate::generated::types::SecureValue>>::deserialize_depth(input, depth)?;
         let errors = <Vec<crate::generated::types::SecureValueError>>::deserialize_depth(input, depth)?;
         let users = <Vec<crate::generated::types::User>>::deserialize_depth(input, depth)?;
         let privacy_policy_url = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, required_types, values, errors, users, privacy_policy_url })
+        Ok(Self { required_types, values, errors, users, privacy_policy_url })
     }
 }
 /// `account.sentEmailCode` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SentEmailCodeConstructor {
     /// Field `email_pattern`.
     pub email_pattern: crate::ByteString,
     /// Field `length`.
     pub length: i32,
+}
+impl std::fmt::Debug for SentEmailCodeConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SentEmailCodeConstructor")
+            .field("email_pattern", &self.email_pattern)
+            .field("length", &self.length)
+            .finish()
+    }
 }
 impl SentEmailCodeConstructor {
     /// Combinator number.
@@ -458,10 +562,17 @@ impl crate::Deserialize for SentEmailCodeConstructor {
     }
 }
 /// `account.takeout` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct TakeoutConstructor {
     /// Field `id`.
     pub id: i64,
+}
+impl std::fmt::Debug for TakeoutConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("TakeoutConstructor")
+            .field("id", &self.id)
+            .finish()
+    }
 }
 impl TakeoutConstructor {
     /// Combinator number.
@@ -491,8 +602,14 @@ impl crate::Deserialize for TakeoutConstructor {
     }
 }
 /// `account.wallPapersNotModified` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct WallPapersNotModifiedConstructor {
+}
+impl std::fmt::Debug for WallPapersNotModifiedConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("WallPapersNotModifiedConstructor")
+            .finish()
+    }
 }
 impl WallPapersNotModifiedConstructor {
     /// Combinator number.
@@ -520,12 +637,20 @@ impl crate::Deserialize for WallPapersNotModifiedConstructor {
     }
 }
 /// `account.wallPapers` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct WallPapersConstructor {
     /// Field `hash`.
     pub hash: i64,
     /// Field `wallpapers`.
     pub wallpapers: Vec<crate::generated::types::WallPaper>,
+}
+impl std::fmt::Debug for WallPapersConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("WallPapersConstructor")
+            .field("hash", &format_args!("<redacted>"))
+            .field("wallpapers", &self.wallpapers)
+            .finish()
+    }
 }
 impl WallPapersConstructor {
     /// Combinator number.
@@ -557,7 +682,7 @@ impl crate::Deserialize for WallPapersConstructor {
     }
 }
 /// `account.autoDownloadSettings` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct AutoDownloadSettingsConstructor {
     /// Field `low`.
     pub low: crate::generated::types::AutoDownloadSettings,
@@ -565,6 +690,15 @@ pub struct AutoDownloadSettingsConstructor {
     pub medium: crate::generated::types::AutoDownloadSettings,
     /// Field `high`.
     pub high: crate::generated::types::AutoDownloadSettings,
+}
+impl std::fmt::Debug for AutoDownloadSettingsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AutoDownloadSettingsConstructor")
+            .field("low", &self.low)
+            .field("medium", &self.medium)
+            .field("high", &self.high)
+            .finish()
+    }
 }
 impl AutoDownloadSettingsConstructor {
     /// Combinator number.
@@ -598,8 +732,14 @@ impl crate::Deserialize for AutoDownloadSettingsConstructor {
     }
 }
 /// `account.themesNotModified` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ThemesNotModifiedConstructor {
+}
+impl std::fmt::Debug for ThemesNotModifiedConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ThemesNotModifiedConstructor")
+            .finish()
+    }
 }
 impl ThemesNotModifiedConstructor {
     /// Combinator number.
@@ -627,12 +767,20 @@ impl crate::Deserialize for ThemesNotModifiedConstructor {
     }
 }
 /// `account.themes` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ThemesConstructor {
     /// Field `hash`.
     pub hash: i64,
     /// Field `themes`.
     pub themes: Vec<crate::generated::types::Theme>,
+}
+impl std::fmt::Debug for ThemesConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ThemesConstructor")
+            .field("hash", &format_args!("<redacted>"))
+            .field("themes", &self.themes)
+            .finish()
+    }
 }
 impl ThemesConstructor {
     /// Combinator number.
@@ -664,14 +812,20 @@ impl crate::Deserialize for ThemesConstructor {
     }
 }
 /// `account.contentSettings` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ContentSettingsConstructor {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `sensitive_enabled`.
     pub sensitive_enabled: bool,
     /// Field `sensitive_can_change`.
     pub sensitive_can_change: bool,
+}
+impl std::fmt::Debug for ContentSettingsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ContentSettingsConstructor")
+            .field("sensitive_enabled", &self.sensitive_enabled)
+            .field("sensitive_can_change", &self.sensitive_can_change)
+            .finish()
+    }
 }
 impl ContentSettingsConstructor {
     /// Combinator number.
@@ -683,7 +837,7 @@ impl crate::Serialize for ContentSettingsConstructor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.sensitive_enabled { 1u32 << 0 } else { 0 } | if self.sensitive_can_change { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.sensitive_enabled { 1u32 << 0 } else { 0 } | if self.sensitive_can_change { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
     }
 }
@@ -698,17 +852,24 @@ impl crate::Deserialize for ContentSettingsConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let sensitive_enabled = flags & (1u32 << 0) != 0;
         let sensitive_can_change = flags & (1u32 << 1) != 0;
-        Ok(Self { flags, sensitive_enabled, sensitive_can_change })
+        Ok(Self { sensitive_enabled, sensitive_can_change })
     }
 }
 /// `account.resetPasswordFailedWait` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ResetPasswordFailedWaitConstructor {
     /// Field `retry_date`.
     pub retry_date: i32,
+}
+impl std::fmt::Debug for ResetPasswordFailedWaitConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ResetPasswordFailedWaitConstructor")
+            .field("retry_date", &self.retry_date)
+            .finish()
+    }
 }
 impl ResetPasswordFailedWaitConstructor {
     /// Combinator number.
@@ -738,10 +899,17 @@ impl crate::Deserialize for ResetPasswordFailedWaitConstructor {
     }
 }
 /// `account.resetPasswordRequestedWait` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ResetPasswordRequestedWaitConstructor {
     /// Field `until_date`.
     pub until_date: i32,
+}
+impl std::fmt::Debug for ResetPasswordRequestedWaitConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ResetPasswordRequestedWaitConstructor")
+            .field("until_date", &self.until_date)
+            .finish()
+    }
 }
 impl ResetPasswordRequestedWaitConstructor {
     /// Combinator number.
@@ -771,8 +939,14 @@ impl crate::Deserialize for ResetPasswordRequestedWaitConstructor {
     }
 }
 /// `account.resetPasswordOk` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ResetPasswordOkConstructor {
+}
+impl std::fmt::Debug for ResetPasswordOkConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ResetPasswordOkConstructor")
+            .finish()
+    }
 }
 impl ResetPasswordOkConstructor {
     /// Combinator number.
@@ -800,8 +974,14 @@ impl crate::Deserialize for ResetPasswordOkConstructor {
     }
 }
 /// `account.chatThemesNotModified` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ChatThemesNotModifiedConstructor {
+}
+impl std::fmt::Debug for ChatThemesNotModifiedConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ChatThemesNotModifiedConstructor")
+            .finish()
+    }
 }
 impl ChatThemesNotModifiedConstructor {
     /// Combinator number.
@@ -829,10 +1009,8 @@ impl crate::Deserialize for ChatThemesNotModifiedConstructor {
     }
 }
 /// `account.chatThemes` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ChatThemesConstructor {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `hash`.
     pub hash: i64,
     /// Field `themes`.
@@ -844,6 +1022,17 @@ pub struct ChatThemesConstructor {
     /// Field `next_offset`.
     pub next_offset: Option<crate::ByteString>,
 }
+impl std::fmt::Debug for ChatThemesConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ChatThemesConstructor")
+            .field("hash", &format_args!("<redacted>"))
+            .field("themes", &self.themes)
+            .field("chats", &self.chats)
+            .field("users", &self.users)
+            .field("next_offset", &self.next_offset)
+            .finish()
+    }
+}
 impl ChatThemesConstructor {
     /// Combinator number.
     pub const ID: u32 = 0xbe098173;
@@ -854,7 +1043,7 @@ impl crate::Serialize for ChatThemesConstructor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.next_offset.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.next_offset.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.hash.serialize(out);
         self.themes.serialize(out);
@@ -876,18 +1065,24 @@ impl crate::Deserialize for ChatThemesConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let hash = <i64>::deserialize_depth(input, depth)?;
         let themes = <Vec<crate::generated::types::ChatTheme>>::deserialize_depth(input, depth)?;
         let chats = <Vec<crate::generated::types::Chat>>::deserialize_depth(input, depth)?;
         let users = <Vec<crate::generated::types::User>>::deserialize_depth(input, depth)?;
         let next_offset = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, hash, themes, chats, users, next_offset })
+        Ok(Self { hash, themes, chats, users, next_offset })
     }
 }
 /// `account.savedRingtonesNotModified` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SavedRingtonesNotModifiedConstructor {
+}
+impl std::fmt::Debug for SavedRingtonesNotModifiedConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SavedRingtonesNotModifiedConstructor")
+            .finish()
+    }
 }
 impl SavedRingtonesNotModifiedConstructor {
     /// Combinator number.
@@ -915,12 +1110,20 @@ impl crate::Deserialize for SavedRingtonesNotModifiedConstructor {
     }
 }
 /// `account.savedRingtones` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SavedRingtonesConstructor {
     /// Field `hash`.
     pub hash: i64,
     /// Field `ringtones`.
     pub ringtones: Vec<crate::generated::types::Document>,
+}
+impl std::fmt::Debug for SavedRingtonesConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SavedRingtonesConstructor")
+            .field("hash", &format_args!("<redacted>"))
+            .field("ringtones", &self.ringtones)
+            .finish()
+    }
 }
 impl SavedRingtonesConstructor {
     /// Combinator number.
@@ -952,8 +1155,14 @@ impl crate::Deserialize for SavedRingtonesConstructor {
     }
 }
 /// `account.savedRingtone` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SavedRingtoneConstructor {
+}
+impl std::fmt::Debug for SavedRingtoneConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SavedRingtoneConstructor")
+            .finish()
+    }
 }
 impl SavedRingtoneConstructor {
     /// Combinator number.
@@ -981,10 +1190,17 @@ impl crate::Deserialize for SavedRingtoneConstructor {
     }
 }
 /// `account.savedRingtoneConverted` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SavedRingtoneConvertedConstructor {
     /// Field `document`.
     pub document: crate::generated::types::Document,
+}
+impl std::fmt::Debug for SavedRingtoneConvertedConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SavedRingtoneConvertedConstructor")
+            .field("document", &self.document)
+            .finish()
+    }
 }
 impl SavedRingtoneConvertedConstructor {
     /// Combinator number.
@@ -1014,8 +1230,14 @@ impl crate::Deserialize for SavedRingtoneConvertedConstructor {
     }
 }
 /// `account.emojiStatusesNotModified` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct EmojiStatusesNotModifiedConstructor {
+}
+impl std::fmt::Debug for EmojiStatusesNotModifiedConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EmojiStatusesNotModifiedConstructor")
+            .finish()
+    }
 }
 impl EmojiStatusesNotModifiedConstructor {
     /// Combinator number.
@@ -1043,12 +1265,20 @@ impl crate::Deserialize for EmojiStatusesNotModifiedConstructor {
     }
 }
 /// `account.emojiStatuses` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct EmojiStatusesConstructor {
     /// Field `hash`.
     pub hash: i64,
     /// Field `statuses`.
     pub statuses: Vec<crate::generated::types::EmojiStatus>,
+}
+impl std::fmt::Debug for EmojiStatusesConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EmojiStatusesConstructor")
+            .field("hash", &format_args!("<redacted>"))
+            .field("statuses", &self.statuses)
+            .finish()
+    }
 }
 impl EmojiStatusesConstructor {
     /// Combinator number.
@@ -1080,10 +1310,17 @@ impl crate::Deserialize for EmojiStatusesConstructor {
     }
 }
 /// `account.emailVerified` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct EmailVerifiedConstructor {
     /// Field `email`.
     pub email: crate::ByteString,
+}
+impl std::fmt::Debug for EmailVerifiedConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EmailVerifiedConstructor")
+            .field("email", &self.email)
+            .finish()
+    }
 }
 impl EmailVerifiedConstructor {
     /// Combinator number.
@@ -1113,12 +1350,20 @@ impl crate::Deserialize for EmailVerifiedConstructor {
     }
 }
 /// `account.emailVerifiedLogin` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct EmailVerifiedLoginConstructor {
     /// Field `email`.
     pub email: crate::ByteString,
     /// Field `sent_code`.
     pub sent_code: crate::generated::types::auth::SentCode,
+}
+impl std::fmt::Debug for EmailVerifiedLoginConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EmailVerifiedLoginConstructor")
+            .field("email", &self.email)
+            .field("sent_code", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl EmailVerifiedLoginConstructor {
     /// Combinator number.
@@ -1150,7 +1395,7 @@ impl crate::Deserialize for EmailVerifiedLoginConstructor {
     }
 }
 /// `account.autoSaveSettings` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct AutoSaveSettingsConstructor {
     /// Field `users_settings`.
     pub users_settings: crate::generated::types::AutoSaveSettings,
@@ -1164,6 +1409,18 @@ pub struct AutoSaveSettingsConstructor {
     pub chats: Vec<crate::generated::types::Chat>,
     /// Field `users`.
     pub users: Vec<crate::generated::types::User>,
+}
+impl std::fmt::Debug for AutoSaveSettingsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AutoSaveSettingsConstructor")
+            .field("users_settings", &self.users_settings)
+            .field("chats_settings", &self.chats_settings)
+            .field("broadcasts_settings", &self.broadcasts_settings)
+            .field("exceptions", &self.exceptions)
+            .field("chats", &self.chats)
+            .field("users", &self.users)
+            .finish()
+    }
 }
 impl AutoSaveSettingsConstructor {
     /// Combinator number.
@@ -1203,12 +1460,20 @@ impl crate::Deserialize for AutoSaveSettingsConstructor {
     }
 }
 /// `account.connectedBots` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ConnectedBotsConstructor {
     /// Field `connected_bots`.
     pub connected_bots: Vec<crate::generated::types::ConnectedBot>,
     /// Field `users`.
     pub users: Vec<crate::generated::types::User>,
+}
+impl std::fmt::Debug for ConnectedBotsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ConnectedBotsConstructor")
+            .field("connected_bots", &self.connected_bots)
+            .field("users", &self.users)
+            .finish()
+    }
 }
 impl ConnectedBotsConstructor {
     /// Combinator number.
@@ -1240,7 +1505,7 @@ impl crate::Deserialize for ConnectedBotsConstructor {
     }
 }
 /// `account.businessChatLinks` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct BusinessChatLinksConstructor {
     /// Field `links`.
     pub links: Vec<crate::generated::types::BusinessChatLink>,
@@ -1248,6 +1513,15 @@ pub struct BusinessChatLinksConstructor {
     pub chats: Vec<crate::generated::types::Chat>,
     /// Field `users`.
     pub users: Vec<crate::generated::types::User>,
+}
+impl std::fmt::Debug for BusinessChatLinksConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("BusinessChatLinksConstructor")
+            .field("links", &self.links)
+            .field("chats", &self.chats)
+            .field("users", &self.users)
+            .finish()
+    }
 }
 impl BusinessChatLinksConstructor {
     /// Combinator number.
@@ -1281,10 +1555,8 @@ impl crate::Deserialize for BusinessChatLinksConstructor {
     }
 }
 /// `account.resolvedBusinessChatLinks` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ResolvedBusinessChatLinksConstructor {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `peer`.
     pub peer: crate::generated::types::Peer,
     /// Field `message`.
@@ -1296,6 +1568,17 @@ pub struct ResolvedBusinessChatLinksConstructor {
     /// Field `users`.
     pub users: Vec<crate::generated::types::User>,
 }
+impl std::fmt::Debug for ResolvedBusinessChatLinksConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ResolvedBusinessChatLinksConstructor")
+            .field("peer", &self.peer)
+            .field("message", &self.message)
+            .field("entities", &self.entities)
+            .field("chats", &self.chats)
+            .field("users", &self.users)
+            .finish()
+    }
+}
 impl ResolvedBusinessChatLinksConstructor {
     /// Combinator number.
     pub const ID: u32 = 0x9a23af21;
@@ -1306,7 +1589,7 @@ impl crate::Serialize for ResolvedBusinessChatLinksConstructor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.entities.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.entities.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.peer.serialize(out);
         self.message.serialize(out);
@@ -1328,20 +1611,27 @@ impl crate::Deserialize for ResolvedBusinessChatLinksConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let peer = <crate::generated::types::Peer>::deserialize_depth(input, depth)?;
         let message = <crate::ByteString>::deserialize_depth(input, depth)?;
         let entities = if flags & (1u32 << 0) != 0 { Some(<Vec<crate::generated::types::MessageEntity>>::deserialize_depth(input, depth)?) } else { None };
         let chats = <Vec<crate::generated::types::Chat>>::deserialize_depth(input, depth)?;
         let users = <Vec<crate::generated::types::User>>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, peer, message, entities, chats, users })
+        Ok(Self { peer, message, entities, chats, users })
     }
 }
 /// `account.paidMessagesRevenue` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct PaidMessagesRevenueConstructor {
     /// Field `stars_amount`.
     pub stars_amount: i64,
+}
+impl std::fmt::Debug for PaidMessagesRevenueConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PaidMessagesRevenueConstructor")
+            .field("stars_amount", &self.stars_amount)
+            .finish()
+    }
 }
 impl PaidMessagesRevenueConstructor {
     /// Combinator number.
@@ -1371,8 +1661,14 @@ impl crate::Deserialize for PaidMessagesRevenueConstructor {
     }
 }
 /// `account.savedMusicIdsNotModified` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SavedMusicIdsNotModifiedConstructor {
+}
+impl std::fmt::Debug for SavedMusicIdsNotModifiedConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SavedMusicIdsNotModifiedConstructor")
+            .finish()
+    }
 }
 impl SavedMusicIdsNotModifiedConstructor {
     /// Combinator number.
@@ -1400,10 +1696,17 @@ impl crate::Deserialize for SavedMusicIdsNotModifiedConstructor {
     }
 }
 /// `account.savedMusicIds` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SavedMusicIdsConstructor {
     /// Field `ids`.
     pub ids: Vec<i64>,
+}
+impl std::fmt::Debug for SavedMusicIdsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SavedMusicIdsConstructor")
+            .field("ids", &self.ids)
+            .finish()
+    }
 }
 impl SavedMusicIdsConstructor {
     /// Combinator number.
@@ -1433,10 +1736,17 @@ impl crate::Deserialize for SavedMusicIdsConstructor {
     }
 }
 /// `account.passkeys` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct PasskeysConstructor {
     /// Field `passkeys`.
     pub passkeys: Vec<crate::generated::types::Passkey>,
+}
+impl std::fmt::Debug for PasskeysConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PasskeysConstructor")
+            .field("passkeys", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl PasskeysConstructor {
     /// Combinator number.
@@ -1466,10 +1776,17 @@ impl crate::Deserialize for PasskeysConstructor {
     }
 }
 /// `account.passkeyRegistrationOptions` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct PasskeyRegistrationOptionsConstructor {
     /// Field `options`.
     pub options: crate::generated::types::DataJSON,
+}
+impl std::fmt::Debug for PasskeyRegistrationOptionsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PasskeyRegistrationOptionsConstructor")
+            .field("options", &self.options)
+            .finish()
+    }
 }
 impl PasskeyRegistrationOptionsConstructor {
     /// Combinator number.
@@ -1499,10 +1816,17 @@ impl crate::Deserialize for PasskeyRegistrationOptionsConstructor {
     }
 }
 /// `account.AuthorizationForm` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum AuthorizationForm {
     /// `account.authorizationForm`.
     AuthorizationForm(Box<crate::generated::types::account::AuthorizationFormConstructor>),
+}
+impl std::fmt::Debug for AuthorizationForm {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::AuthorizationForm(v) => f.debug_tuple("AuthorizationForm").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for AuthorizationForm {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -1529,10 +1853,17 @@ impl crate::Deserialize for AuthorizationForm {
     }
 }
 /// `account.Authorizations` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum Authorizations {
     /// `account.authorizations`.
     Authorizations(Box<crate::generated::types::account::AuthorizationsConstructor>),
+}
+impl std::fmt::Debug for Authorizations {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Authorizations(v) => f.debug_tuple("Authorizations").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for Authorizations {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -1559,10 +1890,17 @@ impl crate::Deserialize for Authorizations {
     }
 }
 /// `account.AutoDownloadSettings` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum AutoDownloadSettings {
     /// `account.autoDownloadSettings`.
     AutoDownloadSettings(Box<crate::generated::types::account::AutoDownloadSettingsConstructor>),
+}
+impl std::fmt::Debug for AutoDownloadSettings {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::AutoDownloadSettings(v) => f.debug_tuple("AutoDownloadSettings").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for AutoDownloadSettings {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -1589,10 +1927,17 @@ impl crate::Deserialize for AutoDownloadSettings {
     }
 }
 /// `account.AutoSaveSettings` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum AutoSaveSettings {
     /// `account.autoSaveSettings`.
     AutoSaveSettings(Box<crate::generated::types::account::AutoSaveSettingsConstructor>),
+}
+impl std::fmt::Debug for AutoSaveSettings {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::AutoSaveSettings(v) => f.debug_tuple("AutoSaveSettings").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for AutoSaveSettings {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -1619,10 +1964,17 @@ impl crate::Deserialize for AutoSaveSettings {
     }
 }
 /// `account.BusinessChatLinks` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum BusinessChatLinks {
     /// `account.businessChatLinks`.
     BusinessChatLinks(Box<crate::generated::types::account::BusinessChatLinksConstructor>),
+}
+impl std::fmt::Debug for BusinessChatLinks {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::BusinessChatLinks(v) => f.debug_tuple("BusinessChatLinks").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for BusinessChatLinks {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -1649,12 +2001,20 @@ impl crate::Deserialize for BusinessChatLinks {
     }
 }
 /// `account.ChatThemes` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum ChatThemes {
     /// `account.chatThemesNotModified`.
     ChatThemesNotModified(Box<crate::generated::types::account::ChatThemesNotModifiedConstructor>),
     /// `account.chatThemes`.
     ChatThemes(Box<crate::generated::types::account::ChatThemesConstructor>),
+}
+impl std::fmt::Debug for ChatThemes {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::ChatThemesNotModified(v) => f.debug_tuple("ChatThemesNotModified").field(v).finish(),
+            Self::ChatThemes(v) => f.debug_tuple("ChatThemes").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for ChatThemes {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -1677,10 +2037,17 @@ impl crate::Deserialize for ChatThemes {
     }
 }
 /// `account.ConnectedBots` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum ConnectedBots {
     /// `account.connectedBots`.
     ConnectedBots(Box<crate::generated::types::account::ConnectedBotsConstructor>),
+}
+impl std::fmt::Debug for ConnectedBots {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::ConnectedBots(v) => f.debug_tuple("ConnectedBots").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for ConnectedBots {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -1707,10 +2074,17 @@ impl crate::Deserialize for ConnectedBots {
     }
 }
 /// `account.ContentSettings` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum ContentSettings {
     /// `account.contentSettings`.
     ContentSettings(Box<crate::generated::types::account::ContentSettingsConstructor>),
+}
+impl std::fmt::Debug for ContentSettings {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::ContentSettings(v) => f.debug_tuple("ContentSettings").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for ContentSettings {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -1737,12 +2111,20 @@ impl crate::Deserialize for ContentSettings {
     }
 }
 /// `account.EmailVerified` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum EmailVerified {
     /// `account.emailVerified`.
     EmailVerified(Box<crate::generated::types::account::EmailVerifiedConstructor>),
     /// `account.emailVerifiedLogin`.
     EmailVerifiedLogin(Box<crate::generated::types::account::EmailVerifiedLoginConstructor>),
+}
+impl std::fmt::Debug for EmailVerified {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::EmailVerified(v) => f.debug_tuple("EmailVerified").field(v).finish(),
+            Self::EmailVerifiedLogin(v) => f.debug_tuple("EmailVerifiedLogin").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for EmailVerified {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -1765,12 +2147,20 @@ impl crate::Deserialize for EmailVerified {
     }
 }
 /// `account.EmojiStatuses` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum EmojiStatuses {
     /// `account.emojiStatusesNotModified`.
     EmojiStatusesNotModified(Box<crate::generated::types::account::EmojiStatusesNotModifiedConstructor>),
     /// `account.emojiStatuses`.
     EmojiStatuses(Box<crate::generated::types::account::EmojiStatusesConstructor>),
+}
+impl std::fmt::Debug for EmojiStatuses {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::EmojiStatusesNotModified(v) => f.debug_tuple("EmojiStatusesNotModified").field(v).finish(),
+            Self::EmojiStatuses(v) => f.debug_tuple("EmojiStatuses").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for EmojiStatuses {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -1793,10 +2183,17 @@ impl crate::Deserialize for EmojiStatuses {
     }
 }
 /// `account.PaidMessagesRevenue` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum PaidMessagesRevenue {
     /// `account.paidMessagesRevenue`.
     PaidMessagesRevenue(Box<crate::generated::types::account::PaidMessagesRevenueConstructor>),
+}
+impl std::fmt::Debug for PaidMessagesRevenue {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::PaidMessagesRevenue(v) => f.debug_tuple("PaidMessagesRevenue").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for PaidMessagesRevenue {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -1823,10 +2220,17 @@ impl crate::Deserialize for PaidMessagesRevenue {
     }
 }
 /// `account.PasskeyRegistrationOptions` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum PasskeyRegistrationOptions {
     /// `account.passkeyRegistrationOptions`.
     PasskeyRegistrationOptions(Box<crate::generated::types::account::PasskeyRegistrationOptionsConstructor>),
+}
+impl std::fmt::Debug for PasskeyRegistrationOptions {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::PasskeyRegistrationOptions(v) => f.debug_tuple("PasskeyRegistrationOptions").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for PasskeyRegistrationOptions {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -1853,10 +2257,17 @@ impl crate::Deserialize for PasskeyRegistrationOptions {
     }
 }
 /// `account.Passkeys` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum Passkeys {
     /// `account.passkeys`.
     Passkeys(Box<crate::generated::types::account::PasskeysConstructor>),
+}
+impl std::fmt::Debug for Passkeys {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Passkeys(v) => f.debug_tuple("Passkeys").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for Passkeys {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -1883,10 +2294,17 @@ impl crate::Deserialize for Passkeys {
     }
 }
 /// `account.Password` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum Password {
     /// `account.password`.
     Password(Box<crate::generated::types::account::PasswordConstructor>),
+}
+impl std::fmt::Debug for Password {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Password(v) => f.debug_tuple("Password").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for Password {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -1913,10 +2331,17 @@ impl crate::Deserialize for Password {
     }
 }
 /// `account.PasswordInputSettings` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum PasswordInputSettings {
     /// `account.passwordInputSettings`.
     PasswordInputSettings(Box<crate::generated::types::account::PasswordInputSettingsConstructor>),
+}
+impl std::fmt::Debug for PasswordInputSettings {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::PasswordInputSettings(v) => f.debug_tuple("PasswordInputSettings").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for PasswordInputSettings {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -1943,10 +2368,17 @@ impl crate::Deserialize for PasswordInputSettings {
     }
 }
 /// `account.PasswordSettings` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum PasswordSettings {
     /// `account.passwordSettings`.
     PasswordSettings(Box<crate::generated::types::account::PasswordSettingsConstructor>),
+}
+impl std::fmt::Debug for PasswordSettings {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::PasswordSettings(v) => f.debug_tuple("PasswordSettings").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for PasswordSettings {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -1973,10 +2405,17 @@ impl crate::Deserialize for PasswordSettings {
     }
 }
 /// `account.PrivacyRules` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum PrivacyRules {
     /// `account.privacyRules`.
     PrivacyRules(Box<crate::generated::types::account::PrivacyRulesConstructor>),
+}
+impl std::fmt::Debug for PrivacyRules {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::PrivacyRules(v) => f.debug_tuple("PrivacyRules").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for PrivacyRules {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -2003,7 +2442,7 @@ impl crate::Deserialize for PrivacyRules {
     }
 }
 /// `account.ResetPasswordResult` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum ResetPasswordResult {
     /// `account.resetPasswordFailedWait`.
     ResetPasswordFailedWait(Box<crate::generated::types::account::ResetPasswordFailedWaitConstructor>),
@@ -2011,6 +2450,15 @@ pub enum ResetPasswordResult {
     ResetPasswordRequestedWait(Box<crate::generated::types::account::ResetPasswordRequestedWaitConstructor>),
     /// `account.resetPasswordOk`.
     ResetPasswordOk(Box<crate::generated::types::account::ResetPasswordOkConstructor>),
+}
+impl std::fmt::Debug for ResetPasswordResult {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::ResetPasswordFailedWait(v) => f.debug_tuple("ResetPasswordFailedWait").field(v).finish(),
+            Self::ResetPasswordRequestedWait(v) => f.debug_tuple("ResetPasswordRequestedWait").field(v).finish(),
+            Self::ResetPasswordOk(v) => f.debug_tuple("ResetPasswordOk").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for ResetPasswordResult {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -2035,10 +2483,17 @@ impl crate::Deserialize for ResetPasswordResult {
     }
 }
 /// `account.ResolvedBusinessChatLinks` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum ResolvedBusinessChatLinks {
     /// `account.resolvedBusinessChatLinks`.
     ResolvedBusinessChatLinks(Box<crate::generated::types::account::ResolvedBusinessChatLinksConstructor>),
+}
+impl std::fmt::Debug for ResolvedBusinessChatLinks {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::ResolvedBusinessChatLinks(v) => f.debug_tuple("ResolvedBusinessChatLinks").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for ResolvedBusinessChatLinks {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -2065,12 +2520,20 @@ impl crate::Deserialize for ResolvedBusinessChatLinks {
     }
 }
 /// `account.SavedMusicIds` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum SavedMusicIds {
     /// `account.savedMusicIdsNotModified`.
     SavedMusicIdsNotModified(Box<crate::generated::types::account::SavedMusicIdsNotModifiedConstructor>),
     /// `account.savedMusicIds`.
     SavedMusicIds(Box<crate::generated::types::account::SavedMusicIdsConstructor>),
+}
+impl std::fmt::Debug for SavedMusicIds {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::SavedMusicIdsNotModified(v) => f.debug_tuple("SavedMusicIdsNotModified").field(v).finish(),
+            Self::SavedMusicIds(v) => f.debug_tuple("SavedMusicIds").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for SavedMusicIds {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -2093,12 +2556,20 @@ impl crate::Deserialize for SavedMusicIds {
     }
 }
 /// `account.SavedRingtone` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum SavedRingtone {
     /// `account.savedRingtone`.
     SavedRingtone(Box<crate::generated::types::account::SavedRingtoneConstructor>),
     /// `account.savedRingtoneConverted`.
     SavedRingtoneConverted(Box<crate::generated::types::account::SavedRingtoneConvertedConstructor>),
+}
+impl std::fmt::Debug for SavedRingtone {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::SavedRingtone(v) => f.debug_tuple("SavedRingtone").field(v).finish(),
+            Self::SavedRingtoneConverted(v) => f.debug_tuple("SavedRingtoneConverted").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for SavedRingtone {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -2121,12 +2592,20 @@ impl crate::Deserialize for SavedRingtone {
     }
 }
 /// `account.SavedRingtones` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum SavedRingtones {
     /// `account.savedRingtonesNotModified`.
     SavedRingtonesNotModified(Box<crate::generated::types::account::SavedRingtonesNotModifiedConstructor>),
     /// `account.savedRingtones`.
     SavedRingtones(Box<crate::generated::types::account::SavedRingtonesConstructor>),
+}
+impl std::fmt::Debug for SavedRingtones {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::SavedRingtonesNotModified(v) => f.debug_tuple("SavedRingtonesNotModified").field(v).finish(),
+            Self::SavedRingtones(v) => f.debug_tuple("SavedRingtones").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for SavedRingtones {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -2149,10 +2628,17 @@ impl crate::Deserialize for SavedRingtones {
     }
 }
 /// `account.SentEmailCode` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum SentEmailCode {
     /// `account.sentEmailCode`.
     SentEmailCode(Box<crate::generated::types::account::SentEmailCodeConstructor>),
+}
+impl std::fmt::Debug for SentEmailCode {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::SentEmailCode(v) => f.debug_tuple("SentEmailCode").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for SentEmailCode {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -2179,10 +2665,17 @@ impl crate::Deserialize for SentEmailCode {
     }
 }
 /// `account.Takeout` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum Takeout {
     /// `account.takeout`.
     Takeout(Box<crate::generated::types::account::TakeoutConstructor>),
+}
+impl std::fmt::Debug for Takeout {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Takeout(v) => f.debug_tuple("Takeout").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for Takeout {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -2209,12 +2702,20 @@ impl crate::Deserialize for Takeout {
     }
 }
 /// `account.Themes` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum Themes {
     /// `account.themesNotModified`.
     ThemesNotModified(Box<crate::generated::types::account::ThemesNotModifiedConstructor>),
     /// `account.themes`.
     Themes(Box<crate::generated::types::account::ThemesConstructor>),
+}
+impl std::fmt::Debug for Themes {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::ThemesNotModified(v) => f.debug_tuple("ThemesNotModified").field(v).finish(),
+            Self::Themes(v) => f.debug_tuple("Themes").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for Themes {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -2237,10 +2738,17 @@ impl crate::Deserialize for Themes {
     }
 }
 /// `account.TmpPassword` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum TmpPassword {
     /// `account.tmpPassword`.
     TmpPassword(Box<crate::generated::types::account::TmpPasswordConstructor>),
+}
+impl std::fmt::Debug for TmpPassword {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::TmpPassword(v) => f.debug_tuple("TmpPassword").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for TmpPassword {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -2267,12 +2775,20 @@ impl crate::Deserialize for TmpPassword {
     }
 }
 /// `account.WallPapers` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum WallPapers {
     /// `account.wallPapersNotModified`.
     WallPapersNotModified(Box<crate::generated::types::account::WallPapersNotModifiedConstructor>),
     /// `account.wallPapers`.
     WallPapers(Box<crate::generated::types::account::WallPapersConstructor>),
+}
+impl std::fmt::Debug for WallPapers {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::WallPapersNotModified(v) => f.debug_tuple("WallPapersNotModified").field(v).finish(),
+            Self::WallPapers(v) => f.debug_tuple("WallPapers").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for WallPapers {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -2295,10 +2811,17 @@ impl crate::Deserialize for WallPapers {
     }
 }
 /// `account.WebAuthorizations` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum WebAuthorizations {
     /// `account.webAuthorizations`.
     WebAuthorizations(Box<crate::generated::types::account::WebAuthorizationsConstructor>),
+}
+impl std::fmt::Debug for WebAuthorizations {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::WebAuthorizations(v) => f.debug_tuple("WebAuthorizations").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for WebAuthorizations {
     fn serialize(&self, out: &mut crate::BytesMut) {

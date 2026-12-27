@@ -2,10 +2,17 @@
 use crate::{Deserialize as _, Serialize as _};
 
 /// `users.getUsers` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetUsers {
     /// Field `id`.
     pub id: Vec<crate::generated::types::InputUser>,
+}
+impl std::fmt::Debug for GetUsers {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetUsers")
+            .field("id", &self.id)
+            .finish()
+    }
 }
 impl GetUsers {
     /// Combinator number.
@@ -39,10 +46,17 @@ impl crate::Function for GetUsers {
     const ID: u32 = 0x0d91a548;
 }
 /// `users.getFullUser` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetFullUser {
     /// Field `id`.
     pub id: crate::generated::types::InputUser,
+}
+impl std::fmt::Debug for GetFullUser {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetFullUser")
+            .field("id", &self.id)
+            .finish()
+    }
 }
 impl GetFullUser {
     /// Combinator number.
@@ -76,12 +90,20 @@ impl crate::Function for GetFullUser {
     const ID: u32 = 0xb60f5918;
 }
 /// `users.setSecureValueErrors` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SetSecureValueErrors {
     /// Field `id`.
     pub id: crate::generated::types::InputUser,
     /// Field `errors`.
     pub errors: Vec<crate::generated::types::SecureValueError>,
+}
+impl std::fmt::Debug for SetSecureValueErrors {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SetSecureValueErrors")
+            .field("id", &self.id)
+            .field("errors", &self.errors)
+            .finish()
+    }
 }
 impl SetSecureValueErrors {
     /// Combinator number.
@@ -117,10 +139,17 @@ impl crate::Function for SetSecureValueErrors {
     const ID: u32 = 0x90c894b5;
 }
 /// `users.getRequirementsToContact` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetRequirementsToContact {
     /// Field `id`.
     pub id: Vec<crate::generated::types::InputUser>,
+}
+impl std::fmt::Debug for GetRequirementsToContact {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetRequirementsToContact")
+            .field("id", &self.id)
+            .finish()
+    }
 }
 impl GetRequirementsToContact {
     /// Combinator number.
@@ -154,7 +183,7 @@ impl crate::Function for GetRequirementsToContact {
     const ID: u32 = 0xd89a83a3;
 }
 /// `users.getSavedMusic` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetSavedMusic {
     /// Field `id`.
     pub id: crate::generated::types::InputUser,
@@ -164,6 +193,16 @@ pub struct GetSavedMusic {
     pub limit: i32,
     /// Field `hash`.
     pub hash: i64,
+}
+impl std::fmt::Debug for GetSavedMusic {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetSavedMusic")
+            .field("id", &self.id)
+            .field("offset", &self.offset)
+            .field("limit", &self.limit)
+            .field("hash", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GetSavedMusic {
     /// Combinator number.
@@ -203,12 +242,20 @@ impl crate::Function for GetSavedMusic {
     const ID: u32 = 0x788d7fe3;
 }
 /// `users.getSavedMusicByID` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GetSavedMusicByID {
     /// Field `id`.
     pub id: crate::generated::types::InputUser,
     /// Field `documents`.
     pub documents: Vec<crate::generated::types::InputDocument>,
+}
+impl std::fmt::Debug for GetSavedMusicByID {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GetSavedMusicByID")
+            .field("id", &self.id)
+            .field("documents", &self.documents)
+            .finish()
+    }
 }
 impl GetSavedMusicByID {
     /// Combinator number.
@@ -244,12 +291,20 @@ impl crate::Function for GetSavedMusicByID {
     const ID: u32 = 0x7573a4e9;
 }
 /// `users.suggestBirthday` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SuggestBirthday {
     /// Field `id`.
     pub id: crate::generated::types::InputUser,
     /// Field `birthday`.
     pub birthday: crate::generated::types::Birthday,
+}
+impl std::fmt::Debug for SuggestBirthday {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SuggestBirthday")
+            .field("id", &self.id)
+            .field("birthday", &self.birthday)
+            .finish()
+    }
 }
 impl SuggestBirthday {
     /// Combinator number.
