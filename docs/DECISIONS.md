@@ -70,6 +70,26 @@ Annotations. عاد بادج CI إلى READMEين في نفس التغيير ا�
 هذا، كما اشترط القرار السابق. بوابة المرحلة 0 لا تُعد معبورة
 قبل دليل README في light وdark وعرض موبايل ومراجعة الـReviewer.
 
+## 2026-12-27: قرارات مرحلة 1 TL
+
+المصدر: `docs/research/002.md`.
+
+1. **الـschema:** رسمي Layer 225 مثبَّت في `schema/api.tl`
+   (2356 combinator) و`schema/mtproto.tl` (54)، بتاريخ 2026-12-27.
+2. **Dependencies جديدة من قائمة قسم 1:** `bytes` 1.12.2 و`bytestring`
+   1.6.1 لأنواع السلك المولدة، و`crc32fast` 1.5.6 في xtask للتحقق
+   من أرقام combinators، و`proptest` 1.12.0 للاختبار فقط.
+3. **CRC32:** الرقم المكتوب في الـschema هو المعتمد. طابق CRC32
+   في 1881 combinator، والباقي 520 مسجل في
+   `schema/crc-exceptions.txt` كأرقام تاريخية بعد تغيير الحقول.
+4. **Object و!X:** `RawObject` بbytes خام محفوظة، بلا نوع مخترع.
+5. **features:** لكل namespace في mgngr-tl، وكل feature تفعّل
+   تبعياتها وتبعيات الـroot، والافتراضي الكل.
+6. **fuzz:** target في `crates/mgngr-tl/fuzz` يحتاج nightly،
+   وفك عشوائي proptest يعمل في CI stable بلا ادعاء fuzz حقيقي.
+   خطوة إعادة توليد في CI تحتاج تعديل workflow، وصلاحية
+   workflows غير متاحة للـagents، فتُسجل كفجوة صريحة.
+
 ## 2026-12-27: عقد توليد أنواع TL (المرحلة 1، مقترح للاعتماد)
 
 المصدر: `docs/research/003.md`. لا كود توليد قبل مراجعة الـagent الآخر
