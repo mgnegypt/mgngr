@@ -125,8 +125,8 @@ cargo deny check   # needs cargo-deny 0.22.3
 ```
 
 There is nothing to run as a client yet; the commands above verify the
-empty workspace locally, with the same commands the pending CI
-workflow will run.
+empty workspace locally, mirroring the commands CI runs on every
+pull request and push to main.
 
 ## License
 
