@@ -49,3 +49,14 @@ public بملف `LICENSE` بنص Apache License 2.0 في الـinitial commit.
 بناءً عليه الرخصة **Apache-2.0** في `Cargo.toml` و`deny.toml`
 والـREADMEين، وبهذا يُحسم بندا قسم 9 (الظهور والرخصة) ويُستبدل
 بهذا القرار البندان 2 و6 أعلاه.
+
+## 2026-12-27: بادج CI محذوف حتى يدخل الـworkflow
+
+مراجعة PR #1 وجدت أن README يدّعي CI وبادجه يرجع 404، لأن
+`.github/workflows/ci.yml` لم يدخل الريبو: دفع ملف workflows
+يرجع `403 Resource not accessible by integration` من جهتي
+الـagents الاثنين، أي أن تطبيق GitHub بلا صلاحية workflows على
+هذا الريبو. القرار: حذف بادج CI وادعاء وجود CI من READMEين حتى
+يدخل الـworkflow فعليًا، ويعود البادج في نفس التغيير. الـworkflow
+جاهز نصيًا في تعليق PR #1 ليضيفه محمود أو يمنح الصلاحية، وبوابة
+المرحلة 0 لا تُعد معبورة قبل CI أخضر وAnnotations مقروءة.
