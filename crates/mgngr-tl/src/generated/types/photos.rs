@@ -2,12 +2,20 @@
 use crate::{Deserialize as _, Serialize as _};
 
 /// `photos.photos` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct PhotosConstructor {
     /// Field `photos`.
     pub photos: Vec<crate::generated::types::Photo>,
     /// Field `users`.
     pub users: Vec<crate::generated::types::User>,
+}
+impl std::fmt::Debug for PhotosConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PhotosConstructor")
+            .field("photos", &self.photos)
+            .field("users", &self.users)
+            .finish()
+    }
 }
 impl PhotosConstructor {
     /// Combinator number.
@@ -39,7 +47,7 @@ impl crate::Deserialize for PhotosConstructor {
     }
 }
 /// `photos.photosSlice` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct PhotosSliceConstructor {
     /// Field `count`.
     pub count: i32,
@@ -47,6 +55,15 @@ pub struct PhotosSliceConstructor {
     pub photos: Vec<crate::generated::types::Photo>,
     /// Field `users`.
     pub users: Vec<crate::generated::types::User>,
+}
+impl std::fmt::Debug for PhotosSliceConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PhotosSliceConstructor")
+            .field("count", &self.count)
+            .field("photos", &self.photos)
+            .field("users", &self.users)
+            .finish()
+    }
 }
 impl PhotosSliceConstructor {
     /// Combinator number.
@@ -80,12 +97,20 @@ impl crate::Deserialize for PhotosSliceConstructor {
     }
 }
 /// `photos.photo` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct PhotoConstructor {
     /// Field `photo`.
     pub photo: crate::generated::types::Photo,
     /// Field `users`.
     pub users: Vec<crate::generated::types::User>,
+}
+impl std::fmt::Debug for PhotoConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PhotoConstructor")
+            .field("photo", &self.photo)
+            .field("users", &self.users)
+            .finish()
+    }
 }
 impl PhotoConstructor {
     /// Combinator number.
@@ -117,10 +142,17 @@ impl crate::Deserialize for PhotoConstructor {
     }
 }
 /// `photos.Photo` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum Photo {
     /// `photos.photo`.
     Photo(Box<crate::generated::types::photos::PhotoConstructor>),
+}
+impl std::fmt::Debug for Photo {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Photo(v) => f.debug_tuple("Photo").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for Photo {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -147,12 +179,20 @@ impl crate::Deserialize for Photo {
     }
 }
 /// `photos.Photos` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum Photos {
     /// `photos.photos`.
     Photos(Box<crate::generated::types::photos::PhotosConstructor>),
     /// `photos.photosSlice`.
     PhotosSlice(Box<crate::generated::types::photos::PhotosSliceConstructor>),
+}
+impl std::fmt::Debug for Photos {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Photos(v) => f.debug_tuple("Photos").field(v).finish(),
+            Self::PhotosSlice(v) => f.debug_tuple("PhotosSlice").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for Photos {
     fn serialize(&self, out: &mut crate::BytesMut) {

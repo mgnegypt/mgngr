@@ -2,12 +2,20 @@
 use crate::{Deserialize as _, Serialize as _};
 
 /// `phone.phoneCall` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct PhoneCallConstructor {
     /// Field `phone_call`.
     pub phone_call: crate::generated::types::PhoneCall,
     /// Field `users`.
     pub users: Vec<crate::generated::types::User>,
+}
+impl std::fmt::Debug for PhoneCallConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PhoneCallConstructor")
+            .field("phone_call", &self.phone_call)
+            .field("users", &self.users)
+            .finish()
+    }
 }
 impl PhoneCallConstructor {
     /// Combinator number.
@@ -39,7 +47,7 @@ impl crate::Deserialize for PhoneCallConstructor {
     }
 }
 /// `phone.groupCall` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GroupCallConstructor {
     /// Field `call`.
     pub call: crate::generated::types::GroupCall,
@@ -51,6 +59,17 @@ pub struct GroupCallConstructor {
     pub chats: Vec<crate::generated::types::Chat>,
     /// Field `users`.
     pub users: Vec<crate::generated::types::User>,
+}
+impl std::fmt::Debug for GroupCallConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GroupCallConstructor")
+            .field("call", &self.call)
+            .field("participants", &self.participants)
+            .field("participants_next_offset", &self.participants_next_offset)
+            .field("chats", &self.chats)
+            .field("users", &self.users)
+            .finish()
+    }
 }
 impl GroupCallConstructor {
     /// Combinator number.
@@ -88,7 +107,7 @@ impl crate::Deserialize for GroupCallConstructor {
     }
 }
 /// `phone.groupParticipants` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GroupParticipantsConstructor {
     /// Field `count`.
     pub count: i32,
@@ -102,6 +121,18 @@ pub struct GroupParticipantsConstructor {
     pub users: Vec<crate::generated::types::User>,
     /// Field `version`.
     pub version: i32,
+}
+impl std::fmt::Debug for GroupParticipantsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GroupParticipantsConstructor")
+            .field("count", &self.count)
+            .field("participants", &self.participants)
+            .field("next_offset", &self.next_offset)
+            .field("chats", &self.chats)
+            .field("users", &self.users)
+            .field("version", &self.version)
+            .finish()
+    }
 }
 impl GroupParticipantsConstructor {
     /// Combinator number.
@@ -141,7 +172,7 @@ impl crate::Deserialize for GroupParticipantsConstructor {
     }
 }
 /// `phone.joinAsPeers` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct JoinAsPeersConstructor {
     /// Field `peers`.
     pub peers: Vec<crate::generated::types::Peer>,
@@ -149,6 +180,15 @@ pub struct JoinAsPeersConstructor {
     pub chats: Vec<crate::generated::types::Chat>,
     /// Field `users`.
     pub users: Vec<crate::generated::types::User>,
+}
+impl std::fmt::Debug for JoinAsPeersConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("JoinAsPeersConstructor")
+            .field("peers", &self.peers)
+            .field("chats", &self.chats)
+            .field("users", &self.users)
+            .finish()
+    }
 }
 impl JoinAsPeersConstructor {
     /// Combinator number.
@@ -182,10 +222,17 @@ impl crate::Deserialize for JoinAsPeersConstructor {
     }
 }
 /// `phone.exportedGroupCallInvite` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ExportedGroupCallInviteConstructor {
     /// Field `link`.
     pub link: crate::ByteString,
+}
+impl std::fmt::Debug for ExportedGroupCallInviteConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ExportedGroupCallInviteConstructor")
+            .field("link", &self.link)
+            .finish()
+    }
 }
 impl ExportedGroupCallInviteConstructor {
     /// Combinator number.
@@ -215,10 +262,17 @@ impl crate::Deserialize for ExportedGroupCallInviteConstructor {
     }
 }
 /// `phone.groupCallStreamChannels` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GroupCallStreamChannelsConstructor {
     /// Field `channels`.
     pub channels: Vec<crate::generated::types::GroupCallStreamChannel>,
+}
+impl std::fmt::Debug for GroupCallStreamChannelsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GroupCallStreamChannelsConstructor")
+            .field("channels", &self.channels)
+            .finish()
+    }
 }
 impl GroupCallStreamChannelsConstructor {
     /// Combinator number.
@@ -248,12 +302,20 @@ impl crate::Deserialize for GroupCallStreamChannelsConstructor {
     }
 }
 /// `phone.groupCallStreamRtmpUrl` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GroupCallStreamRtmpUrlConstructor {
     /// Field `url`.
     pub url: crate::ByteString,
     /// Field `key`.
     pub key: crate::ByteString,
+}
+impl std::fmt::Debug for GroupCallStreamRtmpUrlConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GroupCallStreamRtmpUrlConstructor")
+            .field("url", &self.url)
+            .field("key", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl GroupCallStreamRtmpUrlConstructor {
     /// Combinator number.
@@ -285,7 +347,7 @@ impl crate::Deserialize for GroupCallStreamRtmpUrlConstructor {
     }
 }
 /// `phone.groupCallStars` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct GroupCallStarsConstructor {
     /// Field `total_stars`.
     pub total_stars: i64,
@@ -295,6 +357,16 @@ pub struct GroupCallStarsConstructor {
     pub chats: Vec<crate::generated::types::Chat>,
     /// Field `users`.
     pub users: Vec<crate::generated::types::User>,
+}
+impl std::fmt::Debug for GroupCallStarsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GroupCallStarsConstructor")
+            .field("total_stars", &self.total_stars)
+            .field("top_donors", &self.top_donors)
+            .field("chats", &self.chats)
+            .field("users", &self.users)
+            .finish()
+    }
 }
 impl GroupCallStarsConstructor {
     /// Combinator number.
@@ -330,10 +402,17 @@ impl crate::Deserialize for GroupCallStarsConstructor {
     }
 }
 /// `phone.ExportedGroupCallInvite` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum ExportedGroupCallInvite {
     /// `phone.exportedGroupCallInvite`.
     ExportedGroupCallInvite(Box<crate::generated::types::phone::ExportedGroupCallInviteConstructor>),
+}
+impl std::fmt::Debug for ExportedGroupCallInvite {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::ExportedGroupCallInvite(v) => f.debug_tuple("ExportedGroupCallInvite").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for ExportedGroupCallInvite {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -360,10 +439,17 @@ impl crate::Deserialize for ExportedGroupCallInvite {
     }
 }
 /// `phone.GroupCall` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum GroupCall {
     /// `phone.groupCall`.
     GroupCall(Box<crate::generated::types::phone::GroupCallConstructor>),
+}
+impl std::fmt::Debug for GroupCall {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::GroupCall(v) => f.debug_tuple("GroupCall").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for GroupCall {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -390,10 +476,17 @@ impl crate::Deserialize for GroupCall {
     }
 }
 /// `phone.GroupCallStars` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum GroupCallStars {
     /// `phone.groupCallStars`.
     GroupCallStars(Box<crate::generated::types::phone::GroupCallStarsConstructor>),
+}
+impl std::fmt::Debug for GroupCallStars {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::GroupCallStars(v) => f.debug_tuple("GroupCallStars").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for GroupCallStars {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -420,10 +513,17 @@ impl crate::Deserialize for GroupCallStars {
     }
 }
 /// `phone.GroupCallStreamChannels` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum GroupCallStreamChannels {
     /// `phone.groupCallStreamChannels`.
     GroupCallStreamChannels(Box<crate::generated::types::phone::GroupCallStreamChannelsConstructor>),
+}
+impl std::fmt::Debug for GroupCallStreamChannels {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::GroupCallStreamChannels(v) => f.debug_tuple("GroupCallStreamChannels").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for GroupCallStreamChannels {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -450,10 +550,17 @@ impl crate::Deserialize for GroupCallStreamChannels {
     }
 }
 /// `phone.GroupCallStreamRtmpUrl` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum GroupCallStreamRtmpUrl {
     /// `phone.groupCallStreamRtmpUrl`.
     GroupCallStreamRtmpUrl(Box<crate::generated::types::phone::GroupCallStreamRtmpUrlConstructor>),
+}
+impl std::fmt::Debug for GroupCallStreamRtmpUrl {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::GroupCallStreamRtmpUrl(v) => f.debug_tuple("GroupCallStreamRtmpUrl").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for GroupCallStreamRtmpUrl {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -480,10 +587,17 @@ impl crate::Deserialize for GroupCallStreamRtmpUrl {
     }
 }
 /// `phone.GroupParticipants` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum GroupParticipants {
     /// `phone.groupParticipants`.
     GroupParticipants(Box<crate::generated::types::phone::GroupParticipantsConstructor>),
+}
+impl std::fmt::Debug for GroupParticipants {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::GroupParticipants(v) => f.debug_tuple("GroupParticipants").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for GroupParticipants {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -510,10 +624,17 @@ impl crate::Deserialize for GroupParticipants {
     }
 }
 /// `phone.JoinAsPeers` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum JoinAsPeers {
     /// `phone.joinAsPeers`.
     JoinAsPeers(Box<crate::generated::types::phone::JoinAsPeersConstructor>),
+}
+impl std::fmt::Debug for JoinAsPeers {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::JoinAsPeers(v) => f.debug_tuple("JoinAsPeers").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for JoinAsPeers {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -540,10 +661,17 @@ impl crate::Deserialize for JoinAsPeers {
     }
 }
 /// `phone.PhoneCall` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum PhoneCall {
     /// `phone.phoneCall`.
     PhoneCall(Box<crate::generated::types::phone::PhoneCallConstructor>),
+}
+impl std::fmt::Debug for PhoneCall {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::PhoneCall(v) => f.debug_tuple("PhoneCall").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for PhoneCall {
     fn serialize(&self, out: &mut crate::BytesMut) {

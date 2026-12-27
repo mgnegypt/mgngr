@@ -2,8 +2,14 @@
 use crate::{Deserialize as _, Serialize as _};
 
 /// `storage.fileUnknown` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct FileUnknownConstructor {
+}
+impl std::fmt::Debug for FileUnknownConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("FileUnknownConstructor")
+            .finish()
+    }
 }
 impl FileUnknownConstructor {
     /// Combinator number.
@@ -31,8 +37,14 @@ impl crate::Deserialize for FileUnknownConstructor {
     }
 }
 /// `storage.filePartial` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct FilePartialConstructor {
+}
+impl std::fmt::Debug for FilePartialConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("FilePartialConstructor")
+            .finish()
+    }
 }
 impl FilePartialConstructor {
     /// Combinator number.
@@ -60,8 +72,14 @@ impl crate::Deserialize for FilePartialConstructor {
     }
 }
 /// `storage.fileJpeg` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct FileJpegConstructor {
+}
+impl std::fmt::Debug for FileJpegConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("FileJpegConstructor")
+            .finish()
+    }
 }
 impl FileJpegConstructor {
     /// Combinator number.
@@ -89,8 +107,14 @@ impl crate::Deserialize for FileJpegConstructor {
     }
 }
 /// `storage.fileGif` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct FileGifConstructor {
+}
+impl std::fmt::Debug for FileGifConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("FileGifConstructor")
+            .finish()
+    }
 }
 impl FileGifConstructor {
     /// Combinator number.
@@ -118,8 +142,14 @@ impl crate::Deserialize for FileGifConstructor {
     }
 }
 /// `storage.filePng` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct FilePngConstructor {
+}
+impl std::fmt::Debug for FilePngConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("FilePngConstructor")
+            .finish()
+    }
 }
 impl FilePngConstructor {
     /// Combinator number.
@@ -147,8 +177,14 @@ impl crate::Deserialize for FilePngConstructor {
     }
 }
 /// `storage.filePdf` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct FilePdfConstructor {
+}
+impl std::fmt::Debug for FilePdfConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("FilePdfConstructor")
+            .finish()
+    }
 }
 impl FilePdfConstructor {
     /// Combinator number.
@@ -176,8 +212,14 @@ impl crate::Deserialize for FilePdfConstructor {
     }
 }
 /// `storage.fileMp3` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct FileMp3Constructor {
+}
+impl std::fmt::Debug for FileMp3Constructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("FileMp3Constructor")
+            .finish()
+    }
 }
 impl FileMp3Constructor {
     /// Combinator number.
@@ -205,8 +247,14 @@ impl crate::Deserialize for FileMp3Constructor {
     }
 }
 /// `storage.fileMov` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct FileMovConstructor {
+}
+impl std::fmt::Debug for FileMovConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("FileMovConstructor")
+            .finish()
+    }
 }
 impl FileMovConstructor {
     /// Combinator number.
@@ -234,8 +282,14 @@ impl crate::Deserialize for FileMovConstructor {
     }
 }
 /// `storage.fileMp4` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct FileMp4Constructor {
+}
+impl std::fmt::Debug for FileMp4Constructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("FileMp4Constructor")
+            .finish()
+    }
 }
 impl FileMp4Constructor {
     /// Combinator number.
@@ -263,8 +317,14 @@ impl crate::Deserialize for FileMp4Constructor {
     }
 }
 /// `storage.fileWebp` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct FileWebpConstructor {
+}
+impl std::fmt::Debug for FileWebpConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("FileWebpConstructor")
+            .finish()
+    }
 }
 impl FileWebpConstructor {
     /// Combinator number.
@@ -292,7 +352,7 @@ impl crate::Deserialize for FileWebpConstructor {
     }
 }
 /// `storage.FileType` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum FileType {
     /// `storage.fileUnknown`.
     FileUnknown(Box<crate::generated::types::storage::FileUnknownConstructor>),
@@ -314,6 +374,22 @@ pub enum FileType {
     FileMp4(Box<crate::generated::types::storage::FileMp4Constructor>),
     /// `storage.fileWebp`.
     FileWebp(Box<crate::generated::types::storage::FileWebpConstructor>),
+}
+impl std::fmt::Debug for FileType {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::FileUnknown(v) => f.debug_tuple("FileUnknown").field(v).finish(),
+            Self::FilePartial(v) => f.debug_tuple("FilePartial").field(v).finish(),
+            Self::FileJpeg(v) => f.debug_tuple("FileJpeg").field(v).finish(),
+            Self::FileGif(v) => f.debug_tuple("FileGif").field(v).finish(),
+            Self::FilePng(v) => f.debug_tuple("FilePng").field(v).finish(),
+            Self::FilePdf(v) => f.debug_tuple("FilePdf").field(v).finish(),
+            Self::FileMp3(v) => f.debug_tuple("FileMp3").field(v).finish(),
+            Self::FileMov(v) => f.debug_tuple("FileMov").field(v).finish(),
+            Self::FileMp4(v) => f.debug_tuple("FileMp4").field(v).finish(),
+            Self::FileWebp(v) => f.debug_tuple("FileWebp").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for FileType {
     fn serialize(&self, out: &mut crate::BytesMut) {

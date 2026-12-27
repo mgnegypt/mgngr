@@ -2,7 +2,7 @@
 use crate::{Deserialize as _, Serialize as _};
 
 /// `users.userFull` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct UserFullConstructor {
     /// Field `full_user`.
     pub full_user: crate::generated::types::UserFull,
@@ -10,6 +10,15 @@ pub struct UserFullConstructor {
     pub chats: Vec<crate::generated::types::Chat>,
     /// Field `users`.
     pub users: Vec<crate::generated::types::User>,
+}
+impl std::fmt::Debug for UserFullConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("UserFullConstructor")
+            .field("full_user", &self.full_user)
+            .field("chats", &self.chats)
+            .field("users", &self.users)
+            .finish()
+    }
 }
 impl UserFullConstructor {
     /// Combinator number.
@@ -43,10 +52,17 @@ impl crate::Deserialize for UserFullConstructor {
     }
 }
 /// `users.users` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct UsersConstructor {
     /// Field `users`.
     pub users: Vec<crate::generated::types::User>,
+}
+impl std::fmt::Debug for UsersConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("UsersConstructor")
+            .field("users", &self.users)
+            .finish()
+    }
 }
 impl UsersConstructor {
     /// Combinator number.
@@ -76,12 +92,20 @@ impl crate::Deserialize for UsersConstructor {
     }
 }
 /// `users.usersSlice` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct UsersSliceConstructor {
     /// Field `count`.
     pub count: i32,
     /// Field `users`.
     pub users: Vec<crate::generated::types::User>,
+}
+impl std::fmt::Debug for UsersSliceConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("UsersSliceConstructor")
+            .field("count", &self.count)
+            .field("users", &self.users)
+            .finish()
+    }
 }
 impl UsersSliceConstructor {
     /// Combinator number.
@@ -113,10 +137,17 @@ impl crate::Deserialize for UsersSliceConstructor {
     }
 }
 /// `users.savedMusicNotModified` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SavedMusicNotModifiedConstructor {
     /// Field `count`.
     pub count: i32,
+}
+impl std::fmt::Debug for SavedMusicNotModifiedConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SavedMusicNotModifiedConstructor")
+            .field("count", &self.count)
+            .finish()
+    }
 }
 impl SavedMusicNotModifiedConstructor {
     /// Combinator number.
@@ -146,12 +177,20 @@ impl crate::Deserialize for SavedMusicNotModifiedConstructor {
     }
 }
 /// `users.savedMusic` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SavedMusicConstructor {
     /// Field `count`.
     pub count: i32,
     /// Field `documents`.
     pub documents: Vec<crate::generated::types::Document>,
+}
+impl std::fmt::Debug for SavedMusicConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SavedMusicConstructor")
+            .field("count", &self.count)
+            .field("documents", &self.documents)
+            .finish()
+    }
 }
 impl SavedMusicConstructor {
     /// Combinator number.
@@ -183,12 +222,20 @@ impl crate::Deserialize for SavedMusicConstructor {
     }
 }
 /// `users.SavedMusic` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum SavedMusic {
     /// `users.savedMusicNotModified`.
     SavedMusicNotModified(Box<crate::generated::types::users::SavedMusicNotModifiedConstructor>),
     /// `users.savedMusic`.
     SavedMusic(Box<crate::generated::types::users::SavedMusicConstructor>),
+}
+impl std::fmt::Debug for SavedMusic {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::SavedMusicNotModified(v) => f.debug_tuple("SavedMusicNotModified").field(v).finish(),
+            Self::SavedMusic(v) => f.debug_tuple("SavedMusic").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for SavedMusic {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -211,10 +258,17 @@ impl crate::Deserialize for SavedMusic {
     }
 }
 /// `users.UserFull` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum UserFull {
     /// `users.userFull`.
     UserFull(Box<crate::generated::types::users::UserFullConstructor>),
+}
+impl std::fmt::Debug for UserFull {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::UserFull(v) => f.debug_tuple("UserFull").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for UserFull {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -241,12 +295,20 @@ impl crate::Deserialize for UserFull {
     }
 }
 /// `users.Users` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum Users {
     /// `users.users`.
     Users(Box<crate::generated::types::users::UsersConstructor>),
     /// `users.usersSlice`.
     UsersSlice(Box<crate::generated::types::users::UsersSliceConstructor>),
+}
+impl std::fmt::Debug for Users {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Users(v) => f.debug_tuple("Users").field(v).finish(),
+            Self::UsersSlice(v) => f.debug_tuple("UsersSlice").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for Users {
     fn serialize(&self, out: &mut crate::BytesMut) {

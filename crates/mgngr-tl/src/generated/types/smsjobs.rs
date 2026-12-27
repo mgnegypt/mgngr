@@ -2,12 +2,20 @@
 use crate::{Deserialize as _, Serialize as _};
 
 /// `smsjobs.eligibleToJoin` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct EligibleToJoinConstructor {
     /// Field `terms_url`.
     pub terms_url: crate::ByteString,
     /// Field `monthly_sent_sms`.
     pub monthly_sent_sms: i32,
+}
+impl std::fmt::Debug for EligibleToJoinConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EligibleToJoinConstructor")
+            .field("terms_url", &self.terms_url)
+            .field("monthly_sent_sms", &self.monthly_sent_sms)
+            .finish()
+    }
 }
 impl EligibleToJoinConstructor {
     /// Combinator number.
@@ -39,10 +47,8 @@ impl crate::Deserialize for EligibleToJoinConstructor {
     }
 }
 /// `smsjobs.status` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct StatusConstructor {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `allow_international`.
     pub allow_international: bool,
     /// Field `recent_sent`.
@@ -60,6 +66,20 @@ pub struct StatusConstructor {
     /// Field `terms_url`.
     pub terms_url: crate::ByteString,
 }
+impl std::fmt::Debug for StatusConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("StatusConstructor")
+            .field("allow_international", &self.allow_international)
+            .field("recent_sent", &self.recent_sent)
+            .field("recent_since", &self.recent_since)
+            .field("recent_remains", &self.recent_remains)
+            .field("total_sent", &self.total_sent)
+            .field("total_since", &self.total_since)
+            .field("last_gift_slug", &self.last_gift_slug)
+            .field("terms_url", &self.terms_url)
+            .finish()
+    }
+}
 impl StatusConstructor {
     /// Combinator number.
     pub const ID: u32 = 0x2aee9191;
@@ -70,7 +90,7 @@ impl crate::Serialize for StatusConstructor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.allow_international { 1u32 << 0 } else { 0 } | if self.last_gift_slug.is_some() { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.allow_international { 1u32 << 0 } else { 0 } | if self.last_gift_slug.is_some() { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.recent_sent.serialize(out);
         self.recent_since.serialize(out);
@@ -94,7 +114,7 @@ impl crate::Deserialize for StatusConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let allow_international = flags & (1u32 << 0) != 0;
         let recent_sent = <i32>::deserialize_depth(input, depth)?;
         let recent_since = <i32>::deserialize_depth(input, depth)?;
@@ -103,14 +123,21 @@ impl crate::Deserialize for StatusConstructor {
         let total_since = <i32>::deserialize_depth(input, depth)?;
         let last_gift_slug = if flags & (1u32 << 1) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let terms_url = <crate::ByteString>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, allow_international, recent_sent, recent_since, recent_remains, total_sent, total_since, last_gift_slug, terms_url })
+        Ok(Self { allow_international, recent_sent, recent_since, recent_remains, total_sent, total_since, last_gift_slug, terms_url })
     }
 }
 /// `smsjobs.EligibilityToJoin` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum EligibilityToJoin {
     /// `smsjobs.eligibleToJoin`.
     EligibleToJoin(Box<crate::generated::types::smsjobs::EligibleToJoinConstructor>),
+}
+impl std::fmt::Debug for EligibilityToJoin {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::EligibleToJoin(v) => f.debug_tuple("EligibleToJoin").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for EligibilityToJoin {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -137,10 +164,17 @@ impl crate::Deserialize for EligibilityToJoin {
     }
 }
 /// `smsjobs.Status` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum Status {
     /// `smsjobs.status`.
     Status(Box<crate::generated::types::smsjobs::StatusConstructor>),
+}
+impl std::fmt::Debug for Status {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Status(v) => f.debug_tuple("Status").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for Status {
     fn serialize(&self, out: &mut crate::BytesMut) {

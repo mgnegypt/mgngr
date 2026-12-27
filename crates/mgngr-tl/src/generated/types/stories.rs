@@ -2,14 +2,20 @@
 use crate::{Deserialize as _, Serialize as _};
 
 /// `stories.allStoriesNotModified` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct AllStoriesNotModifiedConstructor {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `state`.
     pub state: crate::ByteString,
     /// Field `stealth_mode`.
     pub stealth_mode: crate::generated::types::StoriesStealthMode,
+}
+impl std::fmt::Debug for AllStoriesNotModifiedConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AllStoriesNotModifiedConstructor")
+            .field("state", &self.state)
+            .field("stealth_mode", &self.stealth_mode)
+            .finish()
+    }
 }
 impl AllStoriesNotModifiedConstructor {
     /// Combinator number.
@@ -21,7 +27,7 @@ impl crate::Serialize for AllStoriesNotModifiedConstructor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000000);
+        let flags_out: u32 = 0;
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.state.serialize(out);
         self.stealth_mode.serialize(out);
@@ -38,17 +44,15 @@ impl crate::Deserialize for AllStoriesNotModifiedConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000000 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000000)); }
         let state = <crate::ByteString>::deserialize_depth(input, depth)?;
         let stealth_mode = <crate::generated::types::StoriesStealthMode>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, state, stealth_mode })
+        Ok(Self { state, stealth_mode })
     }
 }
 /// `stories.allStories` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct AllStoriesConstructor {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `has_more`.
     pub has_more: bool,
     /// Field `count`.
@@ -64,6 +68,19 @@ pub struct AllStoriesConstructor {
     /// Field `stealth_mode`.
     pub stealth_mode: crate::generated::types::StoriesStealthMode,
 }
+impl std::fmt::Debug for AllStoriesConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AllStoriesConstructor")
+            .field("has_more", &self.has_more)
+            .field("count", &self.count)
+            .field("state", &self.state)
+            .field("peer_stories", &self.peer_stories)
+            .field("chats", &self.chats)
+            .field("users", &self.users)
+            .field("stealth_mode", &self.stealth_mode)
+            .finish()
+    }
+}
 impl AllStoriesConstructor {
     /// Combinator number.
     pub const ID: u32 = 0x6efc5e81;
@@ -74,7 +91,7 @@ impl crate::Serialize for AllStoriesConstructor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.has_more { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.has_more { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.count.serialize(out);
         self.state.serialize(out);
@@ -95,7 +112,7 @@ impl crate::Deserialize for AllStoriesConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let has_more = flags & (1u32 << 0) != 0;
         let count = <i32>::deserialize_depth(input, depth)?;
         let state = <crate::ByteString>::deserialize_depth(input, depth)?;
@@ -103,14 +120,12 @@ impl crate::Deserialize for AllStoriesConstructor {
         let chats = <Vec<crate::generated::types::Chat>>::deserialize_depth(input, depth)?;
         let users = <Vec<crate::generated::types::User>>::deserialize_depth(input, depth)?;
         let stealth_mode = <crate::generated::types::StoriesStealthMode>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, has_more, count, state, peer_stories, chats, users, stealth_mode })
+        Ok(Self { has_more, count, state, peer_stories, chats, users, stealth_mode })
     }
 }
 /// `stories.stories` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct StoriesConstructor {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `count`.
     pub count: i32,
     /// Field `stories`.
@@ -122,6 +137,17 @@ pub struct StoriesConstructor {
     /// Field `users`.
     pub users: Vec<crate::generated::types::User>,
 }
+impl std::fmt::Debug for StoriesConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("StoriesConstructor")
+            .field("count", &self.count)
+            .field("stories", &self.stories)
+            .field("pinned_to_top", &self.pinned_to_top)
+            .field("chats", &self.chats)
+            .field("users", &self.users)
+            .finish()
+    }
+}
 impl StoriesConstructor {
     /// Combinator number.
     pub const ID: u32 = 0x63c3dd0a;
@@ -132,7 +158,7 @@ impl crate::Serialize for StoriesConstructor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.pinned_to_top.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.pinned_to_top.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.count.serialize(out);
         self.stories.serialize(out);
@@ -154,20 +180,18 @@ impl crate::Deserialize for StoriesConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let count = <i32>::deserialize_depth(input, depth)?;
         let stories = <Vec<crate::generated::types::StoryItem>>::deserialize_depth(input, depth)?;
         let pinned_to_top = if flags & (1u32 << 0) != 0 { Some(<Vec<i32>>::deserialize_depth(input, depth)?) } else { None };
         let chats = <Vec<crate::generated::types::Chat>>::deserialize_depth(input, depth)?;
         let users = <Vec<crate::generated::types::User>>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, count, stories, pinned_to_top, chats, users })
+        Ok(Self { count, stories, pinned_to_top, chats, users })
     }
 }
 /// `stories.storyViewsList` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct StoryViewsListConstructor {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `count`.
     pub count: i32,
     /// Field `views_count`.
@@ -185,6 +209,20 @@ pub struct StoryViewsListConstructor {
     /// Field `next_offset`.
     pub next_offset: Option<crate::ByteString>,
 }
+impl std::fmt::Debug for StoryViewsListConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("StoryViewsListConstructor")
+            .field("count", &self.count)
+            .field("views_count", &self.views_count)
+            .field("forwards_count", &self.forwards_count)
+            .field("reactions_count", &self.reactions_count)
+            .field("views", &self.views)
+            .field("chats", &self.chats)
+            .field("users", &self.users)
+            .field("next_offset", &self.next_offset)
+            .finish()
+    }
+}
 impl StoryViewsListConstructor {
     /// Combinator number.
     pub const ID: u32 = 0x59d78fc5;
@@ -195,7 +233,7 @@ impl crate::Serialize for StoryViewsListConstructor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.next_offset.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.next_offset.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.count.serialize(out);
         self.views_count.serialize(out);
@@ -220,7 +258,7 @@ impl crate::Deserialize for StoryViewsListConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let count = <i32>::deserialize_depth(input, depth)?;
         let views_count = <i32>::deserialize_depth(input, depth)?;
         let forwards_count = <i32>::deserialize_depth(input, depth)?;
@@ -229,16 +267,24 @@ impl crate::Deserialize for StoryViewsListConstructor {
         let chats = <Vec<crate::generated::types::Chat>>::deserialize_depth(input, depth)?;
         let users = <Vec<crate::generated::types::User>>::deserialize_depth(input, depth)?;
         let next_offset = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, count, views_count, forwards_count, reactions_count, views, chats, users, next_offset })
+        Ok(Self { count, views_count, forwards_count, reactions_count, views, chats, users, next_offset })
     }
 }
 /// `stories.storyViews` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct StoryViewsConstructor {
     /// Field `views`.
     pub views: Vec<crate::generated::types::StoryViews>,
     /// Field `users`.
     pub users: Vec<crate::generated::types::User>,
+}
+impl std::fmt::Debug for StoryViewsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("StoryViewsConstructor")
+            .field("views", &self.views)
+            .field("users", &self.users)
+            .finish()
+    }
 }
 impl StoryViewsConstructor {
     /// Combinator number.
@@ -270,7 +316,7 @@ impl crate::Deserialize for StoryViewsConstructor {
     }
 }
 /// `stories.peerStories` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct PeerStoriesConstructor {
     /// Field `stories`.
     pub stories: crate::generated::types::PeerStories,
@@ -278,6 +324,15 @@ pub struct PeerStoriesConstructor {
     pub chats: Vec<crate::generated::types::Chat>,
     /// Field `users`.
     pub users: Vec<crate::generated::types::User>,
+}
+impl std::fmt::Debug for PeerStoriesConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PeerStoriesConstructor")
+            .field("stories", &self.stories)
+            .field("chats", &self.chats)
+            .field("users", &self.users)
+            .finish()
+    }
 }
 impl PeerStoriesConstructor {
     /// Combinator number.
@@ -311,10 +366,8 @@ impl crate::Deserialize for PeerStoriesConstructor {
     }
 }
 /// `stories.storyReactionsList` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct StoryReactionsListConstructor {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `count`.
     pub count: i32,
     /// Field `reactions`.
@@ -326,6 +379,17 @@ pub struct StoryReactionsListConstructor {
     /// Field `next_offset`.
     pub next_offset: Option<crate::ByteString>,
 }
+impl std::fmt::Debug for StoryReactionsListConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("StoryReactionsListConstructor")
+            .field("count", &self.count)
+            .field("reactions", &self.reactions)
+            .field("chats", &self.chats)
+            .field("users", &self.users)
+            .field("next_offset", &self.next_offset)
+            .finish()
+    }
+}
 impl StoryReactionsListConstructor {
     /// Combinator number.
     pub const ID: u32 = 0xaa5f789c;
@@ -336,7 +400,7 @@ impl crate::Serialize for StoryReactionsListConstructor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.next_offset.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.next_offset.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.count.serialize(out);
         self.reactions.serialize(out);
@@ -358,20 +422,18 @@ impl crate::Deserialize for StoryReactionsListConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let count = <i32>::deserialize_depth(input, depth)?;
         let reactions = <Vec<crate::generated::types::StoryReaction>>::deserialize_depth(input, depth)?;
         let chats = <Vec<crate::generated::types::Chat>>::deserialize_depth(input, depth)?;
         let users = <Vec<crate::generated::types::User>>::deserialize_depth(input, depth)?;
         let next_offset = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, count, reactions, chats, users, next_offset })
+        Ok(Self { count, reactions, chats, users, next_offset })
     }
 }
 /// `stories.foundStories` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct FoundStoriesConstructor {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `count`.
     pub count: i32,
     /// Field `stories`.
@@ -383,6 +445,17 @@ pub struct FoundStoriesConstructor {
     /// Field `users`.
     pub users: Vec<crate::generated::types::User>,
 }
+impl std::fmt::Debug for FoundStoriesConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("FoundStoriesConstructor")
+            .field("count", &self.count)
+            .field("stories", &self.stories)
+            .field("next_offset", &self.next_offset)
+            .field("chats", &self.chats)
+            .field("users", &self.users)
+            .finish()
+    }
+}
 impl FoundStoriesConstructor {
     /// Combinator number.
     pub const ID: u32 = 0xe2de7737;
@@ -393,7 +466,7 @@ impl crate::Serialize for FoundStoriesConstructor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.next_offset.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.next_offset.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.count.serialize(out);
         self.stories.serialize(out);
@@ -415,20 +488,27 @@ impl crate::Deserialize for FoundStoriesConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let count = <i32>::deserialize_depth(input, depth)?;
         let stories = <Vec<crate::generated::types::FoundStory>>::deserialize_depth(input, depth)?;
         let next_offset = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let chats = <Vec<crate::generated::types::Chat>>::deserialize_depth(input, depth)?;
         let users = <Vec<crate::generated::types::User>>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, count, stories, next_offset, chats, users })
+        Ok(Self { count, stories, next_offset, chats, users })
     }
 }
 /// `stories.canSendStoryCount` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct CanSendStoryCountConstructor {
     /// Field `count_remains`.
     pub count_remains: i32,
+}
+impl std::fmt::Debug for CanSendStoryCountConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CanSendStoryCountConstructor")
+            .field("count_remains", &self.count_remains)
+            .finish()
+    }
 }
 impl CanSendStoryCountConstructor {
     /// Combinator number.
@@ -458,8 +538,14 @@ impl crate::Deserialize for CanSendStoryCountConstructor {
     }
 }
 /// `stories.albumsNotModified` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct AlbumsNotModifiedConstructor {
+}
+impl std::fmt::Debug for AlbumsNotModifiedConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AlbumsNotModifiedConstructor")
+            .finish()
+    }
 }
 impl AlbumsNotModifiedConstructor {
     /// Combinator number.
@@ -487,12 +573,20 @@ impl crate::Deserialize for AlbumsNotModifiedConstructor {
     }
 }
 /// `stories.albums` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct AlbumsConstructor {
     /// Field `hash`.
     pub hash: i64,
     /// Field `albums`.
     pub albums: Vec<crate::generated::types::StoryAlbum>,
+}
+impl std::fmt::Debug for AlbumsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("AlbumsConstructor")
+            .field("hash", &format_args!("<redacted>"))
+            .field("albums", &self.albums)
+            .finish()
+    }
 }
 impl AlbumsConstructor {
     /// Combinator number.
@@ -524,12 +618,20 @@ impl crate::Deserialize for AlbumsConstructor {
     }
 }
 /// `stories.Albums` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum Albums {
     /// `stories.albumsNotModified`.
     AlbumsNotModified(Box<crate::generated::types::stories::AlbumsNotModifiedConstructor>),
     /// `stories.albums`.
     Albums(Box<crate::generated::types::stories::AlbumsConstructor>),
+}
+impl std::fmt::Debug for Albums {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::AlbumsNotModified(v) => f.debug_tuple("AlbumsNotModified").field(v).finish(),
+            Self::Albums(v) => f.debug_tuple("Albums").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for Albums {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -552,12 +654,20 @@ impl crate::Deserialize for Albums {
     }
 }
 /// `stories.AllStories` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum AllStories {
     /// `stories.allStoriesNotModified`.
     AllStoriesNotModified(Box<crate::generated::types::stories::AllStoriesNotModifiedConstructor>),
     /// `stories.allStories`.
     AllStories(Box<crate::generated::types::stories::AllStoriesConstructor>),
+}
+impl std::fmt::Debug for AllStories {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::AllStoriesNotModified(v) => f.debug_tuple("AllStoriesNotModified").field(v).finish(),
+            Self::AllStories(v) => f.debug_tuple("AllStories").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for AllStories {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -580,10 +690,17 @@ impl crate::Deserialize for AllStories {
     }
 }
 /// `stories.CanSendStoryCount` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum CanSendStoryCount {
     /// `stories.canSendStoryCount`.
     CanSendStoryCount(Box<crate::generated::types::stories::CanSendStoryCountConstructor>),
+}
+impl std::fmt::Debug for CanSendStoryCount {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::CanSendStoryCount(v) => f.debug_tuple("CanSendStoryCount").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for CanSendStoryCount {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -610,10 +727,17 @@ impl crate::Deserialize for CanSendStoryCount {
     }
 }
 /// `stories.FoundStories` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum FoundStories {
     /// `stories.foundStories`.
     FoundStories(Box<crate::generated::types::stories::FoundStoriesConstructor>),
+}
+impl std::fmt::Debug for FoundStories {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::FoundStories(v) => f.debug_tuple("FoundStories").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for FoundStories {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -640,10 +764,17 @@ impl crate::Deserialize for FoundStories {
     }
 }
 /// `stories.PeerStories` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum PeerStories {
     /// `stories.peerStories`.
     PeerStories(Box<crate::generated::types::stories::PeerStoriesConstructor>),
+}
+impl std::fmt::Debug for PeerStories {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::PeerStories(v) => f.debug_tuple("PeerStories").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for PeerStories {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -670,10 +801,17 @@ impl crate::Deserialize for PeerStories {
     }
 }
 /// `stories.Stories` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum Stories {
     /// `stories.stories`.
     Stories(Box<crate::generated::types::stories::StoriesConstructor>),
+}
+impl std::fmt::Debug for Stories {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Stories(v) => f.debug_tuple("Stories").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for Stories {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -700,10 +838,17 @@ impl crate::Deserialize for Stories {
     }
 }
 /// `stories.StoryReactionsList` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum StoryReactionsList {
     /// `stories.storyReactionsList`.
     StoryReactionsList(Box<crate::generated::types::stories::StoryReactionsListConstructor>),
+}
+impl std::fmt::Debug for StoryReactionsList {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::StoryReactionsList(v) => f.debug_tuple("StoryReactionsList").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for StoryReactionsList {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -730,10 +875,17 @@ impl crate::Deserialize for StoryReactionsList {
     }
 }
 /// `stories.StoryViews` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum StoryViews {
     /// `stories.storyViews`.
     StoryViews(Box<crate::generated::types::stories::StoryViewsConstructor>),
+}
+impl std::fmt::Debug for StoryViews {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::StoryViews(v) => f.debug_tuple("StoryViews").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for StoryViews {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -760,10 +912,17 @@ impl crate::Deserialize for StoryViews {
     }
 }
 /// `stories.StoryViewsList` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum StoryViewsList {
     /// `stories.storyViewsList`.
     StoryViewsList(Box<crate::generated::types::stories::StoryViewsListConstructor>),
+}
+impl std::fmt::Debug for StoryViewsList {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::StoryViewsList(v) => f.debug_tuple("StoryViewsList").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for StoryViewsList {
     fn serialize(&self, out: &mut crate::BytesMut) {

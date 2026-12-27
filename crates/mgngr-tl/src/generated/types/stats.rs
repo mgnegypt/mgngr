@@ -2,7 +2,7 @@
 use crate::{Deserialize as _, Serialize as _};
 
 /// `stats.broadcastStats` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct BroadcastStatsConstructor {
     /// Field `period`.
     pub period: crate::generated::types::StatsDateRangeDays,
@@ -48,6 +48,34 @@ pub struct BroadcastStatsConstructor {
     pub story_reactions_by_emotion_graph: crate::generated::types::StatsGraph,
     /// Field `recent_posts_interactions`.
     pub recent_posts_interactions: Vec<crate::generated::types::PostInteractionCounters>,
+}
+impl std::fmt::Debug for BroadcastStatsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("BroadcastStatsConstructor")
+            .field("period", &self.period)
+            .field("followers", &self.followers)
+            .field("views_per_post", &self.views_per_post)
+            .field("shares_per_post", &self.shares_per_post)
+            .field("reactions_per_post", &self.reactions_per_post)
+            .field("views_per_story", &self.views_per_story)
+            .field("shares_per_story", &self.shares_per_story)
+            .field("reactions_per_story", &self.reactions_per_story)
+            .field("enabled_notifications", &self.enabled_notifications)
+            .field("growth_graph", &self.growth_graph)
+            .field("followers_graph", &self.followers_graph)
+            .field("mute_graph", &self.mute_graph)
+            .field("top_hours_graph", &self.top_hours_graph)
+            .field("interactions_graph", &self.interactions_graph)
+            .field("iv_interactions_graph", &self.iv_interactions_graph)
+            .field("views_by_source_graph", &self.views_by_source_graph)
+            .field("new_followers_by_source_graph", &self.new_followers_by_source_graph)
+            .field("languages_graph", &self.languages_graph)
+            .field("reactions_by_emotion_graph", &self.reactions_by_emotion_graph)
+            .field("story_interactions_graph", &self.story_interactions_graph)
+            .field("story_reactions_by_emotion_graph", &self.story_reactions_by_emotion_graph)
+            .field("recent_posts_interactions", &self.recent_posts_interactions)
+            .finish()
+    }
 }
 impl BroadcastStatsConstructor {
     /// Combinator number.
@@ -119,7 +147,7 @@ impl crate::Deserialize for BroadcastStatsConstructor {
     }
 }
 /// `stats.megagroupStats` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct MegagroupStatsConstructor {
     /// Field `period`.
     pub period: crate::generated::types::StatsDateRangeDays,
@@ -155,6 +183,29 @@ pub struct MegagroupStatsConstructor {
     pub top_inviters: Vec<crate::generated::types::StatsGroupTopInviter>,
     /// Field `users`.
     pub users: Vec<crate::generated::types::User>,
+}
+impl std::fmt::Debug for MegagroupStatsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("MegagroupStatsConstructor")
+            .field("period", &self.period)
+            .field("members", &self.members)
+            .field("messages", &self.messages)
+            .field("viewers", &self.viewers)
+            .field("posters", &self.posters)
+            .field("growth_graph", &self.growth_graph)
+            .field("members_graph", &self.members_graph)
+            .field("new_members_by_source_graph", &self.new_members_by_source_graph)
+            .field("languages_graph", &self.languages_graph)
+            .field("messages_graph", &self.messages_graph)
+            .field("actions_graph", &self.actions_graph)
+            .field("top_hours_graph", &self.top_hours_graph)
+            .field("weekdays_graph", &self.weekdays_graph)
+            .field("top_posters", &self.top_posters)
+            .field("top_admins", &self.top_admins)
+            .field("top_inviters", &self.top_inviters)
+            .field("users", &self.users)
+            .finish()
+    }
 }
 impl MegagroupStatsConstructor {
     /// Combinator number.
@@ -216,12 +267,20 @@ impl crate::Deserialize for MegagroupStatsConstructor {
     }
 }
 /// `stats.messageStats` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct MessageStatsConstructor {
     /// Field `views_graph`.
     pub views_graph: crate::generated::types::StatsGraph,
     /// Field `reactions_by_emotion_graph`.
     pub reactions_by_emotion_graph: crate::generated::types::StatsGraph,
+}
+impl std::fmt::Debug for MessageStatsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("MessageStatsConstructor")
+            .field("views_graph", &self.views_graph)
+            .field("reactions_by_emotion_graph", &self.reactions_by_emotion_graph)
+            .finish()
+    }
 }
 impl MessageStatsConstructor {
     /// Combinator number.
@@ -253,12 +312,20 @@ impl crate::Deserialize for MessageStatsConstructor {
     }
 }
 /// `stats.storyStats` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct StoryStatsConstructor {
     /// Field `views_graph`.
     pub views_graph: crate::generated::types::StatsGraph,
     /// Field `reactions_by_emotion_graph`.
     pub reactions_by_emotion_graph: crate::generated::types::StatsGraph,
+}
+impl std::fmt::Debug for StoryStatsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("StoryStatsConstructor")
+            .field("views_graph", &self.views_graph)
+            .field("reactions_by_emotion_graph", &self.reactions_by_emotion_graph)
+            .finish()
+    }
 }
 impl StoryStatsConstructor {
     /// Combinator number.
@@ -290,10 +357,8 @@ impl crate::Deserialize for StoryStatsConstructor {
     }
 }
 /// `stats.publicForwards` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct PublicForwardsConstructor {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `count`.
     pub count: i32,
     /// Field `forwards`.
@@ -305,6 +370,17 @@ pub struct PublicForwardsConstructor {
     /// Field `users`.
     pub users: Vec<crate::generated::types::User>,
 }
+impl std::fmt::Debug for PublicForwardsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PublicForwardsConstructor")
+            .field("count", &self.count)
+            .field("forwards", &self.forwards)
+            .field("next_offset", &self.next_offset)
+            .field("chats", &self.chats)
+            .field("users", &self.users)
+            .finish()
+    }
+}
 impl PublicForwardsConstructor {
     /// Combinator number.
     pub const ID: u32 = 0x93037e20;
@@ -315,7 +391,7 @@ impl crate::Serialize for PublicForwardsConstructor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.next_offset.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.next_offset.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.count.serialize(out);
         self.forwards.serialize(out);
@@ -337,20 +413,27 @@ impl crate::Deserialize for PublicForwardsConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let count = <i32>::deserialize_depth(input, depth)?;
         let forwards = <Vec<crate::generated::types::PublicForward>>::deserialize_depth(input, depth)?;
         let next_offset = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let chats = <Vec<crate::generated::types::Chat>>::deserialize_depth(input, depth)?;
         let users = <Vec<crate::generated::types::User>>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, count, forwards, next_offset, chats, users })
+        Ok(Self { count, forwards, next_offset, chats, users })
     }
 }
 /// `stats.pollStats` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct PollStatsConstructor {
     /// Field `votes_graph`.
     pub votes_graph: crate::generated::types::StatsGraph,
+}
+impl std::fmt::Debug for PollStatsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PollStatsConstructor")
+            .field("votes_graph", &self.votes_graph)
+            .finish()
+    }
 }
 impl PollStatsConstructor {
     /// Combinator number.
@@ -380,10 +463,17 @@ impl crate::Deserialize for PollStatsConstructor {
     }
 }
 /// `stats.BroadcastStats` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum BroadcastStats {
     /// `stats.broadcastStats`.
     BroadcastStats(Box<crate::generated::types::stats::BroadcastStatsConstructor>),
+}
+impl std::fmt::Debug for BroadcastStats {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::BroadcastStats(v) => f.debug_tuple("BroadcastStats").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for BroadcastStats {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -410,10 +500,17 @@ impl crate::Deserialize for BroadcastStats {
     }
 }
 /// `stats.MegagroupStats` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum MegagroupStats {
     /// `stats.megagroupStats`.
     MegagroupStats(Box<crate::generated::types::stats::MegagroupStatsConstructor>),
+}
+impl std::fmt::Debug for MegagroupStats {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::MegagroupStats(v) => f.debug_tuple("MegagroupStats").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for MegagroupStats {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -440,10 +537,17 @@ impl crate::Deserialize for MegagroupStats {
     }
 }
 /// `stats.MessageStats` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum MessageStats {
     /// `stats.messageStats`.
     MessageStats(Box<crate::generated::types::stats::MessageStatsConstructor>),
+}
+impl std::fmt::Debug for MessageStats {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::MessageStats(v) => f.debug_tuple("MessageStats").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for MessageStats {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -470,10 +574,17 @@ impl crate::Deserialize for MessageStats {
     }
 }
 /// `stats.PollStats` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum PollStats {
     /// `stats.pollStats`.
     PollStats(Box<crate::generated::types::stats::PollStatsConstructor>),
+}
+impl std::fmt::Debug for PollStats {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::PollStats(v) => f.debug_tuple("PollStats").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for PollStats {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -500,10 +611,17 @@ impl crate::Deserialize for PollStats {
     }
 }
 /// `stats.PublicForwards` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum PublicForwards {
     /// `stats.publicForwards`.
     PublicForwards(Box<crate::generated::types::stats::PublicForwardsConstructor>),
+}
+impl std::fmt::Debug for PublicForwards {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::PublicForwards(v) => f.debug_tuple("PublicForwards").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for PublicForwards {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -530,10 +648,17 @@ impl crate::Deserialize for PublicForwards {
     }
 }
 /// `stats.StoryStats` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum StoryStats {
     /// `stats.storyStats`.
     StoryStats(Box<crate::generated::types::stats::StoryStatsConstructor>),
+}
+impl std::fmt::Debug for StoryStats {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::StoryStats(v) => f.debug_tuple("StoryStats").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for StoryStats {
     fn serialize(&self, out: &mut crate::BytesMut) {

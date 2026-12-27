@@ -2,7 +2,7 @@
 use crate::{Deserialize as _, Serialize as _};
 
 /// `upload.file` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct FileConstructor {
     /// Field `type`.
     pub type_: crate::generated::types::storage::FileType,
@@ -10,6 +10,15 @@ pub struct FileConstructor {
     pub mtime: i32,
     /// Field `bytes`.
     pub bytes: crate::Bytes,
+}
+impl std::fmt::Debug for FileConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("FileConstructor")
+            .field("type_", &self.type_)
+            .field("mtime", &self.mtime)
+            .field("bytes", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl FileConstructor {
     /// Combinator number.
@@ -43,7 +52,7 @@ impl crate::Deserialize for FileConstructor {
     }
 }
 /// `upload.fileCdnRedirect` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct FileCdnRedirectConstructor {
     /// Field `dc_id`.
     pub dc_id: i32,
@@ -55,6 +64,17 @@ pub struct FileCdnRedirectConstructor {
     pub encryption_iv: crate::Bytes,
     /// Field `file_hashes`.
     pub file_hashes: Vec<crate::generated::types::FileHash>,
+}
+impl std::fmt::Debug for FileCdnRedirectConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("FileCdnRedirectConstructor")
+            .field("dc_id", &self.dc_id)
+            .field("file_token", &format_args!("<redacted>"))
+            .field("encryption_key", &format_args!("<redacted>"))
+            .field("encryption_iv", &format_args!("<redacted>"))
+            .field("file_hashes", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl FileCdnRedirectConstructor {
     /// Combinator number.
@@ -92,7 +112,7 @@ impl crate::Deserialize for FileCdnRedirectConstructor {
     }
 }
 /// `upload.webFile` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct WebFileConstructor {
     /// Field `size`.
     pub size: i32,
@@ -104,6 +124,17 @@ pub struct WebFileConstructor {
     pub mtime: i32,
     /// Field `bytes`.
     pub bytes: crate::Bytes,
+}
+impl std::fmt::Debug for WebFileConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("WebFileConstructor")
+            .field("size", &self.size)
+            .field("mime_type", &self.mime_type)
+            .field("file_type", &self.file_type)
+            .field("mtime", &self.mtime)
+            .field("bytes", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl WebFileConstructor {
     /// Combinator number.
@@ -141,10 +172,17 @@ impl crate::Deserialize for WebFileConstructor {
     }
 }
 /// `upload.cdnFileReuploadNeeded` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct CdnFileReuploadNeededConstructor {
     /// Field `request_token`.
     pub request_token: crate::Bytes,
+}
+impl std::fmt::Debug for CdnFileReuploadNeededConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CdnFileReuploadNeededConstructor")
+            .field("request_token", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl CdnFileReuploadNeededConstructor {
     /// Combinator number.
@@ -174,10 +212,17 @@ impl crate::Deserialize for CdnFileReuploadNeededConstructor {
     }
 }
 /// `upload.cdnFile` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct CdnFileConstructor {
     /// Field `bytes`.
     pub bytes: crate::Bytes,
+}
+impl std::fmt::Debug for CdnFileConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CdnFileConstructor")
+            .field("bytes", &format_args!("<redacted>"))
+            .finish()
+    }
 }
 impl CdnFileConstructor {
     /// Combinator number.
@@ -207,12 +252,20 @@ impl crate::Deserialize for CdnFileConstructor {
     }
 }
 /// `upload.CdnFile` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum CdnFile {
     /// `upload.cdnFileReuploadNeeded`.
     CdnFileReuploadNeeded(Box<crate::generated::types::upload::CdnFileReuploadNeededConstructor>),
     /// `upload.cdnFile`.
     CdnFile(Box<crate::generated::types::upload::CdnFileConstructor>),
+}
+impl std::fmt::Debug for CdnFile {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::CdnFileReuploadNeeded(v) => f.debug_tuple("CdnFileReuploadNeeded").field(v).finish(),
+            Self::CdnFile(v) => f.debug_tuple("CdnFile").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for CdnFile {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -235,12 +288,20 @@ impl crate::Deserialize for CdnFile {
     }
 }
 /// `upload.File` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum File {
     /// `upload.file`.
     File(Box<crate::generated::types::upload::FileConstructor>),
     /// `upload.fileCdnRedirect`.
     FileCdnRedirect(Box<crate::generated::types::upload::FileCdnRedirectConstructor>),
+}
+impl std::fmt::Debug for File {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::File(v) => f.debug_tuple("File").field(v).finish(),
+            Self::FileCdnRedirect(v) => f.debug_tuple("FileCdnRedirect").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for File {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -263,10 +324,17 @@ impl crate::Deserialize for File {
     }
 }
 /// `upload.WebFile` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum WebFile {
     /// `upload.webFile`.
     WebFile(Box<crate::generated::types::upload::WebFileConstructor>),
+}
+impl std::fmt::Debug for WebFile {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::WebFile(v) => f.debug_tuple("WebFile").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for WebFile {
     fn serialize(&self, out: &mut crate::BytesMut) {

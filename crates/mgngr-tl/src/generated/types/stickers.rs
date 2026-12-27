@@ -2,10 +2,17 @@
 use crate::{Deserialize as _, Serialize as _};
 
 /// `stickers.suggestedShortName` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct SuggestedShortNameConstructor {
     /// Field `short_name`.
     pub short_name: crate::ByteString,
+}
+impl std::fmt::Debug for SuggestedShortNameConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SuggestedShortNameConstructor")
+            .field("short_name", &self.short_name)
+            .finish()
+    }
 }
 impl SuggestedShortNameConstructor {
     /// Combinator number.
@@ -35,10 +42,17 @@ impl crate::Deserialize for SuggestedShortNameConstructor {
     }
 }
 /// `stickers.SuggestedShortName` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum SuggestedShortName {
     /// `stickers.suggestedShortName`.
     SuggestedShortName(Box<crate::generated::types::stickers::SuggestedShortNameConstructor>),
+}
+impl std::fmt::Debug for SuggestedShortName {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::SuggestedShortName(v) => f.debug_tuple("SuggestedShortName").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for SuggestedShortName {
     fn serialize(&self, out: &mut crate::BytesMut) {

@@ -2,10 +2,8 @@
 use crate::{Deserialize as _, Serialize as _};
 
 /// `premium.boostsList` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct BoostsListConstructor {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `count`.
     pub count: i32,
     /// Field `boosts`.
@@ -14,6 +12,16 @@ pub struct BoostsListConstructor {
     pub next_offset: Option<crate::ByteString>,
     /// Field `users`.
     pub users: Vec<crate::generated::types::User>,
+}
+impl std::fmt::Debug for BoostsListConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("BoostsListConstructor")
+            .field("count", &self.count)
+            .field("boosts", &self.boosts)
+            .field("next_offset", &self.next_offset)
+            .field("users", &self.users)
+            .finish()
+    }
 }
 impl BoostsListConstructor {
     /// Combinator number.
@@ -25,7 +33,7 @@ impl crate::Serialize for BoostsListConstructor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000001) | if self.next_offset.is_some() { 1u32 << 0 } else { 0 };
+        let flags_out: u32 = if self.next_offset.is_some() { 1u32 << 0 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.count.serialize(out);
         self.boosts.serialize(out);
@@ -46,16 +54,16 @@ impl crate::Deserialize for BoostsListConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000001 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000001)); }
         let count = <i32>::deserialize_depth(input, depth)?;
         let boosts = <Vec<crate::generated::types::Boost>>::deserialize_depth(input, depth)?;
         let next_offset = if flags & (1u32 << 0) != 0 { Some(<crate::ByteString>::deserialize_depth(input, depth)?) } else { None };
         let users = <Vec<crate::generated::types::User>>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, count, boosts, next_offset, users })
+        Ok(Self { count, boosts, next_offset, users })
     }
 }
 /// `premium.myBoosts` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct MyBoostsConstructor {
     /// Field `my_boosts`.
     pub my_boosts: Vec<crate::generated::types::MyBoost>,
@@ -63,6 +71,15 @@ pub struct MyBoostsConstructor {
     pub chats: Vec<crate::generated::types::Chat>,
     /// Field `users`.
     pub users: Vec<crate::generated::types::User>,
+}
+impl std::fmt::Debug for MyBoostsConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("MyBoostsConstructor")
+            .field("my_boosts", &self.my_boosts)
+            .field("chats", &self.chats)
+            .field("users", &self.users)
+            .finish()
+    }
 }
 impl MyBoostsConstructor {
     /// Combinator number.
@@ -95,13 +112,24 @@ impl crate::Deserialize for MyBoostsConstructor {
         Ok(Self { my_boosts, chats, users })
     }
 }
+/// Fields sharing bit 2 of `flags` in `premium.boostsStatus`; presence of the group is the bit.
+#[derive(Clone, PartialEq)]
+pub struct BoostsStatusConstructorFlags2 {
+    /// Field `my_boost_slots`.
+    pub my_boost_slots: Vec<i32>,
+}
+impl std::fmt::Debug for BoostsStatusConstructorFlags2 {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("BoostsStatusConstructorFlags2")
+            .field("my_boost_slots", &self.my_boost_slots)
+            .finish()
+    }
+}
 /// `premium.boostsStatus` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct BoostsStatusConstructor {
-    /// Field `flags`.
-    pub flags: u32,
-    /// Field `my_boost`.
-    pub my_boost: bool,
+    /// Shared-bit group for bit 2 of `flags`.
+    pub my_boost: Option<BoostsStatusConstructorFlags2>,
     /// Field `level`.
     pub level: i32,
     /// Field `current_level_boosts`.
@@ -118,8 +146,21 @@ pub struct BoostsStatusConstructor {
     pub boost_url: crate::ByteString,
     /// Field `prepaid_giveaways`.
     pub prepaid_giveaways: Option<Vec<crate::generated::types::PrepaidGiveaway>>,
-    /// Field `my_boost_slots`.
-    pub my_boost_slots: Option<Vec<i32>>,
+}
+impl std::fmt::Debug for BoostsStatusConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("BoostsStatusConstructor")
+            .field("my_boost", &self.my_boost)
+            .field("level", &self.level)
+            .field("current_level_boosts", &self.current_level_boosts)
+            .field("boosts", &self.boosts)
+            .field("gift_boosts", &self.gift_boosts)
+            .field("next_level_boosts", &self.next_level_boosts)
+            .field("premium_audience", &self.premium_audience)
+            .field("boost_url", &self.boost_url)
+            .field("prepaid_giveaways", &self.prepaid_giveaways)
+            .finish()
+    }
 }
 impl BoostsStatusConstructor {
     /// Combinator number.
@@ -131,7 +172,7 @@ impl crate::Serialize for BoostsStatusConstructor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x0000001f) | if self.my_boost { 1u32 << 2 } else { 0 } | if self.gift_boosts.is_some() { 1u32 << 4 } else { 0 } | if self.next_level_boosts.is_some() { 1u32 << 0 } else { 0 } | if self.premium_audience.is_some() { 1u32 << 1 } else { 0 } | if self.prepaid_giveaways.is_some() { 1u32 << 3 } else { 0 } | if self.my_boost_slots.is_some() { 1u32 << 2 } else { 0 };
+        let flags_out: u32 = if self.my_boost.is_some() { 1u32 << 2 } else { 0 } | if self.gift_boosts.is_some() { 1u32 << 4 } else { 0 } | if self.next_level_boosts.is_some() { 1u32 << 0 } else { 0 } | if self.premium_audience.is_some() { 1u32 << 1 } else { 0 } | if self.prepaid_giveaways.is_some() { 1u32 << 3 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.level.serialize(out);
         self.current_level_boosts.serialize(out);
@@ -149,8 +190,8 @@ impl crate::Serialize for BoostsStatusConstructor {
         if let Some(v) = &self.prepaid_giveaways {
             v.serialize(out);
         }
-        if let Some(v) = &self.my_boost_slots {
-            v.serialize(out);
+        if let Some(g) = &self.my_boost {
+            g.my_boost_slots.serialize(out);
         }
     }
 }
@@ -165,8 +206,7 @@ impl crate::Deserialize for BoostsStatusConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
-        let my_boost = flags & (1u32 << 2) != 0;
+        if flags & !0x0000001f != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x0000001f)); }
         let level = <i32>::deserialize_depth(input, depth)?;
         let current_level_boosts = <i32>::deserialize_depth(input, depth)?;
         let boosts = <i32>::deserialize_depth(input, depth)?;
@@ -176,14 +216,21 @@ impl crate::Deserialize for BoostsStatusConstructor {
         let boost_url = <crate::ByteString>::deserialize_depth(input, depth)?;
         let prepaid_giveaways = if flags & (1u32 << 3) != 0 { Some(<Vec<crate::generated::types::PrepaidGiveaway>>::deserialize_depth(input, depth)?) } else { None };
         let my_boost_slots = if flags & (1u32 << 2) != 0 { Some(<Vec<i32>>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, my_boost, level, current_level_boosts, boosts, gift_boosts, next_level_boosts, premium_audience, boost_url, prepaid_giveaways, my_boost_slots })
+        Ok(Self { my_boost: my_boost_slots.map(|my_boost_slots| BoostsStatusConstructorFlags2 { my_boost_slots }), level, current_level_boosts, boosts, gift_boosts, next_level_boosts, premium_audience, boost_url, prepaid_giveaways })
     }
 }
 /// `premium.BoostsList` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum BoostsList {
     /// `premium.boostsList`.
     BoostsList(Box<crate::generated::types::premium::BoostsListConstructor>),
+}
+impl std::fmt::Debug for BoostsList {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::BoostsList(v) => f.debug_tuple("BoostsList").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for BoostsList {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -210,10 +257,17 @@ impl crate::Deserialize for BoostsList {
     }
 }
 /// `premium.BoostsStatus` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum BoostsStatus {
     /// `premium.boostsStatus`.
     BoostsStatus(Box<crate::generated::types::premium::BoostsStatusConstructor>),
+}
+impl std::fmt::Debug for BoostsStatus {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::BoostsStatus(v) => f.debug_tuple("BoostsStatus").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for BoostsStatus {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -240,10 +294,17 @@ impl crate::Deserialize for BoostsStatus {
     }
 }
 /// `premium.MyBoosts` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum MyBoosts {
     /// `premium.myBoosts`.
     MyBoosts(Box<crate::generated::types::premium::MyBoostsConstructor>),
+}
+impl std::fmt::Debug for MyBoosts {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::MyBoosts(v) => f.debug_tuple("MyBoosts").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for MyBoosts {
     fn serialize(&self, out: &mut crate::BytesMut) {

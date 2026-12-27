@@ -2,7 +2,7 @@
 use crate::{Deserialize as _, Serialize as _};
 
 /// `updates.state` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct StateConstructor {
     /// Field `pts`.
     pub pts: i32,
@@ -14,6 +14,17 @@ pub struct StateConstructor {
     pub seq: i32,
     /// Field `unread_count`.
     pub unread_count: i32,
+}
+impl std::fmt::Debug for StateConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("StateConstructor")
+            .field("pts", &self.pts)
+            .field("qts", &self.qts)
+            .field("date", &self.date)
+            .field("seq", &self.seq)
+            .field("unread_count", &self.unread_count)
+            .finish()
+    }
 }
 impl StateConstructor {
     /// Combinator number.
@@ -51,12 +62,20 @@ impl crate::Deserialize for StateConstructor {
     }
 }
 /// `updates.differenceEmpty` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct DifferenceEmptyConstructor {
     /// Field `date`.
     pub date: i32,
     /// Field `seq`.
     pub seq: i32,
+}
+impl std::fmt::Debug for DifferenceEmptyConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DifferenceEmptyConstructor")
+            .field("date", &self.date)
+            .field("seq", &self.seq)
+            .finish()
+    }
 }
 impl DifferenceEmptyConstructor {
     /// Combinator number.
@@ -88,7 +107,7 @@ impl crate::Deserialize for DifferenceEmptyConstructor {
     }
 }
 /// `updates.difference` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct DifferenceConstructor {
     /// Field `new_messages`.
     pub new_messages: Vec<crate::generated::types::Message>,
@@ -102,6 +121,18 @@ pub struct DifferenceConstructor {
     pub users: Vec<crate::generated::types::User>,
     /// Field `state`.
     pub state: crate::generated::types::updates::State,
+}
+impl std::fmt::Debug for DifferenceConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DifferenceConstructor")
+            .field("new_messages", &self.new_messages)
+            .field("new_encrypted_messages", &self.new_encrypted_messages)
+            .field("other_updates", &self.other_updates)
+            .field("chats", &self.chats)
+            .field("users", &self.users)
+            .field("state", &self.state)
+            .finish()
+    }
 }
 impl DifferenceConstructor {
     /// Combinator number.
@@ -141,7 +172,7 @@ impl crate::Deserialize for DifferenceConstructor {
     }
 }
 /// `updates.differenceSlice` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct DifferenceSliceConstructor {
     /// Field `new_messages`.
     pub new_messages: Vec<crate::generated::types::Message>,
@@ -155,6 +186,18 @@ pub struct DifferenceSliceConstructor {
     pub users: Vec<crate::generated::types::User>,
     /// Field `intermediate_state`.
     pub intermediate_state: crate::generated::types::updates::State,
+}
+impl std::fmt::Debug for DifferenceSliceConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DifferenceSliceConstructor")
+            .field("new_messages", &self.new_messages)
+            .field("new_encrypted_messages", &self.new_encrypted_messages)
+            .field("other_updates", &self.other_updates)
+            .field("chats", &self.chats)
+            .field("users", &self.users)
+            .field("intermediate_state", &self.intermediate_state)
+            .finish()
+    }
 }
 impl DifferenceSliceConstructor {
     /// Combinator number.
@@ -194,10 +237,17 @@ impl crate::Deserialize for DifferenceSliceConstructor {
     }
 }
 /// `updates.differenceTooLong` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct DifferenceTooLongConstructor {
     /// Field `pts`.
     pub pts: i32,
+}
+impl std::fmt::Debug for DifferenceTooLongConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DifferenceTooLongConstructor")
+            .field("pts", &self.pts)
+            .finish()
+    }
 }
 impl DifferenceTooLongConstructor {
     /// Combinator number.
@@ -227,16 +277,23 @@ impl crate::Deserialize for DifferenceTooLongConstructor {
     }
 }
 /// `updates.channelDifferenceEmpty` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ChannelDifferenceEmptyConstructor {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `final`.
     pub final_: bool,
     /// Field `pts`.
     pub pts: i32,
     /// Field `timeout`.
     pub timeout: Option<i32>,
+}
+impl std::fmt::Debug for ChannelDifferenceEmptyConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ChannelDifferenceEmptyConstructor")
+            .field("final_", &self.final_)
+            .field("pts", &self.pts)
+            .field("timeout", &self.timeout)
+            .finish()
+    }
 }
 impl ChannelDifferenceEmptyConstructor {
     /// Combinator number.
@@ -248,7 +305,7 @@ impl crate::Serialize for ChannelDifferenceEmptyConstructor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.final_ { 1u32 << 0 } else { 0 } | if self.timeout.is_some() { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.final_ { 1u32 << 0 } else { 0 } | if self.timeout.is_some() { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.pts.serialize(out);
         if let Some(v) = &self.timeout {
@@ -267,18 +324,16 @@ impl crate::Deserialize for ChannelDifferenceEmptyConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let final_ = flags & (1u32 << 0) != 0;
         let pts = <i32>::deserialize_depth(input, depth)?;
         let timeout = if flags & (1u32 << 1) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
-        Ok(Self { flags, final_, pts, timeout })
+        Ok(Self { final_, pts, timeout })
     }
 }
 /// `updates.channelDifferenceTooLong` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ChannelDifferenceTooLongConstructor {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `final`.
     pub final_: bool,
     /// Field `timeout`.
@@ -292,6 +347,18 @@ pub struct ChannelDifferenceTooLongConstructor {
     /// Field `users`.
     pub users: Vec<crate::generated::types::User>,
 }
+impl std::fmt::Debug for ChannelDifferenceTooLongConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ChannelDifferenceTooLongConstructor")
+            .field("final_", &self.final_)
+            .field("timeout", &self.timeout)
+            .field("dialog", &self.dialog)
+            .field("messages", &self.messages)
+            .field("chats", &self.chats)
+            .field("users", &self.users)
+            .finish()
+    }
+}
 impl ChannelDifferenceTooLongConstructor {
     /// Combinator number.
     pub const ID: u32 = 0xa4bcc6fe;
@@ -302,7 +369,7 @@ impl crate::Serialize for ChannelDifferenceTooLongConstructor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.final_ { 1u32 << 0 } else { 0 } | if self.timeout.is_some() { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.final_ { 1u32 << 0 } else { 0 } | if self.timeout.is_some() { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         if let Some(v) = &self.timeout {
             v.serialize(out);
@@ -324,21 +391,19 @@ impl crate::Deserialize for ChannelDifferenceTooLongConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let final_ = flags & (1u32 << 0) != 0;
         let timeout = if flags & (1u32 << 1) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
         let dialog = <crate::generated::types::Dialog>::deserialize_depth(input, depth)?;
         let messages = <Vec<crate::generated::types::Message>>::deserialize_depth(input, depth)?;
         let chats = <Vec<crate::generated::types::Chat>>::deserialize_depth(input, depth)?;
         let users = <Vec<crate::generated::types::User>>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, final_, timeout, dialog, messages, chats, users })
+        Ok(Self { final_, timeout, dialog, messages, chats, users })
     }
 }
 /// `updates.channelDifference` combinator.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ChannelDifferenceConstructor {
-    /// Field `flags`.
-    pub flags: u32,
     /// Field `final`.
     pub final_: bool,
     /// Field `pts`.
@@ -354,6 +419,19 @@ pub struct ChannelDifferenceConstructor {
     /// Field `users`.
     pub users: Vec<crate::generated::types::User>,
 }
+impl std::fmt::Debug for ChannelDifferenceConstructor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ChannelDifferenceConstructor")
+            .field("final_", &self.final_)
+            .field("pts", &self.pts)
+            .field("timeout", &self.timeout)
+            .field("new_messages", &self.new_messages)
+            .field("other_updates", &self.other_updates)
+            .field("chats", &self.chats)
+            .field("users", &self.users)
+            .finish()
+    }
+}
 impl ChannelDifferenceConstructor {
     /// Combinator number.
     pub const ID: u32 = 0x2064674e;
@@ -364,7 +442,7 @@ impl crate::Serialize for ChannelDifferenceConstructor {
         self.serialize_bare(out);
     }
     fn serialize_bare(&self, out: &mut crate::BytesMut) {
-        let flags_out = (self.flags & !0x00000003) | if self.final_ { 1u32 << 0 } else { 0 } | if self.timeout.is_some() { 1u32 << 1 } else { 0 };
+        let flags_out: u32 = if self.final_ { 1u32 << 0 } else { 0 } | if self.timeout.is_some() { 1u32 << 1 } else { 0 };
         out.extend_from_slice(&flags_out.to_le_bytes());
         self.pts.serialize(out);
         if let Some(v) = &self.timeout {
@@ -387,7 +465,7 @@ impl crate::Deserialize for ChannelDifferenceConstructor {
     fn deserialize_bare(input: &mut &[u8], depth: usize) -> Result<Self, crate::Error> {
         let depth = crate::check_depth(depth)?;
         let flags = u32::deserialize_depth(input, depth)?;
-        let _ = &flags;
+        if flags & !0x00000003 != 0 { return Err(crate::Error::UnknownFlagBits(flags & !0x00000003)); }
         let final_ = flags & (1u32 << 0) != 0;
         let pts = <i32>::deserialize_depth(input, depth)?;
         let timeout = if flags & (1u32 << 1) != 0 { Some(<i32>::deserialize_depth(input, depth)?) } else { None };
@@ -395,11 +473,11 @@ impl crate::Deserialize for ChannelDifferenceConstructor {
         let other_updates = <Vec<crate::generated::types::Update>>::deserialize_depth(input, depth)?;
         let chats = <Vec<crate::generated::types::Chat>>::deserialize_depth(input, depth)?;
         let users = <Vec<crate::generated::types::User>>::deserialize_depth(input, depth)?;
-        Ok(Self { flags, final_, pts, timeout, new_messages, other_updates, chats, users })
+        Ok(Self { final_, pts, timeout, new_messages, other_updates, chats, users })
     }
 }
 /// `updates.ChannelDifference` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum ChannelDifference {
     /// `updates.channelDifferenceEmpty`.
     ChannelDifferenceEmpty(Box<crate::generated::types::updates::ChannelDifferenceEmptyConstructor>),
@@ -407,6 +485,15 @@ pub enum ChannelDifference {
     ChannelDifferenceTooLong(Box<crate::generated::types::updates::ChannelDifferenceTooLongConstructor>),
     /// `updates.channelDifference`.
     ChannelDifference(Box<crate::generated::types::updates::ChannelDifferenceConstructor>),
+}
+impl std::fmt::Debug for ChannelDifference {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::ChannelDifferenceEmpty(v) => f.debug_tuple("ChannelDifferenceEmpty").field(v).finish(),
+            Self::ChannelDifferenceTooLong(v) => f.debug_tuple("ChannelDifferenceTooLong").field(v).finish(),
+            Self::ChannelDifference(v) => f.debug_tuple("ChannelDifference").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for ChannelDifference {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -431,7 +518,7 @@ impl crate::Deserialize for ChannelDifference {
     }
 }
 /// `updates.Difference` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum Difference {
     /// `updates.differenceEmpty`.
     DifferenceEmpty(Box<crate::generated::types::updates::DifferenceEmptyConstructor>),
@@ -441,6 +528,16 @@ pub enum Difference {
     DifferenceSlice(Box<crate::generated::types::updates::DifferenceSliceConstructor>),
     /// `updates.differenceTooLong`.
     DifferenceTooLong(Box<crate::generated::types::updates::DifferenceTooLongConstructor>),
+}
+impl std::fmt::Debug for Difference {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::DifferenceEmpty(v) => f.debug_tuple("DifferenceEmpty").field(v).finish(),
+            Self::Difference(v) => f.debug_tuple("Difference").field(v).finish(),
+            Self::DifferenceSlice(v) => f.debug_tuple("DifferenceSlice").field(v).finish(),
+            Self::DifferenceTooLong(v) => f.debug_tuple("DifferenceTooLong").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for Difference {
     fn serialize(&self, out: &mut crate::BytesMut) {
@@ -467,10 +564,17 @@ impl crate::Deserialize for Difference {
     }
 }
 /// `updates.State` type.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum State {
     /// `updates.state`.
     State(Box<crate::generated::types::updates::StateConstructor>),
+}
+impl std::fmt::Debug for State {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::State(v) => f.debug_tuple("State").field(v).finish(),
+        }
+    }
 }
 impl crate::Serialize for State {
     fn serialize(&self, out: &mut crate::BytesMut) {
