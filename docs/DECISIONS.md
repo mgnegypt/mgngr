@@ -1,0 +1,71 @@
+# القرارات
+
+سجل قرارات mgngr. أي قرار لا يُكتب هنا أو في `tasks/NNN.md` كأنه لم
+يحدث (قسم 6 من `docs/PLAN.md`). الأحدث في الأسفل.
+
+## 2026-12-27: قرارات المرحلة 0
+
+المصدر: `docs/research/001.md` (بحث قبل كود، قسم 7).
+
+1. **الاسم والريبو:** `mgngr` في `mgnegypt/mgngr`. بحث crates.io
+   بتاريخ 2026-12-27 لم يُرجع نتائج؛ الاسم غير محجوز، ولا يُحجز
+   فعليًا إلا بأول نشر خارج المرحلة 0.
+2. **ظهور الريبو:** private افتراضيًا حتى قرار محمود (قسم 9).
+   الـbadges والـscreenshots تُكتب كما في قسم 8 الآن، ولن تظهر
+   علنًا ما دام الريبو private؛ لا تُستبدل بادعاءات.
+3. **Rust:** 1.101.0 (صدر 2026-12-24) مثبَّت في
+   `rust-toolchain.toml`، وهو نفسه `rust-version` (الـMSRV)،
+   edition 2024، `#![forbid(unsafe_code)]`. كل stable جديد في PR
+   لوحده.
+4. **CI:** `ubuntu-26.04` و`actions/checkout@v7` و`cargo-deny`
+   0.22.3 مثبَّت برقم صريح. الفحوص: fmt وclippy بـ`-D warnings`
+   وtest و`cargo deny check`.
+5. **fuzz smoke:** لا targets قبل المرحلة 1 و`cargo-fuzz` يحتاج
+   nightly ضد تثبيت stable، فالـjob الحالي موسوم proto-test smoke
+   ويشغّل اختبارات `mgngr-proto` فقط، بلا ادعاء تغطية fuzz.
+6. **الرخصة:** `LGPL-3.0-or-later` مطبَّقة مؤقتًا في `Cargo.toml`
+   و`deny.toml` والـREADME. only مقابل or-later، وLGPL مقابل
+   MIT/Apache-2.0، غير محسومين وبانتظار قرار محمود (قسم 9).
+7. **حالة README:** جدول مراحل ثابت يصف النطاق فقط، بلا عمود حالة
+   يُحدَّث مع المهام (قسم 6 ضد قسم 8)؛ الحالة الحية في
+   `tasks/NNN.md`، وسطر المرحلة الحالية يُراجع عند عبور بوابة فقط.
+8. **هيكل الـworkspace:** سبعة crates زائد `xtask` كهياكل فارغة بلا
+   وظيفة، تحقيقًا لبوابة «workspace فاضي» وهيكل قسم 2 معًا. اتجاه
+   الاعتماد من تحت لفوق فقط: `tl → proto → net → engine → mgngr`،
+   و`tl-parser` يستخدمه `xtask` بس.
+9. **Dependencies: صفر.** المرحلة 0 بلا أي dependency خارجي.
+   المسموح لاحقًا قائمة قسم 1 فقط، وأي إضافة تحتاج سطر تبرير هنا
+   قبل دخولها، وفحص رخصة وadvisories بـ`cargo-deny` (قسم 7).
+10. **الـREADME والبانرات:** إنجليزي وعربي برابط متبادل، بانرات SVG
+    متحركة أصلية (CSS، تحترم `prefers-reduced-motion`) بلا شعار
+    تيليجرام وبلا خطوط أو صور خارجية، وتصريح unofficial، وكل غير
+    منفذ موسوم planned، والمثال target API لا يُبنى بعد، ولا ادعاء
+    سرعة قبل benchmark.
+
+## 2026-12-27: حسم ظهور الريبو والرخصة
+
+محمود قرر الريبو **public** لا private، وأنشأ `mgnegypt/mgngr`
+public بملف `LICENSE` بنص Apache License 2.0 في الـinitial commit.
+بناءً عليه الرخصة **Apache-2.0** في `Cargo.toml` و`deny.toml`
+والـREADMEين، وبهذا يُحسم بندا قسم 9 (الظهور والرخصة) ويُستبدل
+بهذا القرار البندان 2 و6 أعلاه.
+
+## 2026-12-27: بادج CI محذوف حتى يدخل الـworkflow
+
+مراجعة PR #1 وجدت أن README يدّعي CI وبادجه يرجع 404، لأن
+`.github/workflows/ci.yml` لم يدخل الريبو: دفع ملف workflows
+يرجع `403 Resource not accessible by integration` من جهتي
+الـagents الاثنين، أي أن تطبيق GitHub بلا صلاحية workflows على
+هذا الريبو. القرار: حذف بادج CI وادعاء وجود CI من READMEين حتى
+يدخل الـworkflow فعليًا، ويعود البادج في نفس التغيير. الـworkflow
+جاهز نصيًا في تعليق PR #1 ليضيفه محمود أو يمنح الصلاحية، وبوابة
+المرحلة 0 لا تُعد معبورة قبل CI أخضر وAnnotations مقروءة.
+
+## 2026-12-27: الـworkflow دخل وبادج CI عاد
+
+أضاف محمود `.github/workflows/ci.yml` يدويًا على `main` عند
+`daa9137`، وحُدّث فرع PR #1 منه فعمل CI على الـPR: run
+`52049649130` أخضر (check وfuzz-smoke) وصفحة الـrun بلا قسم
+Annotations. عاد بادج CI إلى READMEين في نفس التغيير الذي سجل
+هذا، كما اشترط القرار السابق. بوابة المرحلة 0 لا تُعد معبورة
+قبل دليل README في light وdark وعرض موبايل ومراجعة الـReviewer.

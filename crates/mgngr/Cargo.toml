@@ -1,0 +1,12 @@
+[package]
+name = "mgngr"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+description = "mgngr phase 0 skeleton: mgngr"
+
+[lints]
+workspace = true
