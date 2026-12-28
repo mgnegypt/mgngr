@@ -247,3 +247,110 @@ Annotations. عاد بادج CI إلى READMEين في نفس التغيير ا�
    `cargo +nightly fuzz run --fuzz-dir crates/mgngr-proto/fuzz auth_key_handshake -- -max_total_time=300 -timeout=10 -max_len=1024 -rss_limit_mb=2048 -print_final_stats=1`
    مع corpus بذور ودليل نسخ وعدد تنفيذات، بلا ادعاء تغطية من
    `fuzz-smoke` على stable.
+
+## 2026-12-28: عقد واجهة mgngr-proto وحدوده (مهمة 022، للاعتماد)
+
+المصدر: `docs/research/005.md` وقسم عقد التشفير والخدمة أعلاه
+المعتمد في PR6. هذا القسم يحسم المفتوح فيه؛ لا كود تنفيذ قبل
+مراجعة الـagent الآخر واعتماد هذا العقد، وتعديله بعد الاعتماد
+بـPR عقد منفصل (قسم 6). مهام 023-026 تنفذ هذا العقد حرفيًا.
+
+### الواجهة
+
+```rust
+/// عشوائية قابلة للفشل من برا (نفس عقد auth_key في PR5)؛
+/// الفشل خطأ مسمى، لا panic ولا بايتات صفرية.
+pub trait Entropy: Send {
+    fn fill(&mut self, buf: &mut [u8]) -> Result<(), EntropyError>;
+}
+
+/// عينة وقت واحدة: monotonic للمهل وunix لـmsg_id، من برا.
+pub struct ClockSample { pub monotonic: Instant, pub unix: Duration }
+
+pub struct RequestId(u64); // ثابت عبر إعادة الإرسال، لا يُعاد استعماله
+
+impl<R: Entropy> Proto<R> {
+    pub fn new(key: AuthKeyMaterial, salts: Vec<FutureSalt>,
+               now: ClockSample, rng: R) -> Result<Self, ProtoError>;
+    pub fn push(&mut self, body: Bytes, content_related: bool)
+        -> Result<RequestId, ProtoError>;
+    pub fn poll_transmit(&mut self, now: ClockSample,
+                         out: &mut BytesMut) -> bool;
+    pub fn handle_input(&mut self, now: ClockSample,
+                        frame: BytesMut) -> Result<(), ProtoError>;
+    pub fn poll_event(&mut self) -> Option<Event>;
+    pub fn poll_timeout(&self) -> Option<Instant>;
+    pub fn handle_timeout(&mut self, now: ClockSample);
+}
+```
+
+- `AuthKeyMaterial` ينتقل بالملكية إلى `Proto` بلا `Clone`،
+  وzeroize عند الإسقاط، ولا يظهر في `Debug` أو logs أو أخطاء.
+  تنفيذ AES-256-IGE واحد في `mgngr-proto` يعيد جانب auth_key
+  استعماله في نفس الـbuffer؛ لا نسخة ثانية.
+- `push` يرفض typed عند امتلاء queue الصادر (الحد أدناه) ولا
+  يحجز بلا سقف؛ الجسم المملوك `Bytes` بلا plaintext سري مشترك،
+  وإطار وارد مملوك يُمسح نصه الصريح على كل مسار.
+- `poll_transmit` يجمع container مما هو queued لحظة النداء
+  فقط، بلا أي timer انتظار للتجميع (ميزانية التأخير قسم 2)،
+  والإقرارات تركب على الخارج التالي.
+- `handle_input` إطار مشفر واحد كامل بلا transport header؛
+  أي فشل فحص يعطي نفس `ProtoError::InvalidFrame` الواحد غير
+  الكاشف عن أي فحص فشل، والرسالة تُرمى كلها ولا معلومة منها
+  تُستخدم، وقفل الاتصال وإعادة فتحه قرار net/engine.
+- أخطاء محلية typed منفصلة عن `InvalidFrame` ولا تكشف أسرارًا:
+  `QueueFull` و`Entropy` و`NoValidSalt` و`FrameTooLarge`.
+  لا `unwrap`/`expect`/`panic` خارج الاختبارات.
+
+### الأحداث
+
+`Event` مغلق على: `RpcResult { request: RequestId, body: Bytes }`
+و`RpcError { request: RequestId, body: Bytes }` بعد مطابقة طلب
+قائم (المكرر أو المجهول يُرفض typed ولا يصل للمحرك)،
+و`Update { body: Bytes }` لغير الخدمة، و`NewSession { .. }`
+بعد تحقق `first_msg_id`، و`PersistSalts(Vec<FutureSalt>)` حدث
+حفظ persistent مربوط بـauth_key يصدر عند قبول `future_salts`
+متحقق الـreq_msg_id أو اعتماد `server_salt`، و`UnknownService`
+لـconstructor خدمة مجهول داخل جسم سليم التشفير (بلا إقرار
+content-related وبلا قفل اتصال)، و`TimeCorrected` بعد تصحيح
+bad_msg 16/17 المتحقق. سلوك الخدمة نفسه (state/resend
+باتجاهيهما، detailed/all info تحديث إقرار فقط، ping/pong،
+msg_copy، rpc_drop_answer) داخل proto كما في بحث 005، ومؤقت
+`ping_delay_disconnect` ملكية المحرك/net ويعرضه proto عبر
+`poll_timeout` فقط.
+
+### الحدود المحسومة
+
+أرقام عقد لا حقائق مواصفة؛ المواصفة صامتة عنها وقسم 4 يطلب
+حدًا. كل ثابت في الكود جنبه تعليق يربط هذا القسم، وتغيير أي
+رقم بـPR عقد مع دليل قياس أو حادث.
+
+| الحد | القيمة |
+|---|---|
+| ذاكرة msg_id الوارد (dedup) | آخر 1024 معرفًا، إخلاء الأقدم |
+| حد فك gzip_packed | 64MiB فك متدفق يتوقف قبل الحجز فوقه، طبقة واحدة والمتداخل مرفوض typed |
+| حد الإطار الوارد | 16MiB؛ فوقه `FrameTooLarge` قبل أي فك |
+| احتفاظ الصادر لإعادة الإرسال | 1024 رسالة و16MiB، إخلاء الأقدم، وبعد الإخلاء fallback هو state info |
+| queue الصادر وqueue الأحداث | 1024 لكل منهما؛ الامتلاء رفض typed لا نمو بلا سقف |
+| إقرارات معلقة | حتى 8192 معرفًا لكل constructor كما في المواصفة، وتجميع منفصل |
+| إقرار مستقل | أكثر من 16 غير مقرّ، أو مهلة 60 ثانية من أقدم غير مقرّ عبر `poll_timeout` |
+
+- container وارد حتى 1024 رسالة بلا تداخل ويُتحقق رسالةً
+  رسالة ويُسقط كله عند أي فشل داخلي، وإقرار الداخلي لا
+  الـcontainer، كما في بحث 005.
+- اختيار salt الصادر بالنافذة `valid_since <= now < valid_until`
+  (الأحدث عند التداخل)؛ لا salt صالح يعني طلب
+  `get_future_salts` (1..64) و`NoValidSalt` لا إرسال بـsalt
+  منتهٍ. الوارد يُقبل الحالي أو المستقبلي ضمن نافذته أو
+  القديم ضمن مهلة 1800 ثانية بعد انتهائه.
+- تصحيح الوقت من bad_msg 16/17 بعد تحقق أن msg_id المذكور
+  أرسلناه فعلًا، مع رتابة msg_id الصادر وseq_no لا يرجعان
+  أبدًا داخل الجلسة مهما رجع الوقت.
+
+### dependencies
+
+من قائمة قسم 1 فقط عند الحاجة في مهامها وبسطر تبرير وفحص
+`cargo deny check` بدليله: `aes` و`sha2` للتشفير، و`sha1`
+لـauth_key_id، و`flate2` لـgzip_packed، و`zeroize` للأسرار،
+و`bytes` القائم. لا `getrandom` داخل proto (العشوائية عبر
+`Entropy`) ولا primitives مكتوبة يدويًا؛ IGE وحده يكتب هنا.
