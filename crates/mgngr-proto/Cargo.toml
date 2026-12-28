@@ -10,3 +10,8 @@ description = "mgngr phase 0 skeleton: mgngr-proto"
 
 [lints]
 workspace = true
+
+[dependencies]
+bytes = "1.12.2"
+crypto-bigint = { version = "0.7.12", features = ["alloc", "zeroize"] }
+zeroize = "1.9.2"

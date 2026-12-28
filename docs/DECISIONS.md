@@ -181,3 +181,16 @@ Annotations. عاد بادج CI إلى READMEين في نفس التغيير ا�
    `cargo +nightly fuzz run --fuzz-dir crates/mgngr-proto/fuzz auth_key_handshake -- -max_total_time=300 -timeout=10 -max_len=1024 -rss_limit_mb=2048 -print_final_stats=1`
    مع corpus بذور ودليل نسخ وعدد تنفيذات، بلا ادعاء تغطية من
    `fuzz-smoke` على stable.
+
+## 2026-12-28: اختيار مكتبة big integers (مهمة 017)
+
+`crypto-bigint` 0.7.12 (آخر مستقرة وقت الفحص 2026-12-28، رخصة
+Apache-2.0 OR MIT) هي مكتبة big integers الوحيدة: مصممة للتشفير
+بزمن ثابت، و`BoxedUint::pow_mod` بmodulus فردي يغطي RSA وDH،
+و`zeroize` يمسح قيمة الأس والناتج داخل المكتبة، فلا نسخ غير
+ممسوحة للأس أو المفتاح عند تحويل واحد وإسقاط فوري بعد النسخ إلى
+`[u8; 256]`. Miller-Rabin في مهمة 019 يستعمل نفس `pow_mod`
+بقواعد Entropy؛ لا مكتبة أولية ثانية. RUSTSEC-2026-0387 يخص
+نسخًا قبل 0.7.6 ولا يمس 0.7.12؛ يثبت `cargo deny check` غياب
+advisories مفتوحة عند الدمج. `bytes` و`zeroize` من قائمة قسم 1
+يدخلان `mgngr-proto` لعقد الإطار والأسرار في نفس المهمة.
