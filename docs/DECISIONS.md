@@ -254,18 +254,22 @@ Annotations. عاد بادج CI إلى READMEين في نفس التغيير ا�
 المعتمد في PR6. هذا القسم يحسم المفتوح فيه؛ لا كود تنفيذ قبل
 مراجعة الـagent الآخر واعتماد هذا العقد، وتعديله بعد الاعتماد
 بـPR عقد منفصل (قسم 6). مهام 023-026 تنفذ هذا العقد حرفيًا.
+أُصلح عند `9635a36` بعد مراجعة مانعة بستة حاجبات؛ كل حاجب
+محسوم أدناه بنص صريح لا بتخمين عند التنفيذ.
 
 ### الواجهة
 
 ```rust
-/// عشوائية قابلة للفشل من برا (نفس عقد auth_key في PR5)؛
-/// الفشل خطأ مسمى، لا panic ولا بايتات صفرية.
-pub trait Entropy: Send {
-    fn fill(&mut self, buf: &mut [u8]) -> Result<(), EntropyError>;
+/// نفس تعريف بحث 004 المعتمد حرفيًا (PR5)؛ لا نسخة ثانية
+/// ولا adapter: نوع واحد يخدم handshake وProto.
+pub struct ClockSample {
+    pub monotonic: Instant,
+    pub unix: Duration, // منذ Unix epoch
 }
 
-/// عينة وقت واحدة: monotonic للمهل وunix لـmsg_id، من برا.
-pub struct ClockSample { pub monotonic: Instant, pub unix: Duration }
+pub trait Entropy: Send {
+    fn try_fill(&mut self, buf: &mut [u8]) -> Result<(), EntropyError>;
+}
 
 pub struct RequestId(u64); // ثابت عبر إعادة الإرسال، لا يُعاد استعماله
 
@@ -275,25 +279,55 @@ impl<R: Entropy> Proto<R> {
     pub fn push(&mut self, body: Bytes, content_related: bool)
         -> Result<RequestId, ProtoError>;
     pub fn poll_transmit(&mut self, now: ClockSample,
-                         out: &mut BytesMut) -> bool;
+                         out: &mut BytesMut) -> Result<bool, ProtoError>;
     pub fn handle_input(&mut self, now: ClockSample,
                         frame: BytesMut) -> Result<(), ProtoError>;
     pub fn poll_event(&mut self) -> Option<Event>;
     pub fn poll_timeout(&self) -> Option<Instant>;
-    pub fn handle_timeout(&mut self, now: ClockSample);
+    pub fn handle_timeout(&mut self, now: ClockSample)
+        -> Result<(), ProtoError>;
+    // بدء رسائل خدمة من المحرك (حاجب 6):
+    pub fn ping(&mut self, disconnect_delay: Option<Duration>)
+        -> Result<RequestId, ProtoError>;
+    pub fn drop_answer(&mut self, request: RequestId)
+        -> Result<(), ProtoError>;
+    pub fn destroy_session(&mut self, session_id: i64)
+        -> Result<RequestId, ProtoError>;
+    // دورة حياة الجلسة (حاجب 6):
+    pub fn reset_session(&mut self, now: ClockSample)
+        -> Result<(), ProtoError>;
+    pub fn into_auth_key(self) -> AuthKeyMaterial;
 }
 ```
 
+- `Entropy` و`ClockSample` و`EntropyError` هي تعريفات بحث 004
+  نفسها باسم `try_fill` وتوقيعه حرفيًا؛ أي اختلاف اسم أو توقيع
+  بين handshake وProto خطأ عقد لا يُصلح بـadapter.
+- كل مسار يستهلك Entropy قابل للفشل ويرجع `Result`: توليد
+  padding عند التشفير في `poll_transmit`، و`session_id` جديد
+  في `reset_session`، وأي عمل مهلة في `handle_timeout`.
+  فشل Entropy خطأ `ProtoError::Entropy` مسمى، لا panic ولا
+  بايتات صفرية، ولا إطار نصف مشفر يخرج: عند الفشل لا يُلحق
+  شيء بـ`out` ولا تتقدم حالة الرسالة، ويعاد المحاولة بالنداء
+  التالي.
+- دلالة `poll_transmit`: يُلحق على `out` ولا يمسحه أبدًا،
+  وإطار مشفر واحد كامل في النداء الواحد. `Ok(true)` يعني
+  أُلحق إطار واحد؛ `Ok(false)` يعني لا شيء قابل للإرسال الآن
+  (queue فارغ ولا إقرارات ولا خدمة معلقة) فقط، لا «محجوب»:
+  الحجب بسبب غياب salt خطأ `NoValidSalt` صريح (أدناه)،
+  والمحرك يكرر النداء حتى `Ok(false)` بعد كل `push` وكل
+  `handle_input` وكل مهلة.
+- `poll_transmit` يجمع container مما هو queued لحظة النداء
+  فقط، بلا أي timer انتظار للتجميع (ميزانية التأخير قسم 2)،
+  والإقرارات تركب على الخارج التالي.
 - `AuthKeyMaterial` ينتقل بالملكية إلى `Proto` بلا `Clone`،
   وzeroize عند الإسقاط، ولا يظهر في `Debug` أو logs أو أخطاء.
   تنفيذ AES-256-IGE واحد في `mgngr-proto` يعيد جانب auth_key
   استعماله في نفس الـbuffer؛ لا نسخة ثانية.
-- `push` يرفض typed عند امتلاء queue الصادر (الحد أدناه) ولا
-  يحجز بلا سقف؛ الجسم المملوك `Bytes` بلا plaintext سري مشترك،
-  وإطار وارد مملوك يُمسح نصه الصريح على كل مسار.
-- `poll_transmit` يجمع container مما هو queued لحظة النداء
-  فقط، بلا أي timer انتظار للتجميع (ميزانية التأخير قسم 2)،
-  والإقرارات تركب على الخارج التالي.
+- `push` يرفض typed عند امتلاء queue الصادر عددًا أو بايتات
+  (الحدود أدناه) ولا يحجز بلا سقف؛ الجسم المملوك `Bytes`
+  بلا plaintext سري مشترك، وإطار وارد مملوك يُمسح نصه الصريح
+  على كل مسار.
 - `handle_input` إطار مشفر واحد كامل بلا transport header؛
   أي فشل فحص يعطي نفس `ProtoError::InvalidFrame` الواحد غير
   الكاشف عن أي فحص فشل، والرسالة تُرمى كلها ولا معلومة منها
@@ -302,22 +336,108 @@ impl<R: Entropy> Proto<R> {
   `QueueFull` و`Entropy` و`NoValidSalt` و`FrameTooLarge`.
   لا `unwrap`/`expect`/`panic` خارج الاختبارات.
 
+### دورة حياة الجلسة والطلب
+
+- `Proto` يعيش عبر reconnect بنفس `session_id` ونفس حالة
+  الطلبات والإقرارات: المحرك يحتفظ بالمثيل ويعيد فتح النقل
+  فقط، ولا يعيد إنشاء Proto عند كل اتصال.
+- جلسة جديدة بـ`reset_session` فقط: `session_id` جديد من
+  Entropy (فشله خطأ ولا تتغير الحالة)، تصفير seq_no وذاكرة
+  dedup والإقرارات المعلقة، وكل طلب معلق ينتهي بحدث
+  `RequestFailed { reason: SessionReset }` قبل أي إرسال
+  بالجلسة الجديدة؛ auth_key وsalts يبقيان. رد متأخر لطلب
+  منتهٍ يُرفض كمجهول ولا يصل للمحرك.
+- استرجاع المفتاح بـ`into_auth_key(self)` وحده عند إيقاف
+  المحرك أو نقل الجلسة؛ لا طريقة أخرى تخرج المفتاح، وإسقاط
+  Proto بلا استرجاع يمسح المفتاح بـzeroize.
+- بدء رسائل الخدمة من المحرك بطرق صريحة لا بتعرف proto على
+  جسم `push`: `ping(None)` يبني `ping` و`ping(Some(delay))`
+  يبني `ping_delay_disconnect` ومؤقت القطع ملكية المحرك/net
+  (proto يعرضه عبر `poll_timeout` فقط ولا يقطع بنفسه)،
+  و`drop_answer(request)` يبني `rpc_drop_answer` ويعلّم
+  الطلب منتهيًا من جهة الاستلام، و`destroy_session(id)`
+  لجلسة أخرى بنفس auth_key. أجسام `push` لا تُفسر كخدمة أبدًا.
+- إنهاء الطلب حدث دائمًا لا تعليق صامت: إخلاء طلب معلق من
+  الاحتفاظ الصادر، أو تعذر إعادة إرساله بعد bad_msg، أو
+  `reset_session`، كلها تصدر `RequestFailed { request,
+  reason }` مرة واحدة، وبعدها أي رد له مجهول يُرفض.
+
 ### الأحداث
 
-`Event` مغلق على: `RpcResult { request: RequestId, body: Bytes }`
-و`RpcError { request: RequestId, body: Bytes }` بعد مطابقة طلب
-قائم (المكرر أو المجهول يُرفض typed ولا يصل للمحرك)،
-و`Update { body: Bytes }` لغير الخدمة، و`NewSession { .. }`
-بعد تحقق `first_msg_id`، و`PersistSalts(Vec<FutureSalt>)` حدث
-حفظ persistent مربوط بـauth_key يصدر عند قبول `future_salts`
-متحقق الـreq_msg_id أو اعتماد `server_salt`، و`UnknownService`
-لـconstructor خدمة مجهول داخل جسم سليم التشفير (بلا إقرار
-content-related وبلا قفل اتصال)، و`TimeCorrected` بعد تصحيح
-bad_msg 16/17 المتحقق. سلوك الخدمة نفسه (state/resend
-باتجاهيهما، detailed/all info تحديث إقرار فقط، ping/pong،
-msg_copy، rpc_drop_answer) داخل proto كما في بحث 005، ومؤقت
-`ping_delay_disconnect` ملكية المحرك/net ويعرضه proto عبر
-`poll_timeout` فقط.
+`Event` مغلق وحقول كل variant محددة هنا، لا `{ .. }`:
+
+```rust
+pub enum Event {
+    RpcResult { request: RequestId, body: Bytes },
+    RpcError { request: RequestId, body: Bytes },
+    Update { body: Bytes },
+    NewSession { first_msg_id: i64, unique_id: i64 },
+    PersistSalts(Vec<FutureSalt>),
+    UnknownService { constructor_id: u32 },
+    UnknownBadMsg { bad_msg_id: i64, error_code: i32 },
+    TimeCorrected { offset_seconds: i64 },
+    RequestFailed { request: RequestId, reason: FailReason },
+}
+pub enum FailReason { Evicted, ResendImpossible, SessionReset }
+```
+
+- `RpcResult`/`RpcError` بعد مطابقة طلب قائم فقط؛ المكرر أو
+  المجهول يُرفض typed ولا يصل للمحرك ولا يغيّر حالة.
+- `NewSession` بعد تحقق `first_msg_id` ضد أول msg_id أرسلناه
+  في هذه الجلسة؛ `server_salt` المرافق لا يخرج في الحدث بل
+  يُعتمد داخليًا ويصدر معه `PersistSalts`.
+- `PersistSalts` حدث حفظ persistent مربوط بـauth_key يصدر
+  عند قبول `future_salts` متحقق الـreq_msg_id أو اعتماد
+  `server_salt`، ولا يُسقط أبدًا بسبب امتلاء queue (أدناه).
+- `UnknownBadMsg` لكود `bad_msg_notification` غير معروف
+  مستقبليًا: حدث بسجل، بلا إقرار وبلا إعادة عمياء وبلا
+  تغيير حالة؛ الأكواد المعروفة تُعالج داخل proto كما في
+  بحث 005 ولا تصدر هذا الحدث.
+- `TimeCorrected.offset_seconds` هو فرق (وقت السيرفر ناقص
+  الوقت المحلي) بعد تصحيح bad_msg 16/17 المتحقق.
+- قاعدة تصنيف constructor الوارد: proto يعرف مجموعة معرفات
+  خدمة MTProto المثبتة في `schema/mtproto.tl` فقط. المعرف
+  المعروف يُعالج داخل proto؛ معرف خدمة مثبت غير منفذ بعد
+  يصدر `UnknownService { constructor_id }` بلا إقرار
+  content-related وبلا قفل اتصال؛ وكل معرف آخر `Update`
+  لأن proto لا يفك أنواع API. constructor خدمة مستقبلي غير
+  موجود في الـschema المثبت لا يمكن تمييزه من تحديث API
+  عند هذه الطبقة، فيصل `Update` ويُرفض typed عند طبقة TL
+  في المحرك؛ هذا حد معلن لا تخمين.
+- سلوك الخدمة نفسه (state/resend باتجاهيهما، detailed/all
+  info تحديث إقرار فقط، ping/pong، msg_copy) داخل proto
+  كما في بحث 005.
+
+### salts: جلب استباقي واسترداد وفحص
+
+- اختيار salt الصادر بالنافذة `valid_since <= now <
+  valid_until` (الأحدث عند التداخل). الوارد يُقبل الحالي أو
+  المستقبلي ضمن نافذته أو القديم ضمن مهلة 1800 ثانية بعد
+  انتهائه.
+- جلب استباقي: proto نفسه يطلب `get_future_salts` بـ`num=64`
+  (الحد الأقصى في المواصفة 1..64، اختيار proto لا المحرك)
+  عندما لا يغطي أي salt معروف لحظة `now + 900` ثانية،
+  ويعرض لحظة بدء الجلب عبر `poll_timeout`؛ الطلب داخلي
+  بمعرف لا يخرج للمحرك ورده المتحقق يصدر `PersistSalts`.
+  لا طلب ثانٍ أثناء طلب جلب قائم.
+- استرداد الاستنفاد: لو انتهت كل salts قبل الجلب، لا إرسال
+  عادي بـsalt منتهٍ و`poll_transmit` يرجع `NoValidSalt`
+  للرسائل العادية، لكن proto يرسل `get_future_salts` وحده
+  مشفرًا بأحدث salt منتهٍ متوقعًا `bad_server_salt`؛ عند
+  وصوله يُعتمد `new_server_salt` ويصدر `PersistSalts`
+  وتُعاد الرسائل المعلقة به. لو لم يوجد أي salt أصلًا
+  (قائمة فارغة عند الإنشاء) يُستعمل `server_salt` من
+  `AuthKeyMaterial` كنافذة مفتوحة حتى أول `bad_server_salt`
+  أو `future_salts`، فلا حالة بلا مخرج. فشل الاسترداد
+  المتكرر قرار محرك: جلسة جديدة بـ`reset_session` أو إيقاف،
+  وproto لا يقلب بيئة ولا يخترع salt.
+- فحص القوائم قبل الحجز: مدخل `Proto::new` حتى 128 salt،
+  ورد `future_salts` حتى العدد المطلوب (64)؛ كل نافذة
+  `valid_since < valid_until` ومدتها حتى 3600 ثانية،
+  والتكرار بنفس قيمة salt يُدمج بالأوسع نافذة. رد يخالف
+  أي شرط يُرمى كله بلا تغيير حالة وبلا `PersistSalts`،
+  ويُعاد الجلب عند المهلة التالية؛ مدخل إنشاء مخالف خطأ
+  `ProtoError` typed عند `new`.
 
 ### الحدود المحسومة
 
@@ -330,19 +450,26 @@ msg_copy، rpc_drop_answer) داخل proto كما في بحث 005، ومؤقت
 | ذاكرة msg_id الوارد (dedup) | آخر 1024 معرفًا، إخلاء الأقدم |
 | حد فك gzip_packed | 64MiB فك متدفق يتوقف قبل الحجز فوقه، طبقة واحدة والمتداخل مرفوض typed |
 | حد الإطار الوارد | 16MiB؛ فوقه `FrameTooLarge` قبل أي فك |
-| احتفاظ الصادر لإعادة الإرسال | 1024 رسالة و16MiB، إخلاء الأقدم، وبعد الإخلاء fallback هو state info |
-| queue الصادر وqueue الأحداث | 1024 لكل منهما؛ الامتلاء رفض typed لا نمو بلا سقف |
+| حد جسم `push` الواحد | 16MiB؛ فوقه `FrameTooLarge` قبل الحجز في queue |
+| احتفاظ الصادر لإعادة الإرسال | 1024 رسالة و16MiB، إخلاء الأقدم مع `RequestFailed`، وبعد الإخلاء fallback هو state info |
+| queue الصادر | 1024 رسالة و16MiB بايتات مجمعة؛ الامتلاء رفض `QueueFull` |
+| queue الأحداث | 1024 حدثًا و32MiB بايتات مجمعة؛ `PersistSalts` مستثنى من سقف البايتات لأنه محدود بـ64 salt ولا يُسقط |
 | إقرارات معلقة | حتى 8192 معرفًا لكل constructor كما في المواصفة، وتجميع منفصل |
 | إقرار مستقل | أكثر من 16 غير مقرّ، أو مهلة 60 ثانية من أقدم غير مقرّ عبر `poll_timeout` |
 
+- دلالة امتلاء queue الأحداث ذرية: `handle_input` يفحص
+  أسوأ حالة أحداث الإطار (عددًا وبايتات، container حتى
+  1024 رسالة داخلية) قبل أي تغيير حالة أو إقرار أو قبول
+  salt. لو لا تتسع، يرجع `QueueFull` والإطار يُرمى كله
+  بلا آثار جزئية وبلا إقرار وبلا فقد `PersistSalts`،
+  والمحرك يفرغ الأحداث ثم يعيد الاتصال والمزامنة
+  (difference) لاسترداد ما رُمي؛ لا معالجة جزئية أبدًا.
+- فيض الإقرارات فوق 8192 معرفًا: تُرسل أقدم دفعة إقرار
+  فورًا في أول `poll_transmit` تالٍ مقسمة على أكثر من
+  constructor عند الحاجة، ولا يُسقط معرف إقرار صامتًا.
 - container وارد حتى 1024 رسالة بلا تداخل ويُتحقق رسالةً
   رسالة ويُسقط كله عند أي فشل داخلي، وإقرار الداخلي لا
   الـcontainer، كما في بحث 005.
-- اختيار salt الصادر بالنافذة `valid_since <= now < valid_until`
-  (الأحدث عند التداخل)؛ لا salt صالح يعني طلب
-  `get_future_salts` (1..64) و`NoValidSalt` لا إرسال بـsalt
-  منتهٍ. الوارد يُقبل الحالي أو المستقبلي ضمن نافذته أو
-  القديم ضمن مهلة 1800 ثانية بعد انتهائه.
 - تصحيح الوقت من bad_msg 16/17 بعد تحقق أن msg_id المذكور
   أرسلناه فعلًا، مع رتابة msg_id الصادر وseq_no لا يرجعان
   أبدًا داخل الجلسة مهما رجع الوقت.
