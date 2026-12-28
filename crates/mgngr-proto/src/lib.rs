@@ -313,6 +313,11 @@ pub fn classify_inbound(
 /// Returns [`ProtoError::InvalidFrame`] only if the sample cannot
 /// fit an `i64` message id.
 pub fn next_message_id(unix: Duration, last: Option<i64>) -> Result<i64, ProtoError> {
+    // Seconds must fit the signed high half; at or after 2^31 the
+    // shifted value would wrap instead of naming a future id.
+    if unix.as_secs() >= 1 << 31 {
+        return Err(ProtoError::InvalidFrame);
+    }
     let secs = i64::try_from(unix.as_secs()).map_err(|_| ProtoError::InvalidFrame)?;
     let mut fraction = i64::from(unix.subsec_nanos() & !3);
     if fraction == 0 {
@@ -514,16 +519,21 @@ impl Drop for AuthKeyMaterial {
 pub struct RsaPublicKey {
     modulus: [u8; 256],
     exponent: Vec<u8>,
+    fingerprint: i64,
 }
 
 impl RsaPublicKey {
-    /// Validate a 2048-bit modulus with its top bit set and a
-    /// shortest-form odd exponent of 1 to 8 bytes, at least 3.
+    /// Validate a 2048-bit odd modulus with its top bit set and a
+    /// shortest-form odd exponent of 1 to 8 bytes, at least 3, and
+    /// compute the key fingerprint: the low 64 bits of SHA1 over
+    /// the bare TL form `rsa_public_key n:string e:string`, read
+    /// as a little-endian `i64` from the last eight digest bytes.
     ///
     /// # Errors
     /// Returns [`ProtoError::InvalidServerKeys`] on any violation.
     pub fn new(modulus: [u8; 256], exponent: &[u8]) -> Result<Self, ProtoError> {
         if modulus[0] & 0x80 == 0
+            || modulus[255] % 2 == 0
             || exponent.is_empty()
             || exponent.len() > 8
             || exponent[0] == 0
@@ -532,9 +542,11 @@ impl RsaPublicKey {
         {
             return Err(ProtoError::InvalidServerKeys);
         }
+        let fingerprint = rsa_fingerprint(&modulus, exponent);
         Ok(Self {
             modulus,
             exponent: exponent.to_vec(),
+            fingerprint,
         })
     }
 
@@ -549,6 +561,35 @@ impl RsaPublicKey {
     pub fn exponent(&self) -> &[u8] {
         &self.exponent
     }
+
+    /// Fingerprint matched against `resPQ`
+    /// `server_public_key_fingerprints`.
+    #[must_use]
+    pub fn fingerprint(&self) -> i64 {
+        self.fingerprint
+    }
+}
+
+/// SHA1 fingerprint of a trusted RSA key over its bare TL form.
+/// `n` is always the 256-byte long form; `e` is 1 to 8 bytes, so
+/// always the short form. Both carry zero padding to a multiple
+/// of four, per TL binary data serialization.
+fn rsa_fingerprint(modulus: &[u8; 256], exponent: &[u8]) -> i64 {
+    use sha1::{Digest, Sha1};
+
+    let mut hasher = Sha1::new();
+    hasher.update([254]);
+    hasher.update([0, 1, 0]); // 256 as a 3-byte little-endian length
+    hasher.update(modulus);
+    // 4 + 256 is already a multiple of four: no padding for `n`.
+    hasher.update([u8::try_from(exponent.len()).unwrap_or(0)]);
+    hasher.update(exponent);
+    let padding = (4 - (1 + exponent.len()) % 4) % 4;
+    hasher.update([0u8; 3][..padding].as_ref());
+    let digest = hasher.finalize();
+    let mut low = [0u8; 8];
+    low.copy_from_slice(&digest[12..20]);
+    i64::from_le_bytes(low)
 }
 
 impl fmt::Debug for RsaPublicKey {
@@ -562,7 +603,8 @@ impl fmt::Debug for RsaPublicKey {
 }
 
 /// Validate the trusted key list: 1 to [`MAX_SERVER_KEYS`] keys, no
-/// duplicates.
+/// duplicate fingerprints, so a `resPQ` fingerprint names exactly
+/// one trusted key.
 ///
 /// # Errors
 /// Returns [`ProtoError::InvalidServerKeys`] on any violation.
@@ -571,7 +613,10 @@ pub fn validate_server_keys(keys: &[RsaPublicKey]) -> Result<(), ProtoError> {
         return Err(ProtoError::InvalidServerKeys);
     }
     for (index, key) in keys.iter().enumerate() {
-        if keys[..index].contains(key) {
+        if keys[..index]
+            .iter()
+            .any(|earlier| earlier.fingerprint == key.fingerprint)
+        {
             return Err(ProtoError::InvalidServerKeys);
         }
     }
@@ -581,8 +626,12 @@ pub fn validate_server_keys(keys: &[RsaPublicKey]) -> Result<(), ProtoError> {
 /// Fixed-precision modular exponentiation on the chosen big-integer
 /// library (`crypto-bigint`, see `docs/DECISIONS.md`). Inputs are
 /// big-endian, at most 256 bytes; the modulus must be odd. The
-/// exponent and result copies inside the library are zeroized
-/// before returning; `out` receives exactly 256 big-endian bytes.
+/// library `pow` drops its ladder intermediates unzeroized, so the
+/// ladder runs here over the library Montgomery multiplication:
+/// every owned intermediate is zeroized before it is dropped, the
+/// multiplication scratch is zeroized by the library `zeroize`
+/// feature, and the exponent copy is zeroized before returning.
+/// `out` receives exactly 256 big-endian bytes.
 // Used by tasks 018 (RSA) and 020 (DH); contract-tested here.
 #[allow(dead_code)]
 pub(crate) fn pow_mod_be(
@@ -591,7 +640,8 @@ pub(crate) fn pow_mod_be(
     modulus: &[u8],
     out: &mut [u8; 256],
 ) -> Result<(), ProtoError> {
-    use crypto_bigint::{BoxedUint, Odd};
+    use crypto_bigint::modular::{BoxedMontyForm, BoxedMontyParams};
+    use crypto_bigint::{BoxedUint, Choice, CtAssign, Odd};
 
     if base.is_empty()
         || base.len() > 256
@@ -611,8 +661,32 @@ pub(crate) fn pow_mod_be(
     let modulus = Odd::new(modulus)
         .into_option()
         .ok_or(ProtoError::InvalidBigIntInput)?;
-    let mut result = base.pow_mod(&exponent, &modulus);
+    // Constant-time ladder over all 2048 exponent bits: square,
+    // multiply, and select by the bit with no branch on it. Each
+    // step replaces an owned form only after zeroizing the old
+    // one, so no secret-derived intermediate reaches the allocator
+    // unwiped; the library zeroize feature wipes its own
+    // multiplication scratch on drop.
+    let params = BoxedMontyParams::new(modulus);
+    let mut base_form = BoxedMontyForm::new(base, &params);
+    let mut result_form = BoxedMontyForm::one(&params);
+    let mut exponent_bytes = exponent.to_be_bytes();
     exponent.zeroize();
+    for byte in exponent_bytes.iter() {
+        for shift in (0..8).rev() {
+            let squared = result_form.square();
+            result_form.zeroize();
+            let mut candidate = squared.mul(&base_form);
+            result_form = squared;
+            let bit = Choice::from((byte >> shift) & 1);
+            result_form.ct_assign(&candidate, bit);
+            candidate.zeroize();
+        }
+    }
+    exponent_bytes.zeroize();
+    let mut result = result_form.retrieve();
+    base_form.zeroize();
+    result_form.zeroize();
     let mut encoded = result.to_be_bytes();
     result.zeroize();
     if encoded.len() != 256 {
@@ -743,6 +817,11 @@ mod tests {
         // Wall clock backwards still increases by at least four.
         let second = next_message_id(Duration::new(1, 0), first.ok());
         assert_eq!(second, first.map(|id| id + 4));
+        // At 2^31 seconds the signed high half would wrap.
+        assert_eq!(
+            next_message_id(Duration::new(1 << 31, 0), None),
+            Err(ProtoError::InvalidFrame)
+        );
     }
 
     #[test]
@@ -805,6 +884,20 @@ mod tests {
         modulus[255] = 1;
         let key = RsaPublicKey::new(modulus, &[1, 0, 1]);
         assert!(key.is_ok());
+        // Fingerprint vector: SHA1 over the bare TL form, low 64
+        // bits little-endian, computed independently of this code.
+        assert_eq!(
+            key.as_ref().map(RsaPublicKey::fingerprint),
+            Ok(6_884_276_983_759_277_248)
+        );
+        // Even modulus is rejected at construction, not later in
+        // pow_mod after the key is selected by fingerprint.
+        let mut even = modulus;
+        even[255] = 2;
+        assert_eq!(
+            RsaPublicKey::new(even, &[3]),
+            Err(ProtoError::InvalidServerKeys)
+        );
         assert_eq!(
             RsaPublicKey::new([0u8; 256], &[3]),
             Err(ProtoError::InvalidServerKeys)
@@ -820,6 +913,7 @@ mod tests {
         let key = key.unwrap_or(RsaPublicKey {
             modulus,
             exponent: vec![3],
+            fingerprint: 0,
         });
         assert_eq!(
             validate_server_keys(&[]),
@@ -838,6 +932,14 @@ mod tests {
         assert_eq!(pow_mod_be(&[2], &[10], &[0x03, 0xe9], &mut out), Ok(()));
         assert_eq!(out[255], 23);
         assert!(out[..255].iter().all(|byte| *byte == 0));
+        // Exponent zero and a base at or above the modulus.
+        assert_eq!(pow_mod_be(&[2], &[0], &[0x03, 0xe9], &mut out), Ok(()));
+        assert_eq!(out[255], 1);
+        assert_eq!(
+            pow_mod_be(&[0x03, 0xea], &[2], &[0x03, 0xe9], &mut out),
+            Ok(())
+        );
+        assert_eq!(out[255], 1);
         // Even modulus and oversized inputs are rejected.
         assert_eq!(
             pow_mod_be(&[2], &[10], &[0x03, 0xe8], &mut out),
