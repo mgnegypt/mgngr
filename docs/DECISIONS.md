@@ -481,3 +481,14 @@ pub enum FailReason { Evicted, ResendImpossible, SessionReset }
 لـauth_key_id، و`flate2` لـgzip_packed، و`zeroize` للأسرار،
 و`bytes` القائم. لا `getrandom` داخل proto (العشوائية عبر
 `Entropy`) ولا primitives مكتوبة يدويًا؛ IGE وحده يكتب هنا.
+
+## 2026-12-29: dependencies مهمة 023 (تشفير MTProto 2.0)
+
+دخلت `mgngr-proto` من قائمة قسم 1 فقط، بإصدارات بحث 005
+المتحقق منها عند الإضافة بـ`cargo add` في 2026-12-29:
+`aes` ‏0.9.4 لبلوك AES-256 تحت وضع IGE المكتوب يدويًا في
+`encryption.rs`، و`sha2` ‏0.11.3 لاشتقاق msg_key وaes_key
+وaes_iv، و`sha1` ‏0.11.0 لـauth_key_id، و`bytes` ‏1.12.2
+لـBytes/BytesMut، و`zeroize` ‏1.9.2 لمسح المفتاح والمواد
+المشتقة والنص الصريح. لا primitives مكتوبة يدويًا ولا
+`getrandom` داخل proto؛ padding من `Entropy` الخارجي.
