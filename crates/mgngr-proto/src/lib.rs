@@ -672,7 +672,7 @@ pub(crate) fn pow_mod_be(
     let mut result_form = BoxedMontyForm::one(&params);
     let mut exponent_bytes = exponent.to_be_bytes();
     exponent.zeroize();
-    for byte in exponent_bytes.iter() {
+    for byte in &exponent_bytes {
         for shift in (0..8).rev() {
             let squared = result_form.square();
             result_form.zeroize();
@@ -850,7 +850,11 @@ mod tests {
 
         let mut backwards = RetransmitTimer::new(Bytes::from_static(b"x"), start);
         assert_eq!(
-            backwards.handle_timeout(start.checked_sub(Duration::from_secs(1)).unwrap_or(start)),
+            backwards.handle_timeout(start + Duration::from_secs(1)),
+            Ok(None)
+        );
+        assert_eq!(
+            backwards.handle_timeout(start),
             Err(ProtoError::ClockWentBackwards)
         );
     }
