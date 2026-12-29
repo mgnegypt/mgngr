@@ -947,7 +947,6 @@ mod tests {
         );
     }
 
-
     #[test]
     fn msg_id_timestamp_past_2038_is_unsigned() {
         // Seconds = 2^31 sets bit 63, so the i64 msg_id is
