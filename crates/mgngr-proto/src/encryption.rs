@@ -23,7 +23,7 @@ use crate::{Entropy, ProtoError};
 /// Encrypted frame cap: 16 MiB, rejected before any decryption.
 /// Source: task 022 contract limits table in `docs/DECISIONS.md`.
 pub const MAX_ENCRYPTED_FRAME_LEN: usize = 16 * 1024 * 1024;
-/// Inbound `msg_id` dedup memory: last 1024 ids, oldest evicted.
+/// Inbound `msg_id` dedup memory: last 1024 ids, minimum evicted.
 /// Source: task 022 contract limits table in `docs/DECISIONS.md`.
 pub const MAX_SEEN_MSG_IDS: usize = 1024;
 /// Minimum random padding inside the plaintext, in bytes.
@@ -82,12 +82,23 @@ pub struct PlaintextHeader {
 }
 
 /// A decrypted, fully checked inbound frame.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct DecryptedFrame {
     /// Header recovered from inside the encryption.
     pub header: PlaintextHeader,
     /// Body bytes exactly as declared by the header length.
     pub body: Bytes,
+}
+
+impl fmt::Debug for DecryptedFrame {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        // The body is plaintext and may carry credentials; never
+        // print it, only its length.
+        f.debug_struct("DecryptedFrame")
+            .field("header", &self.header)
+            .field("body_len", &self.body.len())
+            .finish()
+    }
 }
 
 /// AES-256-IGE encryption in place. `data` length must be a
@@ -155,13 +166,21 @@ pub fn ige_decrypt(key: &[u8; 32], iv: &[u8; 32], data: &mut [u8]) {
     prev_plain.zeroize();
 }
 
+/// Wipe a digest output in place. Digest outputs deref to a
+/// byte slice; going through the slice keeps the wipe explicit
+/// regardless of the output type's own `Zeroize` impl.
+fn wipe(bytes: &mut [u8]) {
+    bytes.zeroize();
+}
+
 /// `auth_key_id`: low 64 bits of `SHA1(auth_key)`, little-endian
 /// on the wire. Zero means unencrypted and is never a valid id
 /// for an encrypted frame.
 fn auth_key_id(auth_key: &[u8; 256]) -> i64 {
-    let digest = Sha1::digest(auth_key);
+    let mut digest = Sha1::digest(auth_key);
     let mut tail = [0u8; 8];
     tail.copy_from_slice(&digest[digest.len() - 8..]);
+    wipe(&mut digest);
     i64::from_le_bytes(tail)
 }
 
@@ -173,17 +192,29 @@ fn derive_keys(
     direction: Direction,
     plaintext: &[u8],
 ) -> ([u8; 16], [u8; 32], [u8; 32]) {
-    let x = direction.x();
     let msg_key = msg_key_of(auth_key, direction, plaintext);
+    let (aes_key, aes_iv) = aes_key_iv_of(auth_key, direction, &msg_key);
+    (msg_key, aes_key, aes_iv)
+}
 
+/// `aes_key`/`aes_iv` from a known `msg_key`, by the official
+/// formulas. The intermediate digests `a` and `b` hold bytes
+/// copied into the key and IV, so they are wiped before return;
+/// callers wipe the returned arrays after use.
+fn aes_key_iv_of(
+    auth_key: &[u8; 256],
+    direction: Direction,
+    msg_key: &[u8; 16],
+) -> ([u8; 32], [u8; 32]) {
+    let x = direction.x();
     let mut hasher = Sha256::new();
     hasher.update(msg_key);
     hasher.update(&auth_key[x..x + 36]);
-    let a = hasher.finalize();
+    let mut a = hasher.finalize();
     let mut hasher = Sha256::new();
     hasher.update(&auth_key[40 + x..40 + x + 36]);
     hasher.update(msg_key);
-    let b = hasher.finalize();
+    let mut b = hasher.finalize();
 
     let mut aes_key = [0u8; 32];
     aes_key[0..8].copy_from_slice(&a[0..8]);
@@ -193,7 +224,9 @@ fn derive_keys(
     aes_iv[0..8].copy_from_slice(&b[0..8]);
     aes_iv[8..24].copy_from_slice(&a[8..24]);
     aes_iv[24..32].copy_from_slice(&b[24..32]);
-    (msg_key, aes_key, aes_iv)
+    wipe(&mut a);
+    wipe(&mut b);
+    (aes_key, aes_iv)
 }
 
 /// `msg_key` alone, for verification after decryption.
@@ -202,9 +235,10 @@ fn msg_key_of(auth_key: &[u8; 256], direction: Direction, plaintext: &[u8]) -> [
     let mut hasher = Sha256::new();
     hasher.update(&auth_key[88 + x..88 + x + 32]);
     hasher.update(plaintext);
-    let msg_key_large = hasher.finalize();
+    let mut msg_key_large = hasher.finalize();
     let mut msg_key = [0u8; 16];
     msg_key.copy_from_slice(&msg_key_large[8..24]);
+    wipe(&mut msg_key_large);
     msg_key
 }
 
@@ -399,33 +433,18 @@ impl FrameCipher {
         // in the same buffer, then verify msg_key against the
         // recovered plaintext before trusting any of it. Every
         // failure below returns the identical error.
-        let x = direction.x();
-        let mut hasher = Sha256::new();
-        hasher.update(msg_key);
-        hasher.update(&self.auth_key[x..x + 36]);
-        let a = hasher.finalize();
-        let mut hasher = Sha256::new();
-        hasher.update(&self.auth_key[40 + x..40 + x + 36]);
-        hasher.update(msg_key);
-        let b = hasher.finalize();
-        let mut aes_key = [0u8; 32];
-        aes_key[0..8].copy_from_slice(&a[0..8]);
-        aes_key[8..24].copy_from_slice(&b[8..24]);
-        aes_key[24..32].copy_from_slice(&a[24..32]);
-        let mut aes_iv = [0u8; 32];
-        aes_iv[0..8].copy_from_slice(&b[0..8]);
-        aes_iv[8..24].copy_from_slice(&a[8..24]);
-        aes_iv[24..32].copy_from_slice(&b[24..32]);
+        let (mut aes_key, mut aes_iv) = aes_key_iv_of(&self.auth_key, direction, &msg_key);
         ige_decrypt(&aes_key, &aes_iv, &mut frame[FRAME_PREFIX_LEN..]);
         aes_key.zeroize();
         aes_iv.zeroize();
 
         let plaintext = &frame[FRAME_PREFIX_LEN..];
-        let expected_msg_key = msg_key_of(&self.auth_key, direction, plaintext);
+        let mut expected_msg_key = msg_key_of(&self.auth_key, direction, plaintext);
         let mut diff = 0u8;
         for i in 0..16 {
             diff |= expected_msg_key[i] ^ msg_key[i];
         }
+        expected_msg_key.zeroize();
         if diff != 0 || plaintext.len() < HEADER_LEN {
             return Err(ProtoError::InvalidFrame);
         }
@@ -452,9 +471,14 @@ impl FrameCipher {
             return Err(ProtoError::InvalidFrame);
         }
         if let Some(now) = now_unix_seconds {
-            let msg_seconds = header.msg_id >> 32;
-            if msg_seconds > now + MSG_ID_FUTURE_WINDOW_SECS
-                || msg_seconds < now - MSG_ID_PAST_WINDOW_SECS
+            // The upper word is an unsigned Unix timestamp: past
+            // 2^31 seconds (2038) bit 63 is set and an arithmetic
+            // i64 shift would read it as negative. Compare in
+            // i128 so neither side can overflow.
+            let msg_seconds = i128::from(header.msg_id.cast_unsigned() >> 32);
+            let now = i128::from(now);
+            if msg_seconds > now + i128::from(MSG_ID_FUTURE_WINDOW_SECS)
+                || msg_seconds < now - i128::from(MSG_ID_PAST_WINDOW_SECS)
             {
                 return Err(ProtoError::InvalidFrame);
             }
@@ -471,17 +495,32 @@ impl FrameCipher {
         }
         // Older than everything remembered once the memory is
         // full: indistinguishable from a replay, so rejected.
+        // Ordering is unsigned, matching the timestamp word.
         self.seen_msg_ids.len() >= MAX_SEEN_MSG_IDS
             && self
                 .seen_msg_ids
                 .iter()
+                .map(|id| id.cast_unsigned())
                 .min()
-                .is_some_and(|oldest| msg_id < *oldest)
+                .is_some_and(|oldest| msg_id.cast_unsigned() < oldest)
     }
 
     fn remember_msg_id(&mut self, msg_id: i64) {
         if self.seen_msg_ids.len() >= MAX_SEEN_MSG_IDS {
-            self.seen_msg_ids.pop_front();
+            // Evict the numeric minimum (unsigned), not the first
+            // received: ids may arrive out of order, and evicting
+            // a larger id would let its replay through, since it
+            // is neither remembered nor older than everything
+            // remembered. The evicted minimum stays rejected by
+            // the older-than-remembered check.
+            if let Some((index, _)) = self
+                .seen_msg_ids
+                .iter()
+                .enumerate()
+                .min_by_key(|(_, id)| id.cast_unsigned())
+            {
+                self.seen_msg_ids.remove(index);
+            }
         }
         self.seen_msg_ids.push_back(msg_id);
     }
@@ -906,6 +945,74 @@ mod tests {
             cipher.decrypt(Direction::ServerToClient, Some(NOW), &mut frame),
             Err(ProtoError::FrameTooLarge)
         );
+    }
+
+
+    #[test]
+    fn msg_id_timestamp_past_2038_is_unsigned() {
+        // Seconds = 2^31 sets bit 63, so the i64 msg_id is
+        // negative; the window check must read it as unsigned.
+        let mut cipher = FrameCipher::new(test_key(), SESSION).unwrap();
+        let now: i64 = 1 << 31;
+        let msg_id = ((1u64 << 63) | 1).cast_signed();
+        assert!(msg_id < 0);
+        let mut frame = cipher
+            .encrypt_with_padding(
+                Direction::ServerToClient,
+                header(msg_id),
+                &[1u8, 2, 3, 4],
+                &[7u8; 12],
+            )
+            .unwrap();
+        let decrypted = cipher
+            .decrypt(Direction::ServerToClient, Some(now), &mut frame)
+            .unwrap();
+        assert_eq!(decrypted.header.msg_id, msg_id);
+        // Ordering across the boundary is unsigned too: the
+        // pre-2038 id is the older one.
+        let mut cipher = FrameCipher::new(test_key(), SESSION).unwrap();
+        for i in 0..MAX_SEEN_MSG_IDS {
+            let id = if i == 0 {
+                msg_id
+            } else {
+                (NOW << 32) | i64::try_from(2 * i + 1).unwrap()
+            };
+            cipher.remember_msg_id(id);
+        }
+        assert!(cipher.msg_id_seen(((NOW - 1) << 32) | 1));
+        assert!(!cipher.msg_id_seen((((now + 1).cast_unsigned()) << 32 | 1).cast_signed()));
+    }
+
+    #[test]
+    fn dedup_evicts_minimum_not_first_received() {
+        let mut cipher = FrameCipher::new(test_key(), SESSION).unwrap();
+        let base = NOW << 32;
+        // First received is large; the minimum arrives second.
+        let large = base | i64::try_from(2 * MAX_SEEN_MSG_IDS + 1).unwrap();
+        cipher.remember_msg_id(large);
+        for i in 0..MAX_SEEN_MSG_IDS - 1 {
+            cipher.remember_msg_id(base | i64::try_from(2 * i + 1).unwrap());
+        }
+        // One more id forces an eviction: the minimum (base|1)
+        // goes, the large first-received id stays remembered.
+        cipher.remember_msg_id(base | i64::try_from(2 * MAX_SEEN_MSG_IDS + 3).unwrap());
+        assert!(cipher.seen_msg_ids.contains(&large));
+        assert!(!cipher.seen_msg_ids.contains(&(base | 1)));
+        // Both replays are still rejected: large by membership,
+        // the evicted minimum as older than everything remembered.
+        assert!(cipher.msg_id_seen(large));
+        assert!(cipher.msg_id_seen(base | 1));
+    }
+
+    #[test]
+    fn debug_redacts_decrypted_body() {
+        let frame = DecryptedFrame {
+            header: header((NOW << 32) | 1),
+            body: Bytes::from_static(b"secret-body-bytes"),
+        };
+        let text = format!("{frame:?}");
+        assert!(!text.contains("secret"));
+        assert!(text.contains("body_len: 17"));
     }
 
     #[test]
