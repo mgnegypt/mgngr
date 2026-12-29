@@ -481,3 +481,22 @@ pub enum FailReason { Evicted, ResendImpossible, SessionReset }
 لـauth_key_id، و`flate2` لـgzip_packed، و`zeroize` للأسرار،
 و`bytes` القائم. لا `getrandom` داخل proto (العشوائية عبر
 `Entropy`) ولا primitives مكتوبة يدويًا؛ IGE وحده يكتب هنا.
+
+## 2026-12-28: اختيار مكتبة big integers (مهمة 017)
+
+`crypto-bigint` 0.7.12 (آخر مستقرة وقت الفحص 2026-12-28، رخصة
+Apache-2.0 OR MIT) هي مكتبة big integers الوحيدة: مصممة للتشفير
+بزمن ثابت، وضرب Montgomery بmodulus فردي يغطي RSA وDH،
+و`zeroize` يمسح قيمة الأس والناتج وقيم Montgomery form التي
+نملكها، وfeature الـzeroize في المكتبة تمسح scratch الضرب
+(product/square). سلم ladder خاص فوق ضرب Montgomery في
+المكتبة بدل pow المكتبة، فكل وسيط مملوك يُمسح قبل إسقاطه
+ولا بقايا ladder داخل pow المكتبة. تحويل
+الأس مرة واحدة والنسخ إلى `[u8; 256]` ثم المسح الفوري. Miller-Rabin في مهمة 019 يستعمل نفس السلم
+بقواعد Entropy؛ لا مكتبة أولية ثانية. RUSTSEC-2026-0387 يخص
+نسخًا قبل 0.7.6 ولا يمس 0.7.12؛ يثبت `cargo deny check` غياب
+advisories مفتوحة عند الدمج. `bytes` و`zeroize` من قائمة قسم 1
+يدخلان `mgngr-proto` لعقد الإطار والأسرار في نفس المهمة،
+و`sha1` 0.11.0 من نفس القائمة يدخل معهما لحساب بصمة مفتاح
+RSA الموثوق (أدنى 64 بت من SHA1 على صيغته TL العارية) عند
+الإنشاء، فتطابق `resPQ` بالبصمة فقط ولا يُقبل مفتاح من السلك.
