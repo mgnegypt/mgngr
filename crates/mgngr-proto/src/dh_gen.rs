@@ -156,6 +156,7 @@ pub struct DhCompletion {
     server_time_offset_seconds: i64,
     state: State,
     retries: u8,
+    last_outbound_message_id: i64,
     exponent: SecretArray<256>,
     auth_key: SecretArray<256>,
     aux_hash: [u8; 8],
@@ -206,6 +207,7 @@ impl DhCompletion {
             server_time_offset_seconds,
             state: State::AwaitingStart,
             retries: 0,
+            last_outbound_message_id: 0,
             exponent: SecretArray::new([0u8; 256]),
             auth_key: SecretArray::new([0u8; 256]),
             aux_hash: [0u8; 8],
@@ -234,6 +236,7 @@ impl DhCompletion {
         match self.build_attempt([0u8; 8], message_id, entropy) {
             Ok(frame) => {
                 self.state = State::AwaitingResponse;
+                self.last_outbound_message_id = message_id;
                 Ok(frame)
             }
             Err(error) => {
@@ -250,8 +253,10 @@ impl DhCompletion {
     /// answer id must exceed the former and sit within the
     /// server-time window of the research contract.
     /// `next_message_id` names the retry frame if one is built; it
-    /// is validated before the answer is consumed, so a locally
-    /// invalid id leaves the state untouched.
+    /// must be a positive multiple of four at least four above
+    /// the last emitted outbound id, and is validated before the
+    /// answer is consumed, so a locally invalid id leaves the
+    /// state untouched.
     ///
     /// # Errors
     /// The named [`DhGenError`] for the first violated rule; wire,
@@ -270,7 +275,10 @@ impl DhCompletion {
         if self.state != State::AwaitingResponse {
             return Err(DhGenError::Terminal);
         }
-        if next_message_id <= 0 || next_message_id % 4 != 0 {
+        if next_message_id <= 0
+            || next_message_id % 4 != 0
+            || next_message_id < self.last_outbound_message_id.saturating_add(4)
+        {
             return Err(DhGenError::InvalidMessageId);
         }
         match self.handle_inner(
@@ -339,6 +347,7 @@ impl DhCompletion {
                 // first eight SHA1 bytes exactly as they are.
                 let retry_id = self.aux_hash;
                 let frame = self.build_attempt(retry_id, next_message_id, entropy)?;
+                self.last_outbound_message_id = next_message_id;
                 Ok(DhGenStep::Send(frame))
             }
             _ => Err(DhGenError::InvalidFrame),
@@ -670,6 +679,7 @@ mod tests {
         "ada68e420f45098280ceab58a1cbfaa60fff3218e56b4741143ac5a6f0"
     );
     const SERVER_TIME: i32 = 1_783_001_185;
+    const START_ID: i64 = 0x6a46_7061_0000_0004;
     // SHA1(auth_key) first/last eight bytes and the three
     // new_nonce hashes, computed independently with hashlib from
     // the official auth_key and new_nonce above; hash1 also
@@ -774,7 +784,7 @@ mod tests {
     fn started() -> DhCompletion {
         let mut completion = fixture(Duration::from_secs(u64::try_from(SERVER_TIME).unwrap_or(0)));
         let mut entropy = sample_entropy();
-        let frame = completion.start(0x6a46_7061_0000_0004, &mut entropy);
+        let frame = completion.start(START_ID, &mut entropy);
         assert!(frame.is_ok());
         completion
     }
@@ -831,7 +841,7 @@ mod tests {
         assert_eq!(frame.len(), 20 + 376);
 
         let answer = dh_gen_frame(DH_GEN_OK, NEW_NONCE_HASH1, i64::from(SERVER_TIME));
-        let step = completion.handle_response(&answer, None, now(), 8, &mut entropy);
+        let step = completion.handle_response(&answer, None, now(), message_id + 4, &mut entropy);
         match step {
             Ok(DhGenStep::Done(material)) => {
                 assert_eq!(material.auth_key(), &array::<256>(AUTH_KEY));
@@ -870,7 +880,7 @@ mod tests {
         let mut completion = started();
         let answer = dh_gen_frame(DH_GEN_RETRY, NEW_NONCE_HASH2, i64::from(SERVER_TIME));
         let mut entropy = sample_entropy();
-        let step = completion.handle_response(&answer, None, now(), 12, &mut entropy);
+        let step = completion.handle_response(&answer, None, now(), START_ID + 4, &mut entropy);
         let frame = match step {
             Ok(DhGenStep::Send(frame)) => frame,
             Ok(DhGenStep::Done(_)) => panic!("expected retry Send"),
@@ -885,7 +895,7 @@ mod tests {
         assert_eq!(&plaintext[20 + 36..20 + 44], unhex(AUX_HASH).as_slice());
 
         let answer = dh_gen_frame(DH_GEN_OK, NEW_NONCE_HASH1, i64::from(SERVER_TIME) + 1);
-        let step = completion.handle_response(&answer, None, now(), 16, &mut entropy);
+        let step = completion.handle_response(&answer, None, now(), START_ID + 8, &mut entropy);
         assert!(matches!(step, Ok(DhGenStep::Done(_))));
     }
 
@@ -896,13 +906,13 @@ mod tests {
         let mut entropy = sample_entropy();
         assert_eq!(
             completion
-                .handle_response(&answer, None, now(), 8, &mut entropy)
+                .handle_response(&answer, None, now(), START_ID + 4, &mut entropy)
                 .map(|_| ()),
             Err(DhGenError::DhGenFailed)
         );
         assert_eq!(
             completion
-                .handle_response(&answer, None, now(), 8, &mut entropy)
+                .handle_response(&answer, None, now(), START_ID + 4, &mut entropy)
                 .map(|_| ()),
             Err(DhGenError::Terminal)
         );
@@ -916,13 +926,19 @@ mod tests {
                 NEW_NONCE_HASH2,
                 i64::from(SERVER_TIME) + round,
             );
-            let step = completion.handle_response(&answer, None, now(), 8, &mut entropy);
+            let step = completion.handle_response(
+                &answer,
+                None,
+                now(),
+                START_ID + 4 + round * 4,
+                &mut entropy,
+            );
             assert!(matches!(step, Ok(DhGenStep::Send(_))), "round {round}");
         }
         let answer = dh_gen_frame(DH_GEN_RETRY, NEW_NONCE_HASH2, i64::from(SERVER_TIME) + 3);
         assert_eq!(
             completion
-                .handle_response(&answer, None, now(), 8, &mut entropy)
+                .handle_response(&answer, None, now(), START_ID + 16, &mut entropy)
                 .map(|_| ()),
             Err(DhGenError::TooManyRetries)
         );
@@ -936,7 +952,7 @@ mod tests {
         let mut entropy = sample_entropy();
         assert_eq!(
             completion
-                .handle_response(&answer, None, now(), 8, &mut entropy)
+                .handle_response(&answer, None, now(), START_ID + 4, &mut entropy)
                 .map(|_| ()),
             Err(DhGenError::NewNonceHashMismatch)
         );
@@ -946,7 +962,7 @@ mod tests {
         answer[24] ^= 1;
         assert_eq!(
             completion
-                .handle_response(&answer, None, now(), 8, &mut entropy)
+                .handle_response(&answer, None, now(), START_ID + 4, &mut entropy)
                 .map(|_| ()),
             Err(DhGenError::NonceMismatch)
         );
@@ -1001,7 +1017,7 @@ mod tests {
         chunks.push(unhex(PADDING));
         let mut entropy = ScriptEntropy::new(chunks);
         let answer = dh_gen_frame(DH_GEN_RETRY, NEW_NONCE_HASH2, i64::from(SERVER_TIME));
-        let step = completion.handle_response(&answer, None, now(), 8, &mut entropy);
+        let step = completion.handle_response(&answer, None, now(), START_ID + 4, &mut entropy);
         assert!(matches!(step, Ok(DhGenStep::Send(_))));
     }
 
@@ -1058,7 +1074,7 @@ mod tests {
         let mut entropy = sample_entropy();
         assert_eq!(
             completion
-                .handle_response(&answer, None, now(), 8, &mut entropy)
+                .handle_response(&answer, None, now(), START_ID + 4, &mut entropy)
                 .map(|_| ()),
             Err(DhGenError::InvalidMessageId)
         );
@@ -1066,14 +1082,26 @@ mod tests {
         let mut completion = started();
         assert_eq!(
             completion
-                .handle_response(&(-404i32).to_le_bytes(), None, now(), 8, &mut entropy)
+                .handle_response(
+                    &(-404i32).to_le_bytes(),
+                    None,
+                    now(),
+                    START_ID + 4,
+                    &mut entropy
+                )
                 .map(|_| ()),
             Err(DhGenError::HandshakeRejected404)
         );
         let mut completion = started();
         assert_eq!(
             completion
-                .handle_response(&(-444i32).to_le_bytes(), None, now(), 8, &mut entropy)
+                .handle_response(
+                    &(-444i32).to_le_bytes(),
+                    None,
+                    now(),
+                    START_ID + 4,
+                    &mut entropy
+                )
                 .map(|_| ()),
             Err(DhGenError::InvalidDcTarget444)
         );
@@ -1098,8 +1126,29 @@ mod tests {
             Err(DhGenError::InvalidMessageId)
         );
         // The same answer is still accepted with a valid id.
-        let step = completion.handle_response(&answer, None, now(), 12, &mut entropy);
+        let step = completion.handle_response(&answer, None, now(), START_ID + 4, &mut entropy);
         assert!(matches!(step, Ok(DhGenStep::Done(_))));
+    }
+
+    #[test]
+    fn retry_message_id_must_advance() {
+        // Regression: a retry frame must not reuse or go below
+        // the last emitted outbound message id.
+        let mut completion = started();
+        let answer = dh_gen_frame(DH_GEN_RETRY, NEW_NONCE_HASH2, i64::from(SERVER_TIME));
+        let mut entropy = sample_entropy();
+        for stale in [START_ID, START_ID - 4] {
+            assert_eq!(
+                completion
+                    .handle_response(&answer, None, now(), stale, &mut entropy)
+                    .map(|_| ()),
+                Err(DhGenError::InvalidMessageId)
+            );
+        }
+        assert_eq!(entropy.fills, 0);
+        // The same answer is still accepted with an advancing id.
+        let step = completion.handle_response(&answer, None, now(), START_ID + 4, &mut entropy);
+        assert!(matches!(step, Ok(DhGenStep::Send(_))));
     }
 
     #[test]
