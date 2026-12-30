@@ -18,6 +18,7 @@
 
 pub mod dh_gen;
 pub mod encryption;
+pub mod handshake;
 pub mod pq_rsa;
 pub mod server_dh;
 

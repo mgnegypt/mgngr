@@ -1,0 +1,22 @@
+[package]
+name = "mgngr-proto-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+bytes = "1.12.2"
+libfuzzer-sys = "0.4"
+mgngr-proto = { path = ".." }
+
+[[bin]]
+name = "auth_key_handshake"
+path = "fuzz_targets/auth_key_handshake.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]
+
+[package.metadata]
+cargo-fuzz = true
