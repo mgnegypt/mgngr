@@ -6,8 +6,17 @@
 //! per-state caps, transport payloads `-404`/`-444`, retransmission
 //! timing, and redacted secret material. Response-body handling
 //! (`pq`/`RSA_PAD`, server DH checks, `dh_gen` completion) lands in
-//! tasks 018-020 on top of this contract.
+//! tasks 018-020 on top of this contract. Task 023 lands `MTProto`
+//! 2.0 frame encryption and the single AES-256-IGE implementation
+//! in [`encryption`]; the `Proto` state machine (tasks 024-026)
+//! builds on the same contract types defined here
+//! (`docs/research/004.md`, `docs/research/005.md`, and the task 022
+//! contract in `docs/DECISIONS.md`). Time and randomness enter from
+//! outside ([`ClockSample`], [`Entropy`]), so everything here is
+//! deterministically testable.
 #![forbid(unsafe_code)]
+
+pub mod encryption;
 
 use std::fmt;
 use std::time::{Duration, Instant};
@@ -67,7 +76,12 @@ pub trait Entropy: Send {
     fn try_fill(&mut self, buf: &mut [u8]) -> Result<(), EntropyError>;
 }
 
-/// Named handshake errors. No variant carries secret bytes.
+/// Named proto errors. No variant carries secret bytes.
+///
+/// Inbound encrypted-frame check failures all collapse into the
+/// single non-revealing [`ProtoError::InvalidFrame`] (task 022
+/// contract): which check failed is never observable. Local
+/// failures are typed separately.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ProtoError {
     /// Base DC id outside `1..=9999`.
@@ -96,6 +110,10 @@ pub enum ProtoError {
     InvalidServerKeys,
     /// Big-integer input outside the fixed 2048-bit contract.
     InvalidBigIntInput,
+    /// A bounded queue is full; nothing was queued or changed.
+    QueueFull,
+    /// No currently valid salt for an ordinary outbound message.
+    NoValidSalt,
 }
 
 impl fmt::Display for ProtoError {
@@ -106,14 +124,16 @@ impl fmt::Display for ProtoError {
             Self::InvalidDcTarget444 => "invalid DC target reported by transport payload -444",
             Self::Entropy => "entropy source failed",
             Self::ClockWentBackwards => "monotonic clock moved backwards",
-            Self::FrameTooLarge => "handshake frame above its cap",
-            Self::InvalidFrame => "invalid handshake frame",
+            Self::FrameTooLarge => "frame above its cap",
+            Self::InvalidFrame => "invalid frame",
             Self::InvalidMessageId => "invalid handshake message_id",
             Self::UnexpectedConstructor => "unexpected constructor for waiting state",
             Self::Terminal => "handshake is terminal",
             Self::RetransmitWindowExpired => "retransmission window expired",
             Self::InvalidServerKeys => "invalid server key list",
             Self::InvalidBigIntInput => "big-integer input outside contract",
+            Self::QueueFull => "bounded queue is full",
+            Self::NoValidSalt => "no currently valid salt",
         };
         f.write_str(text)
     }
