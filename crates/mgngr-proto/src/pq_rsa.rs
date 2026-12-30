@@ -30,6 +30,8 @@ const P_Q_INNER_DATA_DC: u32 = 0xa9f5_5f95;
 const VECTOR: u32 = 0x1cb5_c415;
 /// Maximum `resPQ` body length, per the research 004 cap table.
 const MAX_RES_PQ_BODY: usize = 568;
+/// Maximum protocol `pq` value, `2^63 - 1`.
+const MAX_PQ: u64 = (1u64 << 63) - 1;
 
 /// Named task 018 errors. No variant carries secret bytes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -46,6 +48,8 @@ pub enum PqRsaError {
     NoMatchingRsaKey,
     /// Inner-data fields do not form a valid `p < q` proof.
     InvalidInnerData,
+    /// Outbound `message_id` is not a positive multiple of four.
+    InvalidMessageId,
 }
 
 impl fmt::Display for PqRsaError {
@@ -57,6 +61,7 @@ impl fmt::Display for PqRsaError {
             Self::PqFactorizationExhausted => "pq factorization budget exhausted",
             Self::NoMatchingRsaKey => "no trusted RSA key matches resPQ fingerprints",
             Self::InvalidInnerData => "invalid p_q_inner_data_dc fields",
+            Self::InvalidMessageId => "invalid outbound message_id",
         };
         f.write_str(text)
     }
@@ -75,15 +80,21 @@ impl From<ProtoError> for PqRsaError {
 /// The frame is `auth_key_id = 0`, `message_id`, body length, the
 /// constructor, and the nonce exactly as generated. Retransmission
 /// resends these bytes identically; a new attempt uses a new nonce.
-#[must_use]
-pub fn build_req_pq_multi(nonce: &[u8; 16], message_id: i64) -> Bytes {
+///
+/// # Errors
+/// [`PqRsaError::InvalidMessageId`] unless `message_id` is a
+/// positive multiple of four, as required for outbound `MTProto` ids.
+pub fn build_req_pq_multi(nonce: &[u8; 16], message_id: i64) -> Result<Bytes, PqRsaError> {
+    if message_id <= 0 || message_id % 4 != 0 {
+        return Err(PqRsaError::InvalidMessageId);
+    }
     let mut frame = Vec::with_capacity(40);
     frame.extend_from_slice(&0i64.to_le_bytes());
     frame.extend_from_slice(&message_id.to_le_bytes());
     frame.extend_from_slice(&20i32.to_le_bytes());
     frame.extend_from_slice(&REQ_PQ_MULTI.to_le_bytes());
     frame.extend_from_slice(nonce);
-    Bytes::from(frame)
+    Ok(Bytes::from(frame))
 }
 
 /// A validated `resPQ` body. `pq` is public; fingerprints name
@@ -160,7 +171,7 @@ fn parse_pq_value(bytes: &[u8]) -> Result<u64, PqRsaError> {
     for byte in bytes {
         value = (value << 8) | u64::from(*byte);
     }
-    if !(15..=(1u64 << 63) - 1).contains(&value) || value % 2 == 0 {
+    if !(15..=MAX_PQ).contains(&value) || value % 2 == 0 {
         return Err(PqRsaError::InvalidPq);
     }
     Ok(value)
@@ -259,7 +270,7 @@ fn factor_pq_counted(
     budget: u32,
     max_restarts: u16,
 ) -> Result<(u64, u64, u32), PqRsaError> {
-    if !(15..=(1u64 << 63) - 1).contains(&pq) || pq % 2 == 0 {
+    if !(15..=MAX_PQ).contains(&pq) || pq % 2 == 0 {
         return Err(PqRsaError::InvalidPq);
     }
     let mut state = FactorState {
@@ -526,7 +537,8 @@ pub fn build_p_q_inner_data_dc(
     new_nonce: &[u8; 32],
     target: DcTarget,
 ) -> Result<PqInnerData, PqRsaError> {
-    if p >= q
+    if pq > MAX_PQ
+        || p >= q
         || p.checked_mul(q) != Some(pq)
         || !is_prime_u64(p)
         || !is_prime_u64(q)
@@ -617,15 +629,14 @@ mod tests {
         let nonce: [u8; 16] = unhex(SAMPLE_NONCE).try_into().unwrap_or([0; 16]);
         let frame = build_req_pq_multi(&nonce, 0x6a46_7061_0004_f478);
         assert_eq!(
-            frame.as_ref(),
-            unhex(concat!(
+            frame.map(|bytes| bytes.to_vec()),
+            Ok(unhex(concat!(
                 "0000000000000000",
                 "78F404006170466A",
                 "14000000",
                 "F18E7EBE",
                 "51A1143FC7A3666BE4BE54D6890A02DC"
-            ))
-            .as_slice()
+            )))
         );
         let parsed = parse_res_pq(&sample_res_pq_body(), &nonce);
         assert_eq!(parsed.as_ref().map(|res| res.pq), Ok(SAMPLE_PQ));
@@ -635,6 +646,19 @@ mod tests {
         );
         assert_eq!(parsed.map(|res| res.fingerprints.len()), Ok(3));
         assert_eq!(factor_pq(SAMPLE_PQ), Ok((SAMPLE_P, SAMPLE_Q)));
+    }
+
+    #[test]
+    fn req_pq_rejects_invalid_outbound_message_ids() {
+        let nonce = [7u8; 16];
+        for message_id in [i64::MIN, -4, 0, 1, 2, 3] {
+            assert_eq!(
+                build_req_pq_multi(&nonce, message_id).err(),
+                Some(PqRsaError::InvalidMessageId),
+                "message_id {message_id} must be rejected"
+            );
+        }
+        assert!(build_req_pq_multi(&nonce, 4).is_ok());
     }
 
     #[test]
@@ -721,14 +745,14 @@ mod tests {
         );
         // Fingerprint count above the cap, checked before alloc.
         let mut many = body.clone();
-        many[48..52].copy_from_slice(&65i32.to_le_bytes());
+        many[52..56].copy_from_slice(&65i32.to_le_bytes());
         assert_eq!(
             parse_res_pq(&many, &nonce).err(),
             Some(PqRsaError::InvalidResPq)
         );
         // Zero fingerprints.
         let mut zero_count = body;
-        zero_count[48..52].copy_from_slice(&0i32.to_le_bytes());
+        zero_count[52..56].copy_from_slice(&0i32.to_le_bytes());
         assert_eq!(
             parse_res_pq(&zero_count, &nonce).err(),
             Some(PqRsaError::InvalidResPq)
@@ -854,6 +878,23 @@ mod tests {
                 15 * 1013,
                 15,
                 1013,
+                &nonce,
+                &server_nonce,
+                &new_nonce,
+                target,
+            )
+            .err(),
+            Some(PqRsaError::InvalidInnerData)
+        );
+        // Distinct odd primes whose product exceeds 2^63 - 1.
+        let over_cap_p = 2_147_483_647u64;
+        let over_cap_q = 4_294_967_311u64;
+        assert!(over_cap_p * over_cap_q > MAX_PQ);
+        assert_eq!(
+            build_p_q_inner_data_dc(
+                over_cap_p * over_cap_q,
+                over_cap_p,
+                over_cap_q,
                 &nonce,
                 &server_nonce,
                 &new_nonce,
