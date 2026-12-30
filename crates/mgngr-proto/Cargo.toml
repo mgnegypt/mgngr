@@ -14,6 +14,7 @@ workspace = true
 [dependencies]
 aes = "0.9.4"
 bytes = "1.12.2"
+crypto-bigint = { version = "0.7.12", features = ["alloc", "zeroize"] }
 sha1 = "0.11.0"
 sha2 = "0.11.3"
 zeroize = "1.9.2"
