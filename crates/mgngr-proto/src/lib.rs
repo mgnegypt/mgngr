@@ -18,6 +18,7 @@
 
 pub mod encryption;
 pub mod pq_rsa;
+pub mod session;
 
 use std::fmt;
 use std::time::{Duration, Instant};
