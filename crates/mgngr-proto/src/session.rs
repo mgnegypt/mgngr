@@ -53,6 +53,11 @@ pub const SALT_FETCH_AHEAD_SECS: i64 = 900;
 pub const MAX_RETAINED_SENT: usize = 1024;
 /// Sent-message retention byte cap. Source: task 022 contract.
 pub const MAX_RETAINED_SENT_BYTES: usize = 16 * 1024 * 1024;
+/// Total salt cap, so a persisted list always restores.
+/// Source: task 022 contract (restored cap) applied to growth.
+pub const MAX_SALTS: usize = MAX_RESTORED_SALTS;
+/// Inbound `msg_id` dedup memory cap. Source: task 022 limits.
+pub const MAX_INBOUND_MSG_IDS: usize = 1024;
 
 /// One future salt with its validity window, in Unix seconds.
 /// The salt value is secret-adjacent: redacted in `Debug` and
@@ -80,6 +85,26 @@ impl fmt::Debug for FutureSalt {
 impl Drop for FutureSalt {
     fn drop(&mut self) {
         self.salt.zeroize();
+    }
+}
+
+/// Drop salts expired past the inbound grace at `now`, then
+/// oldest-ending first until within [`MAX_SALTS`], so repeated
+/// fetches cannot grow the store or its persist list unbounded.
+fn prune_salts(store: &mut Vec<FutureSalt>, now: i64) {
+    store.retain(|salt| salt.valid_until.saturating_add(SALT_GRACE_SECS) > now);
+    while store.len() > MAX_SALTS {
+        let oldest = store
+            .iter()
+            .enumerate()
+            .min_by_key(|(_, salt)| salt.valid_until)
+            .map(|(index, _)| index);
+        match oldest {
+            Some(index) => {
+                store.remove(index);
+            }
+            None => break,
+        }
     }
 }
 
@@ -239,13 +264,21 @@ impl SaltStore {
         if self.fetch_due(now) {
             return Some(now);
         }
-        let cover_until = self
+        // Contiguous coverage horizon from `now`: a distant
+        // window after a gap does not postpone the fetch.
+        let mut windows: Vec<(i64, i64)> = self
             .salts
             .iter()
-            .map(|salt| salt.valid_until)
-            .max()
-            .unwrap_or(now);
-        Some(cover_until.saturating_sub(SALT_FETCH_AHEAD_SECS))
+            .map(|salt| (salt.valid_since, salt.valid_until))
+            .collect();
+        windows.sort_unstable();
+        let mut horizon = now;
+        for (since, until) in windows {
+            if since <= horizon && until > horizon {
+                horizon = until;
+            }
+        }
+        Some(horizon.saturating_sub(SALT_FETCH_AHEAD_SECS).max(now))
     }
 
     /// Begin a fetch sent as `req_msg_id`; returns the
@@ -264,6 +297,12 @@ impl SaltStore {
         Ok(Bytes::from(body))
     }
 
+    /// Cancel a pending fetch whose reply was lost (timeout or
+    /// disconnect), so a replacement fetch can begin.
+    pub fn cancel_fetch(&mut self) {
+        self.pending_fetch = None;
+    }
+
     /// Accept a `future_salts` reply body. The `req_msg_id` must
     /// match the pending fetch and every window must validate
     /// before any state changes; a violating reply is dropped
@@ -275,18 +314,25 @@ impl SaltStore {
     /// [`ProtoError::InvalidFrame`] on any mismatch or malformed
     /// body; state is unchanged.
     pub fn accept_future_salts(&mut self, body: &[u8]) -> Result<Vec<FutureSalt>, ProtoError> {
-        let (req_msg_id, _now, salts) = parse_future_salts(body)?;
+        let (req_msg_id, reply_now, salts) = parse_future_salts(body)?;
         if self.pending_fetch != Some(req_msg_id) {
+            // Unverified reply: pending fetch stays.
             return Err(ProtoError::InvalidFrame);
         }
-        if salts.len() > usize::try_from(FUTURE_SALTS_REQUEST_NUM).unwrap_or(0) {
+        // Matching reply, valid or not, ends this fetch: a
+        // violating or empty reply is dropped whole and the
+        // fetch is retried at the next deadline, never wedged.
+        self.pending_fetch = None;
+        if salts.is_empty()
+            || salts.len() > usize::try_from(FUTURE_SALTS_REQUEST_NUM).unwrap_or(0)
+        {
             return Err(ProtoError::InvalidFrame);
         }
         let mut merged = self.salts.clone();
         merge_salts(&mut merged, salts)?;
+        prune_salts(&mut merged, i64::from(reply_now));
         self.salts = merged;
         self.fallback = None;
-        self.pending_fetch = None;
         Ok(self.salts.clone())
     }
 
@@ -297,14 +343,19 @@ impl SaltStore {
     /// replaces it with server windows. Returns the list to
     /// persist.
     pub fn adopt_server_salt(&mut self, salt: i64, now: i64) -> Vec<FutureSalt> {
-        let adopted = FutureSalt {
+        // Reasoning for the invented window: the reply carries
+        // no window, so open one rotation period from `now`;
+        // the next fetch replaces it with server windows, and a
+        // sooner real expiry surfaces as `bad_server_salt`.
+        // A same-value entry is replaced, not widened: widening
+        // could exceed the span cap and silently not adopt.
+        self.salts.retain(|held| held.salt != salt);
+        self.salts.push(FutureSalt {
             valid_since: now,
             valid_until: now.saturating_add(SALT_GRACE_SECS),
             salt,
-        };
-        // A same-value entry widens; a new value is added. The
-        // window is constructed valid, so merge cannot fail.
-        let _ = merge_salts(&mut self.salts, vec![adopted]);
+        });
+        prune_salts(&mut self.salts, now);
         self.fallback = None;
         self.pending_fetch = None;
         self.salts.clone()
@@ -374,7 +425,7 @@ fn read_i64(buf: &[u8], at: usize) -> i64 {
 
 /// One retained outbound message, for `bad_msg` verification and
 /// resend with a fresh `msg_id`.
-#[derive(Clone, Debug)]
+#[derive(Clone)]
 pub struct SentMessage {
     /// `msg_id` it was sent with.
     pub msg_id: i64,
@@ -386,6 +437,17 @@ pub struct SentMessage {
     pub body: Bytes,
 }
 
+impl fmt::Debug for SentMessage {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("SentMessage")
+            .field("msg_id", &self.msg_id)
+            .field("seq_no", &self.seq_no)
+            .field("content_related", &self.content_related)
+            .field("body_len", &self.body.len())
+            .finish()
+    }
+}
+
 /// Outbound counters and verification state for one session.
 ///
 /// `msg_id` is monotonic even if the wall clock or the corrected
@@ -393,7 +455,6 @@ pub struct SentMessage {
 /// within the session. A new session is a new `SessionCounters`
 /// (task 022 `reset_session`); salts and the auth key survive in
 /// [`SaltStore`], outside this type.
-#[derive(Debug)]
 pub struct SessionCounters {
     last_msg_id: Option<i64>,
     first_msg_id: Option<i64>,
@@ -402,6 +463,18 @@ pub struct SessionCounters {
     sent: VecDeque<SentMessage>,
     sent_bytes: usize,
     seen_new_session_unique_ids: VecDeque<i64>,
+    inbound_msg_ids: VecDeque<i64>,
+}
+
+impl fmt::Debug for SessionCounters {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("SessionCounters")
+            .field("last_msg_id", &self.last_msg_id)
+            .field("content_related_sent", &self.content_related_sent)
+            .field("sent", &self.sent.len())
+            .field("inbound_msg_ids", &self.inbound_msg_ids.len())
+            .finish_non_exhaustive()
+    }
 }
 
 impl Default for SessionCounters {
@@ -423,6 +496,7 @@ impl SessionCounters {
             sent: VecDeque::new(),
             sent_bytes: 0,
             seen_new_session_unique_ids: VecDeque::new(),
+            inbound_msg_ids: VecDeque::new(),
         }
     }
 
@@ -545,6 +619,44 @@ impl SessionCounters {
             }
         }
         evicted
+    }
+
+    /// Check and remember an inbound server `msg_id`: odd,
+    /// non-duplicated, and not at or below everything
+    /// remembered once the memory is full (research 005).
+    /// Evicts the numerically lowest id beyond the cap, so a
+    /// replay of an evicted id is still rejected.
+    ///
+    /// # Errors
+    /// [`ProtoError::InvalidFrame`] on even, duplicate, or
+    /// too-old ids; the caller drops the whole message.
+    pub fn check_inbound_msg_id(&mut self, msg_id: i64) -> Result<(), ProtoError> {
+        if msg_id % 2 == 0 || self.inbound_msg_ids.contains(&msg_id) {
+            return Err(ProtoError::InvalidFrame);
+        }
+        if self.inbound_msg_ids.len() >= MAX_INBOUND_MSG_IDS
+            && self
+                .inbound_msg_ids
+                .iter()
+                .min()
+                .is_some_and(|lowest| msg_id <= *lowest)
+        {
+            return Err(ProtoError::InvalidFrame);
+        }
+        self.inbound_msg_ids.push_back(msg_id);
+        while self.inbound_msg_ids.len() > MAX_INBOUND_MSG_IDS {
+            if let Some((index, _)) = self
+                .inbound_msg_ids
+                .iter()
+                .enumerate()
+                .min_by_key(|(_, id)| **id)
+            {
+                self.inbound_msg_ids.remove(index);
+            } else {
+                break;
+            }
+        }
+        Ok(())
     }
 
     /// Whether `msg_id` names a retained message this session
@@ -967,5 +1079,89 @@ mod tests {
         assert_eq!(evicted_total, 5);
         assert!(!counters.was_sent(0));
         assert!(counters.was_sent(1028 * 4));
+    }
+    #[test]
+    fn inbound_dedup_duplicate_old_and_eviction() {
+        let mut counters = SessionCounters::new(0);
+        assert!(counters.check_inbound_msg_id(100).is_err());
+        counters.check_inbound_msg_id(101).unwrap();
+        assert!(counters.check_inbound_msg_id(101).is_err());
+        for i in 0..1024i64 {
+            counters.check_inbound_msg_id(1000 + i * 2 + 1).unwrap();
+        }
+        // 101 evicted as lowest; replay still rejected as too old.
+        assert!(counters.check_inbound_msg_id(101).is_err());
+        assert!(counters.check_inbound_msg_id(1001).is_err());
+    }
+
+    #[test]
+    fn invalid_or_empty_future_salts_allows_retry() {
+        let mut store = SaltStore::new(111, Vec::new()).unwrap();
+        store.begin_fetch(42).unwrap();
+        let bad = future_salts_body(42, &[salt(NOW, NOW, 5)]);
+        assert!(store.accept_future_salts(&bad).is_err());
+        // Retry can begin and succeed.
+        store.begin_fetch(43).unwrap();
+        let empty = future_salts_body(43, &[]);
+        assert!(store.accept_future_salts(&empty).is_err());
+        assert_eq!(store.select(NOW), Some(111));
+        store.begin_fetch(44).unwrap();
+        // Lost reply: cancel frees the fetch.
+        store.cancel_fetch();
+        store.begin_fetch(45).unwrap();
+        let good = future_salts_body(45, &[salt(NOW, NOW + 1800, 5)]);
+        assert!(store.accept_future_salts(&good).is_ok());
+        assert_eq!(store.select(NOW), Some(5));
+    }
+
+    #[test]
+    fn adopt_same_value_replaces_window() {
+        let mut store =
+            SaltStore::new(0, vec![salt(NOW - 3600, NOW, 222)]).unwrap();
+        let persisted = store.adopt_server_salt(222, NOW);
+        assert_eq!(store.select(NOW), Some(222));
+        assert_eq!(persisted.len(), 1);
+    }
+
+    #[test]
+    fn repeated_fetches_stay_bounded() {
+        let mut store = SaltStore::new(111, Vec::new()).unwrap();
+        for round in 0..10i64 {
+            let at = NOW + round * 1800;
+            store.begin_fetch(round).unwrap();
+            let salts: Vec<FutureSalt> = (0..64)
+                .map(|i| salt(at, at + 1800, round * 1000 + i))
+                .collect();
+            let mut body = future_salts_body(round, &salts);
+            body[12..16].copy_from_slice(&i32::try_from(at).unwrap().to_le_bytes());
+            let persisted = store.accept_future_salts(&body).unwrap();
+            assert!(persisted.len() <= MAX_SALTS);
+        }
+        assert!(store.salts().len() <= MAX_SALTS);
+    }
+
+    #[test]
+    fn fetch_deadline_across_gap() {
+        let store = SaltStore::new(
+            0,
+            vec![salt(NOW, NOW + 1000, 1), salt(NOW + 5000, NOW + 6800, 2)],
+        )
+        .unwrap();
+        assert!(!store.fetch_due(NOW));
+        assert_eq!(store.fetch_deadline(NOW), Some(NOW + 100));
+    }
+
+    #[test]
+    fn debug_redacts_sent_bodies() {
+        let mut counters = SessionCounters::new(0);
+        counters.retain_sent(SentMessage {
+            msg_id: 4,
+            seq_no: 1,
+            content_related: true,
+            body: Bytes::from_static(b"topsecret"),
+        });
+        let text = format!("{counters:?} {:?}", counters.sent[0]);
+        assert!(!text.contains("topsecret"));
+        assert!(text.contains("body_len"));
     }
 }
