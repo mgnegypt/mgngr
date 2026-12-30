@@ -368,9 +368,15 @@ impl DhCompletion {
             .checked_add(self.server_time_offset_seconds)
             .ok_or(DhGenError::InvalidMessageId)?;
         let message_seconds = message_id >> 32;
-        if message_seconds > server_now + MAX_MESSAGE_ID_FUTURE_SECONDS
-            || message_seconds < server_now - MAX_MESSAGE_ID_PAST_SECONDS
-        {
+        // Checked bounds: inferred server time near an i64 edge
+        // rejects the answer instead of overflowing.
+        let future_bound = server_now
+            .checked_add(MAX_MESSAGE_ID_FUTURE_SECONDS)
+            .ok_or(DhGenError::InvalidMessageId)?;
+        let past_bound = server_now
+            .checked_sub(MAX_MESSAGE_ID_PAST_SECONDS)
+            .ok_or(DhGenError::InvalidMessageId)?;
+        if message_seconds > future_bound || message_seconds < past_bound {
             return Err(DhGenError::InvalidMessageId);
         }
         Ok(())
@@ -1104,6 +1110,28 @@ mod tests {
                 )
                 .map(|_| ()),
             Err(DhGenError::InvalidDcTarget444)
+        );
+    }
+
+    #[test]
+    fn message_id_window_near_i64_max_is_rejected_not_overflow() {
+        // Regression: inferred server time near i64::MAX must
+        // not overflow when the +30 s window bound is computed;
+        // the answer is rejected with InvalidMessageId instead
+        // of panicking (debug) or wrapping (release).
+        // Offset +100, arrival 110 s before i64::MAX puts
+        // server_now at i64::MAX - 10.
+        let received = Duration::from_secs(u64::try_from(SERVER_TIME - 100).unwrap_or(0));
+        let mut completion = fixture(received);
+        let mut entropy = sample_entropy();
+        assert!(completion.start(8, &mut entropy).is_ok());
+        let answer = dh_gen_frame(DH_GEN_OK, NEW_NONCE_HASH1, i64::from(SERVER_TIME));
+        let near_max = Duration::from_secs(u64::try_from(i64::MAX - 110).unwrap_or(0));
+        assert_eq!(
+            completion
+                .handle_response(&answer, None, near_max, 12, &mut entropy)
+                .map(|_| ()),
+            Err(DhGenError::InvalidMessageId)
         );
     }
 
