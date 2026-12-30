@@ -268,7 +268,7 @@ fn parse_inner(
     if !g_condition_ok(g, &inner.dh_prime) {
         return Err(ServerDhError::InvalidG);
     }
-    if !ga_in_strong_bounds(&inner.g_a, &inner.dh_prime) {
+    if !in_strong_bounds(&inner.g_a, &inner.dh_prime) {
         return Err(ServerDhError::GaOutOfRange);
     }
     if !cache.contains(g, &inner.dh_prime) {
@@ -290,7 +290,10 @@ fn parse_inner(
 /// SHA1(server_nonce + new_nonce)[0..12]`,
 /// `tmp_aes_iv = SHA1(server_nonce + new_nonce)[12..20] +
 /// SHA1(new_nonce + new_nonce) + new_nonce[0..4]`.
-fn derive_tmp_key_iv(new_nonce: &[u8; 32], server_nonce: &[u8; 16]) -> ([u8; 32], [u8; 32]) {
+pub(crate) fn derive_tmp_key_iv(
+    new_nonce: &[u8; 32],
+    server_nonce: &[u8; 16],
+) -> ([u8; 32], [u8; 32]) {
     let mut hash1 = Sha1::new();
     hash1.update(new_nonce);
     hash1.update(server_nonce);
@@ -445,7 +448,7 @@ fn read_tl_bytes(buffer: &[u8], offset: usize) -> Result<(usize, usize, usize), 
     Ok((start, len, padded_end))
 }
 
-fn constant_time_eq(left: &[u8], right: &[u8]) -> bool {
+pub(crate) fn constant_time_eq(left: &[u8], right: &[u8]) -> bool {
     if left.len() != right.len() {
         return false;
     }
@@ -481,10 +484,11 @@ fn mod_small(value: &[u8], modulus: u32) -> u32 {
     remainder
 }
 
-/// Strong bounds, inclusive: `2^(2048-64) <= g_a <=
+/// Strong bounds, inclusive: `2^(2048-64) <= value <=
 /// dh_prime - 2^(2048-64)`, which also implies
-/// `1 < g_a < dh_prime - 1`.
-fn ga_in_strong_bounds(g_a: &[u8; 256], dh_prime: &[u8; 256]) -> bool {
+/// `1 < value < dh_prime - 1`. Applies to `g_a` here and to
+/// `g_b` in task 020.
+pub(crate) fn in_strong_bounds(g_a: &[u8; 256], dh_prime: &[u8; 256]) -> bool {
     let mut low = [0u8; 256];
     low[7] = 1; // 2^1984 in 256 big-endian bytes.
     if g_a < &low {
@@ -1195,26 +1199,26 @@ mod tests {
         let prime = dh_prime();
         let mut low = [0u8; 256];
         low[7] = 1; // 2^1984
-        assert!(ga_in_strong_bounds(&low, &prime));
+        assert!(in_strong_bounds(&low, &prime));
         let mut below_low = low;
         subtract(&mut below_low, &{
             let mut one = [0u8; 256];
             one[255] = 1;
             one
         });
-        assert!(!ga_in_strong_bounds(&below_low, &prime));
+        assert!(!in_strong_bounds(&below_low, &prime));
         let mut upper = prime;
         subtract(&mut upper, &low);
-        assert!(ga_in_strong_bounds(&upper, &prime));
+        assert!(in_strong_bounds(&upper, &prime));
         let mut above_upper = upper;
         above_upper[255] += 1;
-        assert!(!ga_in_strong_bounds(&above_upper, &prime));
+        assert!(!in_strong_bounds(&above_upper, &prime));
         let mut one = [0u8; 256];
         one[255] = 1;
-        assert!(!ga_in_strong_bounds(&one, &prime));
+        assert!(!in_strong_bounds(&one, &prime));
         let mut prime_minus_one = prime;
         subtract(&mut prime_minus_one, &one);
-        assert!(!ga_in_strong_bounds(&prime_minus_one, &prime));
+        assert!(!in_strong_bounds(&prime_minus_one, &prime));
         // Integration at the exact lower boundary through a cache
         // hit: g_a = 2^1984 as 249 shortest-form bytes.
         let mut cache = DhPrimeCache::new();
