@@ -323,7 +323,8 @@ impl SaltStore {
         // violating or empty reply is dropped whole and the
         // fetch is retried at the next deadline, never wedged.
         self.pending_fetch = None;
-        if salts.is_empty() || salts.len() > usize::try_from(FUTURE_SALTS_REQUEST_NUM).unwrap_or(0) {
+        if salts.is_empty() || salts.len() > usize::try_from(FUTURE_SALTS_REQUEST_NUM).unwrap_or(0)
+        {
             return Err(ProtoError::InvalidFrame);
         }
         let mut merged = self.salts.clone();
@@ -1141,10 +1142,7 @@ mod tests {
     fn fetch_deadline_across_gap() {
         let store = SaltStore::new(
             0,
-            vec![
-                salt(NOW, NOW + 1000, 1),
-                salt(NOW + 5000, NOW + 6800, 2),
-            ],
+            vec![salt(NOW, NOW + 1000, 1), salt(NOW + 5000, NOW + 6800, 2)],
         )
         .unwrap();
         assert!(!store.fetch_due(NOW));
