@@ -18,6 +18,7 @@
 
 pub mod encryption;
 pub mod pq_rsa;
+pub mod server_dh;
 pub mod session;
 
 use std::fmt;
