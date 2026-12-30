@@ -1,23 +1,24 @@
-//! Task 018 (independent part): `pq` factoring and RSA selection.
+//! Task 018: `pq` factoring, RSA selection, and `RSA_PAD`.
 //!
 //! Implements the `docs/research/004.md` contract for the second
-//! handshake step up to key selection: `req_pq_multi` framing,
-//! `resPQ` parsing with caps checked before allocation,
-//! deterministic Pollard-Brent factoring of the public `pq`,
-//! trusted-key selection by fingerprint, and `p_q_inner_data_dc`
-//! serialization. `RSA_PAD` itself lands after task 023 merges,
-//! on that task's single IGE implementation; there is no second
-//! IGE here. No production keys live here; trusted keys are
-//! supplied by the caller.
+//! handshake step: `req_pq_multi` framing, `resPQ` parsing with
+//! caps checked before allocation, deterministic Pollard-Brent
+//! factoring of the public `pq`, trusted-key selection by
+//! fingerprint, `p_q_inner_data_dc` serialization, and `RSA_PAD`
+//! on the single IGE implementation in [`crate::encryption`]
+//! (task 023); there is no second IGE here. No production keys
+//! live here; trusted keys are supplied by the caller.
 
 use std::fmt;
 
 use bytes::Bytes;
+use sha2::{Digest, Sha256};
 use zeroize::Zeroize;
 
+use crate::encryption::ige_encrypt;
 use crate::{
-    DcTarget, MAX_FINGERPRINTS, PQ_FACTOR_BUDGET, PQ_FACTOR_RESTARTS, ProtoError, RsaPublicKey,
-    validate_server_keys,
+    DcTarget, Entropy, MAX_FINGERPRINTS, PQ_FACTOR_BUDGET, PQ_FACTOR_RESTARTS, ProtoError,
+    RsaPublicKey, pow_mod_be, validate_server_keys,
 };
 
 /// `req_pq_multi` constructor id from the official `MTProto` schema.
@@ -32,6 +33,10 @@ const VECTOR: u32 = 0x1cb5_c415;
 const MAX_RES_PQ_BODY: usize = 568;
 /// Maximum protocol `pq` value, `2^63 - 1`.
 const MAX_PQ: u64 = (1u64 << 63) - 1;
+/// Maximum `RSA_PAD` input length, per the research 004 contract.
+pub const MAX_RSA_PAD_DATA_LEN: usize = 144;
+/// Maximum `temp_key` attempts before a named terminal error.
+pub const MAX_RSA_PAD_ATTEMPTS: u16 = 128;
 
 /// Named task 018 errors. No variant carries secret bytes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -50,6 +55,14 @@ pub enum PqRsaError {
     InvalidInnerData,
     /// Outbound `message_id` is not a positive multiple of four.
     InvalidMessageId,
+    /// `RSA_PAD` data longer than 144 bytes.
+    RsaPadDataTooLong,
+    /// External entropy failed; no partial secret was used.
+    Entropy,
+    /// Every `temp_key` candidate reached or exceeded the modulus.
+    RsaPadAttemptsExhausted,
+    /// Trusted RSA key rejected by the fixed-size exponentiation.
+    InvalidRsaKey,
 }
 
 impl fmt::Display for PqRsaError {
@@ -62,6 +75,10 @@ impl fmt::Display for PqRsaError {
             Self::NoMatchingRsaKey => "no trusted RSA key matches resPQ fingerprints",
             Self::InvalidInnerData => "invalid p_q_inner_data_dc fields",
             Self::InvalidMessageId => "invalid outbound message_id",
+            Self::RsaPadDataTooLong => "RSA_PAD data longer than 144 bytes",
+            Self::Entropy => "external entropy failed",
+            Self::RsaPadAttemptsExhausted => "RSA_PAD temp_key attempts exhausted",
+            Self::InvalidRsaKey => "invalid trusted RSA key",
         };
         f.write_str(text)
     }
@@ -70,8 +87,11 @@ impl fmt::Display for PqRsaError {
 impl std::error::Error for PqRsaError {}
 
 impl From<ProtoError> for PqRsaError {
-    fn from(_: ProtoError) -> Self {
-        Self::NoMatchingRsaKey
+    fn from(error: ProtoError) -> Self {
+        match error {
+            ProtoError::Entropy => Self::Entropy,
+            _ => Self::NoMatchingRsaKey,
+        }
     }
 }
 
@@ -590,6 +610,92 @@ fn write_tl_u64(buffer: &mut [u8], offset: usize, value: u64) -> usize {
     padded
 }
 
+/// `RSA_PAD(data, key)` from the official `auth_key` page, step
+/// 4.1, as fixed by `docs/research/004.md`: reject data over 144
+/// bytes, pad randomly to 192, reverse, append
+/// `SHA256(temp_key + padded)` for 224, AES-256-IGE encrypt with
+/// `temp_key` and a zero IV on the single IGE implementation in
+/// [`crate::encryption`], prepend `temp_key XOR SHA256(encrypted)`
+/// for 256, retry with a fresh `temp_key` while the candidate is
+/// at or above the modulus, then raise to the public exponent.
+/// Output is exactly 256 big-endian bytes, left-padded with zeroes
+/// by the fixed-size exponentiation. Every intermediate lives in a
+/// fixed buffer wiped on every path; randomness comes only from
+/// the external fallible [`Entropy`].
+///
+/// # Errors
+/// [`PqRsaError::RsaPadDataTooLong`] before any entropy is drawn,
+/// [`PqRsaError::Entropy`] when the source fails,
+/// [`PqRsaError::RsaPadAttemptsExhausted`] after
+/// [`MAX_RSA_PAD_ATTEMPTS`] candidates at or above the modulus,
+/// and [`PqRsaError::InvalidRsaKey`] if exponentiation rejects the
+/// already-validated key.
+pub fn rsa_pad(
+    data: &[u8],
+    key: &RsaPublicKey,
+    entropy: &mut dyn Entropy,
+) -> Result<[u8; 256], PqRsaError> {
+    rsa_pad_with_attempts(data, key, entropy, MAX_RSA_PAD_ATTEMPTS)
+}
+
+fn rsa_pad_with_attempts(
+    data: &[u8],
+    key: &RsaPublicKey,
+    entropy: &mut dyn Entropy,
+    max_attempts: u16,
+) -> Result<[u8; 256], PqRsaError> {
+    if data.len() > MAX_RSA_PAD_DATA_LEN {
+        return Err(PqRsaError::RsaPadDataTooLong);
+    }
+    let mut padded = [0u8; 192];
+    padded[..data.len()].copy_from_slice(data);
+    if entropy.try_fill(&mut padded[data.len()..]).is_err() {
+        padded.zeroize();
+        return Err(PqRsaError::Entropy);
+    }
+    padded.reverse();
+    let mut output = [0u8; 256];
+    for _ in 0..max_attempts {
+        let mut temp_key = [0u8; 32];
+        if entropy.try_fill(&mut temp_key).is_err() {
+            temp_key.zeroize();
+            padded.zeroize();
+            return Err(PqRsaError::Entropy);
+        }
+        let mut block = [0u8; 224];
+        block[..192].copy_from_slice(&padded);
+        let mut hasher = Sha256::new();
+        hasher.update(temp_key);
+        hasher.update(padded);
+        let mut digest = hasher.finalize();
+        block[192..].copy_from_slice(&digest);
+        digest.zeroize();
+        ige_encrypt(&temp_key, &[0u8; 32], &mut block);
+        let mut mask = Sha256::digest(block);
+        let mut candidate = [0u8; 256];
+        for i in 0..32 {
+            candidate[i] = temp_key[i] ^ mask[i];
+        }
+        candidate[32..].copy_from_slice(&block);
+        mask.zeroize();
+        temp_key.zeroize();
+        block.zeroize();
+        if candidate.as_slice() < key.modulus().as_slice() {
+            let result = pow_mod_be(&candidate, key.exponent(), key.modulus(), &mut output);
+            candidate.zeroize();
+            padded.zeroize();
+            if result.is_ok() {
+                return Ok(output);
+            }
+            output.zeroize();
+            return Err(PqRsaError::InvalidRsaKey);
+        }
+        candidate.zeroize();
+    }
+    padded.zeroize();
+    Err(PqRsaError::RsaPadAttemptsExhausted)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -902,6 +1008,137 @@ mod tests {
             )
             .err(),
             Some(PqRsaError::InvalidInnerData)
+        );
+    }
+
+    struct ScriptEntropy {
+        chunks: Vec<Vec<u8>>,
+        calls: usize,
+        fail_on: Option<usize>,
+    }
+
+    impl ScriptEntropy {
+        fn new(chunks: Vec<Vec<u8>>) -> Self {
+            Self {
+                chunks,
+                calls: 0,
+                fail_on: None,
+            }
+        }
+    }
+
+    impl Entropy for ScriptEntropy {
+        fn try_fill(&mut self, buf: &mut [u8]) -> Result<(), crate::EntropyError> {
+            let call = self.calls;
+            self.calls += 1;
+            if self.fail_on == Some(call) {
+                return Err(crate::EntropyError);
+            }
+            let chunk = self.chunks.get(call).ok_or(crate::EntropyError)?;
+            if chunk.len() != buf.len() {
+                return Err(crate::EntropyError);
+            }
+            buf.copy_from_slice(chunk);
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn rsa_pad_pinned_vector() {
+        // Official sample inner data; the sample page publishes
+        // neither temp_key nor the modulus, so padding, temp_key,
+        // and key are fixed here and the expected output was
+        // computed independently (openssl AES-256-ECB blocks under
+        // the IGE chaining formula, hashlib SHA256, Python pow).
+        let data = unhex(concat!(
+            "955FF5A9082E9CDB98C80CDA4B000000046A794259000000",
+            "047012C54300000051A1143FC7A3666BE4BE54D6890A02DC",
+            "63248F6748214EAB8A2F4CC876E11974BF8CB5BD9C5B4FE7",
+            "CF24D64D281F89311576D53C0DA65A83267E57315414C9A6",
+            "02000000"
+        ));
+        assert_eq!(data.len(), 100);
+        let padding: Vec<u8> = (0xa0u8..0xa0 + 92).collect();
+        let temp_key: Vec<u8> = (0u8..32).collect();
+        let mut entropy = ScriptEntropy::new(vec![padding, temp_key]);
+        let output = rsa_pad(&data, &test_key(0xf0), &mut entropy);
+        assert_eq!(entropy.calls, 2);
+        assert_eq!(
+            output.map(|bytes| bytes.to_vec()),
+            Ok(unhex(concat!(
+                "7bb6ce2f7dc0610877f0e55a84b4a38a9b601e60050f0940e4cf82a29e5384a9",
+                "a73b3f793139c28b82415b007946f20de185b161fbc312231a3ff4a37cafb565",
+                "d99cad63fd8a7a7d69ca1fd16242e945cf2ce3317d168bfbfb5079a11fc4685a",
+                "aa801945bea11bd6c6f670dac1b0bb0a2e4461f561c98ac38c97f795a034fcc8",
+                "006fb3230fb7b96036bb7075ae4a2a874766c4e1d3d74aabd3eb3bf86789f361",
+                "3a151cb780e231a470898952b20feb19c5158dbdd97c948f24838ede8455e429",
+                "930d28098b1fbb35a4a8d3635be6aa11a604e5206a680c753474fc29b8f567b7",
+                "6d7c6abedf4fdd719965842d19a625026861bb18f42973659f86d4562203b1da"
+            )))
+        );
+    }
+
+    #[test]
+    fn rsa_pad_retries_then_succeeds_and_exhausts() {
+        // Modulus 0x80..01: temp_key 0x00.. and 0x01.. give
+        // candidates at or above it, 0x04.. gives one below
+        // (verified by the same independent computation).
+        let data = b"rsa-pad-retry";
+        let padding = vec![0x50u8; 192 - data.len()];
+        let mut entropy = ScriptEntropy::new(vec![padding.clone(), vec![0u8; 32], vec![4u8; 32]]);
+        let output = rsa_pad(data, &test_key(0x80), &mut entropy);
+        assert_eq!(entropy.calls, 3);
+        assert_eq!(
+            output.map(|bytes| bytes.to_vec()),
+            Ok(unhex(concat!(
+                "0d0c8ba3720009c1c221f6791e096524348867e313197da9256862db445e4c74",
+                "9d357c7b8f7429dd97d0e68b9984bd35f13322f3e11c22b31ed021323fa98d78",
+                "1f50f7b489f281f35ad3013501c155e36b9d612c8a9d0c32f788b36644688177",
+                "97b79a22ada0dec73b46377b04bc3c5086b6b530e9dd4706613a55a4ad8870d7",
+                "1a8f5afea2caccb12f2ca0894d8fb748a3e5322e440253b017afce4eefb341fd",
+                "6396444c09e5c56e56460fc37a4e8d855b90bac42666c688e56df065d5dc934d",
+                "660ef801d5286b844169d4b0a992e898cf9e985e161f5edec25fb9c7749e23c7",
+                "d850d09bac88a98903f96bd66ebbde62886481253c4721572a70ec9de583f8a5"
+            )))
+        );
+        // Two failing candidates exhaust a two-attempt cap with
+        // the named error; the public cap is 128.
+        assert_eq!(MAX_RSA_PAD_ATTEMPTS, 128);
+        let mut entropy = ScriptEntropy::new(vec![padding, vec![0u8; 32], vec![1u8; 32]]);
+        assert_eq!(
+            rsa_pad_with_attempts(data, &test_key(0x80), &mut entropy, 2).err(),
+            Some(PqRsaError::RsaPadAttemptsExhausted)
+        );
+        assert_eq!(entropy.calls, 3);
+    }
+
+    #[test]
+    fn rsa_pad_length_and_entropy_failures() {
+        let key = test_key(0xf0);
+        // 145 bytes rejected before any entropy is drawn.
+        let mut entropy = ScriptEntropy::new(vec![]);
+        assert_eq!(
+            rsa_pad(&[7u8; 145], &key, &mut entropy).err(),
+            Some(PqRsaError::RsaPadDataTooLong)
+        );
+        assert_eq!(entropy.calls, 0);
+        // Exactly 144 bytes succeeds with 48 padding bytes.
+        let mut entropy = ScriptEntropy::new(vec![vec![0x5au8; 48], (0u8..32).collect()]);
+        let output = rsa_pad(&[7u8; 144], &key, &mut entropy);
+        assert_eq!(output.map(|bytes| bytes.len()), Ok(256));
+        // Entropy failure while padding, then while drawing
+        // temp_key: named error, no partial secret used.
+        let mut entropy = ScriptEntropy::new(vec![vec![0u8; 92], vec![0u8; 32]]);
+        entropy.fail_on = Some(0);
+        assert_eq!(
+            rsa_pad(&[7u8; 100], &key, &mut entropy).err(),
+            Some(PqRsaError::Entropy)
+        );
+        let mut entropy = ScriptEntropy::new(vec![vec![0u8; 92], vec![0u8; 32]]);
+        entropy.fail_on = Some(1);
+        assert_eq!(
+            rsa_pad(&[7u8; 100], &key, &mut entropy).err(),
+            Some(PqRsaError::Entropy)
         );
     }
 }

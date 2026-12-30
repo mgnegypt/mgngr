@@ -17,6 +17,7 @@
 #![forbid(unsafe_code)]
 
 pub mod encryption;
+pub mod pq_rsa;
 
 use std::fmt;
 use std::time::{Duration, Instant};
