@@ -330,6 +330,19 @@ impl SaltStore {
         let mut merged = self.salts.clone();
         merge_salts(&mut merged, salts)?;
         prune_salts(&mut merged, i64::from(reply_now));
+        // The resulting store must keep an exit at `reply_now`:
+        // a salt already covering it, or an expired one (within
+        // grace, so it survived pruning) for the recovery
+        // fetch. An expired-only or future-only reply would
+        // otherwise clear the fallback and wedge the store
+        // with no salt to encrypt even `get_future_salts`;
+        // drop it whole and keep the previous state.
+        if !merged
+            .iter()
+            .any(|salt| salt.valid_since <= i64::from(reply_now))
+        {
+            return Err(ProtoError::InvalidFrame);
+        }
         self.salts = merged;
         self.fallback = None;
         Ok(self.salts.clone())
@@ -1111,6 +1124,29 @@ mod tests {
         let good = future_salts_body(45, &[salt(NOW, NOW + 1800, 5)]);
         assert!(store.accept_future_salts(&good).is_ok());
         assert_eq!(store.select(NOW), Some(5));
+    }
+
+    #[test]
+    fn expired_only_future_salts_keeps_fallback_and_retry() {
+        let mut store = SaltStore::new(111, Vec::new()).unwrap();
+        store.begin_fetch(42).unwrap();
+        // Verified reply, valid window, but expired past grace
+        // at reply time: committing it would empty the store
+        // and clear the fallback, leaving no exit.
+        let expired = future_salts_body(42, &[salt(NOW - 3600, NOW - 1800, 5)]);
+        assert!(store.accept_future_salts(&expired).is_err());
+        assert_eq!(store.select(NOW), Some(111));
+        assert_eq!(store.newest_expired(NOW), Some(111));
+        // Future-only reply has the same shape until it opens.
+        store.begin_fetch(43).unwrap();
+        let future = future_salts_body(43, &[salt(NOW + 3600, NOW + 5400, 6)]);
+        assert!(store.accept_future_salts(&future).is_err());
+        assert_eq!(store.select(NOW), Some(111));
+        // Retry can begin and succeed.
+        store.begin_fetch(44).unwrap();
+        let good = future_salts_body(44, &[salt(NOW, NOW + 1800, 7)]);
+        assert!(store.accept_future_salts(&good).is_ok());
+        assert_eq!(store.select(NOW), Some(7));
     }
 
     #[test]
