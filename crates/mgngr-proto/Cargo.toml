@@ -15,6 +15,7 @@ workspace = true
 aes = "0.9.4"
 bytes = "1.12.2"
 crypto-bigint = { version = "0.7.12", features = ["alloc", "zeroize"] }
+flate2 = { version = "1.1.11", default-features = false, features = ["rust_backend"] }
 sha1 = "0.11.0"
 sha2 = "0.11.3"
 zeroize = "1.9.2"

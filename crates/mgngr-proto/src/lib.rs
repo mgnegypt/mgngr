@@ -21,6 +21,7 @@ pub mod encryption;
 pub mod handshake;
 pub mod pq_rsa;
 pub mod server_dh;
+pub mod service;
 pub mod session;
 
 use std::fmt;
