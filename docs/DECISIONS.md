@@ -511,3 +511,11 @@ RSA الموثوق (أدنى 64 بت من SHA1 على صيغته TL العاري
 لـBytes/BytesMut، و`zeroize` ‏1.9.2 لمسح المفتاح والمواد
 المشتقة والنص الصريح. لا primitives مكتوبة يدويًا ولا
 `getrandom` داخل proto؛ padding من `Entropy` الخارجي.
+
+## 2026-12-31: dependency مهمة 025 (gzip_packed)
+
+دخلت `mgngr-proto` من قائمة قسم 1 فقط: `flate2` 1.1.11
+(إصدار بحث 005 المتحقق منه) لفك `gzip_packed` بطبقة واحدة
+وفك متدفق يتوقف عند سقف عقد 022 قبل الحجز فوقه، في
+`service.rs`. لا primitives مكتوبة يدويًا؛ `cargo deny check`
+في CI يثبت الرخص وغياب advisories عند الدمج.
